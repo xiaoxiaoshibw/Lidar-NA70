@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>NA70 操场与后方高楼仿真</title>
+<style>
+  :root {
+    color: #17282d;
+    background: #edf3f1;
+    font: 15px/1.5 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    --muted: #52665e;
+    --accent: #125b49;
+    --line: #d8e3db;
+    --white: #fbfdfb;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  main { max-width: 1460px; margin: auto; padding: clamp(18px, 3.6vw, 48px); }
+  h1, h2, p { margin: 0; }
+  header { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 25px; }
+  h1 { margin: 0 0 5px; font-size: clamp(27px, 3.75vw, 47px); letter-spacing: -.042em; line-height: 1.23; }
+  .subtitle { color: var(--muted); font-size: clamp(13px, 1.45vw, 17px); }
+  #stages { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; padding: 5px; margin-bottom: 15px; background: #e1ebe3; border: 1px solid #d6e1d8; border-radius: 11px; }
+  button { font: inherit; cursor: pointer; }
+  button:focus-visible, input:focus-visible, canvas:focus-visible { outline: 2px solid #2c9b78; outline-offset: 3px; }
+  .stage { min-width: 0; min-height: 43px; border: 0; border-radius: 7px; background: transparent; color: #335a4c; font-weight: 650; padding: 5px 7px; }
+  .stage:hover { background: #f0f6f0; }
+  .stage[aria-pressed="true"] { color: #fff; background: #185a48; box-shadow: 0 2px 5px #254f3e32; }
+  .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 273px; gap: 15px; align-items: stretch; }
+  .viewport { position: relative; min-width: 0; min-height: clamp(500px, 64vh, 770px); border: 1px solid #284044; border-radius: 13px; overflow: hidden; background: radial-gradient(ellipse at 50% 44%, #213c40 0%, #142c30 54%, #0e1f24 100%); color: #f0fbf2; }
+  canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+  canvas:active { cursor: grabbing; }
+  canvas:focus-visible { outline-offset: -4px; }
+  .view-title { position: absolute; top: 15px; left: 16px; pointer-events: none; font-weight: 650; }
+  .view-title small { display: block; margin-top: 3px; color: #adc8ba; font-size: 11px; font-weight: 400; }
+  .view-buttons { position: absolute; top: 13px; right: 13px; display: flex; gap: 6px; }
+  .view-buttons button { border: 1px solid #477467; border-radius: 6px; padding: 5px 9px; background: #173830; color: #e4f4e9; font-size: 12px; }
+  .view-buttons button:hover, .view-buttons button[aria-pressed="true"] { background: #2b6057; }
+  .view-help { position: absolute; right: 14px; bottom: 12px; color: #a5c1b4; font-size: 11px; pointer-events: none; }
+  .details { display: flex; flex-direction: column; gap: 15px; padding: 18px; border: 1px solid var(--line); border-radius: 13px; background: var(--white); }
+  .details h2 { font-size: 17px; }
+  #stage-description { min-height: 43px; margin-top: 5px; color: var(--muted); font-size: 13px; }
+  dl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin: 0; padding: 11px 0; border-block: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  dt { font-size: 12px; color: var(--muted); }
+  dd { margin: 1px 0 0; color: #174a3d; font-size: 20px; font-weight: 680; letter-spacing: -.03em; }
+  .wide { grid-column: 1 / -1; }
+  .coverage { display: flex; align-items: baseline; gap: 8px; }
+  .coverage small { color: var(--muted); font-size: 12px; font-weight: 400; letter-spacing: 0; }
+  .layers { display: flex; flex-direction: column; gap: 7px; padding: 0; border: 0; margin: 0; }
+  .layers legend { padding: 0; margin-bottom: 4px; font-weight: 700; }
+  .layers label { display: flex; align-items: center; gap: 7px; font-size: 13px; cursor: pointer; }
+  .layers label:has(:disabled) { color: #65776d; cursor: default; }
+  input[type="checkbox"] { accent-color: #185a48; margin: 0 3px 0 0; }
+  .key { width: 8px; height: 8px; border-radius: 50%; border: 1px solid #24423851; }
+  .observed { background: #63e2b1; }
+  .inferred { background: #eaa84f; }
+  .prior { background: #b9c9be; }
+  .model { background: #90a5b5; }
+  .station { background: #b0c9ff; }
+  .note { font-size: 12px; color: var(--muted); }
+  @media (max-width: 930px) {
+    .workspace { grid-template-columns: minmax(0, 1fr) 208px; }
+    .details { padding: 13px; }
+  }
+  @media (max-width: 650px) {
+    main { padding: 16px; }
+    header { display: block; margin-bottom: 15px; }
+    .workspace { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .viewport { min-height: max(350px, 50vh); }
+    #stages { margin-bottom: 12px; gap: 3px; padding: 4px; }
+    .stage { font-size: 12px; padding: 4px 2px; }
+    .details { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .stage-intro, .note { grid-column: 1 / -1; }
+    #stage-description { min-height: 0; }
+    dl { padding-block: 0; border: 0; align-self: start; }
+    dd { font-size: 17px; }
+    .coverage { flex-wrap: wrap; gap: 0 4px; }
+    .view-help { font-size: 10px; }
+    .view-title { top: 13px; left: 12px; font-size: 12px; }
+    .view-title small { font-size: 10px; }
+    .view-buttons { top: 11px; right: 11px; gap: 4px; }
+    .view-buttons button { padding-inline: 6px; font-size: 11px; }
+  }
+  @media (max-width: 365px) {
+    .view-title { top: 48px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>操场与后方高楼</h1>
+      <p class="subtitle">NA70 真机角码重放 · 仿真场景</p>
+    </div>
+  </header>
+  <nav id="stages" aria-label="仿真阶段"></nav>
+  <div class="workspace">
+    <section class="viewport" aria-label="操场和高楼三维视图">
+      <canvas id="cloud" tabindex="0" aria-label="操场与高楼点云，方向键旋转，加号和减号缩放，Home 恢复视角"></canvas>
+      <div class="view-title"><span id="view-label">场景全览</span><small id="dimensions"></small></div>
+      <div class="view-buttons">
+        <button id="focus-buildings" type="button" aria-pressed="false">聚焦楼群</button>
+        <button id="top" type="button" aria-pressed="false">俯视</button>
+        <button id="reset" type="button">全览</button>
+      </div>
+      <div class="view-help">拖动旋转 · 右键平移 · 滚轮缩放</div>
+    </section>
+    <aside class="details" aria-label="点云统计与图层">
+      <div class="stage-intro" aria-live="polite">
+        <h2 id="stage-name"></h2>
+        <p id="stage-description"></p>
+      </div>
+      <dl>
+        <div><dt>回波代表点</dt><dd id="observed-points"></dd></div>
+        <div><dt>回波占用体素</dt><dd id="occupied-voxels"></dd></div>
+        <div class="wide">
+          <dt>地面回波覆盖</dt>
+          <dd class="coverage"><span id="coverage"></span><small id="coverage-cells"></small></dd>
+        </div>
+        <div class="wide" id="facade-stats" hidden>
+          <dt>高楼外表面回波覆盖</dt>
+          <dd class="coverage"><span id="facade-coverage"></span><small id="facade-cells"></small></dd>
+        </div>
+        <div class="wide" id="completion-stats">
+          <dt>补全点 · 补全后地面覆盖</dt>
+          <dd class="coverage"><span id="inferred-points"></span><small id="modeled-coverage"></small></dd>
+        </div>
+      </dl>
+      <fieldset class="layers">
+        <legend>图层</legend>
+        <label><input id="show-observed" type="checkbox" checked><i class="key observed"></i> 模拟回波</label>
+        <label><input id="show-fill" type="checkbox" checked><i class="key inferred"></i> 几何补全点</label>
+        <label><input id="show-model" type="checkbox" checked><i class="key model"></i> 建筑先验模型</label>
+        <label><input id="show-guides" type="checkbox" checked><i class="key prior"></i> 场地模型线</label>
+        <label><input id="show-stations" type="checkbox" checked><i class="key station"></i> 扫描站位</label>
+      </fieldset>
+      <p class="note" id="stage-note"></p>
+    </aside>
+  </div>
+</main>
+<script id="playground-data" type="application/json">__PLAYGROUND_DATA__</script>
+<script>
+  'use strict';
+  const data = JSON.parse(document.getElementById('playground-data').textContent);
+  const stages = new Map(data.stages.map(stage => [stage.id, stage]));
+  const descriptions = {
+    first: '单个站位的首个时间片，地面采样沿双楔扫描轨迹分布。',
+    one: `同一站位累积 ${data.framesPerStation} 帧，覆盖约 ${data.timePerStation.toFixed(1)} 秒。`,
+    multi: `${data.stations.length} 个已知站位的回波叠入同一场地坐标系。`,
+    clean: `每个 ${data.voxel} m 体素保留一个回波质心。`,
+    complete: '浅橙为地面补全点，深橙为球门与建筑补全点。建筑外壳与立面线来自先验。'
+  };
+  const byId = id => document.getElementById(id);
+  const canvas = byId('cloud');
+  const ctx = canvas.getContext('2d');
+  const observed = byId('show-observed');
+  const fill = byId('show-fill');
+  const model = byId('show-model');
+  const guides = byId('show-guides');
+  const stations = byId('show-stations');
+  const world = data.viewBounds ?? data.bounds;
+  const [xmin, xmax, ymin, ymax] = world;
+  const buildings = data.buildings ?? [];
+  const towers = buildings.filter(building => building.kind !== 'annex');
+  const towerBounds = towers.length ? [
+    Math.min(...towers.map(building => building.xy_m[0])),
+    Math.max(...towers.map(building => building.xy_m[1])),
+    Math.min(...towers.map(building => building.xy_m[2])),
+    Math.max(...towers.map(building => building.xy_m[3]))
+  ] : world;
+  const heightMax = data.heightMax ?? Math.max(6, ...buildings.map(building => building.roof_z_m));
+  const fmt = new Intl.NumberFormat('zh-CN');
+  const cache = new Map();
+  const buttons = new Map();
+  const initialView = { yaw: -.26, tilt: .54, zoom: 1, x: 0, y: 0, camera: 'overview' };
+  let view = { ...initialView };
+  let stage = stages.get('complete');
+  let drag = null;
+  let pending = false;
+
+  byId('dimensions').textContent = `${xmax - xmin} × ${ymax - ymin} m · 最高 ${heightMax} m`;
+
+  function points(key, source) {
+    if (!cache.has(key)) {
+      const raw = atob(source);
+      const bytes = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; ++i) bytes[i] = raw.charCodeAt(i);
+      cache.set(key, new Float32Array(bytes.buffer));
+    }
+    return cache.get(key);
+  }
+
+  function line(vertices, project, color, width = 1, visible = null) {
+    ctx.beginPath();
+    let previous = project(...vertices[0]);
+    for (const vertex of vertices.slice(1)) {
+      const next = project(...vertex);
+      if (!visible || visible(...previous.map((value, i) => (value + next[i]) / 2))) {
+        ctx.moveTo(previous[0], previous[1]);
+        ctx.lineTo(next[0], next[1]);
+      }
+      previous = next;
+    }
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.stroke();
+  }
+
+  function drawBuildings(surfaces, project, width, height) {
+    const faces = surfaces.map(surface => {
+      const vertices = surface.vertices.map(vertex => project(...vertex));
+      const depth = vertices.reduce((sum, vertex) => sum + vertex[2], 0) / vertices.length;
+      return { vertices, depth, color: surface.color };
+    }).sort((a, b) => b.depth - a.depth);
+    const depthWidth = Math.ceil(width);
+    const depthHeight = Math.ceil(height);
+    const depth = new Float32Array(depthWidth * depthHeight);
+    depth.fill(Infinity);
+
+    function rasterize(a, b, c) {
+      const dx1 = b[0] - a[0], dy1 = b[1] - a[1];
+      const dx2 = c[0] - a[0], dy2 = c[1] - a[1];
+      const determinant = dx1 * dy2 - dx2 * dy1;
+      if (Math.abs(determinant) < 1e-8) return;
+      const minX = Math.max(0, Math.floor(Math.min(a[0], b[0], c[0])));
+      const maxX = Math.min(depthWidth - 1, Math.ceil(Math.max(a[0], b[0], c[0])));
+      const minY = Math.max(0, Math.floor(Math.min(a[1], b[1], c[1])));
+      const maxY = Math.min(depthHeight - 1, Math.ceil(Math.max(a[1], b[1], c[1])));
+      for (let y = minY; y <= maxY; y++) {
+        const dy = y + .5 - a[1];
+        for (let x = minX; x <= maxX; x++) {
+          const dx = x + .5 - a[0];
+          const u = (dx * dy2 - dx2 * dy) / determinant;
+          const v = (dx1 * dy - dx * dy1) / determinant;
+          if (u < 0 || v < 0 || u + v > 1) continue;
+          const index = x + y * depthWidth;
+          const value = a[2] + (b[2] - a[2]) * u + (c[2] - a[2]) * v;
+          if (value < depth[index]) depth[index] = value;
+        }
+      }
+    }
+
+    for (const { vertices, color } of faces) {
+      ctx.beginPath();
+      ctx.moveTo(vertices[0][0], vertices[0][1]);
+      for (const [x, y] of vertices.slice(1)) ctx.lineTo(x, y);
+      ctx.closePath();
+      ctx.fillStyle = color ?? '#6f8694';
+      ctx.fill();
+      ctx.strokeStyle = '#132b34a8';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      for (let i = 1; i + 1 < vertices.length; i++) rasterize(vertices[0], vertices[i], vertices[i + 1]);
+    }
+
+    return (x, y, d) => {
+      const col = Math.floor(x), row = Math.floor(y);
+      return col < 0 || col >= depthWidth || row < 0 || row >= depthHeight
+        || d <= depth[col + row * depthWidth] + .33;
+    };
+  }
+
+  function draw() {
+    pending = false;
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    const ratio = Math.min(devicePixelRatio || 1, 2);
+    const pixelsWide = Math.round(w * ratio);
+    const pixelsHigh = Math.round(h * ratio);
+    if (canvas.width !== pixelsWide || canvas.height !== pixelsHigh) {
+      canvas.width = pixelsWide;
+      canvas.height = pixelsHigh;
+    }
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const cy = Math.cos(view.yaw);
+    const sy = Math.sin(view.yaw);
+    const st = Math.sin(view.tilt);
+    const ct = Math.cos(view.tilt);
+    const showModel = stage.id === 'complete' && model.checked;
+    const towerView = view.camera === 'buildings';
+    const [fx0, fx1, fy0, fy1] = towerView ? towerBounds : world;
+    const fitPoints = [[fx0, fy0, 0], [fx0, fy1, 0], [fx1, fy0, 0], [fx1, fy1, 0]];
+    for (const tower of towers) {
+      const [x0, x1, y0, y1] = tower.xy_m;
+      const z = tower.roof_z_m;
+      fitPoints.push([x0, y0, z], [x0, y1, z], [x1, y0, z], [x1, y1, z]);
+    }
+    const horizontal = (x, y) => cy * x - sy * y;
+    const longitudinal = (x, y) => sy * x + cy * y;
+    const px = fitPoints.map(([x, y]) => horizontal(x, y));
+    const py = fitPoints.map(([x, y, z]) => longitudinal(x, y) * st + z * ct);
+    const x0 = Math.min(...px), x1 = Math.max(...px);
+    const y0 = Math.min(...py), y1 = Math.max(...py);
+    const scale = view.zoom * Math.min(w * .89 / Math.max(1, x1 - x0), h * .74 / Math.max(1, y1 - y0));
+    const centerX = w / 2 + view.x - (x0 + x1) / 2 * scale;
+    const centerY = h * .53 + view.y + (y0 + y1) / 2 * scale;
+    function project(x, y, z) {
+      const q = longitudinal(x, y);
+      return [centerX + horizontal(x, y) * scale, centerY - (q * st + z * ct) * scale, q * ct - z * st];
+    }
+
+    const outline = [[xmin, ymin, 0], [xmax, ymin, 0], [xmax, ymax, 0], [xmin, ymax, 0], [xmin, ymin, 0]];
+    for (let x = Math.ceil(xmin / 10) * 10; x < xmax; x += 10) {
+      line([[x, ymin, 0], [x, ymax, 0]], project, '#3c6a592d');
+    }
+    for (let y = Math.ceil(ymin / 10) * 10; y < ymax; y += 10) {
+      line([[xmin, y, 0], [xmax, y, 0]], project, '#3c6a592d');
+    }
+    line(outline, project, '#618d785e', 1.1);
+
+    const surfaces = showModel ? (data.surfaces ?? []) : [];
+    const visible = surfaces.length ? drawBuildings(surfaces, project, w, h) : null;
+    function cloud(values, color, pointSize, start = 0, end = values.length) {
+      ctx.fillStyle = color;
+      for (let i = start; i < end; i += 3) {
+        const [x, y, depth] = project(values[i], values[i + 1], values[i + 2]);
+        if (!visible || visible(x, y, depth)) ctx.fillRect(x, y, pointSize, pointSize);
+      }
+      return (end - start) / 3;
+    }
+
+    let drawObserved = 0;
+    let drawInferred = 0;
+    if (stage.id === 'complete' && fill.checked) {
+      const xyz = points('fill', data.fill);
+      const split = data.groundFillCount * 3;
+      drawInferred = cloud(xyz, '#fab65ba8', 1.22, 0, split)
+        + cloud(xyz, '#ffab658f', 1.18, split);
+    }
+    if (observed.checked) {
+      const source = stage.id === 'complete' ? stages.get('clean') : stage;
+      drawObserved = cloud(points(source.id, source.xyz), '#7cf6c5cf', stage.id === 'first' ? 1.55 : 1.17);
+    }
+    if (stage.id === 'complete') {
+      const towardDepth = [sy * ct, cy * ct, -st];
+      for (const shape of data.shapes ?? []) {
+        const onBuilding = shape.group === 'building';
+        if (onBuilding ? !showModel : !guides.checked) continue;
+        if (shape.normal && shape.normal.reduce((sum, component, i) => sum + component * towardDepth[i], 0) >= 0) continue;
+        line(shape.points, project, shape.color ?? '#e3eee3b0', onBuilding ? .7 : 1.2, visible);
+      }
+    }
+    if (showModel && (towerView || w >= 530)) {
+      const used = [];
+      ctx.font = '11px system-ui, sans-serif';
+      for (const tower of towers) {
+        const [a, b, c, d] = tower.xy_m;
+        const [x, y] = project((a + b) / 2, (c + d) / 2, tower.roof_z_m);
+        const label = tower.name;
+        const labelWidth = ctx.measureText(label).width + 12;
+        const left = Math.round(x - labelWidth / 2);
+        const top = Math.round(y - 24);
+        if (left < 8 || left + labelWidth > w - 8 || top < 43 || top > h - 25
+            || used.some(([ux, uy, uw]) => Math.abs(top - uy) < 19 && left < ux + uw + 3 && left + labelWidth > ux - 3)) continue;
+        used.push([left, top, labelWidth]);
+        ctx.fillStyle = '#102a32e6';
+        ctx.fillRect(left, top, labelWidth, 17);
+        ctx.fillStyle = '#d5e6e5';
+        ctx.fillText(label, left + 6, top + 12);
+      }
+    }
+    if (stations.checked) {
+      const active = stage.id === 'first' || stage.id === 'one' ? data.stations.slice(0, 1) : data.stations;
+      for (const station of active) {
+        const [x, y] = project(...station.xyz);
+        const [sx, sy] = project(station.xyz[0], station.xyz[1], 0);
+        line([station.xyz, [station.xyz[0], station.xyz[1], 0]], project, '#b8cfff9a');
+        ctx.fillStyle = '#7899ce';
+        ctx.fillRect(sx - 2, sy - 2, 4, 4);
+        ctx.beginPath();
+        ctx.arc(x, y, 4.2, 0, 2 * Math.PI);
+        ctx.fillStyle = '#b8cfff';
+        ctx.fill();
+        ctx.strokeStyle = '#102825';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        if (w >= 530) {
+          ctx.fillStyle = '#d4e3ff';
+          ctx.font = '12px system-ui, sans-serif';
+          ctx.fillText(station.name, x + 7, y - 7);
+        }
+      }
+    }
+
+    const m = Math.min(10, (xmax - xmin) / 4);
+    const rulerY = h - 20;
+    const rulerRight = 17 + m * scale;
+    if (rulerRight < w * .5) {
+      ctx.beginPath();
+      ctx.moveTo(17, rulerY - 4);
+      ctx.lineTo(17, rulerY);
+      ctx.lineTo(rulerRight, rulerY);
+      ctx.lineTo(rulerRight, rulerY - 4);
+      ctx.strokeStyle = '#a7c5b6';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = '#b6d1c4';
+      ctx.font = '11px system-ui, sans-serif';
+      ctx.fillText(`${m} m`, 17, rulerY - 8);
+    }
+    canvas.dataset.stage = stage.id;
+    canvas.dataset.observed = drawObserved;
+    canvas.dataset.inferred = drawInferred;
+    canvas.dataset.model = surfaces.length;
+    canvas.dataset.camera = view.camera;
+  }
+
+  function redraw() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(draw);
+  }
+
+  function selectStage(id) {
+    stage = stages.get(id);
+    const complete = id === 'complete';
+    for (const [key, button] of buttons) button.setAttribute('aria-pressed', key === id);
+    fill.disabled = !complete;
+    model.disabled = !complete;
+    guides.disabled = !complete;
+    byId('stage-name').textContent = stage.label;
+    byId('stage-description').textContent = descriptions[id];
+    const statistics = complete ? stages.get('clean') : stage;
+    byId('observed-points').previousElementSibling.textContent = complete || id === 'clean' ? '回波代表点' : '模拟回波点';
+    byId('observed-points').textContent = fmt.format(statistics.points);
+    byId('occupied-voxels').textContent = fmt.format(statistics.unique);
+    byId('coverage').textContent = `${(100 * statistics.groundHit / statistics.groundTotal).toFixed(1)}%`;
+    byId('coverage-cells').textContent = `${fmt.format(statistics.groundHit)} / ${fmt.format(statistics.groundTotal)} 格`;
+    const hasFacadeStats = statistics.facadeTotal > 0;
+    byId('facade-stats').hidden = !hasFacadeStats;
+    if (hasFacadeStats) {
+      byId('facade-coverage').textContent = `${(100 * statistics.facadeHit / statistics.facadeTotal).toFixed(1)}%`;
+      byId('facade-cells').textContent = `${fmt.format(statistics.facadeHit)} / ${fmt.format(statistics.facadeTotal)} 格`;
+    }
+    byId('completion-stats').hidden = !complete;
+    byId('inferred-points').textContent = fmt.format(complete ? data.fillCount : 0);
+    byId('modeled-coverage').textContent = `${(100 * data.modeledGroundHit / statistics.groundTotal).toFixed(2)}%`;
+    const coverageNote = `地面格 ${data.groundStep} m${hasFacadeStats ? ` · 外表面格 ${data.facadeStep ?? 1} m` : ''}`;
+    byId('stage-note').textContent = statistics.points > statistics.shown
+      ? `画面抽样显示 ${fmt.format(statistics.shown)} 点 · ${coverageNote}`
+      : coverageNote;
+    redraw();
+  }
+
+  function cameraPreset(camera, adjustments = {}) {
+    view = { ...initialView, ...adjustments, camera };
+    const isBuilding = camera === 'buildings';
+    byId('focus-buildings').setAttribute('aria-pressed', isBuilding);
+    byId('top').setAttribute('aria-pressed', camera === 'top');
+    byId('view-label').textContent = isBuilding ? '后方楼群' : camera === 'top' ? '场景俯视' : '场景全览';
+    byId('dimensions').textContent = isBuilding
+      ? `${towers.length} 座高楼 · 最高 ${heightMax} m`
+      : `${xmax - xmin} × ${ymax - ymin} m · 最高 ${heightMax} m`;
+    redraw();
+  }
+
+  for (const item of data.stages) {
+    const button = document.createElement('button');
+    button.className = 'stage';
+    button.type = 'button';
+    button.textContent = item.label;
+    button.dataset.stage = item.id;
+    button.addEventListener('click', () => selectStage(item.id));
+    buttons.set(item.id, button);
+    byId('stages').append(button);
+  }
+  for (const checkbox of [observed, fill, model, guides, stations]) checkbox.addEventListener('change', redraw);
+  byId('reset').onclick = () => cameraPreset('overview');
+  byId('top').onclick = () => cameraPreset('top', { yaw: 0, tilt: Math.PI / 2 });
+  byId('focus-buildings').onclick = () => cameraPreset('buildings', { yaw: -.16, tilt: .29 });
+
+  function rotate(dx, dy) {
+    view.yaw += dx;
+    view.tilt = Math.max(.06, Math.min(Math.PI / 2, view.tilt + dy));
+  }
+  function zoom(factor) {
+    view.zoom = Math.max(.35, Math.min(15, view.zoom * factor));
+  }
+  canvas.addEventListener('wheel', event => {
+    event.preventDefault();
+    zoom(Math.exp(-.0014 * event.deltaY));
+    redraw();
+  }, { passive: false });
+  canvas.addEventListener('contextmenu', event => event.preventDefault());
+  canvas.addEventListener('pointerdown', event => {
+    if (drag || (event.button !== 0 && event.button !== 2)) return;
+    drag = { pointer: event.pointerId, x: event.clientX, y: event.clientY, pan: event.button === 2 || event.shiftKey };
+    canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener('pointermove', event => {
+    if (drag?.pointer !== event.pointerId) return;
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    if (drag.pan) {
+      view.x += dx;
+      view.y += dy;
+    } else {
+      rotate(dx * .008, dy * .008);
+    }
+    drag.x = event.clientX;
+    drag.y = event.clientY;
+    redraw();
+  });
+  for (const eventName of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    canvas.addEventListener(eventName, event => {
+      if (drag?.pointer === event.pointerId) drag = null;
+    });
+  }
+  canvas.addEventListener('keydown', event => {
+    switch (event.key) {
+      case 'ArrowLeft': rotate(-.12, 0); break;
+      case 'ArrowRight': rotate(.12, 0); break;
+      case 'ArrowUp': rotate(0, .12); break;
+      case 'ArrowDown': rotate(0, -.12); break;
+      case '+':
+      case '=': zoom(1.18); break;
+      case '-': zoom(1 / 1.18); break;
+      case 'Home': cameraPreset('overview'); break;
+      default: return;
+    }
+    event.preventDefault();
+    redraw();
+  });
+  new ResizeObserver(redraw).observe(canvas);
+  selectStage('complete');
+</script>
+</body>
+</html>

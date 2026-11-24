@@ -1,0 +1,259 @@
+{
+  "status": "REAL_DATA_LOCAL_FACADE_MESH_DIAGNOSTIC",
+  "verification": "WITHIN_DWELL_EVEN_FIT_ODD_CHECK",
+  "python": "3.12.10",
+  "numpy": "2.5.3",
+  "scipy": "1.17.1",
+  "plotly": "7.1.0",
+  "source_sha256": {
+    "20261119-real-facade-model-v1\\config.yaml": "624ec70f50959b86dad783c7d8570a959ef6ff343a0e0d76941783e2ddfb3311",
+    "20261119-real-facade-model-v1\\build_model.py": "e84af13a9b6f0524dda7a5bfbc1b5835999b810fc1de7f182678047f62b9cc24",
+    "20261119-real-facade-model-v1\\fit.py": "c21cd788893740a15a41964477cfdd95c91cfc7c2e61199e2f01a1630bd3e790",
+    "20261119-real-facade-model-v1\\viewer.py": "ac72a0bda4f83566af4ec290d4bc030fe9c897ffb98d7126acd542a58dbb67d5",
+    "20261115-step-scan-reconstruction\\transforms.json": "bd9f5952459b47fb9147eb8a9cb75ce049c3aa21cbaa32197a0d7f4240408ea9",
+    "20261115-step-scan-reconstruction\\B_dwell_yaw.npz": "8c4e40d098c00aa0e534513c43bc4b218ea2212298d966ea68ff432119f20113",
+    "20261115-step-scan-reconstruction\\s02.npz": "d77ce944ab7fce469dea9cf53dabf2a7fc87aeb4230a886d4bc259be2faeeabc",
+    "20261115-step-scan-reconstruction\\s07.npz": "f0d3fe3b200d7b205fb0e0801d4d596f19f21f64d26cfa5463a164620dedf8ae",
+    "20261115-step-scan-reconstruction\\s06.npz": "9c2c8a0c7fcf83e587acc3a14cd880c02fc7fee92be56898a5e19778d2aa250b",
+    "20261115-step-scan-reconstruction\\s00.npz": "ed72a41fa28f64957c05fdbb0c8a57ea0874bea5f4573fd27341f3ce06b9287e"
+  },
+  "background_preview_points": 70000,
+  "patches": [
+    {
+      "id": "F1",
+      "label": "右后方立面片",
+      "dwell": 2,
+      "bounds": [
+        167,
+        199,
+        -261,
+        -213,
+        7,
+        53
+      ],
+      "normal": [
+        -0.8532791845533583,
+        0.5214543443178471
+      ],
+      "raster_m": 1.0,
+      "train_count": 35321,
+      "test_count": 35887,
+      "train_roi_count": 111104,
+      "test_roi_count": 111148,
+      "train_frame_count": 293,
+      "test_frame_count": 293,
+      "train_cell_count": 1175,
+      "test_cell_count": 1162,
+      "test_supported_count": 35817,
+      "test_residual_q50_m": 0.3749666441311774,
+      "test_residual_q95_m": 0.7090956142452853,
+      "test_residual_quantiles_all_m": [
+        1.2666191884873683,
+        6.429420178930109
+      ],
+      "test_range_p02_p98_m": [
+        292.8159767231982,
+        311.74396787409546
+      ],
+      "test_z_p02_p98_m": [
+        16.853374099731447,
+        43.61276412963867
+      ],
+      "test_lateral_p02_p98_m": [
+        -134.5870637601671,
+        -83.19207569123871
+      ],
+      "source_session_index": 2,
+      "range_m_q05_q50_q95": [
+        296.11199951171875,
+        305.32794189453125,
+        310.99200439453125
+      ],
+      "map_z_m_q05_q50_q95": [
+        17.793577194213867,
+        26.962617874145508,
+        41.47328414916992
+      ],
+      "supported_area_m2": 1129.0,
+      "triangles": 2258,
+      "odd_shared_cells_point_count": 35817
+    },
+    {
+      "id": "F2",
+      "label": "右后方立面片",
+      "dwell": 7,
+      "bounds": [
+        197,
+        237,
+        -239,
+        -185,
+        7,
+        53
+      ],
+      "normal": [
+        -0.9557202193868497,
+        0.294276846277705
+      ],
+      "raster_m": 1.0,
+      "train_count": 1082,
+      "test_count": 1137,
+      "train_roi_count": 3017,
+      "test_roi_count": 3221,
+      "train_frame_count": 15,
+      "test_frame_count": 15,
+      "train_cell_count": 356,
+      "test_cell_count": 368,
+      "test_supported_count": 581,
+      "test_residual_q50_m": 0.2604147298372368,
+      "test_residual_q95_m": 0.6926840037385319,
+      "test_residual_quantiles_all_m": [
+        3.1430174115590717,
+        11.644167460612096
+      ],
+      "test_range_p02_p98_m": [
+        289.1359514031985,
+        308.96891824043956
+      ],
+      "test_z_p02_p98_m": [
+        17.148735733032225,
+        37.77080932617187
+      ],
+      "test_lateral_p02_p98_m": [
+        -160.31341003140994,
+        -118.38198560384542
+      ],
+      "source_session_index": 3,
+      "range_m_q05_q50_q95": [
+        294.7999572753906,
+        302.2079772949219,
+        308.0959777832031
+      ],
+      "map_z_m_q05_q50_q95": [
+        19.157480239868164,
+        26.103971481323242,
+        36.143333435058594
+      ],
+      "supported_area_m2": 193.0,
+      "triangles": 386,
+      "odd_shared_cells_point_count": 581
+    },
+    {
+      "id": "F3",
+      "label": "右后方立面片",
+      "dwell": 6,
+      "bounds": [
+        226,
+        266,
+        -210,
+        -191,
+        7,
+        53
+      ],
+      "normal": [
+        0.18960098066751258,
+        0.9818612265131552
+      ],
+      "raster_m": 1.0,
+      "train_count": 979,
+      "test_count": 896,
+      "train_roi_count": 1920,
+      "test_roi_count": 1798,
+      "train_frame_count": 17,
+      "test_frame_count": 17,
+      "train_cell_count": 336,
+      "test_cell_count": 332,
+      "test_supported_count": 620,
+      "test_residual_q50_m": 0.3345444333730967,
+      "test_residual_q95_m": 0.6768406037655126,
+      "test_residual_quantiles_all_m": [
+        0.7600187365925137,
+        3.6645607646296923
+      ],
+      "test_range_p02_p98_m": [
+        303.51998261840583,
+        334.1471860992216
+      ],
+      "test_z_p02_p98_m": [
+        16.337742614746094,
+        43.967409515380865
+      ],
+      "test_lateral_p02_p98_m": [
+        262.19029405606955,
+        295.9324623183955
+      ],
+      "source_session_index": 3,
+      "range_m_q05_q50_q95": [
+        304.3791732788086,
+        325.5679626464844,
+        333.0879821777344
+      ],
+      "map_z_m_q05_q50_q95": [
+        17.71498374938965,
+        27.526103973388672,
+        41.7101427078247
+      ],
+      "supported_area_m2": 198.0,
+      "triangles": 396,
+      "odd_shared_cells_point_count": 620
+    },
+    {
+      "id": "R1",
+      "label": "中央远处局部立面",
+      "dwell": 0,
+      "bounds": [
+        275,
+        315,
+        -70,
+        -25,
+        7,
+        53
+      ],
+      "normal": [
+        -0.9310681619463077,
+        0.3648452792759205
+      ],
+      "raster_m": 1.0,
+      "train_count": 2529,
+      "test_count": 2342,
+      "train_roi_count": 5700,
+      "test_roi_count": 5586,
+      "train_frame_count": 159,
+      "test_frame_count": 146,
+      "train_cell_count": 112,
+      "test_cell_count": 112,
+      "test_supported_count": 2337,
+      "test_residual_q50_m": 0.22342289115027825,
+      "test_residual_q95_m": 0.6679669334186257,
+      "test_residual_quantiles_all_m": [
+        1.1018989539751374,
+        9.335668440306861
+      ],
+      "test_range_p02_p98_m": [
+        294.65600042124726,
+        299.1577573400783
+      ],
+      "test_z_p02_p98_m": [
+        20.4557266998291,
+        27.51374183654785
+      ],
+      "test_lateral_p02_p98_m": [
+        57.47587764335451,
+        74.51526471605891
+      ],
+      "source_session_index": 0,
+      "range_m_q05_q50_q95": [
+        294.83197021484375,
+        296.2559814453125,
+        298.7232177734375
+      ],
+      "map_z_m_q05_q50_q95": [
+        21.112330627441406,
+        24.78037452697754,
+        27.24569625854492
+      ],
+      "supported_area_m2": 108.0,
+      "triangles": 216,
+      "odd_shared_cells_point_count": 2337
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "version": "na70-playground-campus-synthetic-v2",
+  "bounds_m": [-96, 112, -55, 127],
+  "range_m": [7.488, 190.0],
+  "structure_prior_spacing_m": 0.20,
+  "tower_prior_spacing_m": 0.50,
+  "facade_cell_m": 1.0,
+  "road_y_m": [55, 64],
+  "additional_stations": [
+    {"name": "西南朝楼群", "xyz": [-46, -44, 2.5], "yaw": 68, "downtilt_deg": -6},
+    {"name": "东南朝楼群", "xyz": [55, -44, 2.5], "yaw": 111, "downtilt_deg": -6},
+    {"name": "跑道北侧", "xyz": [0, 44, 2.5], "yaw": 90, "downtilt_deg": -10}
+  ],
+  "buildings": [
+    {"name": "西侧楼", "xy_m": [-86, -63, 70, 86], "roof_z_m": 23.5, "floor_step_m": 3.3, "kind": "tower", "style": "slab", "guide_color": "#c2d9e0", "color": "#3d6174"},
+    {"name": "中央西塔", "xy_m": [-41, -23, 90, 109], "roof_z_m": 39.5, "floor_step_m": 3.1, "kind": "tower", "style": "balcony", "guide_color": "#c6d9e4", "color": "#4a7893"},
+    {"name": "中央东塔", "xy_m": [-14, 6, 97, 116], "roof_z_m": 43.0, "floor_step_m": 3.1, "kind": "tower", "style": "glass", "guide_color": "#afd5dc", "color": "#3b7481"},
+    {"name": "东侧前楼", "xy_m": [29, 53, 74, 91], "roof_z_m": 28.5, "floor_step_m": 3.1, "kind": "tower", "style": "slab", "guide_color": "#d3d5df", "color": "#575b79"},
+    {"name": "东侧后塔", "xy_m": [64, 88, 94, 113], "roof_z_m": 35.5, "floor_step_m": 3.2, "kind": "tower", "style": "balcony", "guide_color": "#cedce8", "color": "#526b88"}
+  ]
+}

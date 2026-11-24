@@ -1,0 +1,21 @@
+{
+  "source": "20261115-step-scan-reconstruction/B_dwell_yaw.npz",
+  "comparison": "20261115-step-scan-reconstruction/D_last_sweep.npz",
+  "min_slant_range_m": 190,
+  "min_map_z_m": 8,
+  "cell_m": 2,
+  "min_height_bins": 6,
+  "min_xy_cells": 3,
+  "min_support_dwells": 2,
+  "min_supported_xy_cells_per_dwell": 3,
+  "min_q95_map_z_m": 25,
+  "min_q05_to_q95_z_span_m": 15,
+  "central_return_patch": {
+    "azimuth_deg": [-13, 5],
+    "slant_range_m": [280, 350],
+    "map_z_m": [23, 36]
+  },
+  "background_voxel_m": 1.25,
+  "max_background_points": 80000,
+  "max_preview_points_per_region": 10000
+}

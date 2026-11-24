@@ -1,0 +1,152 @@
+{
+  "status": "REAL_DATA_GEOMETRY_DIAGNOSTIC",
+  "python": "3.12.10",
+  "numpy": "2.5.3",
+  "source_sha256": {
+    "20261115-step-scan-reconstruction\\B_dwell_yaw.npz": "8c4e40d098c00aa0e534513c43bc4b218ea2212298d966ea68ff432119f20113",
+    "20261115-step-scan-reconstruction\\D_last_sweep.npz": "5c2353f8e5451a2c53ca0e6be184a62035b570d7b9d09e0edec5bc3e591e4b3d",
+    "20261119-real-far-facades-v1\\config.yaml": "72ec9b60e019ced10bdc23e35b288e6942ed341ea74a924df5a85fc0066ba6e9",
+    "20261119-real-far-facades-v1\\build_far_facades.py": "8aa21848593bbf5587fb16721b79e37e3b6fd6cce6dca3467b9ebf107e82d783",
+    "20261119-real-far-facades-v1\\viewer.py": "ae03280d1643c6d50f36019f19bd947a82bfd3d5445f222b31ab735ac5b5e963"
+  },
+  "retained_points": 3985733,
+  "retained_range_ge_190_m": 703074,
+  "retained_range_ge_200_m_and_z_ge_30_m": 164880,
+  "comparison_retained_range_ge_200_m_and_z_ge_30_m": 23272,
+  "background_preview_points": 80000,
+  "regions": [
+    {
+      "id": "F1",
+      "kind": "facade_candidate",
+      "count": 246458,
+      "range_m_q05_q50_q95": [
+        287.2799987792969,
+        300.97601318359375,
+        310.2399597167969
+      ],
+      "z_m_q05_q50_q95": [
+        17.818795490264893,
+        28.00490665435791,
+        42.57557487487793
+      ],
+      "center_xyz_m": [
+        181.47019958496094,
+        -238.4923095703125,
+        28.004905700683594
+      ],
+      "support_dwells": [
+        0,
+        2
+      ],
+      "source_sessions": [
+        0,
+        2
+      ],
+      "xy_cells": 92
+    },
+    {
+      "id": "F2",
+      "kind": "facade_candidate",
+      "count": 93393,
+      "range_m_q05_q50_q95": [
+        288.0799560546875,
+        311.760009765625,
+        331.24798583984375
+      ],
+      "z_m_q05_q50_q95": [
+        18.305913162231445,
+        28.765159606933594,
+        43.04769287109375
+      ],
+      "center_xyz_m": [
+        214.45672607421875,
+        -229.1313934326172,
+        28.765159606933594
+      ],
+      "support_dwells": [
+        0,
+        2,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "source_sessions": [
+        0,
+        2,
+        3
+      ],
+      "xy_cells": 152
+    },
+    {
+      "id": "F3",
+      "kind": "facade_candidate",
+      "count": 12588,
+      "range_m_q05_q50_q95": [
+        305.9199935913086,
+        324.68798828125,
+        332.4479675292969
+      ],
+      "z_m_q05_q50_q95": [
+        18.240229034423827,
+        28.643094062805176,
+        43.061079788208005
+      ],
+      "center_xyz_m": [
+        251.80416870117188,
+        -202.03057861328125,
+        28.64309310913086
+      ],
+      "support_dwells": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "source_sessions": [
+        3
+      ],
+      "xy_cells": 67
+    },
+    {
+      "id": "R1",
+      "kind": "return_patch",
+      "count": 21819,
+      "range_m_q05_q50_q95": [
+        295.1359558105469,
+        299.05596923828125,
+        306.9439697265625
+      ],
+      "z_m_q05_q50_q95": [
+        23.566658592224123,
+        26.84561538696289,
+        30.887147903442383
+      ],
+      "center_xyz_m": [
+        295.2000427246094,
+        -44.422332763671875,
+        26.84561538696289
+      ],
+      "support_dwells": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        6,
+        9,
+        10,
+        11
+      ],
+      "source_sessions": [
+        0,
+        1,
+        3
+      ],
+      "xy_cells": null,
+      "label": "中央远处高位回波"
+    }
+  ]
+}

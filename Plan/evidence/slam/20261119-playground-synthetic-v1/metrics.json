@@ -1,0 +1,85 @@
+{
+  "status": "SYNTHETIC",
+  "version": "na70-playground-synthetic-v1",
+  "capture": "D:\\Code\\radar\\radar_capture_data\\step_scan_20261111_extracted\\20261111-162048-547700\\raw\\lidar.pcap",
+  "capture_sha256": "5f1111a3c18b28f426979d4a69ddaf90da412f96a5609626106bda7484d5e651",
+  "config_sha256": "cd209adb92f3050dfbb7bfd27b47bca24aac625f6ced09b698dba5474c7d1806",
+  "generator_sha256": "62c0481e246b1ca53feacfd5ac3fd6029186e215263aec000518fbce67513877",
+  "template_sha256": "f50763a519850a16ffcf38d98694cf87754036a7e559c869e71fef86e137343d",
+  "python": "3.12.10",
+  "numpy": "2.5.3",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "direction_pattern": {
+    "point_slots": 600000,
+    "angle_codes_reused": 224557,
+    "original_nonzero_distance_codes": 156204,
+    "original_zero_distance_codes_with_angles": 68353,
+    "source_capture_interval_s": 2.9909310340881348
+  },
+  "stages": [
+    {
+      "id": "first",
+      "label": "首帧",
+      "points": 4569,
+      "unique": 2370,
+      "groundHit": 1652,
+      "groundTotal": 59576,
+      "shown": 4569
+    },
+    {
+      "id": "one",
+      "label": "单站累积",
+      "points": 123420,
+      "unique": 32413,
+      "groundHit": 15400,
+      "groundTotal": 59576,
+      "shown": 123420
+    },
+    {
+      "id": "multi",
+      "label": "多站累积",
+      "points": 718938,
+      "unique": 120425,
+      "groundHit": 38569,
+      "groundTotal": 59576,
+      "shown": 125000
+    },
+    {
+      "id": "clean",
+      "label": "体素去重",
+      "points": 120425,
+      "unique": 120425,
+      "groundHit": 38569,
+      "groundTotal": 59576,
+      "shown": 120425
+    },
+    {
+      "id": "complete",
+      "label": "几何补全",
+      "points": 149473,
+      "unique": 120425,
+      "groundHit": 38569,
+      "groundTotal": 59576,
+      "shown": 0
+    }
+  ],
+  "station_hits": {
+    "西端": 123420,
+    "东端": 120637,
+    "西南": 120398,
+    "东南": 118550,
+    "西北": 119123,
+    "东北": 116810
+  },
+  "merged_return_count": 598513,
+  "inferred_ground_points": 20998,
+  "inferred_structure_points": 8050,
+  "ground_cells_observed_or_modeled": 59525,
+  "ground_plane_fit": [
+    0.0030000192360531775,
+    0.001499996212738213,
+    0.3000004405326968
+  ],
+  "ground_model_rmse_against_synthetic_plane_m": 9.587919564761425e-07,
+  "elapsed_s": 2.599
+}

@@ -1,0 +1,32 @@
+{
+  "version": "na70-playground-synthetic-v1",
+  "capture": "radar_capture_data/step_scan_20261111_extracted/20261111-162048-547700/raw/lidar.pcap",
+  "frames_per_station": 30,
+  "raw_pitch_codes": [2133, 3488],
+  "raw_azimuth_codes": [1, 8333],
+  "range_m": [7.488, 125.0],
+  "range_quantum_m": 0.016,
+  "voxel_m": 0.25,
+  "ground_cell_m": 0.5,
+  "ground_fit_initial_z_m": [0.0, 0.65],
+  "ground_fit_max_residual_m": 0.045,
+  "bounds_m": [-77, 77, -49, 49],
+  "synthetic_ground_plane": [0.003, 0.0015, 0.3],
+  "structure_prior_spacing_m": 0.20,
+  "clubhouse_xy_m": [54, 72, 35, 46],
+  "clubhouse_roof_z_m": 5.8,
+  "goal_positions_x_m": [-49, 49],
+  "goal_inner_width_m": 7.32,
+  "goal_inner_height_m": 2.44,
+  "goal_tube_m": 0.12,
+  "sensor_downtilt_deg": 0,
+  "stations": [
+    {"name": "西端", "xyz": [-79, 0, 2.5], "yaw": 0},
+    {"name": "东端", "xyz": [79, 0, 2.5], "yaw": 180},
+    {"name": "西南", "xyz": [-37, -52, 2.5], "yaw": 53},
+    {"name": "东南", "xyz": [37, -52, 2.5], "yaw": 128},
+    {"name": "西北", "xyz": [-37, 52, 2.5], "yaw": -53},
+    {"name": "东北", "xyz": [37, 52, 2.5], "yaw": -128}
+  ],
+  "raw_preview_limit": 125000
+}

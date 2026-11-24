@@ -1,0 +1,215 @@
+{
+  "status": "SYNTHETIC",
+  "version": "na70-playground-campus-synthetic-v2",
+  "capture": "D:\\Code\\radar\\radar_capture_data\\step_scan_20261111_extracted\\20261111-162048-547700\\raw\\lidar.pcap",
+  "capture_sha256": "5f1111a3c18b28f426979d4a69ddaf90da412f96a5609626106bda7484d5e651",
+  "source_sha256": {
+    "20261119-playground-campus-synthetic-v2\\build_campus.py": "ab32cde3bbe994a1b93d386ad66ec6aa610fb3747692167801350ff27e98ab70",
+    "20261119-playground-campus-synthetic-v2\\campus.py": "b367e74198c2121d3a9ee2dd3ae5eb9547a0ed1c298396d73ecd8f283458642b",
+    "20261119-playground-campus-synthetic-v2\\viewer.template.html": "fdb4d782b0b2d4e365a1d83b1648d805d20be472868546f605a504f88c573440",
+    "20261119-playground-campus-synthetic-v2\\config.json": "3bca5900cc0087e3688df5867c5324209371758cddfd54e2d482b014ecdbfd52",
+    "20261119-playground-synthetic-v1\\config.json": "cd209adb92f3050dfbb7bfd27b47bca24aac625f6ced09b698dba5474c7d1806",
+    "20261119-playground-synthetic-v1\\build.py": "62c0481e246b1ca53feacfd5ac3fd6029186e215263aec000518fbce67513877"
+  },
+  "direction_pattern": {
+    "point_slots": 600000,
+    "angle_codes_reused": 224557,
+    "original_nonzero_distance_codes": 156204,
+    "original_zero_distance_codes_with_angles": 68353,
+    "source_capture_interval_s": 2.9909310340881348
+  },
+  "stages": [
+    {
+      "id": "first",
+      "label": "首帧",
+      "points": 5513,
+      "unique": 3082,
+      "groundHit": 1987,
+      "groundTotal": 142816,
+      "shown": 5513,
+      "facadeHit": 45,
+      "facadeTotal": 15528
+    },
+    {
+      "id": "one",
+      "label": "单站累积",
+      "points": 137525,
+      "unique": 42505,
+      "groundHit": 20369,
+      "groundTotal": 142816,
+      "shown": 125000,
+      "facadeHit": 298,
+      "facadeTotal": 15528
+    },
+    {
+      "id": "multi",
+      "label": "多站累积",
+      "points": 1344262,
+      "unique": 293593,
+      "groundHit": 65037,
+      "groundTotal": 142816,
+      "shown": 125000,
+      "facadeHit": 6906,
+      "facadeTotal": 15528
+    },
+    {
+      "id": "clean",
+      "label": "体素去重",
+      "points": 293593,
+      "unique": 293593,
+      "groundHit": 65037,
+      "groundTotal": 142816,
+      "shown": 125000,
+      "facadeHit": 6906,
+      "facadeTotal": 15528
+    },
+    {
+      "id": "complete",
+      "label": "几何补全",
+      "points": 423405,
+      "unique": 293593,
+      "groundHit": 65037,
+      "groundTotal": 142816,
+      "shown": 0,
+      "facadeHit": 6906,
+      "facadeTotal": 15528
+    }
+  ],
+  "station_hits": [
+    137525,
+    132742,
+    184453,
+    176192,
+    121334,
+    119355,
+    128862,
+    176696,
+    167103
+  ],
+  "merged_return_count": 1050669,
+  "inferred_ground_points": 77656,
+  "inferred_structure_points": 52156,
+  "inferred_tower_points": 46255,
+  "ground_cells_observed_or_modeled": 142485,
+  "tower_cells_observed_or_modeled": 15382,
+  "building_coverage": [
+    {
+      "name": "西侧楼",
+      "wallCellsHit": 923,
+      "wallCellsTotal": 1872,
+      "frontCellsHit": 539,
+      "frontCellsTotal": 552,
+      "rearCellsHit": 0,
+      "rearCellsTotal": 552,
+      "roofCellsHit": 0,
+      "roofCellsTotal": 368
+    },
+    {
+      "name": "中央西塔",
+      "wallCellsHit": 1709,
+      "wallCellsTotal": 2960,
+      "frontCellsHit": 666,
+      "frontCellsTotal": 720,
+      "rearCellsHit": 0,
+      "rearCellsTotal": 720,
+      "roofCellsHit": 0,
+      "roofCellsTotal": 342
+    },
+    {
+      "name": "中央东塔",
+      "wallCellsHit": 2028,
+      "wallCellsTotal": 3354,
+      "frontCellsHit": 677,
+      "frontCellsTotal": 860,
+      "rearCellsHit": 0,
+      "rearCellsTotal": 860,
+      "roofCellsHit": 0,
+      "roofCellsTotal": 380
+    },
+    {
+      "name": "东侧前楼",
+      "wallCellsHit": 1267,
+      "wallCellsTotal": 2378,
+      "frontCellsHit": 672,
+      "frontCellsTotal": 696,
+      "rearCellsHit": 0,
+      "rearCellsTotal": 696,
+      "roofCellsHit": 0,
+      "roofCellsTotal": 408
+    },
+    {
+      "name": "东侧后塔",
+      "wallCellsHit": 979,
+      "wallCellsTotal": 3010,
+      "frontCellsHit": 773,
+      "frontCellsTotal": 840,
+      "rearCellsHit": 0,
+      "rearCellsTotal": 840,
+      "roofCellsHit": 0,
+      "roofCellsTotal": 456
+    }
+  ],
+  "building_modeled_coverage": [
+    {
+      "name": "西侧楼",
+      "wallCellsHit": 1872,
+      "wallCellsTotal": 1872,
+      "frontCellsHit": 552,
+      "frontCellsTotal": 552,
+      "rearCellsHit": 552,
+      "rearCellsTotal": 552,
+      "roofCellsHit": 368,
+      "roofCellsTotal": 368
+    },
+    {
+      "name": "中央西塔",
+      "wallCellsHit": 2896,
+      "wallCellsTotal": 2960,
+      "frontCellsHit": 702,
+      "frontCellsTotal": 720,
+      "rearCellsHit": 702,
+      "rearCellsTotal": 720,
+      "roofCellsHit": 342,
+      "roofCellsTotal": 342
+    },
+    {
+      "name": "中央东塔",
+      "wallCellsHit": 3354,
+      "wallCellsTotal": 3354,
+      "frontCellsHit": 860,
+      "frontCellsTotal": 860,
+      "rearCellsHit": 860,
+      "rearCellsTotal": 860,
+      "roofCellsHit": 380,
+      "roofCellsTotal": 380
+    },
+    {
+      "name": "东侧前楼",
+      "wallCellsHit": 2296,
+      "wallCellsTotal": 2378,
+      "frontCellsHit": 672,
+      "frontCellsTotal": 696,
+      "rearCellsHit": 672,
+      "rearCellsTotal": 696,
+      "roofCellsHit": 408,
+      "roofCellsTotal": 408
+    },
+    {
+      "name": "东侧后塔",
+      "wallCellsHit": 3010,
+      "wallCellsTotal": 3010,
+      "frontCellsHit": 840,
+      "frontCellsTotal": 840,
+      "rearCellsHit": 840,
+      "rearCellsTotal": 840,
+      "roofCellsHit": 456,
+      "roofCellsTotal": 456
+    }
+  ],
+  "ground_plane_fit": [
+    0.00299942442642217,
+    0.001503001823760264,
+    0.30002222907284026
+  ],
+  "elapsed_s": 7.104
+}

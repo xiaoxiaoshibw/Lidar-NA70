@@ -1,0 +1,19 @@
+{
+  "source_dir": "20261115-step-scan-reconstruction",
+  "patches": [
+    {"id": "F1", "label": "右后方立面片", "dwell": 2, "bounds": [167, 199, -261, -213, 7, 53]},
+    {"id": "F2", "label": "右后方立面片", "dwell": 7, "bounds": [197, 237, -239, -185, 7, 53]},
+    {"id": "F3", "label": "右后方立面片", "dwell": 6, "bounds": [226, 266, -210, -191, 7, 53]},
+    {"id": "R1", "label": "中央远处局部立面", "dwell": 0, "bounds": [275, 315, -70, -25, 7, 53]}
+  ],
+  "xy_cell_m": 0.7,
+  "z_band_m": 2.0,
+  "min_z_bands": 4,
+  "hough_offset_m": 0.75,
+  "inlier_m": 0.75,
+  "raster_m": 1.0,
+  "min_cell_frames_per_split": 1,
+  "background_voxel_m": 1.25,
+  "max_background_points": 70000,
+  "max_view_points_per_patch": 4500
+}
