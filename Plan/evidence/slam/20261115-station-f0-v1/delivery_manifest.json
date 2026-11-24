@@ -1,0 +1,8 @@
+{
+  "bundle": "delivery-evidence.zip",
+  "sha256": "f47612196306578abb6a7fae1a2ed90a96b4074cc441f9d75a7a951069863018",
+  "bytes": 28246602,
+  "maps_remain_in_original_versioned_directories": true,
+  "raw_recordings_included": false,
+  "full_api_evidence": "Plan\\evidence\\slam\\20261115-station-r2-api-small-v1\\store\\ce85ea7e-1f49-4aa8-b682-22ef4309d516\\mapping\\d93fcb20-5695-44a7-be4e-a8b4797820fb\\export\\mapping-evidence.zip"
+}

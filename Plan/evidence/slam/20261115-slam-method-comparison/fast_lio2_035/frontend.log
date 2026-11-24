@@ -1,0 +1,32 @@
+[INFO] [1794725284.914575680] [laser_mapping]: p_pre->lidar_type 5
+Multi thread started 
+~~~~/home/radar/na70_lio_ws/src/fast_lio/ file opened
+[INFO] [1794725284.955091261] [laser_mapping]: Node init finished.
+[WARN] [1794725298.903282063] [laser_mapping]: No point, skip this scan!
+
+[WARN] [1794725298.913224910] [laser_mapping]: No point, skip this scan!
+
+IMU Initial Done
+[WARN] [1794725298.950989452] [laser_mapping]: No point, skip this scan!
+
+[INFO] [1794725298.953336381] [laser_mapping]: Initialize the map kdtree
+No Effective Points!
+No Effective Points!
+No Effective Points!
+No Effective Points!
+No Effective Points!
+No Effective Points!
+No Effective Points!
+No Effective Points!
+No Effective Points!
+No Effective Points!
+No Effective Points!
+No Effective Points!
+No Effective Points!
+No Effective Points!
+No Effective Points!
+No Effective Points!
+No Effective Points!
+No Effective Points!
+catch sig %d2
+Rebuild thread terminated normally

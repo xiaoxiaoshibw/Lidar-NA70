@@ -1,0 +1,21 @@
+{
+  "command": [
+    "tools\\reconstruct_na70_step_scan.py",
+    "--sessions",
+    "radar_capture_data\\step_scan_20261111_extracted",
+    "--output",
+    "Plan\\evidence\\slam\\20261115-step-scan-reconstruction",
+    "--export-only"
+  ],
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "numpy": "2.5.3",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "script_sha256": "ddcfc5ed2285e0d2fa6e86c683dfc8892d5a86d145fe41734fb161fc4a64d3dc",
+  "config_sha256": "62a06d3009da5db9e0b597d31c46681ce6d5fbb12cdf845a56765b2038bb46c6",
+  "elapsed_s": 32.496320999984164,
+  "claims": {
+    "complete_slam": false,
+    "calibrated_extrinsics": false,
+    "map_accuracy_validated": false
+  }
+}

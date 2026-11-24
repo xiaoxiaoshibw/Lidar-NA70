@@ -1,0 +1,151 @@
+{
+  "status": "GEOMETRIC_PROXY_NOT_REVIEWED_BUILDING_OR_STAND_EDGE",
+  "rois": [
+    {
+      "minimum": [
+        0.0,
+        -10.0,
+        2.0
+      ],
+      "maximum": [
+        10.0,
+        0.0,
+        42.0
+      ],
+      "normal": [
+        -0.6401238667040833,
+        0.704233488095279,
+        0.3070775627117188
+      ],
+      "center": [
+        5.432612406022636,
+        -6.397698086031141,
+        5.776869525949415
+      ],
+      "fit_count": 8485,
+      "label": "UNREVIEWED_VERTICAL_STRUCTURE_CANDIDATE"
+    },
+    {
+      "minimum": [
+        160.0,
+        -40.0,
+        2.0
+      ],
+      "maximum": [
+        170.0,
+        -30.0,
+        42.0
+      ],
+      "normal": [
+        0.8268347481395517,
+        -0.5595590780678691,
+        -0.05690287708754765
+      ],
+      "center": [
+        167.39464618442364,
+        -34.722454753628675,
+        13.402623976624463
+      ],
+      "fit_count": 1138,
+      "label": "UNREVIEWED_VERTICAL_STRUCTURE_CANDIDATE"
+    },
+    {
+      "minimum": [
+        160.0,
+        -70.0,
+        2.0
+      ],
+      "maximum": [
+        170.0,
+        -60.0,
+        42.0
+      ],
+      "normal": [
+        -0.9891289006744141,
+        0.029452826699536156,
+        -0.14407133250592236
+      ],
+      "center": [
+        167.95692712560398,
+        -64.51283942870676,
+        5.380196910277663
+      ],
+      "fit_count": 999,
+      "label": "UNREVIEWED_VERTICAL_STRUCTURE_CANDIDATE"
+    },
+    {
+      "minimum": [
+        190.0,
+        -10.0,
+        2.0
+      ],
+      "maximum": [
+        200.0,
+        0.0,
+        42.0
+      ],
+      "normal": [
+        0.9056616601189217,
+        -0.423940094579554,
+        -0.007193997394881132
+      ],
+      "center": [
+        194.64462585438164,
+        -6.046120757293595,
+        16.374232537150267
+      ],
+      "fit_count": 469,
+      "label": "UNREVIEWED_VERTICAL_STRUCTURE_CANDIDATE"
+    },
+    {
+      "minimum": [
+        20.0,
+        -100.0,
+        2.0
+      ],
+      "maximum": [
+        30.0,
+        -90.0,
+        42.0
+      ],
+      "normal": [
+        -0.38369580375740725,
+        0.921953693071341,
+        -0.05271544376245884
+      ],
+      "center": [
+        27.655933274371904,
+        -95.56939922703884,
+        18.84042471557915
+      ],
+      "fit_count": 336,
+      "label": "UNREVIEWED_VERTICAL_STRUCTURE_CANDIDATE"
+    },
+    {
+      "minimum": [
+        180.0,
+        -230.0,
+        2.0
+      ],
+      "maximum": [
+        190.0,
+        -220.0,
+        42.0
+      ],
+      "normal": [
+        0.9832038644142994,
+        0.18219671349859626,
+        0.010701335949236612
+      ],
+      "center": [
+        184.3308311224683,
+        -225.76096978231905,
+        29.28501475386401
+      ],
+      "fit_count": 243,
+      "label": "UNREVIEWED_VERTICAL_STRUCTURE_CANDIDATE"
+    }
+  ],
+  "policy": "10m XY tiles; fixed 2..42m height; FIT PCA minor/trace<.05, abs(normal.z)<.4",
+  "thickness": "P95-P05 signed projection on fixed FIT plane normal; all variants same source ROI"
+}

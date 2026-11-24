@@ -1,0 +1,61 @@
+{
+  "status": "ASSUMED_NOT_CALIBRATED",
+  "T_imu_lidar": [
+    [
+      0.9359818079856013,
+      -0.0024241791353991657,
+      0.35204002396819134,
+      0.0
+    ],
+    [
+      -0.009230117397341248,
+      0.9994635608485524,
+      0.03142284946919319,
+      0.0
+    ],
+    [
+      -0.35192735053251617,
+      -0.03266058620802406,
+      0.9354573352407429,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "reference": {
+    "id": "s03",
+    "session": "20261111-162652-675200",
+    "session_index": 3,
+    "start_unix": 1794385613.6081421,
+    "end_unix": 1794385619.058142,
+    "start_s": 0.6500000953674316,
+    "end_s": 6.099999904632568,
+    "yaw_deg": -27.398464997404947,
+    "quaternion_wxyz": [
+      0.971484468562142,
+      0.010412858943699308,
+      0.0027408150777562417,
+      -0.2368585815288525
+    ],
+    "attitude_spread_p95_deg": 0.12196382413317776,
+    "points": 173663,
+    "raw_valid_points": 360031,
+    "dominant_plane": [
+      -0.36162186972312166,
+      -0.013704811829535932,
+      0.9322241154736722,
+      2.3165216509230717
+    ],
+    "plane_inlier_fraction": 0.2669207119040402
+  },
+  "assumptions": [
+    "Initial dominant plane is ground",
+    "IMU and levelled LiDAR yaw axes assumed aligned at initialization",
+    "Fixed observation origin; lever arm ignored, translation set to zero as hypothesis"
+  ],
+  "usable_as_frozen_calibration": false
+}

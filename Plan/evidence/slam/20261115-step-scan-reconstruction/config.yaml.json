@@ -1,0 +1,18 @@
+{
+  "version": "na70-fixed-origin-step-scan-v1",
+  "threshold_status": "EXPLORATORY_NOT_ACCURACY_ACCEPTANCE",
+  "bin_s": 0.25,
+  "motion_deg_s": 0.6,
+  "settle_margin_s": 0.65,
+  "min_dwell_s": 2.5,
+  "min_range_m": 7.4,
+  "max_range_m": 350.0,
+  "voxel_m": 0.12,
+  "plane_voxel_m": 0.5,
+  "plane_distance_m": 0.2,
+  "plane_iterations": 1500,
+  "seed": 114,
+  "refinement_max_yaw_deg": 6.0,
+  "refinement_max_translation_m": 0.25,
+  "refinement_min_improvement_m": 0.001
+}

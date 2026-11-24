@@ -1,0 +1,33 @@
+diff --git a/VoxelSLAM/src/feature_point.hpp b/VoxelSLAM/src/feature_point.hpp
+index 3b7af4d..8222e45 100644
+--- a/VoxelSLAM/src/feature_point.hpp
++++ b/VoxelSLAM/src/feature_point.hpp
+@@ -11,7 +11,8 @@
+ typedef pcl::PointXYZINormal PointType;
+ using namespace std;
+ 
+-enum LID_TYPE{LIVOX, VELODYNE, OUSTER, HESAI, ROBOSENSE, TARTANAIR};
++#include "na70_pointcloud_reader.hpp"
++enum LID_TYPE{LIVOX, VELODYNE, OUSTER, HESAI, ROBOSENSE, TARTANAIR, NA70};
+ 
+ namespace velodyne_ros {
+   struct EIGEN_ALIGN16 Point {
+@@ -115,6 +116,18 @@ public:
+     double t0 = toSec(msg->header.stamp);
+     switch(lidar_type)
+     {
++    case NA70: {
++      const auto input=read_na70_points(*msg);
++      for (size_t i=0;i<input.size();++i) {
++        if (i % point_filter_num != 0) continue;
++        const auto & p=input[i];
++        if (p.x*p.x+p.y*p.y+p.z*p.z < blind*blind) continue;
++        PointType out;out.x=p.x;out.y=p.y;out.z=p.z;out.intensity=p.intensity;
++        out.curvature=p.seconds;
++        pl_full.push_back(out);
++      }
++      break;
++    }
+     case VELODYNE:
+       velodyne_handler(msg, pl_full);
+       break;

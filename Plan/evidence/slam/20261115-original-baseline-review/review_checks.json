@@ -1,0 +1,113 @@
+{
+  "status": "READ_ONLY_REVIEW_COMPLETE",
+  "evidence_kinds": [
+    "SYNTHETIC_INDEX_REPRODUCER",
+    "REAL_INPUT_METADATA_AND_PACKET_TIMELINE"
+  ],
+  "code_sha256": "062cb8c6231fbd1445ed206b37fbf3e7112275620a4fd4f888372358d8e05834",
+  "python": "3.12.10",
+  "packages": {
+    "numpy": "2.5.3",
+    "scipy": "1.17.1",
+    "open3d": "0.20.0",
+    "matplotlib": "3.11.2",
+    "pytest": "9.1.1"
+  },
+  "ground_index": {
+    "original": {
+      "ground_z_before_m": 99.0,
+      "tz_m": -99.0
+    },
+    "candidate_in_memory_only": {
+      "ground_z_before_m": -2.0,
+      "tz_m": 2.0
+    }
+  },
+  "archive_member_count": 48,
+  "archive_ply_count": 0,
+  "sessions": [
+    {
+      "session_id": "20261111-162048-547700",
+      "pcap_bytes": 88141680,
+      "timeline": {
+        "lidar_started_unix": 1794385248.4673026,
+        "pcap_first_unix": 1794385248.467303,
+        "pcap_last_unix": 1794385308.507346,
+        "imu_first_unix": 1794385248.468303,
+        "imu_last_unix": 1794385308.46641,
+        "imu_rows": 12002,
+        "imu_unique_host_times": 5634,
+        "valid_packets": 60042,
+        "frames": 601,
+        "first_packet_minus_event_ms": 0.000476837158203125,
+        "imu_first_minus_pcap_first_ms": 0.9999275207519531,
+        "imu_last_minus_pcap_last_ms": -40.93599319458008,
+        "packets_before_imu": 1,
+        "packets_after_imu": 35
+      }
+    },
+    {
+      "session_id": "20261111-162216-840500",
+      "pcap_bytes": 88168104,
+      "timeline": {
+        "lidar_started_unix": 1794385336.0860972,
+        "pcap_first_unix": 1794385336.086097,
+        "pcap_last_unix": 1794385396.142936,
+        "imu_first_unix": 1794385336.091095,
+        "imu_last_unix": 1794385396.09573,
+        "imu_rows": 12005,
+        "imu_unique_host_times": 5846,
+        "valid_packets": 60060,
+        "frames": 601,
+        "first_packet_minus_event_ms": -0.0002384185791015625,
+        "imu_first_minus_pcap_first_ms": 4.997968673706055,
+        "imu_last_minus_pcap_last_ms": -47.20592498779297,
+        "packets_before_imu": 6,
+        "packets_after_imu": 33
+      }
+    },
+    {
+      "session_id": "20261111-162335-049400",
+      "pcap_bytes": 88160764,
+      "timeline": {
+        "lidar_started_unix": 1794385415.271202,
+        "pcap_first_unix": 1794385415.271202,
+        "pcap_last_unix": 1794385475.323766,
+        "imu_first_unix": 1794385415.274202,
+        "imu_last_unix": 1794385475.29953,
+        "imu_rows": 12007,
+        "imu_unique_host_times": 6004,
+        "valid_packets": 60055,
+        "frames": 601,
+        "first_packet_minus_event_ms": 0.0,
+        "imu_first_minus_pcap_first_ms": 3.000020980834961,
+        "imu_last_minus_pcap_last_ms": -24.235963821411133,
+        "packets_before_imu": 3,
+        "packets_after_imu": 21
+      }
+    },
+    {
+      "session_id": "20261111-162652-675200",
+      "pcap_bytes": 88104980,
+      "timeline": {
+        "lidar_started_unix": 1794385612.954143,
+        "pcap_first_unix": 1794385612.955142,
+        "pcap_last_unix": 1794385672.969042,
+        "imu_first_unix": 1794385612.958142,
+        "imu_last_unix": 1794385672.946752,
+        "imu_rows": 11999,
+        "imu_unique_host_times": 5590,
+        "valid_packets": 60017,
+        "frames": 601,
+        "first_packet_minus_event_ms": 0.9989738464355469,
+        "imu_first_minus_pcap_first_ms": 3.000020980834961,
+        "imu_last_minus_pcap_last_ms": -22.28999137878418,
+        "packets_before_imu": 4,
+        "packets_after_imu": 18
+      }
+    }
+  ],
+  "input_content_hashes_rechecked": false,
+  "original_source_modified": false,
+  "map_reconstruction_run": false
+}

@@ -1,0 +1,18 @@
+{
+  "points": {
+    "A_imu_yaw": 4050961,
+    "B_dwell_yaw": 3985733,
+    "C_refined": 3986681
+  },
+  "assumptions": [
+    "USER_CONFIRMED_FIXED_LOCATION_AND_RIGID_MOUNT_NO_REBOOT",
+    "DOMINANT_PLANE_ASSUMED_GROUND_PER_DWELL",
+    "YAW_ONLY_IMU_PRIOR",
+    "ZERO_ORIGIN_TRANSLATION_ASSUMPTION_NOT_MEASURED_EXTRINSICS"
+  ],
+  "claims": {
+    "complete_slam": false,
+    "map_accuracy_validated": false,
+    "calibrated_extrinsics": false
+  }
+}

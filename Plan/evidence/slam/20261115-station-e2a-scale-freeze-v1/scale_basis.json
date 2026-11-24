@@ -1,0 +1,51 @@
+{
+  "status": "FIT_ONLY_SAMPLING_LIMITED_STATIC_REPEATABILITY_NOT_ACCURACY_THRESHOLD",
+  "fit_points": 24000,
+  "first_third": {
+    "count": 9580,
+    "median_m": 0.43279130083840445,
+    "p95_m": 1.6583428746117888
+  },
+  "last_third": {
+    "count": 7205,
+    "median_m": 0.37461299394161224,
+    "p95_m": 1.3970912701806728
+  },
+  "fit_sampling_spacing": {
+    "count": 24000,
+    "median_m": 0.24565711966244436,
+    "p95_m": 0.8691641891059982
+  },
+  "validation_used": false,
+  "accuracy_acceptance_threshold": "NOT_ESTABLISHED_FROM_SPARSE_NEAREST_NEIGHBOR_REPEATABILITY",
+  "rationale": "Finest .25m voxel is compared with 0.245657m median fit sample spacing; .5m and 1m form factors-of-two coarse levels. These are exploratory numerical resolutions, not validated physical noise bounds.",
+  "correspondence_policy": "Original 1.2/.7m limits retained; no enlarged search radius to absorb failure",
+  "plan": {
+    "voxel_m": [
+      1.0,
+      0.5,
+      0.25
+    ],
+    "normal_radius_m": [
+      4.0,
+      2.0,
+      1.0
+    ],
+    "correspondence_m": [
+      1.2,
+      0.7,
+      0.7
+    ],
+    "tukey_k": 0.5
+  },
+  "input_source": "REAL_CENTER_SESSION_B1_FROZEN_FIT_ONLY",
+  "source_hashes": {
+    "Plan\\evidence\\slam\\20261115-station-r1-center-b1-v1\\chain\\session_0.npz": "6d731183524a66162962e75f6ba9a5484998258dc1a2b38b85d7b8c82075e24d",
+    "Plan\\evidence\\slam\\20261115-station-r1-center-b1-v1\\evaluation_indices.npz": "3db8d9f47afb96375976fbdda5e029ccc39f34a0cfc7cb051931108b97e62888",
+    "Plan\\evidence\\slam\\20261115-station-r1-center-b1-v1\\evaluation_contract.json": "3c2f9a686e567a56cc94a86b22b9c9177c3a83f9a4d3f8c995c02964c9d04ef9",
+    "web\\backend\\station_enhancements.py": "630df56372cbaa58422b71dfbe1c77b46673dc8a7bba889bec9d9108b159f0cd",
+    "web\\backend\\station_enhancements.yaml": "e67c5eb9902eecb6ca96dd71c38807fa206ad93b0065abb56939834748720458",
+    "Plan\\evidence\\slam\\20261115-station-e2a-scale-freeze-v1\\measure_scale_basis.py": "3d4c2ad43b929751e600e1cc3e454a317db023e7dde5c893f967db921d04387d"
+  },
+  "e2a_or_validation_tuning_performed": false
+}

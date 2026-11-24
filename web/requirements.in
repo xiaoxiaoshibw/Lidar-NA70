@@ -9,3 +9,4 @@ opencv-python-headless==4.10.0.84
 pyserial==3.5
 pytest
 httpx
+open3d==0.20.0

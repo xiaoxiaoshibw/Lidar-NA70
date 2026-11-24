@@ -303,6 +303,65 @@ def create_app(data_dir=None):
     @app.post("/api/mapping/jobs", status_code=202)
     def create_mapping_job(payload: dict | None = None):
         payload = payload or {}
+        overrides = payload.get("config") or {}
+        if not isinstance(overrides, dict):
+            raise HTTPException(422, "config 必须为对象")
+        mode = payload.get("mode", overrides.get("pose_source", "odometry"))
+        if mode == "fixed_station_rotation":
+            from .station_inputs import SESSION_SPECS, sha256
+            raw_sources = payload.get("sessions")
+            if not isinstance(raw_sources, list) or not 1 <= len(raw_sources) <= len(SESSION_SPECS):
+                raise HTTPException(422, "sessions 必须为 1–4 个明确会话输入")
+            known = dict(SESSION_SPECS)
+            sources, seen = [], set()
+            for source in raw_sources:
+                if not isinstance(source, dict):
+                    raise HTTPException(422, "每个 session 必须为对象")
+                identifier = source.get("capture_id")
+                folder_value = source.get("station_session_dir")
+                if not isinstance(identifier, str) or identifier in seen:
+                    raise HTTPException(422, "session capture_id 必须是无重复的已导入记录编号")
+                if not isinstance(folder_value, str) or not folder_value:
+                    raise HTTPException(422, "station_session_dir 必须是明确的本机采集目录")
+                folder = Path(folder_value).resolve()
+                if folder.name not in known:
+                    raise HTTPException(422, "当前输入合同只接受已冻结的四段 station session")
+                required = [folder / name for name in ("events.jsonl", "imu_frames.jsonl", "manifest.json", "raw/lidar.pcap")]
+                if not all(path.is_file() for path in required):
+                    raise HTTPException(422, "session 缺少 events/IMU/manifest/PCAP 输入")
+                with store.lock:
+                    item = store.get(identifier)
+                    if item["meta"]["status"] != "ready":
+                        raise HTTPException(409, f"记录 {identifier} 尚未就绪")
+                    imported_sha = item["meta"].get("sha256")
+                actual_sha = sha256(folder / "raw/lidar.pcap")
+                if actual_sha != imported_sha:
+                    raise HTTPException(422, "station session PCAP 与已导入 capture 的 SHA-256 不符")
+                max_frames = source.get("max_frames")
+                if max_frames is not None and (type(max_frames) is not int or max_frames < 1):
+                    raise HTTPException(422, "max_frames 必须为正整数或省略")
+                sources.append(dict(capture_id=identifier, session_id=folder.name,
+                                    station_session_dir=str(folder), label=known[folder.name],
+                                    input_sha256=actual_sha, max_frames=max_frames))
+                seen.add(identifier)
+            order = {name: index for index, (name, _) in enumerate(SESSION_SPECS)}
+            sources.sort(key=lambda source: order[source["session_id"]])
+            if sources[0]["label"] != "正中" or len({source["session_id"] for source in sources}) != len(sources):
+                raise HTTPException(422, "固定站位输入需要唯一正中参考，且 session 不可重复")
+            jobs = store.mapping_jobs(sources[0]["capture_id"])
+            if any(job["status"] in ("queued", "running", "cancelling") for job in jobs.list()):
+                raise HTTPException(409, "已有建图任务在运行，请先取消或等待完成")
+            if "pose_source" in overrides or "station_config" in overrides:
+                if (set(overrides) - {"pose_source", "station_config"}
+                        or overrides.get("pose_source", mode) != mode):
+                    raise HTTPException(422, "固定站位模式不接受里程计配置或矛盾的 pose_source")
+                station_config = overrides.get("station_config", {})
+            else:
+                station_config = overrides
+            try:
+                return jobs.create_station(sources, station_config)
+            except ValueError as exc:
+                raise HTTPException(422, str(exc))
         identifier = str(payload.get("capture_id", ""))
         with store.lock:
             item = store.get(identifier)
@@ -312,9 +371,6 @@ def create_app(data_dir=None):
         running = [job for job in jobs.list() if job["status"] in ("queued", "running", "cancelling")]
         if running:
             raise HTTPException(409, "已有建图任务在运行，请先取消或等待完成")
-        overrides = payload.get("config") or {}
-        if not isinstance(overrides, dict):
-            raise HTTPException(422, "config 必须为对象")
         try:
             job = jobs.create((configuration() | overrides) if overrides else None, preflight=item["meta"].get("capture_preflight"))
         except ValueError as exc:
@@ -436,6 +492,19 @@ def create_app(data_dir=None):
     def mapping_frame_cloud(job_id: UUID, frame_index: int):
         quality = mapping_frame(job_id, frame_index)
         _, jobs, job = job_context(job_id)
+        if job.get("pose_source") == "fixed_station_rotation":
+            path = jobs.job_directory(job["job_id"]) / "station" / "full_resolution.npz"
+            with np.load(path) as cloud:
+                mask = cloud["session_index"] == quality["session_index"]
+                points = np.column_stack((cloud["points"][mask], cloud["intensity"][mask]))
+            header = json.dumps(dict(index=frame_index, point_count=len(points),
+                                     record_kind="session_summary", source_capture_id=quality["capture_id"],
+                                     session_id=quality["session_id"], version=1, dtype="float32-le",
+                                     coordinate_frame="map", map_id=0,
+                                     transform_semantics="per_point_yaw_then_session_then_ground")).encode()
+            header += b" " * (-len(header) % 4)
+            return Response(struct.pack("<I", len(header)) + header + points.astype('<f4').tobytes(),
+                            media_type="application/octet-stream")
         frame = jobs.frames[frame_index]
         points = decode_frame(jobs.folder / "capture.pcap", frame).copy()
         if quality.get("pose") is None:

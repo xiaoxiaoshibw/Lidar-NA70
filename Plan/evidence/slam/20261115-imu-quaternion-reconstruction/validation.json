@@ -1,0 +1,9 @@
+{
+  "source_samples": 60,
+  "max_coordinate_roundtrip_error_m": 1.3255374507104747e-05,
+  "status": "PASS",
+  "synthetic_tests_passed": 7,
+  "browser": "Microsoft Edge headless",
+  "page_errors": [],
+  "accuracy_validated": false
+}

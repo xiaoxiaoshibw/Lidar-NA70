@@ -1,0 +1,29 @@
+{
+  "version": "station-evaluation-v1",
+  "status": "FROZEN_BEFORE_ENHANCEMENTS",
+  "time_block_s": 4,
+  "angular_sector_deg": 30,
+  "sample_budget_per_session": 24000,
+  "fit": "time_block%3!=2 AND raw_azimuth_sector%3!=2",
+  "validation": "time_block%3==2 AND raw_azimuth_sector%3==2",
+  "display_transform": "B1 ground transform frozen for every version",
+  "thresholds_m": [
+    0.1,
+    0.25,
+    0.5,
+    1.0,
+    2.0
+  ],
+  "sessions": [
+    {
+      "session": 0,
+      "name": "20261111-162048-547700",
+      "point_count": 3075127,
+      "fit_count": 709094,
+      "validation_count": 670200,
+      "excluded_buffer_count": 1695833
+    }
+  ],
+  "structure_labels": "UNREVIEWED_GEOMETRIC_CANDIDATES",
+  "absolute_accuracy": "NOT_EVALUATED"
+}

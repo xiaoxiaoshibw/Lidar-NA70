@@ -1,0 +1,89 @@
+[2026-11-15 14:31:25.813] [glim] [info] config_path: /mnt/d/Code/radar/Plan/evidence/slam/20261115-slam-method-comparison/glim_cpu_attempt2/config
+[2026-11-15 14:31:25.844] [glim] [info] load libodometry_estimation_cpu.so
+[2026-11-15 14:31:25.882] [glim] [info] load libsub_mapping_passthrough.so
+[2026-11-15 14:31:25.897] [glim] [info] load libglobal_mapping_pose_graph.so
+[2026-11-15 14:31:25.922] [glim] [info] topics:
+[2026-11-15 14:31:25.922] [glim] [info] - /na70/imu
+[2026-11-15 14:31:25.923] [glim] [info] - /na70/points
+[2026-11-15 14:31:25.923] [glim] [info] - /image
+[2026-11-15 14:31:25.926] [glim] [info] bag_filenames:
+[2026-11-15 14:31:25.926] [glim] [info] - /mnt/d/Code/radar/Plan/evidence/slam/20261115-slam-method-comparison/shared_bag
+[2026-11-15 14:31:25.927] [glim] [info] opening /mnt/d/Code/radar/Plan/evidence/slam/20261115-slam-method-comparison/shared_bag
+[2026-11-15 14:31:25.942] [glim] [info] detected storage_id=sqlite3 from metadata.yaml
+[INFO] [1794724285.979070227] [rosbag2_storage]: Opened database '/mnt/d/Code/radar/Plan/evidence/slam/20261115-slam-method-comparison/shared_bag/shared_bag_0.db3' for READ_ONLY.
+[2026-11-15 14:31:29.333] [odom] [info] initial IMU state estimation result
+[2026-11-15 14:31:29.334] [odom] [info] T_world_imu=se3(1.089172,1.611226,-0.285132,0.003569,0.006124,-0.013821,0.999879)
+[2026-11-15 14:31:29.334] [odom] [info] v_world_imu=vec(0.344097,0.535119,-0.126548)
+[2026-11-15 14:31:29.335] [odom] [info] imu_bias=vec(-0.000000,0.000000,-0.000002,0.028410,-0.010972,0.004963)
+[2026-11-15 14:31:35.710] [odom] [warning] IMU prediction is not good.
+[2026-11-15 14:31:35.711] [odom] [warning] Possibly T_lidar_imu is not accurate or IMU bias is not well estimated.
+[2026-11-15 14:31:35.712] [odom] [warning] IMU validation results:
+[2026-11-15 14:31:35.712] [odom] [warning] num_validations=64
+[2026-11-15 14:31:35.713] [odom] [warning] No-IMU errors rot=2.472 +- 1.863 deg, trans=0.269 +- 0.206 m, vel=0.795 +- 1.233 m/s
+[2026-11-15 14:31:35.713] [odom] [warning] IMU errors rot=2.286 +- 1.722 deg, trans=0.268 +- 0.205 m, vel=0.768 +- 1.229 m/s
+[2026-11-15 14:31:35.714] [odom] [warning] IMU better ratios rot=0.61, trans=0.55, vel=0.56
+[2026-11-15 14:31:35.948] [glim] [info] playback speed: 1.000x
+[2026-11-15 14:31:40.958] [glim] [info] playback speed: 1.000x
+[2026-11-15 14:31:42.085] [odom] [warning] IMU prediction is not good.
+[2026-11-15 14:31:42.086] [odom] [warning] Possibly T_lidar_imu is not accurate or IMU bias is not well estimated.
+[2026-11-15 14:31:42.086] [odom] [warning] IMU validation results:
+[2026-11-15 14:31:42.086] [odom] [warning] num_validations=128
+[2026-11-15 14:31:42.087] [odom] [warning] No-IMU errors rot=2.024 +- 1.764 deg, trans=0.194 +- 0.179 m, vel=0.533 +- 0.926 m/s
+[2026-11-15 14:31:42.087] [odom] [warning] IMU errors rot=1.866 +- 1.544 deg, trans=0.195 +- 0.177 m, vel=0.529 +- 0.918 m/s
+[2026-11-15 14:31:42.087] [odom] [warning] IMU better ratios rot=0.56, trans=0.40, vel=0.51
+[2026-11-15 14:31:45.963] [glim] [info] playback speed: 1.000x
+[2026-11-15 14:31:48.492] [odom] [warning] IMU prediction is not good.
+[2026-11-15 14:31:48.492] [odom] [warning] Possibly T_lidar_imu is not accurate or IMU bias is not well estimated.
+[2026-11-15 14:31:48.493] [odom] [warning] IMU validation results:
+[2026-11-15 14:31:48.493] [odom] [warning] num_validations=192
+[2026-11-15 14:31:48.494] [odom] [warning] No-IMU errors rot=2.041 +- 2.047 deg, trans=0.181 +- 0.173 m, vel=0.469 +- 0.794 m/s
+[2026-11-15 14:31:48.494] [odom] [warning] IMU errors rot=1.839 +- 1.643 deg, trans=0.182 +- 0.172 m, vel=0.476 +- 0.786 m/s
+[2026-11-15 14:31:48.495] [odom] [warning] IMU better ratios rot=0.55, trans=0.34, vel=0.47
+[2026-11-15 14:31:50.968] [glim] [info] playback speed: 1.000x
+[2026-11-15 14:31:54.886] [odom] [warning] IMU prediction is not good.
+[2026-11-15 14:31:54.886] [odom] [warning] Possibly T_lidar_imu is not accurate or IMU bias is not well estimated.
+[2026-11-15 14:31:54.887] [odom] [warning] IMU validation results:
+[2026-11-15 14:31:54.887] [odom] [warning] num_validations=256
+[2026-11-15 14:31:54.888] [odom] [warning] No-IMU errors rot=2.122 +- 2.216 deg, trans=0.173 +- 0.156 m, vel=0.439 +- 0.696 m/s
+[2026-11-15 14:31:54.888] [odom] [warning] IMU errors rot=1.854 +- 1.513 deg, trans=0.175 +- 0.155 m, vel=0.449 +- 0.690 m/s
+[2026-11-15 14:31:54.889] [odom] [warning] IMU better ratios rot=0.54, trans=0.30, vel=0.45
+[2026-11-15 14:31:55.980] [glim] [info] playback speed: 1.000x
+[2026-11-15 14:32:00.990] [glim] [info] playback speed: 0.998x
+[2026-11-15 14:32:01.315] [odom] [warning] IMU prediction is not good.
+[2026-11-15 14:32:01.315] [odom] [warning] Possibly T_lidar_imu is not accurate or IMU bias is not well estimated.
+[2026-11-15 14:32:01.316] [odom] [warning] IMU validation results:
+[2026-11-15 14:32:01.317] [odom] [warning] num_validations=320
+[2026-11-15 14:32:01.318] [odom] [warning] No-IMU errors rot=2.078 +- 2.202 deg, trans=0.169 +- 0.148 m, vel=0.417 +- 0.637 m/s
+[2026-11-15 14:32:01.318] [odom] [warning] IMU errors rot=1.816 +- 1.514 deg, trans=0.171 +- 0.148 m, vel=0.432 +- 0.631 m/s
+[2026-11-15 14:32:01.319] [odom] [warning] IMU better ratios rot=0.53, trans=0.28, vel=0.41
+[2026-11-15 14:32:05.991] [glim] [info] playback speed: 1.002x
+[2026-11-15 14:32:07.692] [odom] [warning] IMU prediction is not good.
+[2026-11-15 14:32:07.692] [odom] [warning] Possibly T_lidar_imu is not accurate or IMU bias is not well estimated.
+[2026-11-15 14:32:07.693] [odom] [warning] IMU validation results:
+[2026-11-15 14:32:07.693] [odom] [warning] num_validations=384
+[2026-11-15 14:32:07.694] [odom] [warning] No-IMU errors rot=2.214 +- 2.318 deg, trans=0.176 +- 0.150 m, vel=0.429 +- 0.604 m/s
+[2026-11-15 14:32:07.694] [odom] [warning] IMU errors rot=1.936 +- 1.644 deg, trans=0.178 +- 0.149 m, vel=0.446 +- 0.599 m/s
+[2026-11-15 14:32:07.694] [odom] [warning] IMU better ratios rot=0.54, trans=0.28, vel=0.41
+[2026-11-15 14:32:11.004] [glim] [info] playback speed: 1.000x
+[2026-11-15 14:32:14.106] [odom] [warning] IMU prediction is not good.
+[2026-11-15 14:32:14.107] [odom] [warning] Possibly T_lidar_imu is not accurate or IMU bias is not well estimated.
+[2026-11-15 14:32:14.107] [odom] [warning] IMU validation results:
+[2026-11-15 14:32:14.107] [odom] [warning] num_validations=448
+[2026-11-15 14:32:14.108] [odom] [warning] No-IMU errors rot=2.353 +- 2.534 deg, trans=0.188 +- 0.175 m, vel=0.456 +- 0.616 m/s
+[2026-11-15 14:32:14.108] [odom] [warning] IMU errors rot=2.101 +- 1.973 deg, trans=0.190 +- 0.174 m, vel=0.468 +- 0.607 m/s
+[2026-11-15 14:32:14.109] [odom] [warning] IMU better ratios rot=0.54, trans=0.31, vel=0.42
+[2026-11-15 14:32:16.010] [glim] [info] playback speed: 1.000x
+[2026-11-15 14:32:20.521] [odom] [warning] IMU prediction is not good.
+[2026-11-15 14:32:20.522] [odom] [warning] Possibly T_lidar_imu is not accurate or IMU bias is not well estimated.
+[2026-11-15 14:32:20.523] [odom] [warning] IMU validation results:
+[2026-11-15 14:32:20.524] [odom] [warning] num_validations=512
+[2026-11-15 14:32:20.524] [odom] [warning] No-IMU errors rot=2.316 +- 2.443 deg, trans=0.186 +- 0.168 m, vel=0.444 +- 0.583 m/s
+[2026-11-15 14:32:20.525] [odom] [warning] IMU errors rot=2.070 +- 1.880 deg, trans=0.188 +- 0.167 m, vel=0.458 +- 0.575 m/s
+[2026-11-15 14:32:20.526] [odom] [warning] IMU better ratios rot=0.53, trans=0.31, vel=0.41
+[2026-11-15 14:32:21.021] [glim] [info] playback speed: 1.000x
+[2026-11-15 14:32:25.977] [glim] [info] waiting for odometry estimation
+[2026-11-15 14:32:25.978] [glim] [info] waiting for local mapping
+[2026-11-15 14:32:26.046] [glim] [info] waiting for global mapping
+[2026-11-15 14:32:26.074] [global] [info] saving to /mnt/d/Code/radar/Plan/evidence/slam/20261115-slam-method-comparison/glim_cpu_attempt2/dump...
+[2026-11-15 14:32:26.096] [global] [info] serializing factor graph to /mnt/d/Code/radar/Plan/evidence/slam/20261115-slam-method-comparison/glim_cpu_attempt2/dump/graph.bin
+[2026-11-15 14:32:33.338] [global] [info] saved

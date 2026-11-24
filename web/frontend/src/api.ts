@@ -38,7 +38,10 @@ export const clock = (seconds: number) => `${Math.floor(seconds / 60).toString()
 // and per-frame quality; it never transforms points itself.
 
 export type Bounds = { minimum: number[]; maximum: number[] };
+export type PoseSource = 'odometry' | 'fixed_sensor' | 'fixed_station_rotation';
 export type MappingMetrics = {
+  session_count?: number; icp_candidate_count?: number; icp_accepted_count?: number; icp_rejected_count?: number;
+  max_session_correction_translation_m?: number; max_session_correction_rotation_deg?: number;
   initialization_frames?: number; registered_frames?: number; recovered_frames?: number;
   fixed_observation_frames?: number; selected_frame_count?: number;
   frame_count: number; accepted_frames: number; rejected_frames: number; tracking_lost_frames: number;
@@ -57,11 +60,12 @@ export type MappingJob = {
   frame_count: number; accepted_frames: number; rejected_frames: number; tracking_lost_frames: number;
   keyframe_count: number; map_point_count: number; map_bounds: Bounds | null;
   first_frame_index: number; last_frame_index: number; imu_used: boolean; loop_closure_used: boolean;
-  stage: string; pose_source?: 'odometry' | 'fixed_sensor'; fixed_sensor_declaration?: string | null;
+  stage: string; pose_source?: PoseSource; fixed_sensor_declaration?: string | null;
+  source_capture_ids?: string[]; record_kind?: string;
   error: string | null; elapsed_seconds: number | null; peak_memory_mb: number | null;
   metrics: MappingMetrics;
 };
-export type FrameState = 'reference' | 'accepted' | 'fixed_observation' | 'pending' | 'quality_failed' | 'insufficient_points' | 'degenerate_geometry' | 'timestamp_invalid' | 'tracking_lost' | 'reinitialized';
+export type FrameState = 'reference' | 'accepted' | 'fixed_observation' | 'baseline_observation' | 'pending' | 'quality_failed' | 'insufficient_points' | 'degenerate_geometry' | 'timestamp_invalid' | 'tracking_lost' | 'reinitialized';
 export type MappingFrame = {
   spacing?: { within_frame?: { p50: number } | null }; submap_frame_count?: number; normal_matrix_ratio?: number | null;
   index: number; timestamp: number; state: FrameState; reason: string;
@@ -85,7 +89,7 @@ export type MapMetadata = {
   voxel_count: number; chunk_count: number; max_voxels: number;
   segments: Array<{ segment_id: number; voxels: number; observations: number }>;
   minimum: number[] | null; maximum: number[] | null;
-  imu_used: boolean; loop_closure_used: boolean; stage: string; pose_source?: 'odometry' | 'fixed_sensor'; input_sha256: string | null;
+  imu_used: boolean; loop_closure_used: boolean; stage: string; pose_source?: PoseSource; input_sha256: string | null;
   config_version: string; chunk_index: string; chunks: MapChunkInfo[];
 };
 export type MapChunk = { id: string; key: number[]; minimum: number[]; maximum: number[]; voxel_count: number; total_voxels: number; voxels: number[][] };
@@ -98,13 +102,13 @@ export type MapChunkResponse = {
 // green = accepted, yellow = quality gate failed, orange = degenerate geometry,
 // red = tracking lost, grey = not processed.  Rejected frames are never hidden.
 export const STATE_COLOR: Record<string, string> = {
-  accepted: '#2f8f6a', reference: '#2f8f6a', fixed_observation: '#2f8f6a', reinitialized: '#4aa8d8',
+  accepted: '#2f8f6a', reference: '#2f8f6a', fixed_observation: '#2f8f6a', baseline_observation: '#4aa8d8', reinitialized: '#4aa8d8',
   quality_failed: '#d8a22f', insufficient_points: '#d8a22f',
   degenerate_geometry: '#e07a1f', timestamp_invalid: '#b45fd0',
   tracking_lost: '#c8392a', pending: '#334350',
 };
 export const STATE_LABEL: Record<string, string> = {
-  accepted: '已接受', reference: '参考帧', fixed_observation: '固定观测', reinitialized: '重新初始化', quality_failed: '质量不达标',
+  accepted: '已接受', reference: '参考帧', fixed_observation: '固定观测', baseline_observation: '基线会话融合', reinitialized: '重新初始化', quality_failed: '质量不达标',
   insufficient_points: '点数不足', degenerate_geometry: '几何退化', tracking_lost: '跟踪失锁',
   timestamp_invalid: '时间戳异常', pending: '未处理',
 };

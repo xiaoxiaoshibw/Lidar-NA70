@@ -1,0 +1,12 @@
+{
+  "command": [
+    "D:\\Code\\radar\\web\\.venv\\Scripts\\python.exe",
+    "Plan\\evidence\\slam\\20261115-station-e2a-scale-freeze-v1\\measure_scale_basis.py"
+  ],
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "elapsed_s": 0.5911304000183009,
+  "peak_memory_mb": 408.0546875,
+  "memory_scope": "entire offline command process Windows peak_wset",
+  "status": "SCALE_PLAN_FROZEN_BEFORE_E2A"
+}

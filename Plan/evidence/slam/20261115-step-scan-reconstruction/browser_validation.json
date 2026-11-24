@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "browser": "installed Microsoft Edge, Playwright headless",
+  "traces": 4,
+  "default_visible": [
+    false,
+    false,
+    true,
+    false
+  ],
+  "webgl_canvas": 1,
+  "page_errors": [],
+  "checked_variants": [
+    "Last repeated sweep only / height",
+    "All four sessions / height"
+  ],
+  "screenshots": [
+    "viewer_checked.png",
+    "viewer_all_checked.png"
+  ],
+  "limitation": "Rendering and layer switching only, not mapping accuracy."
+}

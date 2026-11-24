@@ -43,9 +43,10 @@ import numpy as np
 from .decoder import DECODER_VERSION, decode_frame
 from .capture_validation import summarize
 from .mapping import (
-    FIXED_SCENE_STAGE, FIXED_SCENE_VERSION, ODOMETRY_VERSION, STAGE,
+    FIXED_SCENE_STAGE, FIXED_SCENE_VERSION, FIXED_STATION_STAGE,
+    FIXED_STATION_VERSION, ODOMETRY_VERSION, STAGE,
     configuration, configuration_version, run_fixed_scene, run_odometry,
-    validate_configuration,
+    run_fixed_station, validate_configuration,
 )
 
 JOBS_DIRECTORY = "mapping"
@@ -121,11 +122,12 @@ def peak_memory_mb():
 def empty_job(job_id: str, capture_id: str, input_sha256, cfg: dict, frame_count: int) -> dict:
     """The job record.  The field names are part of the API contract."""
     fixed = cfg["pose_source"] == "fixed_sensor"
+    station = cfg["pose_source"] == "fixed_station_rotation"
     return dict(
         job_id=job_id,
         capture_id=capture_id,
         input_sha256=input_sha256,
-        code_version=f"{FIXED_SCENE_VERSION if fixed else ODOMETRY_VERSION}+{DECODER_VERSION}",
+        code_version=f"{FIXED_STATION_VERSION if station else FIXED_SCENE_VERSION if fixed else ODOMETRY_VERSION}+{DECODER_VERSION}",
         config_version=configuration_version(cfg),
         status="queued",
         progress=0.0,
@@ -143,7 +145,7 @@ def empty_job(job_id: str, capture_id: str, input_sha256, cfg: dict, frame_count
         last_frame_index=cfg["stationary_end_frame"] if fixed else max(0, frame_count - 1),
         imu_used=False,
         loop_closure_used=False,
-        stage=FIXED_SCENE_STAGE if fixed else STAGE,
+        stage=FIXED_STATION_STAGE if station else FIXED_SCENE_STAGE if fixed else STAGE,
         pose_source=cfg["pose_source"],
         fixed_sensor_declaration=cfg["stationary_declaration"] if fixed else None,
         error=None,
@@ -253,6 +255,8 @@ class MappingJobs:
         if not self.frames:
             raise ValueError("记录尚未就绪，无法开始建图")
         cfg = validate_configuration(cfg or configuration())
+        if cfg["pose_source"] == "fixed_station_rotation":
+            raise ValueError("固定站位旋转模式需要明确的多会话 sources，使用 create_station")
         if (cfg['initialization_mode'] == 'stationary_window' or cfg['pose_source'] == 'fixed_sensor') \
                 and cfg['stationary_end_frame'] >= len(self.frames):
             raise ValueError("静止初始化区间超出采集帧数")
@@ -262,6 +266,27 @@ class MappingJobs:
         self.controls[job["job_id"]] = dict(cancel=threading.Event())
         self.job_directory(job["job_id"]).mkdir(parents=True, exist_ok=True)
         _atomic_write_json(self.job_directory(job["job_id"]) / "config.json", cfg)
+        self._save(job)
+        self.pool.submit(self._run, job["job_id"], cfg)
+        return job
+
+    def create_station(self, sources: list[dict], cfg: dict | None = None) -> dict:
+        """Keep a multi-capture result in the reference capture's registry."""
+        cfg = validate_configuration(dict(pose_source="fixed_station_rotation",
+                                          station_config=cfg or {}))
+        if not sources or sources[0]["capture_id"] != self.capture_id:
+            raise ValueError("固定站位任务必须以当前记录为参考输入")
+        job = empty_job(str(uuid4()), self.capture_id, self.input_sha256, cfg, len(sources))
+        job.update(station_sources=sources,
+                   source_capture_ids=[source["capture_id"] for source in sources],
+                   record_kind="session_summary",
+                   capture_preflight=dict(status="NOT_APPLICABLE", reason="fixed_station_rotation"))
+        self.jobs[job["job_id"]] = job
+        self.controls[job["job_id"]] = dict(cancel=threading.Event())
+        directory = self.job_directory(job["job_id"])
+        directory.mkdir(parents=True, exist_ok=True)
+        _atomic_write_json(directory / "config.json", cfg)
+        _atomic_write_json(directory / "station_sources.json", sources)
         self._save(job)
         self.pool.submit(self._run, job["job_id"], cfg)
         return job
@@ -313,9 +338,13 @@ class MappingJobs:
         try:
             loader = lambda index: decode_frame(self.folder / "capture.pcap", self.frames[index])
             common = dict(cfg=cfg, cancelled=lambda: self._cancelled(job_id), progress=progress)
-            report = (run_fixed_scene(loader, self.frames, **common)
-                      if cfg["pose_source"] == "fixed_sensor" else
-                      run_odometry(loader, [frame["time"] for frame in self.frames], **common))
+            if cfg["pose_source"] == "fixed_station_rotation":
+                report = run_fixed_station(job["station_sources"], output_directory=directory / "station",
+                                           **common)
+            else:
+                report = (run_fixed_scene(loader, self.frames, **common)
+                          if cfg["pose_source"] == "fixed_sensor" else
+                          run_odometry(loader, [frame["time"] for frame in self.frames], **common))
             if self._cancelled(job_id):
                 raise InterruptedError()
             artifacts = self._persist(job, directory, cfg, report)
@@ -336,6 +365,8 @@ class MappingJobs:
                     map_point_count=metrics["map_point_count"],
                     map_bounds=metrics["map_bounds"],
                     metrics=metrics,
+                    imu_used=bool(report.get("imu_used", False)),
+                    loop_closure_used=bool(report.get("loop_closure_used", False)),
                     elapsed_seconds=elapsed,
                     peak_memory_mb=peak,
                     artifacts=artifacts,
@@ -375,11 +406,18 @@ class MappingJobs:
         metrics["chunk_count"] = chunk_count
         map_meta = voxel_map.metadata(
             schema_version=2, map_id=0, coordinate_frame="map",
-            segment_semantics="most_recent_observation_source; all segments constrained to map 0",
-            imu_used=False, loop_closure_used=False, stage=report["stage"],
+            segment_semantics=("most_recent_session_source; independent capture rotations expressed in map 0; no continuous trajectory"
+                               if cfg["pose_source"] == "fixed_station_rotation" else
+                               "most_recent_observation_source; all segments constrained to map 0"),
+            imu_used=bool(report.get("imu_used", False)),
+            loop_closure_used=bool(report.get("loop_closure_used", False)), stage=report["stage"],
             pose_source=cfg["pose_source"],
-            map_origin="capture_lidar_link" if cfg["pose_source"] == "fixed_sensor" else "odometry_reference",
-            source_id_semantics="last_frame_index" if cfg["pose_source"] == "fixed_sensor" else "last_keyframe_id",
+            map_origin=("capture_lidar_link" if cfg["pose_source"] == "fixed_sensor" else
+                        "center_session_yaw_reference" if cfg["pose_source"] == "fixed_station_rotation" else
+                        "odometry_reference"),
+            source_id_semantics=("session_index; centroid display layer; original returns in station/full_resolution.npz"
+                                 if cfg["pose_source"] == "fixed_station_rotation" else
+                                 "last_frame_index" if cfg["pose_source"] == "fixed_sensor" else "last_keyframe_id"),
             input_sha256=self.input_sha256,
             config_version=configuration_version(cfg),
             chunk_index="map_chunks/index.json",
@@ -390,13 +428,18 @@ class MappingJobs:
             temporary = directory / (name + ".tmp")
             exporter(temporary)
             temporary.replace(directory / name)
-        return dict(
+        artifacts = dict(
             job="job.json", config="config.json", trajectory="trajectory.json",
             trajectory_csv="trajectory.csv", frame_quality="frame_quality.jsonl",
             keyframes="keyframes.json", map_metadata="map_metadata.json",
             map_ply="map.ply", map_pcd="map.pcd", validation="validation.json",
             chunks="map_chunks/index.json",
         )
+        if cfg["pose_source"] == "fixed_station_rotation":
+            artifacts.update(station_sources="station_sources.json",
+                             full_resolution="station/full_resolution.npz",
+                             station_evidence="station/")
+        return artifacts
 
     def _write_trajectory_csv(self, path: Path, report: dict) -> None:
         temporary = path.with_name(path.name + ".tmp")
@@ -449,7 +492,9 @@ class MappingJobs:
         map_meta = report["map"].metadata() if report else {}
         claims = dict(
             engineering_chain="FAILED" if error else ("CANCELLED" if cancelled else "PASSED"),
-            synthetic_algorithm=("see web/tests/test_mapping_api.py (SYNTHETIC)"
+            synthetic_algorithm=("see web/tests/test_station_mapping.py (SYNTHETIC)"
+                                 if cfg["pose_source"] == "fixed_station_rotation" else
+                                 "see web/tests/test_mapping_api.py (SYNTHETIC)"
                                  if cfg["pose_source"] == "fixed_sensor" else
                                  "see web/tests/test_mapping.py (SYNTHETIC)"),
             real_capture_ghosting_acceptance="NOT_EVALUATED",
@@ -468,8 +513,8 @@ class MappingJobs:
             config=cfg,
             stage=job["stage"],
             pose_source=cfg["pose_source"],
-            imu_used=False,
-            loop_closure_used=False,
+            imu_used=bool(report.get("imu_used", False)) if report else False,
+            loop_closure_used=bool(report.get("loop_closure_used", False)) if report else False,
             status=job["status"],
             error=error,
             metrics=metrics,
@@ -489,11 +534,18 @@ class MappingJobs:
                              first_frame_index=job["first_frame_index"],
                              last_frame_index=job["last_frame_index"]),
             capture_preflight=job.get("capture_preflight"),
-            capture_validation=(dict(status="NOT_APPLICABLE", reason="fixed_sensor_scene_has_no_odometry")
-                                if cfg["pose_source"] == "fixed_sensor" else
+            capture_validation=(dict(status="NOT_APPLICABLE", reason="fixed_pose_mode_has_no_continuous_odometry")
+                                if cfg["pose_source"] in ("fixed_sensor", "fixed_station_rotation") else
                                 summarize(report["frames"] if report else [], job.get("capture_preflight"))),
             claims=claims,
         )
+        if cfg["pose_source"] == "fixed_station_rotation":
+            payload["data_source"]["record_kind"] = "session_summary"
+            payload["source_capture_ids"] = job.get("source_capture_ids", [])
+            payload["station_sources"] = job.get("station_sources", [])
+            payload["claims"].update((report or {}).get("claims", {}))
+            payload["claims"].update(absolute_accuracy="NOT_EVALUATED",
+                                       full_slam_acceptance="NOT_EVALUATED")
         _atomic_write_json(directory / "validation.json", payload)
 
     # ----------------------------------------------------------------- export
@@ -509,6 +561,10 @@ class MappingJobs:
         members = ["job.json", "config.json", "trajectory.json", "trajectory.csv",
                    "frame_quality.jsonl", "keyframes.json", "map_metadata.json",
                    "map.ply", "map.pcd", "validation.json", "map_chunks/index.json"]
+        if job.get("pose_source") == "fixed_station_rotation":
+            members.append("station_sources.json")
+            members.extend(str(path.relative_to(directory)).replace("\\", "/")
+                           for path in sorted((directory / "station").rglob("*")) if path.is_file())
         chunk_files = sorted(path.name for path in (directory / "map_chunks").glob("*.jsonl"))
         temporary = bundle.with_name(bundle.name + ".tmp")
         with zipfile.ZipFile(temporary, "w", zipfile.ZIP_DEFLATED) as archive:

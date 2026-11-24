@@ -35,6 +35,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     import rclpy
+    from rclpy.qos import QoSProfile, ReliabilityPolicy
     from nav_msgs.msg import Odometry
     from sensor_msgs.msg import PointCloud2
     from sensor_msgs_py import point_cloud2
@@ -53,11 +54,15 @@ def main(argv=None):
     def on_cloud(message):
         latest["msg"] = message
 
-    node.create_subscription(Odometry, "/Odometry", on_odom, 20)
-    node.create_subscription(PointCloud2, "/cloud_registered", on_cloud, 10)
+    qos = QoSProfile(depth=1000, reliability=ReliabilityPolicy.BEST_EFFORT)
+    node.create_subscription(Odometry, "/Odometry", on_odom, qos)
+    node.create_subscription(PointCloud2, "/cloud_registered", on_cloud, qos)
     deadline = time.monotonic() + args.duration
-    while time.monotonic() < deadline:
-        rclpy.spin_once(node, timeout_sec=0.1)
+    try:
+        while time.monotonic() < deadline:
+            rclpy.spin_once(node, timeout_sec=0.1)
+    except KeyboardInterrupt:
+        pass  # Preserve already observed poses on a controlled runner shutdown.
     with args.odom.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
         writer.writerow(["t_s", "x", "y", "z", "qx", "qy", "qz", "qw"])

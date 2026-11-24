@@ -1,0 +1,62 @@
+{
+  "config_version": "na70-station-b1-v1",
+  "source_sha256": "062cb8c6231fbd1445ed206b37fbf3e7112275620a4fd4f888372358d8e05834",
+  "range_min_m": 2.0,
+  "range_max_m": 300.0,
+  "numpy_scan_seed": 7,
+  "numpy_ground_seed": 11,
+  "open3d_seed": 7,
+  "deskew": {
+    "step_s": 0.25,
+    "static_rate_deg_s": 0.25,
+    "minimum_static_s": 0.75
+  },
+  "scan": {
+    "window_s": 1.0,
+    "min_points": 800,
+    "sample_voxel_m": 0.4,
+    "target_voxel_m": 0.5,
+    "max_sample_points": 4500,
+    "ordinary_span_deg": 10.0,
+    "return_span_deg": 25.0,
+    "coarse_step_deg": 0.5,
+    "fine_step_deg": 0.1,
+    "fine_half_span_deg": 0.5,
+    "fine_stop_padding_deg": 0.001,
+    "overlap_distance_m": 6.0,
+    "overlap_min_points": 200,
+    "hit_distance_m": 1.0,
+    "min_hit_rate": 0.08,
+    "relative_hit_gate": 0.55,
+    "minimum_good_windows": 3,
+    "median_filter_size": 5,
+    "stationary_yaw_span_deg": 5.0
+  },
+  "icp": {
+    "voxel_m": 0.5,
+    "correspondence_m": [
+      1.2,
+      0.7
+    ],
+    "normal_radius_m": 2.0,
+    "normal_max_nn": 36,
+    "tukey_k": 0.5,
+    "relative_fitness": 1e-07,
+    "relative_rmse": 1e-07,
+    "max_iteration": 80,
+    "min_fitness": 0.1,
+    "max_abs_yaw_deg": 5.0,
+    "max_translation_m": 1.5
+  },
+  "ground": {
+    "voxel_m": 0.5,
+    "min_horizontal_range_m": 5.0,
+    "max_horizontal_range_m": 220.0,
+    "max_points": 220000,
+    "plane_distance_m": 0.18,
+    "ransac_n": 3,
+    "iterations": 3000,
+    "probability": 0.999,
+    "parallel_epsilon": 1e-10
+  }
+}

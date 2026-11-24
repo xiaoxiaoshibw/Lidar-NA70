@@ -1,0 +1,51 @@
+/**:
+  ros__parameters:
+    common:
+      imu_topic: /na70/imu
+      lid_topic: /na70/points
+      time_offset_lidar_to_imu: 0.0
+      time_sync_en: false
+    cube_side_length: 500.0
+    feature_extract_enable: false
+    filter_size_map: 0.15
+    filter_size_surf: 0.15
+    map_file_path: ./na70_diagnostic.pcd
+    mapping:
+      acc_cov: 0.1
+      b_acc_cov: 0.0001
+      b_gyr_cov: 0.0001
+      det_range: 350.0
+      extrinsic_R:
+      - 0.9359818079856013
+      - -0.0024241791353991657
+      - 0.35204002396819134
+      - -0.009230117397341248
+      - 0.9994635608485524
+      - 0.03142284946919319
+      - -0.35192735053251617
+      - -0.03266058620802406
+      - 0.9354573352407429
+      extrinsic_T:
+      - 0.0
+      - 0.0
+      - 0.0
+      extrinsic_est_en: false
+      fov_degree: 35.0
+      gyr_cov: 0.1
+    max_iteration: 3
+    pcd_save:
+      interval: -1
+      pcd_save_en: false
+    point_filter_num: 1
+    preprocess:
+      blind: 7.4
+      lidar_type: 5
+      scan_line: 1
+      scan_rate: 10
+      timestamp_unit: 0
+    publish:
+      dense_publish_en: true
+      path_en: true
+      scan_bodyframe_pub_en: true
+      scan_publish_en: true
+    runtime_pos_log_enable: false

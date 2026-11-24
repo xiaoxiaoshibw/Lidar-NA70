@@ -1,0 +1,37 @@
+{
+  "absolute_accuracy": "NOT_EVALUATED",
+  "engineering_ready": true,
+  "fresh_solver_equivalence": {
+    "passed": true,
+    "status": "PASSED",
+    "points_shape_equal": true,
+    "point_count": 13155394,
+    "maximum_coordinate_difference_m": 0.0,
+    "maximum_pose_matrix_difference": 5.745404152435185e-14,
+    "pose_matrix_differences": [
+      0.0,
+      1.2434497875801753e-14,
+      5.745404152435185e-14,
+      5.329070518200751e-15
+    ],
+    "accept_reject_equal": true,
+    "reference_yaw_difference_deg": 0.0,
+    "plane_original": [
+      -0.36270068443294085,
+      -0.012879729222992102,
+      0.9318166805155501,
+      2.467412388804103
+    ],
+    "plane_api": [
+      -0.36270068443294085,
+      -0.012879729222992102,
+      0.9318166805155501,
+      2.467412388804103
+    ],
+    "tolerance": {
+      "points_abs_m": 5e-05,
+      "matrix_abs": 1e-08,
+      "decisions": "EXACT"
+    }
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "enhancements": {
+    "version": "na70-station-enhancements-v1",
+    "threshold_status": "EXPLORATORY_NOT_ACCURACY_ACCEPTANCE",
+    "e1": {
+      "enabled": true,
+      "window_lengths_s": [
+        1.0,
+        2.0,
+        5.0,
+        null
+      ],
+      "angular_bin_deg": 2.0,
+      "geometry_sample_budget": 2000,
+      "normal_neighbors": 20,
+      "normal_sample_budget": 512,
+      "reestimate_dwell_yaw": false,
+      "use_quaternions": false,
+      "include_rotation_segments": false
+    },
+    "e2a": {
+      "enabled": false,
+      "scale_basis": "Plan/evidence/slam/20261115-station-e2a-scale-freeze-v1/scale_basis.json",
+      "scale_basis_status": "FIT_ONLY_SAMPLING_LIMITED_STATIC_REPEATABILITY_NOT_ACCURACY_THRESHOLD",
+      "levels": [
+        {
+          "voxel_m": 1.0,
+          "normal_radius_m": 4.0,
+          "correspondence_m": 1.2
+        },
+        {
+          "voxel_m": 0.5,
+          "normal_radius_m": 2.0,
+          "correspondence_m": 0.7
+        },
+        {
+          "voxel_m": 0.25,
+          "normal_radius_m": 1.0,
+          "correspondence_m": 0.7
+        }
+      ],
+      "normal_max_nn": 36,
+      "tukey_k": 0.5,
+      "relative_fitness": 1e-07,
+      "relative_rmse": 1e-07,
+      "max_iteration": 80,
+      "min_fitness": 0.1,
+      "max_abs_yaw_deg": 5.0,
+      "max_translation_m": 1.5,
+      "final_acceptance": "FROZEN_INDEPENDENT_VALIDATION_REQUIRED; correspondence and voxel are not accuracy limits"
+    },
+    "e2b": {
+      "enabled": false
+    },
+    "e3": {
+      "enabled": false
+    }
+  },
+  "constraints": {
+    "config_version": "na70-station-constraints-experimental-v1",
+    "parameter_status": "ASSUMED_NOT_CALIBRATED",
+    "maximum_source_points": 16000,
+    "maximum_target_points": 40000,
+    "normal_neighbors": 20,
+    "correspondence_m": 0.7,
+    "tukey_k_m": 0.5,
+    "outer_iterations": 4,
+    "max_nfev": 60,
+    "minimum_correspondences": 100,
+    "station_sigma_m": 0.25,
+    "attitude_sigma_deg": [
+      1.0,
+      1.0,
+      3.0
+    ],
+    "increment_rotation_bounds_deg": [
+      2.0,
+      2.0,
+      4.0
+    ],
+    "increment_translation_bound_m": 0.75,
+    "cumulative_rotation_bound_deg": 5.0,
+    "cumulative_translation_bound_m": 1.5,
+    "boundary_saturation_ratio": 0.95,
+    "weak_eigenvalue_ratio": 0.01,
+    "minimum_geometry_rank": 6,
+    "solver_ftol": 1e-07,
+    "solver_xtol": 1e-07,
+    "solver_gtol": 1e-07,
+    "graph_translation_sigma_m": 0.43,
+    "graph_rotation_sigma_deg": 1.0,
+    "graph_max_nfev": 100,
+    "graph_edge_outlier_sigma": 3.0,
+    "lever_sensitivity_m": [
+      0.0,
+      0.25,
+      0.5
+    ],
+    "prior_scale_sensitivity": [
+      0.5,
+      1.0,
+      2.0
+    ]
+  },
+  "selection": "whole_dwell",
+  "fit_policy": "frozen_4s_blocks_and_global_20m_structure_tiles_with_2m_buffers",
+  "validation_gate": "median and P95 no worse; all fixed-distance overlaps no worse and at least one better",
+  "validation_role": "DEVELOPMENT_HOLDOUT_USED_FOR_MODEL_SELECTION_NOT_FINAL_INDEPENDENT_ACCEPTANCE",
+  "execution_overrides": {
+    "E1": true,
+    "E2a_off": "single_scale_pair forces enabled; .5m voxel,2m normal,1.2/.7m correspondences",
+    "E2a": "multiscale_pair forces enabled; actual per-level config/candidates saved",
+    "E2b": "constrained_pair explicitly executed",
+    "E3": "optimize_station_graph explicitly executed; graph rejected",
+    "production_default": "all enhancements disabled"
+  }
+}

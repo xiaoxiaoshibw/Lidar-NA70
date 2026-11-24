@@ -1,0 +1,138 @@
+{
+  "variant": "B1",
+  "config_version": "na70-station-b1-v1",
+  "source_sha256": "062cb8c6231fbd1445ed206b37fbf3e7112275620a4fd4f888372358d8e05834",
+  "reference_yaw_deg": -76.32264861391776,
+  "input_kind": "PCAP_ADAPTED_BASELINE",
+  "ply_equivalence": "PLY_EQUIVALENCE_UNVERIFIED",
+  "point_time_kind": "PACKET_APPROXIMATION",
+  "imu_used": true,
+  "loop_closure_used": false,
+  "absolute_accuracy": "NOT_EVALUATED",
+  "point_count": 3075127,
+  "transform_chain": "float32(T_ground * float32(T_session_icp * float32(Rz(coarse) * float32(Rz(yaw_prior-reference_yaw) * p_raw)))))",
+  "rounding_note": "Center skips the second yaw rotation exactly as in original; final session matrix alone is not bit-exact due to the original intermediate float32 rounding.",
+  "ground": {
+    "plane_coefficients_abcd": [
+      -0.3612868246259066,
+      -0.01827065812483031,
+      0.9322757174803038,
+      2.267867522672269
+    ],
+    "normal": [
+      -0.3612868246259066,
+      -0.01827065812483031,
+      0.9322757174803038
+    ],
+    "tilt_deg": 21.207617079350513,
+    "ground_z_before_m": -2.26724024086963,
+    "inlier_ratio": 0.3107966069075782,
+    "ground_transform": [
+      [
+        0.9324484759253303,
+        -0.003416152259240269,
+        0.3612868246259066,
+        0.0
+      ],
+      [
+        -0.003416152259240269,
+        0.9998272415549735,
+        0.01827065812483031,
+        0.0
+      ],
+      [
+        -0.3612868246259066,
+        -0.01827065812483031,
+        0.9322757174803038,
+        2.26724024086963
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "index_domain": "final_near",
+    "sample_count": 146231,
+    "near_count": 135098,
+    "inlier_count": 41988
+  },
+  "sessions": [
+    {
+      "name": "20261111-162048-547700",
+      "label": "正中",
+      "index": 0,
+      "points": 3075127,
+      "scan": {},
+      "icp": {},
+      "session_icp": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_from_yaw_corrected_session": [
+        [
+          0.9324484759253303,
+          -0.003416152259240269,
+          0.3612868246259066,
+          0.0
+        ],
+        [
+          -0.003416152259240269,
+          0.9998272415549735,
+          0.01827065812483031,
+          0.0
+        ],
+        [
+          -0.3612868246259066,
+          -0.01827065812483031,
+          0.9322757174803038,
+          2.26724024086963
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  ],
+  "icp_candidate_count": 0,
+  "icp_accepted_count": 0,
+  "scan_window_count": 0,
+  "claims": {
+    "faithful_original_input_equivalence": false,
+    "complete_slam": false,
+    "absolute_accuracy_evaluated": false,
+    "jetson_performance_evaluated": false
+  },
+  "output_record_changes": [
+    "actual stabilized center reference yaw recorded",
+    "per-window original selected correction and all candidates recorded",
+    "all ICP candidates, rejection reasons and accumulated transforms recorded",
+    "two yaw rotations and intermediate float32 map rounding saved for exact reconstruction"
+  ]
+}

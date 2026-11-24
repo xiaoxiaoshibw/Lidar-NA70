@@ -1,0 +1,41 @@
+{
+  "status": "FIT_ONLY_SAMPLING_LIMITED_STATIC_REPEATABILITY_NOT_ACCURACY_THRESHOLD",
+  "fit_points": 24000,
+  "first_third": {
+    "count": 9765,
+    "median_m": 0.39665677188524046,
+    "p95_m": 1.5487681126835322
+  },
+  "last_third": {
+    "count": 7057,
+    "median_m": 0.32280567184370196,
+    "p95_m": 1.233878564088619
+  },
+  "fit_sampling_spacing": {
+    "count": 24000,
+    "median_m": 0.21545812922929267,
+    "p95_m": 0.782690980030856
+  },
+  "validation_used": false,
+  "accuracy_acceptance_threshold": "NOT_ESTABLISHED_FROM_SPARSE_NEAREST_NEIGHBOR_REPEATABILITY",
+  "rationale": "Finest .25m voxel is compared with 0.215458m median fit sample spacing; .5m and 1m form factors-of-two coarse levels. These are exploratory numerical resolutions, not validated physical noise bounds.",
+  "correspondence_policy": "Original 1.2/.7m limits retained; no enlarged search radius to absorb failure",
+  "plan": {
+    "voxel_m": [
+      1.0,
+      0.5,
+      0.25
+    ],
+    "normal_radius_m": [
+      4.0,
+      2.0,
+      1.0
+    ],
+    "correspondence_m": [
+      1.2,
+      0.7,
+      0.7
+    ],
+    "tukey_k": 0.5
+  }
+}

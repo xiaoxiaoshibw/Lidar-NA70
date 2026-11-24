@@ -1,0 +1,274 @@
+[
+  {
+    "session": "20261111-162048-547700",
+    "directory": "D:\\Code\\radar\\radar_capture_data\\step_scan_20261111_extracted\\20261111-162048-547700",
+    "pcap_sha256": "5f1111a3c18b28f426979d4a69ddaf90da412f96a5609626106bda7484d5e651",
+    "imu_sha256": "b719342bb74edcacaa1eaddebf636446068804ac57b45db80a7cf1f8e1e0a2ec",
+    "manifest_hashes_verified": {
+      "events.jsonl": true,
+      "imu_frames.jsonl": true,
+      "imu_host_receive.csv": true,
+      "operator.json": true,
+      "quality.json": true,
+      "raw/imu.bin": true,
+      "raw/imu_chunks.jsonl": true,
+      "raw/lidar-udp.log": true,
+      "raw/lidar.pcap": true
+    },
+    "frames": 601,
+    "valid_packets": 60042,
+    "invalid_packets": 0,
+    "duration_s": 60.040042877197266,
+    "imu_frames": 12002,
+    "yaw_first_deg": -75.50312,
+    "yaw_last_deg": -77.124344,
+    "segments": [
+      {
+        "start_unix": 1794385249.118303,
+        "end_unix": 1794385307.8164098,
+        "start_s": 0.6500000953674316,
+        "end_s": 59.3481068611145,
+        "yaw_deg": -76.32283892199129,
+        "quaternion_wxyz": [
+          0.7861999471526647,
+          0.010673546639382832,
+          -0.005588611448596108,
+          -0.6178547450018982
+        ],
+        "attitude_spread_p95_deg": 0.7469767803200741
+      }
+    ]
+  },
+  {
+    "session": "20261111-162216-840500",
+    "directory": "D:\\Code\\radar\\radar_capture_data\\step_scan_20261111_extracted\\20261111-162216-840500",
+    "pcap_sha256": "d06b6927158ef52559a6d196bdcb785475bc16b3b6dd60efdd79ebd550f61ced",
+    "imu_sha256": "f2b7042fba0680b4269ed00996509e5768b6071175aeee5385226d7b06d05a94",
+    "manifest_hashes_verified": {
+      "events.jsonl": true,
+      "imu_frames.jsonl": true,
+      "imu_host_receive.csv": true,
+      "operator.json": true,
+      "quality.json": true,
+      "raw/imu.bin": true,
+      "raw/imu_chunks.jsonl": true,
+      "raw/lidar-udp.log": true,
+      "raw/lidar.pcap": true
+    },
+    "frames": 601,
+    "valid_packets": 60060,
+    "invalid_packets": 0,
+    "duration_s": 60.05683898925781,
+    "imu_frames": 12005,
+    "yaw_first_deg": -77.812296,
+    "yaw_last_deg": -36.211076,
+    "segments": [
+      {
+        "start_unix": 1794385341.741095,
+        "end_unix": 1794385395.44573,
+        "start_s": 5.650000095367432,
+        "end_s": 59.35463500022888,
+        "yaw_deg": -36.23894695029316,
+        "quaternion_wxyz": [
+          0.9503828935873567,
+          0.006444641907011494,
+          -0.005841679895045615,
+          -0.31096092510670426
+        ],
+        "attitude_spread_p95_deg": 0.4385645543386762
+      }
+    ]
+  },
+  {
+    "session": "20261111-162335-049400",
+    "directory": "D:\\Code\\radar\\radar_capture_data\\step_scan_20261111_extracted\\20261111-162335-049400",
+    "pcap_sha256": "d98feddec052e7c317e75cf8688848b4dae88b348ee02e0837322275d50f16aa",
+    "imu_sha256": "a2c47f7d4685a8b77a3ff7a5fc6478847cfaa170f4d0e2d4e46ad54a1bd46c96",
+    "manifest_hashes_verified": {
+      "events.jsonl": true,
+      "imu_frames.jsonl": true,
+      "imu_host_receive.csv": true,
+      "operator.json": true,
+      "quality.json": true,
+      "raw/imu.bin": true,
+      "raw/imu_chunks.jsonl": true,
+      "raw/lidar-udp.log": true,
+      "raw/lidar.pcap": true
+    },
+    "frames": 601,
+    "valid_packets": 60055,
+    "invalid_packets": 0,
+    "duration_s": 60.05256390571594,
+    "imu_frames": 12007,
+    "yaw_first_deg": -113.169608,
+    "yaw_last_deg": -110.48336,
+    "segments": [
+      {
+        "start_unix": 1794385415.9242022,
+        "end_unix": 1794385474.64953,
+        "start_s": 0.6500000953674316,
+        "end_s": 59.375327825546265,
+        "yaw_deg": -111.80455407259329,
+        "quaternion_wxyz": [
+          0.5605813173799397,
+          0.006254083909042351,
+          0.0006196478049177695,
+          -0.8280755334361889
+        ],
+        "attitude_spread_p95_deg": 1.2426933623243221
+      }
+    ]
+  },
+  {
+    "session": "20261111-162652-675200",
+    "directory": "D:\\Code\\radar\\radar_capture_data\\step_scan_20261111_extracted\\20261111-162652-675200",
+    "pcap_sha256": "ed7a245d287eb456c77d9cef25dcdaa72799bb69f4afcc898ec7aa43ad0fc22d",
+    "imu_sha256": "5aca550252efe44560945fc44d5c9fe1c2e6bb6c1c89bf980969f07732e864bd",
+    "manifest_hashes_verified": {
+      "events.jsonl": true,
+      "imu_frames.jsonl": true,
+      "imu_host_receive.csv": true,
+      "operator.json": true,
+      "quality.json": true,
+      "raw/imu.bin": true,
+      "raw/imu_chunks.jsonl": true,
+      "raw/lidar-udp.log": true,
+      "raw/lidar.pcap": true
+    },
+    "frames": 601,
+    "valid_packets": 60017,
+    "invalid_packets": 0,
+    "duration_s": 60.0139000415802,
+    "imu_frames": 11999,
+    "yaw_first_deg": -27.532258,
+    "yaw_last_deg": -20.530768,
+    "segments": [
+      {
+        "start_unix": 1794385613.6081421,
+        "end_unix": 1794385619.058142,
+        "start_s": 0.6500000953674316,
+        "end_s": 6.099999904632568,
+        "yaw_deg": -27.398464997404947,
+        "quaternion_wxyz": [
+          0.971484468562142,
+          0.010412858943699308,
+          0.0027408150777562417,
+          -0.2368585815288525
+        ],
+        "attitude_spread_p95_deg": 0.12196382413317776
+      },
+      {
+        "start_unix": 1794385621.6081421,
+        "end_unix": 1794385624.808142,
+        "start_s": 8.650000095367432,
+        "end_s": 11.849999904632568,
+        "yaw_deg": -46.217023671482,
+        "quaternion_wxyz": [
+          0.9197245476078576,
+          0.007357645530694703,
+          0.0022444936840038776,
+          -0.3924889601350189
+        ],
+        "attitude_spread_p95_deg": 0.05956429965080329
+      },
+      {
+        "start_unix": 1794385627.3581421,
+        "end_unix": 1794385630.558142,
+        "start_s": 14.400000095367432,
+        "end_s": 17.59999990463257,
+        "yaw_deg": -67.03247323720562,
+        "quaternion_wxyz": [
+          0.8336615604417116,
+          0.0098110414512265,
+          0.0013777400554788484,
+          -0.5521867871833522
+        ],
+        "attitude_spread_p95_deg": 0.06755466145105796
+      },
+      {
+        "start_unix": 1794385633.1081421,
+        "end_unix": 1794385636.558142,
+        "start_s": 20.15000009536743,
+        "end_s": 23.59999990463257,
+        "yaw_deg": -90.8465113408867,
+        "quaternion_wxyz": [
+          0.7018388833675568,
+          0.005988611733923509,
+          0.00313688205718676,
+          -0.7123036419209439
+        ],
+        "attitude_spread_p95_deg": 0.07382664708301663
+      },
+      {
+        "start_unix": 1794385638.8581421,
+        "end_unix": 1794385642.308142,
+        "start_s": 25.90000009536743,
+        "end_s": 29.34999990463257,
+        "yaw_deg": -117.97465542615178,
+        "quaternion_wxyz": [
+          0.5152160524076076,
+          0.004019228369647125,
+          -0.0008719038191062822,
+          -0.8570504681339157
+        ],
+        "attitude_spread_p95_deg": 0.07427096464296555
+      },
+      {
+        "start_unix": 1794385644.3581421,
+        "end_unix": 1794385648.558142,
+        "start_s": 31.40000009536743,
+        "end_s": 35.59999990463257,
+        "yaw_deg": -97.21944485501352,
+        "quaternion_wxyz": [
+          0.6611529840651879,
+          0.006678502475936716,
+          -0.0003953855811299336,
+          -0.7502212826470721
+        ],
+        "attitude_spread_p95_deg": 0.0920298880538708
+      },
+      {
+        "start_unix": 1794385650.8581421,
+        "end_unix": 1794385654.558142,
+        "start_s": 37.90000009536743,
+        "end_s": 41.59999990463257,
+        "yaw_deg": -68.80497027729552,
+        "quaternion_wxyz": [
+          0.8250514793084451,
+          0.007280205431259005,
+          0.0010282332034423475,
+          -0.5650097325146748
+        ],
+        "attitude_spread_p95_deg": 0.08063504931425947
+      },
+      {
+        "start_unix": 1794385656.8581421,
+        "end_unix": 1794385660.308142,
+        "start_s": 43.90000009536743,
+        "end_s": 47.34999990463257,
+        "yaw_deg": -42.214075871274126,
+        "quaternion_wxyz": [
+          0.9328658357455923,
+          0.007769641655218622,
+          0.0026732351998676887,
+          -0.36013028056634233
+        ],
+        "attitude_spread_p95_deg": 0.07493097758859336
+      },
+      {
+        "start_unix": 1794385662.6081421,
+        "end_unix": 1794385672.296752,
+        "start_s": 49.65000009536743,
+        "end_s": 59.33860993385315,
+        "yaw_deg": -20.743510938036394,
+        "quaternion_wxyz": [
+          0.9836157670688235,
+          0.00859346885131525,
+          0.0023378981297062637,
+          -0.1800575166413387
+        ],
+        "attitude_spread_p95_deg": 0.1794512631827897
+      }
+    ]
+  }
+]

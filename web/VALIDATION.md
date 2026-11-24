@@ -1,5 +1,9 @@
 # 首版实测记录
 
+## 2026-11-15：NA70 多方法离线对照（DIAGNOSTIC_ONLY）
+
+WSL2/Humble x86_64，同一固定位置往返录制：FAST-LIO2、GLIM CPU、Point-LIO ROS2 社区版有可渲染轨迹，按同一 56.603 秒原始回波统一重建；Voxel-SLAM ROS2 社区版仅收到 6 个不与录制时轴交叠的姿态，finish 超时，未生成可比地图。0.35 m 前端 FAST-LIO2 最大/末端估计位移 19.52/15.36 m，GLIM 16.18/9.87 m，Point-LIO 2.75/0.89 m，设备固定位置，因此不能作精度通过；原始溢出/零输出/超时试验全部保留。包时间、主机批次时间与安装旋转仍为近似/假设。相关 Python 测试 8 passed，SYNTHETIC C++ 输入字段检查通过；不替代现场准确度、回环或 Jetson 实时验收。详见[实跑与失败报告](../Plan/evidence/slam/20261115-slam-method-comparison/REPORT.md)。
+
 ## 2026-10-30：NA70＋USB IMU SLAM 软件准备（非本机硬件 SLAM 验收）
 
 新增 ROS 无关的输入预检核心、规范化 IMU CSV/包级相对时间/外参转换和 CLI，13 项 SYNTHETIC 输入契约测试通过。Windows 后端全量 **420 passed / 2 skipped**（2 条既有依赖弃用警告）。旧 `1.pcap` 末帧 50 的 0.1 s 窗口导出 20,200 原始引用、2,204 个 50 m 内有效点；由于缺少同步 IMU、外参和误差界，正确输出 BLOCKED，不生成轨迹。
@@ -446,3 +450,12 @@ G2 合成回归覆盖纯平面、地面加立柱、旋转、平移、组合运�
 新增互斥式查看器工具状态，首批包含浏览和原点测距。测距从当前已加载真实点云的代表样本中拾取点击处附近的点，输出该点到当前坐标原点的三维距离、XY 水平距离、ΔZ 与 XYZ 坐标；RAW、ODOMETRY、MAP 分别将原点标注为雷达原点、首帧原点和全局地图原点。三维场景以实线、分量虚线和端点标记同步显示结果。测距模式使用 15×15 px 细十字准星，中心热点与点击坐标一致，退出测距后恢复浏览光标。网格间距支持 1/2/5/10/20/50 m，且页面明确声明网格不是重建地面。
 
 验证环境为 Windows 本机、Node.js/Vite 当前锁定依赖、Chromium。`npm run build` 通过；`npx playwright test tests/viewer.spec.ts --project=viewer` 为 4 passed（含真实 PCAP 导入/回放、非法输入、合成测距与网格切换、水平环绕极点回归）。测距浏览器证据为 `test-results/webui-toolbox-measurement.png`。本轮只验证 WebUI 交互与坐标计算，没有运行或改变点云里程计算法，也不构成 R7 或 Jetson 性能验收。
+# 2026-11-15 固定站位多会话实际执行
+
+完整四段13,155,394点B0/B1已运行，原脚本哈希不变；R2正式API完整点与B1最大坐标差0、姿态矩阵差5.75e-14，决策相同，真实导出/重启恢复通过。新增39项关键SYNTHETIC/工程测试通过（`Plan/evidence/slam/20261115-station-final-tests.log`）；前端build通过，Chrome实际完整任务MAP可见29,600点/24分块、无pageerror，ODOMETRY禁用（`20261115-station-ui-v2/`）。生产CLI另实际跑10帧四段、导出及重启通过。
+
+失败事实：同一near/seed/单线程RANSAC重跑会给不同平面，fresh小输入等价失败已保留；同一次真实solver观测重放则原B0/B1核心算术误差0。E2a真正多尺度对同fit固定尺度对照无获采用候选，E2b全部拒绝；E3 66候选边均未通过，图12组件，回退。详细来源、完整分母、覆盖损失、全部候选/约束敏感性及统一预览见[交付报告](../Plan/evidence/slam/20261115-station-f0-v1/REPORT.md)。官方默认B1，没有绝对精度、完整SLAM、可靠回环或Jetson验收声明。
+
+## 2026-11-15 用户反馈后的MAP完整性修复
+
+原UI截图只验证点数>0，不构成完整地图验收。复现全景60秒仍234,345/840,349点后，修正首批点相机局部反馈与截断分块误判，当前真实任务无需拖动即可1042/1042块、840,349体素。Chrome全景/俯视检查和build通过，色谱与图例一致。详细证据见[显示修复报告](../Plan/evidence/slam/20261115-station-display-fix-v1/REPORT.md)。后端B1几何/源数据未变，现场精度仍未通过。

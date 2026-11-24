@@ -37,6 +37,8 @@ FIXED_SCENE_VERSION = "na70-fixed-sensor-scene-v1"
 MAP_VERSION = "na70-voxel-map-v1"
 STAGE = "point_cloud_odometry"
 FIXED_SCENE_STAGE = "fixed_sensor_static_scene"
+FIXED_STATION_VERSION = "na70-fixed-station-baseline-v1"
+FIXED_STATION_STAGE = "fixed_station_multi_session_registration"
 
 #: Stable frame states.  ``quality_failed`` covers every rejection that still
 #: produced a pose candidate; ``tracking_lost`` means the frame was not located
@@ -81,6 +83,18 @@ def configuration_version(cfg: dict) -> str:
 
 
 def validate_configuration(cfg):
+    if cfg.get("pose_source") == "fixed_station_rotation":
+        from .station_baseline import configuration as station_configuration
+        allowed = {"pose_source", "station_config"}
+        if set(cfg) - allowed:
+            raise ValueError("固定站位旋转模式仅接受 pose_source 和 station_config")
+        station_cfg = cfg.get("station_config")
+        if station_cfg is not None and not isinstance(station_cfg, dict):
+            raise ValueError("station_config 必须为对象")
+        # The baseline owns numerical parameter validation; no odometry setting
+        # silently affects its solver or point selection.
+        return dict(pose_source="fixed_station_rotation",
+                    station_config=station_configuration(station_cfg))
     defaults = configuration()
     unknown = set(cfg) - set(defaults)
     if unknown:
@@ -709,6 +723,139 @@ def _reinitialise(source, submap, previous_pose, velocity, cfg: dict):
                           translation_step_m=0.0, rotation_step_m_deg=0.0, iterations=0,
                           method=cfg.get("method", "point_to_point"), point_count=int(len(source)))
     return best[1], dict(best[2], state="reinitialized", reason="reinitialized")
+
+
+def run_fixed_station(sources: list[dict], cfg: dict, output_directory: Path,
+                      cancelled=lambda: False, progress=lambda *_: None):
+    """Production adapter over the verified source-preserving B1 core.
+
+    The full-resolution result is saved separately from the existing centroid
+    map used for bounded HTTP chunk reads. Session matrices act after pointwise
+    yaw; they are deliberately not presented as a continuous LIO trajectory.
+    """
+    from .station_baseline import run_baseline, jsonable
+    from .station_inputs import load_station_session, sha256
+
+    final_directory = Path(output_directory)
+    output_directory = final_directory.with_name(final_directory.name + ".partial")
+    if final_directory.exists() or output_directory.exists():
+        raise ValueError("station output already exists; preserve it and create a new job")
+    station_cfg = cfg["station_config"]
+    inputs = []
+    for index, source in enumerate(sources):
+        if cancelled():
+            raise InterruptedError()
+        folder = Path(source["station_session_dir"])
+        if sha256(folder / "raw" / "lidar.pcap") != source["input_sha256"]:
+            raise ValueError("station PCAP changed after job creation")
+        adapted = load_station_session(folder, index, source["label"],
+                                       min_range=station_cfg["range_min_m"],
+                                       max_range=station_cfg["range_max_m"],
+                                       max_frames=source.get("max_frames"))
+        inputs.append(adapted)
+    if cancelled():
+        raise InterruptedError()
+    def station_progress(event):
+        stage = event["stage"]
+        if stage == "scan":
+            session_index = next(index for index, item in enumerate(inputs) if item["name"] == event["session"])
+            fraction = (session_index - 1 + (event["window"] + 1) / max(1, event["windows"])) / max(1, len(inputs) - 1)
+            progress(15 + 55 * fraction, 100)
+        else:
+            progress({"loaded": 15, "icp": 75, "ground": 90}.get(stage, 10), 100)
+    result = run_baseline(inputs, config=station_cfg, variant="B1", out_dir=output_directory,
+                          cancelled=cancelled, progress=station_progress)
+    if cancelled():
+        raise InterruptedError()
+    output_directory.mkdir(parents=True, exist_ok=True)
+    # Preserve the actual owning sources, not only the historical script's hash.
+    import shutil
+    source_directory = output_directory / "source"
+    source_directory.mkdir(exist_ok=True)
+    source_paths = [Path(__file__), Path(__file__).with_name("station_baseline.py"),
+                    Path(__file__).with_name("station_baseline.yaml"),
+                    Path(__file__).with_name("station_inputs.py"), Path(__file__).with_name("decoder.py")]
+    source_manifest = []
+    for source_path in source_paths:
+        shutil.copy2(source_path, source_directory / source_path.name)
+        source_manifest.append(dict(path=str(source_path.resolve()), sha256=sha256(source_path)))
+    (output_directory / "source_manifest.json").write_text(json.dumps(source_manifest, indent=2), "utf-8")
+    destination = output_directory / "full_resolution.npz"
+    temporary = destination.with_name(destination.name + ".tmp")
+    with temporary.open("wb") as handle:
+        np.savez_compressed(handle, points=result["full_points"], intensity=result["intensity"],
+                            time_s=result["time_s"], session_index=result["session_index"])
+    temporary.replace(destination)
+
+    # This derived layer uses centroids and never substitutes for the preserved
+    # source returns in the equivalence check or source-to-map transform chain.
+    voxel_map = VoxelMap(0.5, max_voxels=0, chunk_voxels=32)
+    records = []
+    for index, (source, session) in enumerate(zip(sources, result["sessions"])):
+        if cancelled():
+            raise InterruptedError()
+        selected = result["session_index"] == session.index
+        final_points = result["full_points"][selected]
+        correction_pose = result["session_icp"][index]
+        correction_translation = translation_m(correction_pose)
+        correction_rotation = rotation_deg(correction_pose)
+        voxel_map.add(final_points, result["intensity"][selected],
+                      session.lidar_start, index, index)
+        records.append(dict(index=index, timestamp=session.lidar_start, state="baseline_observation",
+                            reason="B1_faithful_fusion_with_rejected_ICP_updates_left_unapplied",
+                            record_kind="session_summary", capture_id=source["capture_id"],
+                            session_id=source["session_id"], session_index=session.index,
+                            window_index=None, submap_index=index,
+                            point_count=len(final_points), pose=session.transform.tolist(),
+                            pose_scope="yaw_and_coarse_rotated_session_cloud",
+                            point_transform_chain=f"station/chain/session_{session.index}.npz",
+                            session_icp=correction_pose.tolist(),
+                            correction_translation_m=correction_translation,
+                            correction_rotation_deg=correction_rotation,
+                            candidate_pose=None, overlap=None, rmse=None,
+                            translation_step_m=correction_translation,
+                            rotation_step_deg=correction_rotation, iterations=0,
+                            step_semantics="session_correction_from_yaw_prior; not traveled distance",
+                            segment_id=index, keyframe=False))
+    trajectory = dict(version=FIXED_STATION_VERSION, record_kind="session_summary",
+                      continuous_trajectory=False, coordinate_frame="map",
+                      transform_chain="ground @ session_icp @ Rz(coarse) @ Rz(deskew_yaw) @ raw_point; float32 at source-prescribed boundaries",
+                      segments=[dict(segment_id=index, capture_id=source["capture_id"],
+                                     session_id=source["session_id"],
+                                     coordinate_relation="common_reference_via_yaw_and_geometric_registration",
+                                     length_m=None, closure=None) for index, source in enumerate(sources)],
+                      frames=records)
+    metrics = dict(frame_count=len(records), accepted_frames=len(records), rejected_frames=0,
+                   tracking_lost_frames=0, keyframe_count=0, map_point_count=voxel_map.fused_points,
+                   map_voxel_count=voxel_map.voxel_count(), map_bounds=voxel_map.bounds(),
+                   session_count=len(records), record_kind="session_summary",
+                   fusion_semantics="faithful_B1; rejected_ICP_candidate_is_not_applied; yaw_prior_cloud_retained",
+                   absolute_accuracy="NOT_EVALUATED", display_voxel_m=voxel_map.voxel)
+    baseline_report = result.get("report", {})
+    metrics["icp_candidate_count"] = baseline_report.get("icp_candidate_count", 0)
+    metrics["icp_accepted_count"] = baseline_report.get("icp_accepted_count", 0)
+    metrics["icp_rejected_count"] = metrics["icp_candidate_count"] - metrics["icp_accepted_count"]
+    metrics["max_session_correction_translation_m"] = max(record["correction_translation_m"] for record in records)
+    metrics["max_session_correction_rotation_deg"] = max(record["correction_rotation_deg"] for record in records)
+    metrics["continuous_traveled_distance_m"] = None
+    for name, content in (("input_manifest.json", [item["manifest"] for item in inputs]),
+                          ("baseline_report.json", baseline_report)):
+        target = output_directory / name
+        staging = target.with_name(target.name + ".tmp")
+        staging.write_text(json.dumps(jsonable(content), ensure_ascii=False, allow_nan=False), "utf-8")
+        staging.replace(target)
+    claims = dict(baseline_variant="B1", input_equivalence="PLY_EQUIVALENCE_UNVERIFIED",
+                  input_status="PCAP_ADAPTED_BASELINE", absolute_accuracy="NOT_EVALUATED",
+                  continuous_lio=False, full_slam_acceptance="NOT_EVALUATED")
+    claims.update(baseline_report.get("claims", {}))
+    if cancelled():
+        raise InterruptedError()
+    output_directory.replace(final_directory)
+    return dict(version=FIXED_STATION_VERSION, stage=FIXED_STATION_STAGE,
+                imu_used=bool(inputs), loop_closure_used=False, config=cfg,
+                config_version=configuration_version(cfg), frame_count=len(records),
+                frames=records, trajectory=trajectory, keyframes=[], map=voxel_map,
+                metrics=metrics, claims=claims)
 
 
 def run_fixed_scene(loader, frames: list, cfg: dict, cancelled=lambda: False,

@@ -1,0 +1,8 @@
+stdin is not a terminal device. Keyboard handling disabled.[INFO] [1794725379.645016618] [rosbag2_storage]: Opened database '/mnt/d/Code/radar/Plan/evidence/slam/20261115-slam-method-comparison/shared_bag/shared_bag_0.db3' for READ_ONLY.
+[INFO] [1794725379.645627633] [rosbag2_player]: Set rate to 0.5
+[INFO] [1794725379.655027277] [rosbag2_player]: Adding keyboard callbacks.
+[INFO] [1794725379.655751729] [rosbag2_player]: Press SPACE for Pause/Resume
+[INFO] [1794725379.656174050] [rosbag2_player]: Press CURSOR_RIGHT for Play Next Message
+[INFO] [1794725379.657170774] [rosbag2_player]: Press CURSOR_UP for Increase Rate 10%
+[INFO] [1794725379.657542521] [rosbag2_player]: Press CURSOR_DOWN for Decrease Rate 10%
+[INFO] [1794725379.678469284] [rosbag2_storage]: Opened database '/mnt/d/Code/radar/Plan/evidence/slam/20261115-slam-method-comparison/shared_bag/shared_bag_0.db3' for READ_ONLY.

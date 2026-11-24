@@ -1,0 +1,42 @@
+{
+  "method": "FAST-LIO2",
+  "commands": [
+    [
+      "ros2",
+      "run",
+      "fast_lio",
+      "fastlio_mapping",
+      "--ros-args",
+      "--params-file",
+      "/mnt/d/Code/radar/Plan/evidence/slam/20261115-slam-method-comparison/fast_lio2_035/na70.yaml"
+    ],
+    [
+      "python3",
+      "/mnt/d/Code/radar/tools/lio/record_na70_fastlio_output.py",
+      "--odom",
+      "/mnt/d/Code/radar/Plan/evidence/slam/20261115-slam-method-comparison/fast_lio2_035/trajectory.csv",
+      "--cloud",
+      "/mnt/d/Code/radar/Plan/evidence/slam/20261115-slam-method-comparison/fast_lio2_035/latest_cloud.ply",
+      "--duration",
+      "135"
+    ],
+    [
+      "ros2",
+      "bag",
+      "play",
+      "/mnt/d/Code/radar/Plan/evidence/slam/20261115-slam-method-comparison/shared_bag",
+      "--rate",
+      "0.5",
+      "--read-ahead-queue-size",
+      "10000"
+    ]
+  ],
+  "replay_exit": 0,
+  "frontend_exit": 0,
+  "elapsed_s": 141.17341639000006,
+  "environment": "WSL2_HUMBLE_X86_64",
+  "source_commit": "cc3c9e8b1469b33b8072764d6db2348ed6dc597f",
+  "mounting": "ASSUMED_NOT_CALIBRATED",
+  "time": "HOST_BATCH_PACKET_APPROXIMATION",
+  "accuracy_validated": false
+}

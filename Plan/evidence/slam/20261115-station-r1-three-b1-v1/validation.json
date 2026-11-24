@@ -1,0 +1,528 @@
+{
+  "status": "EXECUTED",
+  "absolute_accuracy": "NOT_EVALUATED",
+  "imu_used": true,
+  "loop_closure_used": false,
+  "labels": [
+    "PCAP_ADAPTED_BASELINE",
+    "PLY_EQUIVALENCE_UNVERIFIED",
+    "PACKET_APPROXIMATION"
+  ],
+  "evaluation": {
+    "absolute_accuracy": "NOT_EVALUATED",
+    "splits": {
+      "fit": [
+        {
+          "source": 0,
+          "target": 1,
+          "status": "DIAGNOSTIC",
+          "full_denominator": 24000,
+          "full": {
+            "count": 24000,
+            "median": 1.1439229616818922,
+            "p95": 4.4122058317936315,
+            "rmse": 2.4234745601613934
+          },
+          "common_region_denominator": 23462,
+          "common": {
+            "count": 23462,
+            "median": 1.1203091802980034,
+            "p95": 3.7819002142192395,
+            "rmse": 1.8000280018569748
+          },
+          "common_region_rule": "B1 nearest distance <6 m, fixed source indices; coverage support only",
+          "overlap": {
+            "0.1": 0.00975,
+            "0.25": 0.05541666666666667,
+            "0.5": 0.16183333333333333,
+            "1.0": 0.427375,
+            "2.0": 0.7645
+          },
+          "original_truncated": {
+            "count": 21228,
+            "median": 1.0303002023609125,
+            "p95": 2.5248959307515744,
+            "rmse": 1.3378197754081005
+          },
+          "truncation_excluded_fraction": 0.1155,
+          "below_0_02_fraction": 0.00020833333333333335,
+          "above_3_fraction": 0.11529166666666667
+        },
+        {
+          "source": 0,
+          "target": 2,
+          "status": "DIAGNOSTIC",
+          "full_denominator": 24000,
+          "full": {
+            "count": 24000,
+            "median": 16.459209507250126,
+            "p95": 55.29137767542612,
+            "rmse": 26.90077737128111
+          },
+          "common_region_denominator": 3548,
+          "common": {
+            "count": 3548,
+            "median": 4.592454989398142,
+            "p95": 5.824106240177,
+            "rmse": 4.510750251446599
+          },
+          "common_region_rule": "B1 nearest distance <6 m, fixed source indices; coverage support only",
+          "overlap": {
+            "0.1": 0.0,
+            "0.25": 0.0,
+            "0.5": 0.0,
+            "1.0": 0.00020833333333333335,
+            "2.0": 0.002
+          },
+          "original_truncated": {
+            "count": 396,
+            "median": 2.5633411885006536,
+            "p95": 2.9671645721377127,
+            "rmse": 2.508995594761721
+          },
+          "truncation_excluded_fraction": 0.9835,
+          "below_0_02_fraction": 0.0,
+          "above_3_fraction": 0.9835
+        },
+        {
+          "source": 1,
+          "target": 0,
+          "status": "DIAGNOSTIC",
+          "full_denominator": 24000,
+          "full": {
+            "count": 24000,
+            "median": 8.925418267634795,
+            "p95": 46.84821244980525,
+            "rmse": 22.424055033774465
+          },
+          "common_region_denominator": 4644,
+          "common": {
+            "count": 4644,
+            "median": 3.4813362563224457,
+            "p95": 5.77073876803399,
+            "rmse": 3.6138470174671125
+          },
+          "common_region_rule": "B1 nearest distance <6 m, fixed source indices; coverage support only",
+          "overlap": {
+            "0.1": 0.004791666666666666,
+            "0.25": 0.02,
+            "0.5": 0.036,
+            "1.0": 0.049791666666666665,
+            "2.0": 0.06404166666666666
+          },
+          "original_truncated": {
+            "count": 1935,
+            "median": 0.5981344222159966,
+            "p95": 2.8391287007073296,
+            "rmse": 1.388794165855582
+          },
+          "truncation_excluded_fraction": 0.919375,
+          "below_0_02_fraction": 0.000125,
+          "above_3_fraction": 0.91925
+        },
+        {
+          "source": 1,
+          "target": 2,
+          "status": "DIAGNOSTIC",
+          "full_denominator": 24000,
+          "full": {
+            "count": 24000,
+            "median": 12.954069895613767,
+            "p95": 76.18813035822278,
+            "rmse": 32.227108282261945
+          },
+          "common_region_denominator": 2118,
+          "common": {
+            "count": 2118,
+            "median": 3.589377512901197,
+            "p95": 5.758427906351846,
+            "rmse": 3.889737324487705
+          },
+          "common_region_rule": "B1 nearest distance <6 m, fixed source indices; coverage support only",
+          "overlap": {
+            "0.1": 0.0,
+            "0.25": 0.0,
+            "0.5": 8.333333333333333e-05,
+            "1.0": 0.0015416666666666667,
+            "2.0": 0.011458333333333333
+          },
+          "original_truncated": {
+            "count": 726,
+            "median": 2.2662591694108487,
+            "p95": 2.9465911847931068,
+            "rmse": 2.2490644922583196
+          },
+          "truncation_excluded_fraction": 0.96975,
+          "below_0_02_fraction": 0.0,
+          "above_3_fraction": 0.96975
+        },
+        {
+          "source": 2,
+          "target": 0,
+          "status": "DIAGNOSTIC",
+          "full_denominator": 24000,
+          "full": {
+            "count": 24000,
+            "median": 13.700341893761728,
+            "p95": 50.38893113329888,
+            "rmse": 25.21206169843188
+          },
+          "common_region_denominator": 5957,
+          "common": {
+            "count": 5957,
+            "median": 2.8210417597875845,
+            "p95": 5.5039463294800335,
+            "rmse": 3.3338426474131473
+          },
+          "common_region_rule": "B1 nearest distance <6 m, fixed source indices; coverage support only",
+          "overlap": {
+            "0.1": 0.0,
+            "0.25": 0.0,
+            "0.5": 0.0,
+            "1.0": 4.1666666666666665e-05,
+            "2.0": 0.023416666666666665
+          },
+          "original_truncated": {
+            "count": 3595,
+            "median": 2.498563455731474,
+            "p95": 2.935901400668783,
+            "rmse": 2.4702096784324765
+          },
+          "truncation_excluded_fraction": 0.8502083333333333,
+          "below_0_02_fraction": 0.0,
+          "above_3_fraction": 0.8502083333333333
+        },
+        {
+          "source": 2,
+          "target": 1,
+          "status": "DIAGNOSTIC",
+          "full_denominator": 24000,
+          "full": {
+            "count": 24000,
+            "median": 7.209550493418864,
+            "p95": 54.65315841827198,
+            "rmse": 23.454569033618473
+          },
+          "common_region_denominator": 7240,
+          "common": {
+            "count": 7240,
+            "median": 4.044498398799739,
+            "p95": 5.874871648517534,
+            "rmse": 4.220695572913044
+          },
+          "common_region_rule": "B1 nearest distance <6 m, fixed source indices; coverage support only",
+          "overlap": {
+            "0.1": 0.0,
+            "0.25": 0.0,
+            "0.5": 0.000875,
+            "1.0": 0.010791666666666666,
+            "2.0": 0.05358333333333333
+          },
+          "original_truncated": {
+            "count": 2308,
+            "median": 1.8727275348801773,
+            "p95": 2.8884723162606223,
+            "rmse": 1.993861030921533
+          },
+          "truncation_excluded_fraction": 0.9038333333333334,
+          "below_0_02_fraction": 0.0,
+          "above_3_fraction": 0.9038333333333334
+        }
+      ],
+      "validation": [
+        {
+          "source": 0,
+          "target": 1,
+          "status": "DIAGNOSTIC",
+          "full_denominator": 24000,
+          "full": {
+            "count": 24000,
+            "median": 51.38547645194765,
+            "p95": 89.78683885760375,
+            "rmse": 54.44913055585151
+          },
+          "common_region_denominator": 274,
+          "common": {
+            "count": 274,
+            "median": 5.545067197389948,
+            "p95": 5.961935605778982,
+            "rmse": 5.096870446158086
+          },
+          "common_region_rule": "B1 nearest distance <6 m, fixed source indices; coverage support only",
+          "overlap": {
+            "0.1": 0.0,
+            "0.25": 0.0,
+            "0.5": 0.0,
+            "1.0": 0.0,
+            "2.0": 0.0
+          },
+          "original_truncated": {
+            "count": 5,
+            "median": 2.887235910707574,
+            "p95": 2.9842745931508476,
+            "rmse": 2.8775306435641252
+          },
+          "truncation_excluded_fraction": 0.9997916666666666,
+          "below_0_02_fraction": 0.0,
+          "above_3_fraction": 0.9997916666666666
+        },
+        {
+          "source": 0,
+          "target": 2,
+          "status": "DIAGNOSTIC",
+          "full_denominator": 24000,
+          "full": {
+            "count": 24000,
+            "median": 7.480911137023734,
+            "p95": 44.71053245438435,
+            "rmse": 21.412802141561862
+          },
+          "common_region_denominator": 9534,
+          "common": {
+            "count": 9534,
+            "median": 2.6490605650941004,
+            "p95": 5.65740429305763,
+            "rmse": 3.2763262712085033
+          },
+          "common_region_rule": "B1 nearest distance <6 m, fixed source indices; coverage support only",
+          "overlap": {
+            "0.1": 0.0005,
+            "0.25": 0.006208333333333333,
+            "0.5": 0.040791666666666664,
+            "1.0": 0.078,
+            "2.0": 0.146625
+          },
+          "original_truncated": {
+            "count": 5398,
+            "median": 1.5334604746238116,
+            "p95": 2.8404460153663726,
+            "rmse": 1.7397800396519454
+          },
+          "truncation_excluded_fraction": 0.7750833333333333,
+          "below_0_02_fraction": 0.0,
+          "above_3_fraction": 0.7750833333333333
+        },
+        {
+          "source": 1,
+          "target": 0,
+          "status": "DIAGNOSTIC",
+          "full_denominator": 24000,
+          "full": {
+            "count": 24000,
+            "median": 22.55843828872203,
+            "p95": 55.06420850161658,
+            "rmse": 29.88626218315177
+          },
+          "common_region_denominator": 1634,
+          "common": {
+            "count": 1634,
+            "median": 5.323742477135035,
+            "p95": 5.941640572289272,
+            "rmse": 5.329204456169118
+          },
+          "common_region_rule": "B1 nearest distance <6 m, fixed source indices; coverage support only",
+          "overlap": {
+            "0.1": 0.0,
+            "0.25": 0.0,
+            "0.5": 0.0,
+            "1.0": 0.0,
+            "2.0": 0.0
+          },
+          "original_truncated": {
+            "count": 2,
+            "median": 2.817565779319111,
+            "p95": 2.865029330663121,
+            "rmse": 2.8180592863555995
+          },
+          "truncation_excluded_fraction": 0.9999166666666667,
+          "below_0_02_fraction": 0.0,
+          "above_3_fraction": 0.9999166666666667
+        },
+        {
+          "source": 1,
+          "target": 2,
+          "status": "DIAGNOSTIC",
+          "full_denominator": 24000,
+          "full": {
+            "count": 24000,
+            "median": 64.48418748075107,
+            "p95": 102.54039252231559,
+            "rmse": 62.924202017124486
+          },
+          "common_region_denominator": 0,
+          "common": {
+            "count": 0,
+            "median": null,
+            "p95": null,
+            "rmse": null
+          },
+          "common_region_rule": "B1 nearest distance <6 m, fixed source indices; coverage support only",
+          "overlap": {
+            "0.1": 0.0,
+            "0.25": 0.0,
+            "0.5": 0.0,
+            "1.0": 0.0,
+            "2.0": 0.0
+          },
+          "original_truncated": {
+            "count": 0,
+            "median": null,
+            "p95": null,
+            "rmse": null
+          },
+          "truncation_excluded_fraction": 1.0,
+          "below_0_02_fraction": 0.0,
+          "above_3_fraction": 1.0
+        },
+        {
+          "source": 2,
+          "target": 0,
+          "status": "DIAGNOSTIC",
+          "full_denominator": 24000,
+          "full": {
+            "count": 24000,
+            "median": 24.001004374976137,
+            "p95": 80.47360829481852,
+            "rmse": 32.46121998187068
+          },
+          "common_region_denominator": 4385,
+          "common": {
+            "count": 4385,
+            "median": 3.8630495517614625,
+            "p95": 5.627816486159433,
+            "rmse": 3.964571485109003
+          },
+          "common_region_rule": "B1 nearest distance <6 m, fixed source indices; coverage support only",
+          "overlap": {
+            "0.1": 0.0004583333333333333,
+            "0.25": 0.004875,
+            "0.5": 0.021166666666666667,
+            "1.0": 0.03770833333333334,
+            "2.0": 0.05825
+          },
+          "original_truncated": {
+            "count": 1851,
+            "median": 1.0270184000604583,
+            "p95": 2.8100032385418148,
+            "rmse": 1.5267454879892464
+          },
+          "truncation_excluded_fraction": 0.922875,
+          "below_0_02_fraction": 0.0,
+          "above_3_fraction": 0.922875
+        },
+        {
+          "source": 2,
+          "target": 1,
+          "status": "DIAGNOSTIC",
+          "full_denominator": 24000,
+          "full": {
+            "count": 24000,
+            "median": 86.91446776245266,
+            "p95": 205.0106246312225,
+            "rmse": 90.02869616684889
+          },
+          "common_region_denominator": 0,
+          "common": {
+            "count": 0,
+            "median": null,
+            "p95": null,
+            "rmse": null
+          },
+          "common_region_rule": "B1 nearest distance <6 m, fixed source indices; coverage support only",
+          "overlap": {
+            "0.1": 0.0,
+            "0.25": 0.0,
+            "0.5": 0.0,
+            "1.0": 0.0,
+            "2.0": 0.0
+          },
+          "original_truncated": {
+            "count": 0,
+            "median": null,
+            "p95": null,
+            "rmse": null
+          },
+          "truncation_excluded_fraction": 1.0,
+          "below_0_02_fraction": 0.0,
+          "above_3_fraction": 1.0
+        }
+      ]
+    },
+    "coverage": {
+      "0": {
+        "full_denominator": 3075127,
+        "retained": 3075127,
+        "coverage_loss": 0.0
+      },
+      "1": {
+        "full_denominator": 3886939,
+        "retained": 3886939,
+        "coverage_loss": 0.0
+      },
+      "2": {
+        "full_denominator": 2893679,
+        "retained": 2893679,
+        "coverage_loss": 0.0
+      }
+    },
+    "ground": {
+      "0": {
+        "status": "UNREVIEWED_FIXED_HEIGHT_SLICE",
+        "selection_fraction": 0.40084718452278556,
+        "signed": {
+          "count": 1232656,
+          "median": 0.023466025499630838,
+          "p95": 0.8148145563458336,
+          "rmse": 0.3006695039132269
+        },
+        "absolute": {
+          "count": 1232656,
+          "median": 0.06302507364117083,
+          "p95": 0.8148145563458336,
+          "rmse": 0.3006695039132269
+        }
+      },
+      "1": {
+        "status": "UNREVIEWED_FIXED_HEIGHT_SLICE",
+        "selection_fraction": 0.10100621594524638,
+        "signed": {
+          "count": 392605,
+          "median": -0.10319776857205909,
+          "p95": 0.8573380026501711,
+          "rmse": 0.5743908010310376
+        },
+        "absolute": {
+          "count": 392605,
+          "median": 0.49559774569650195,
+          "p95": 0.95204172052859,
+          "rmse": 0.5743908010310376
+        }
+      },
+      "2": {
+        "status": "UNREVIEWED_FIXED_HEIGHT_SLICE",
+        "selection_fraction": 0.21997567802095533,
+        "signed": {
+          "count": 636539,
+          "median": 0.2158443339057241,
+          "p95": 0.9429106828701002,
+          "rmse": 0.5413848390083283
+        },
+        "absolute": {
+          "count": 636539,
+          "median": 0.4361412780061664,
+          "p95": 0.9429106828701002,
+          "rmse": 0.5413848390083283
+        }
+      }
+    },
+    "building_stand_edge_thickness": {
+      "status": "NOT_EVALUATED",
+      "reason": "No independently reviewed building/stand edge ROI in source observations"
+    }
+  },
+  "claims": {
+    "numerical_reproduction": "SEE_SMALL_INPUT_EQUIVALENCE",
+    "jetson": "NOT_RUN",
+    "full_slam": "NOT_EVALUATED"
+  }
+}

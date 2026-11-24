@@ -1,0 +1,12 @@
+{
+  "path": "D:\\Code\\radar\\Plan\\evidence\\slam\\20261115-step-scan-reconstruction\\submaps.json",
+  "sha256": "d0c025ee4bdca5cf1a1ef72565d3cde5b409179b1129d87484f0f76bcb6edb7e",
+  "status": "EXPLORATORY_QUATERNION_SPEED_CANDIDATES_NOT_REVIEWED_STATIC_TRUTH",
+  "selected_fields": [
+    "session",
+    "id",
+    "start_unix",
+    "end_unix"
+  ],
+  "excluded_fields": "candidate plane/yaw/leveling/old point selection are not used"
+}

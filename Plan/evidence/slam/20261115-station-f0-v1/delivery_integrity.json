@@ -1,0 +1,7 @@
+{
+  "delivery_zip_crc": "PASSED",
+  "members": 52,
+  "original_script_sha256": "062cb8c6231fbd1445ed206b37fbf3e7112275620a4fd4f888372358d8e05834",
+  "expected_original_sha256_unchanged": true,
+  "api_complete_validation": "D:\\Code\\radar\\Plan\\evidence\\slam\\20261115-station-r2-api-full-v1\\validation.json"
+}

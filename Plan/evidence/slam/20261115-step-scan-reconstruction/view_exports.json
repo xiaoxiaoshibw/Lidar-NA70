@@ -1,0 +1,16 @@
+{
+  "views": [
+    {
+      "label": "All four sessions",
+      "points": 3985733,
+      "preview_points": 220000
+    },
+    {
+      "label": "Last repeated sweep only",
+      "points": 1113413,
+      "preview_points": 220000
+    }
+  ],
+  "full_maps_not_cropped": true,
+  "note": "PNG stadium closeups are explicitly cropped; viewer contains subsamples, PLY contains all exported measured points."
+}

@@ -1,0 +1,75 @@
+{
+  "engineering_ready": true,
+  "fresh_solver_equivalence": {
+    "comparison": {
+      "status": "PASSED",
+      "points_shape_equal": true,
+      "point_count": 1103210,
+      "maximum_coordinate_difference_m": 0.0,
+      "maximum_pose_matrix_difference": 2.2426505097428162E-14,
+      "pose_matrix_differences": [
+        0.0,
+        1.141448047192739E-15,
+        2.2426505097428162E-14,
+        2.1649348980190553E-14
+      ],
+      "accept_reject_equal": true,
+      "reference_yaw_difference_deg": 0.0,
+      "plane_original": [
+        -0.36170879836084957,
+        -0.01868192027316127,
+        0.9321039271686701,
+        2.281797321103763
+      ],
+      "plane_api": [
+        -0.36170879836084957,
+        -0.01868192027316127,
+        0.9321039271686701,
+        2.281797321103763
+      ],
+      "tolerance": {
+        "points_abs_m": 5E-05,
+        "matrix_abs": 1E-08,
+        "decisions": "EXACT"
+      }
+    },
+    "passed": true
+  },
+  "frozen_solver_equivalence": {
+    "comparison": {
+      "status": "PASSED",
+      "points_shape_equal": true,
+      "point_count": 1103210,
+      "maximum_coordinate_difference_m": 0.0,
+      "maximum_pose_matrix_difference": 2.1260770921571748E-14,
+      "pose_matrix_differences": [
+        0.0,
+        1.199040866595169E-14,
+        2.1260770921571748E-14,
+        1.468616894761965E-14
+      ],
+      "accept_reject_equal": true,
+      "reference_yaw_difference_deg": 0.0,
+      "plane_original": [
+        -0.36170879836084957,
+        -0.01868192027316127,
+        0.9321039271686701,
+        2.281797321103763
+      ],
+      "plane_api": [
+        -0.36170879836084957,
+        -0.01868192027316127,
+        0.9321039271686701,
+        2.281797321103763
+      ],
+      "tolerance": {
+        "points_abs_m": 5E-05,
+        "matrix_abs": 1E-08,
+        "decisions": "EXACT"
+      }
+    },
+    "passed": true
+  },
+  "absolute_accuracy": "NOT_EVALUATED",
+  "scope": "four sessions first 50 frames; actual formal API, export and restart; prior RANSAC nondeterminism failures retained separately"
+}

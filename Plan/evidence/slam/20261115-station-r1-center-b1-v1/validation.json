@@ -1,0 +1,52 @@
+{
+  "status": "EXECUTED",
+  "absolute_accuracy": "NOT_EVALUATED",
+  "imu_used": true,
+  "loop_closure_used": false,
+  "labels": [
+    "PCAP_ADAPTED_BASELINE",
+    "PLY_EQUIVALENCE_UNVERIFIED",
+    "PACKET_APPROXIMATION"
+  ],
+  "evaluation": {
+    "absolute_accuracy": "NOT_EVALUATED",
+    "splits": {
+      "fit": [],
+      "validation": []
+    },
+    "coverage": {
+      "0": {
+        "full_denominator": 3075127,
+        "retained": 3075127,
+        "coverage_loss": 0.0
+      }
+    },
+    "ground": {
+      "0": {
+        "status": "UNREVIEWED_FIXED_HEIGHT_SLICE",
+        "selection_fraction": 0.39956300991796434,
+        "signed": {
+          "count": 1228707,
+          "median": 0.009461454235137001,
+          "p95": 0.8181155215827004,
+          "rmse": 0.3038627099766959
+        },
+        "absolute": {
+          "count": 1228707,
+          "median": 0.07509250021540348,
+          "p95": 0.8181155215827004,
+          "rmse": 0.3038627099766959
+        }
+      }
+    },
+    "building_stand_edge_thickness": {
+      "status": "NOT_EVALUATED",
+      "reason": "No independently reviewed building/stand edge ROI in source observations"
+    }
+  },
+  "claims": {
+    "numerical_reproduction": "SEE_SMALL_INPUT_EQUIVALENCE",
+    "jetson": "NOT_RUN",
+    "full_slam": "NOT_EVALUATED"
+  }
+}

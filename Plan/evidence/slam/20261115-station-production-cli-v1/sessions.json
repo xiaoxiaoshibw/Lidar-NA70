@@ -1,0 +1,22 @@
+[
+  {
+    "capture_id": "ce85ea7e-1f49-4aa8-b682-22ef4309d516",
+    "station_session_dir": "D:\\Code\\radar\\radar_capture_data\\step_scan_20261111_extracted\\20261111-162048-547700",
+    "max_frames": 10
+  },
+  {
+    "capture_id": "779d4ee3-25cd-4b9a-a826-ebbe89747934",
+    "station_session_dir": "D:\\Code\\radar\\radar_capture_data\\step_scan_20261111_extracted\\20261111-162216-840500",
+    "max_frames": 10
+  },
+  {
+    "capture_id": "487166d3-726e-4326-9f5f-379aade65167",
+    "station_session_dir": "D:\\Code\\radar\\radar_capture_data\\step_scan_20261111_extracted\\20261111-162335-049400",
+    "max_frames": 10
+  },
+  {
+    "capture_id": "9924abed-1070-4751-9531-af79d2dd9c40",
+    "station_session_dir": "D:\\Code\\radar\\radar_capture_data\\step_scan_20261111_extracted\\20261111-162652-675200",
+    "max_frames": 10
+  }
+]

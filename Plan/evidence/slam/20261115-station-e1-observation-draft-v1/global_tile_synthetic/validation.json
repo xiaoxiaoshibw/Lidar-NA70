@@ -1,0 +1,16 @@
+{
+  "kind": "SYNTHETIC",
+  "status": "PASSED",
+  "point_count_per_session": 154,
+  "fit_count": 35,
+  "validation_count": 8,
+  "cases": [
+    "negative coordinates and exact tile boundaries",
+    "2m and18m buffer endpoints \u00b1epsilon",
+    "4s time-block endpoints \u00b1epsilon",
+    "different raw orientation same world region",
+    "no world tile assigned to fit and validation across sessions"
+  ],
+  "source_sha256": "a8c0d3770fe01dd504b6f615f2bbb113fe40a265566f839b5609556639eaad29",
+  "absolute_accuracy": "NOT_EVALUATED"
+}

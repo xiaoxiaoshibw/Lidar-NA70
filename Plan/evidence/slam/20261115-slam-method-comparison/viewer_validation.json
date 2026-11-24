@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "errors": [],
+  "check": {
+    "traces": 4,
+    "initial": [
+      false,
+      false,
+      false,
+      true
+    ],
+    "after": [
+      false,
+      true,
+      false,
+      false
+    ],
+    "sameRange": true,
+    "cameraPolicy": "same-na70-comparison-camera"
+  }
+}

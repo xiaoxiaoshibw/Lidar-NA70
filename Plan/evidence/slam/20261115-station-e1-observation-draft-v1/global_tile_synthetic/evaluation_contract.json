@@ -1,0 +1,40 @@
+{
+  "version": "station-evaluation-global-structure-v2",
+  "status": "FROZEN_BEFORE_ENHANCEMENTS",
+  "time_block_s": 4,
+  "angular_sector_deg": null,
+  "sample_budget_per_session": 10000,
+  "fit": "time_block%3!=2 AND world_region!=2 AND inside buffered tile",
+  "validation": "time_block%3==2 AND world_region==2 AND inside buffered tile",
+  "display_transform": "B1 ground transform frozen for every version",
+  "thresholds_m": [
+    0.1,
+    0.25,
+    0.5,
+    1.0,
+    2.0
+  ],
+  "sessions": [
+    {
+      "session": 0,
+      "name": "synthetic_a",
+      "point_count": 154,
+      "fit_count": 35,
+      "validation_count": 8,
+      "excluded_buffer_count": 111
+    },
+    {
+      "session": 1,
+      "name": "synthetic_b_rotated_raw",
+      "point_count": 154,
+      "fit_count": 35,
+      "validation_count": 8,
+      "excluded_buffer_count": 111
+    }
+  ],
+  "structure_labels": "UNREVIEWED_GEOMETRIC_CANDIDATES",
+  "absolute_accuracy": "NOT_EVALUATED",
+  "spatial_region": "20m XY tiles in frozen B1 leveled frame; region=(tileX+2*tileY)%3",
+  "region_boundary_buffer_m": 2,
+  "independence": "Entire world tiles and source time blocks withheld across ALL sessions; geometric regions unreviewed"
+}

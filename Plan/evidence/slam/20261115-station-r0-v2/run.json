@@ -1,0 +1,38 @@
+{
+  "schema": "na70-station-pcap-adapter-v1",
+  "status": "R0_INPUT_CONTRACT_COMPLETE_PLY_EQUIVALENCE_UNVERIFIED",
+  "source_hashes": {
+    "web\\backend\\station_inputs.py": "86ee928ad8bb7b92849e00f8de86343d783540d93f2d20a84ccb142752016ed1",
+    "build_lidar_slam.py": "062cb8c6231fbd1445ed206b37fbf3e7112275620a4fd4f888372358d8e05834",
+    "web\\backend\\decoder.py": "a1ffe8e1fc2bf763bac3d4f9cbced095cbcade103c01302f2db15db60e482f9d",
+    "packages\\na70_core\\na70_core\\geometry.py": "d387fe6285a7353f9d1904fb46c18279f58fcae264c09686071ceddbd3c517b5",
+    "ROS2\\src\\double_wedge_driver\\src\\inno_device_lidar_node.cpp": "bccb2509ef17858aafd61e48bc563b0f955c90079b79394e5aa4026eec122756"
+  },
+  "environment": {
+    "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "packages": {
+      "numpy": "2.5.3",
+      "scipy": "1.17.1",
+      "open3d": "0.20.0"
+    }
+  },
+  "command_line": [
+    "D:\\Code\\radar\\web\\.venv\\Scripts\\python.exe",
+    "-m",
+    "backend.station_inputs",
+    "--root",
+    "radar_capture_data\\step_scan_20261111_extracted",
+    "--out",
+    "Plan\\evidence\\slam\\20261115-station-r0-v2"
+  ],
+  "elapsed_s": 7.9898358000209555,
+  "peak_memory_mb": null,
+  "peak_memory_scope": "existing OS memory counter unavailable: cannot import name 'run_fixed_station' from 'backend.mapping' (D:\\Code\\radar\\web\\backend\\mapping.py)",
+  "claims": {
+    "absolute_accuracy": "NOT_EVALUATED",
+    "point_time": "PACKET_APPROXIMATION",
+    "ply_equivalence": "PLY_EQUIVALENCE_UNVERIFIED",
+    "field_mapping_accuracy": "NOT_EVALUATED"
+  }
+}

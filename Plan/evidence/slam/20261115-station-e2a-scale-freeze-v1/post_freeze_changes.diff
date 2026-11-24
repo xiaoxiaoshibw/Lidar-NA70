@@ -1,0 +1,3 @@
++ def stationary_repeatability(positions, time_s, fit_indices):
++     return scale_basis(positions, time_s, fit_indices)
+# Runner public-name alias only. No schedule, fit data, metric, or solver change.

@@ -1,0 +1,134 @@
+{
+  "job_id": "f69ca134-8e18-45ff-b2b7-fb17a6933e9a",
+  "capture_id": "ce85ea7e-1f49-4aa8-b682-22ef4309d516",
+  "input_sha256": "5f1111a3c18b28f426979d4a69ddaf90da412f96a5609626106bda7484d5e651",
+  "code_version": "na70-fixed-station-baseline-v1+ros2-na70-16mm-v1",
+  "config_version": "20f0e2640e787efb",
+  "status": "ready",
+  "progress": 100.0,
+  "created_at": 1794740622.765244,
+  "started_at": 1794740622.7743864,
+  "finished_at": 1794740639.6213095,
+  "frame_count": 4,
+  "accepted_frames": 4,
+  "rejected_frames": 0,
+  "tracking_lost_frames": 0,
+  "keyframe_count": 0,
+  "map_point_count": 217243,
+  "map_bounds": {
+    "minimum": [
+      2.2252376767305226,
+      -267.49658203125,
+      -20.512203216552734
+    ],
+    "maximum": [
+      296.59417724609375,
+      162.57598876953125,
+      69.57329559326172
+    ]
+  },
+  "first_frame_index": 0,
+  "last_frame_index": 3,
+  "imu_used": true,
+  "loop_closure_used": false,
+  "stage": "fixed_station_multi_session_registration",
+  "pose_source": "fixed_station_rotation",
+  "fixed_sensor_declaration": null,
+  "error": null,
+  "elapsed_seconds": 16.847,
+  "peak_memory_mb": 470.66,
+  "artifacts": {
+    "job": "job.json",
+    "config": "config.json",
+    "trajectory": "trajectory.json",
+    "trajectory_csv": "trajectory.csv",
+    "frame_quality": "frame_quality.jsonl",
+    "keyframes": "keyframes.json",
+    "map_metadata": "map_metadata.json",
+    "map_ply": "map.ply",
+    "map_pcd": "map.pcd",
+    "validation": "validation.json",
+    "chunks": "map_chunks/index.json",
+    "station_sources": "station_sources.json",
+    "full_resolution": "station/full_resolution.npz",
+    "station_evidence": "station/"
+  },
+  "metrics": {
+    "frame_count": 4,
+    "accepted_frames": 4,
+    "rejected_frames": 0,
+    "tracking_lost_frames": 0,
+    "keyframe_count": 0,
+    "map_point_count": 217243,
+    "map_voxel_count": 67210,
+    "map_bounds": {
+      "minimum": [
+        2.2252376767305226,
+        -267.49658203125,
+        -20.512203216552734
+      ],
+      "maximum": [
+        296.59417724609375,
+        162.57598876953125,
+        69.57329559326172
+      ]
+    },
+    "session_count": 4,
+    "record_kind": "session_summary",
+    "fusion_semantics": "faithful_B1; rejected_ICP_candidate_is_not_applied; yaw_prior_cloud_retained",
+    "absolute_accuracy": "NOT_EVALUATED",
+    "display_voxel_m": 0.5,
+    "icp_candidate_count": 6,
+    "icp_accepted_count": 2,
+    "icp_rejected_count": 4,
+    "max_session_correction_translation_m": 0.03716934165150795,
+    "max_session_correction_rotation_deg": 0.07375472792091489,
+    "continuous_traveled_distance_m": null,
+    "chunk_count": 450
+  },
+  "station_sources": [
+    {
+      "capture_id": "ce85ea7e-1f49-4aa8-b682-22ef4309d516",
+      "session_id": "20261111-162048-547700",
+      "station_session_dir": "D:\\Code\\radar\\radar_capture_data\\step_scan_20261111_extracted\\20261111-162048-547700",
+      "label": "正中",
+      "input_sha256": "5f1111a3c18b28f426979d4a69ddaf90da412f96a5609626106bda7484d5e651",
+      "max_frames": 10
+    },
+    {
+      "capture_id": "779d4ee3-25cd-4b9a-a826-ebbe89747934",
+      "session_id": "20261111-162216-840500",
+      "station_session_dir": "D:\\Code\\radar\\radar_capture_data\\step_scan_20261111_extracted\\20261111-162216-840500",
+      "label": "左",
+      "input_sha256": "d06b6927158ef52559a6d196bdcb785475bc16b3b6dd60efdd79ebd550f61ced",
+      "max_frames": 10
+    },
+    {
+      "capture_id": "487166d3-726e-4326-9f5f-379aade65167",
+      "session_id": "20261111-162335-049400",
+      "station_session_dir": "D:\\Code\\radar\\radar_capture_data\\step_scan_20261111_extracted\\20261111-162335-049400",
+      "label": "右",
+      "input_sha256": "d98feddec052e7c317e75cf8688848b4dae88b348ee02e0837322275d50f16aa",
+      "max_frames": 10
+    },
+    {
+      "capture_id": "9924abed-1070-4751-9531-af79d2dd9c40",
+      "session_id": "20261111-162652-675200",
+      "station_session_dir": "D:\\Code\\radar\\radar_capture_data\\step_scan_20261111_extracted\\20261111-162652-675200",
+      "label": "左到右到左",
+      "input_sha256": "ed7a245d287eb456c77d9cef25dcdaa72799bb69f4afcc898ec7aa43ad0fc22d",
+      "max_frames": 10
+    }
+  ],
+  "source_capture_ids": [
+    "ce85ea7e-1f49-4aa8-b682-22ef4309d516",
+    "779d4ee3-25cd-4b9a-a826-ebbe89747934",
+    "487166d3-726e-4326-9f5f-379aade65167",
+    "9924abed-1070-4751-9531-af79d2dd9c40"
+  ],
+  "record_kind": "session_summary",
+  "capture_preflight": {
+    "status": "NOT_APPLICABLE",
+    "reason": "fixed_station_rotation"
+  }
+}

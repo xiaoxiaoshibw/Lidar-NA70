@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "file": "B_dwell_yaw.ply",
+      "points": 3985733,
+      "source_samples_checked": 60,
+      "max_roundtrip_coordinate_error_m": 1.4975615280186475e-05,
+      "ply_size_and_count_valid": true
+    },
+    {
+      "file": "D_last_sweep.ply",
+      "points": 1113413,
+      "source_samples_checked": 60,
+      "max_roundtrip_coordinate_error_m": 1.028063764523217e-05,
+      "ply_size_and_count_valid": true
+    }
+  ],
+  "note": "Numerical/export/source consistency only; does not validate scene accuracy."
+}

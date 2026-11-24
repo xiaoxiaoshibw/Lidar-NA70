@@ -1,0 +1,467 @@
+{
+  "status": "DIAGNOSTIC_COMPARISON",
+  "files": [
+    {
+      "path": "REPORT.md",
+      "bytes": 8529,
+      "sha256": "30c7c7147508aa1194ce5a0879ec24485e4330e39d20763748df64315266a95b"
+    },
+    {
+      "path": "shared_input.json",
+      "bytes": 9136,
+      "sha256": "0cf6fca1c5d4b3e90a5d983ed69c1142bf4c61c1c15165735927110d1db12dfd"
+    },
+    {
+      "path": "export_validation.json",
+      "bytes": 750,
+      "sha256": "50a34a292c4f6dd88fb38da629e80309fe6bf892fff641a5cb1298d50259b985"
+    },
+    {
+      "path": "viewer_validation.json",
+      "bytes": 292,
+      "sha256": "7c062d998c303de19e4366d753231aa14a2a24f2161ff35a7ed1507b0f045723"
+    },
+    {
+      "path": "viewer_checked.png",
+      "bytes": 513000,
+      "sha256": "51f3d2cb938043e035243aeec10dc717668b35e5694baac97dd68c733427b698"
+    },
+    {
+      "path": "rendered\\fast_lio2.png",
+      "bytes": 1552971,
+      "sha256": "c0122a2f591be6f8186d900e8855d0cd4766a83f7eec6a0d0958a8659f748994"
+    },
+    {
+      "path": "rendered\\glim_cpu.png",
+      "bytes": 1625020,
+      "sha256": "5e5017a324eefd7ca0ae14ad88c14ceb0d587a52880a3c1234a85d81b2e8360a"
+    },
+    {
+      "path": "rendered\\imu_only.png",
+      "bytes": 1343167,
+      "sha256": "94e0dd93568f7c5c66dbf8886fd57413d08e7fb0e6c36aa003b6b600b51e5c46"
+    },
+    {
+      "path": "rendered\\methods_comparison.png",
+      "bytes": 1929562,
+      "sha256": "aca76b6b7b2cf90cfee807a1f8e84b62fb05a297040b6cb24dacc85a92f828c7"
+    },
+    {
+      "path": "rendered\\point_lio.png",
+      "bytes": 1417066,
+      "sha256": "3908beb38c645ab4ea08d34f2a66ae6bd3304ec45cd6c571986f76ea598ce97a"
+    },
+    {
+      "path": "rendered\\fast_lio2.ply",
+      "bytes": 59536412,
+      "sha256": "984892e58d39a1cea75049d909f3cf31741b1f8b143d637edc06a1b229b7541f"
+    },
+    {
+      "path": "rendered\\glim_cpu.ply",
+      "bytes": 62573321,
+      "sha256": "3e9996a3bb5fc31f987640bc117afacb4735a9408f65a213c61b296767e99b71"
+    },
+    {
+      "path": "rendered\\imu_only.ply",
+      "bytes": 51442831,
+      "sha256": "d40312dd93d402e8a23f4147534d5d44df4bf4709be8f54efc994b975b6ad9cf"
+    },
+    {
+      "path": "rendered\\point_lio.ply",
+      "bytes": 57888516,
+      "sha256": "22dbffcceaf93d07c6b1053079eb78b2bcd4eed0dcbb2d71f7aedbc3dd8f24c4"
+    },
+    {
+      "path": "rendered\\alignment.json",
+      "bytes": 2304,
+      "sha256": "b21732c8e2df774e987482fcd48d6e682d7332ab2fb2c2ab12cab45ffd5814c5"
+    },
+    {
+      "path": "rendered\\comparison.json",
+      "bytes": 3274,
+      "sha256": "8a0959979b019c3e1f8c88d6f930eb184ffe9b189485728befe1e67556c84a30"
+    },
+    {
+      "path": "rendered\\render_metrics.json",
+      "bytes": 2180,
+      "sha256": "c76c491b49bfc0323f7ab11b0e478fc8e5cada6c0a508be39ac932be773c3b17"
+    },
+    {
+      "path": "rendered\\viewer.html",
+      "bytes": 21586717,
+      "sha256": "2b9cf77041f9846768177bbd64628ab2cf303aaab3cf8225fd73eb65d1c8e92f"
+    },
+    {
+      "path": "fast_lio2_035\\frontend.log",
+      "bytes": 949,
+      "sha256": "068a917ee171b7cf898c1cd45295b60414aafeb175037dace79611f0aaa70d31"
+    },
+    {
+      "path": "fast_lio2_035\\na70.yaml",
+      "bytes": 1193,
+      "sha256": "464caff7766f2ebbf7c40d5771244f45600fb3e2d8cfe413dbc9d7aebbe56bcf"
+    },
+    {
+      "path": "fast_lio2_035\\recorder.log",
+      "bytes": 28,
+      "sha256": "78a68c203451a37b1a2bce20fb09f5c65103f45cb491060d492f9f563e07d681"
+    },
+    {
+      "path": "fast_lio2_035\\replay.log",
+      "bytes": 896,
+      "sha256": "9f40e7f31b91102cc60211864583f87a4e47353d6e395c1181fa7458def9c919"
+    },
+    {
+      "path": "fast_lio2_035\\run.json",
+      "bytes": 1166,
+      "sha256": "53e8cffa1ceda967db567cab2f4c13d361e2cf5fa99603ddeb3f20786c4fb08b"
+    },
+    {
+      "path": "fast_lio2_035\\trajectory.csv",
+      "bytes": 89889,
+      "sha256": "e72b3e634c7768cc32c0faaab608ee25a938a9f2669aecf27812d506e8d79d97"
+    },
+    {
+      "path": "glim_cpu_attempt2\\frontend.log",
+      "bytes": 8032,
+      "sha256": "2e4e0e1413edab0ee4b7fd9083a2596381602631d8b4b9d2783e7d7b095b5afa"
+    },
+    {
+      "path": "glim_cpu_attempt2\\run.json",
+      "bytes": 771,
+      "sha256": "60eff94b41dca16d3c24d326d229e882564f8d07db3e72e05cee0875ac511e69"
+    },
+    {
+      "path": "glim_cpu_attempt2\\config\\config.json",
+      "bytes": 450,
+      "sha256": "b68e55647a77c3c5c056b163d8b4042004b0b79a4e140c0f20cd0c32ff6ed4ea"
+    },
+    {
+      "path": "glim_cpu_attempt2\\config\\config_global_mapping_cpu.json",
+      "bytes": 618,
+      "sha256": "cc0bc9426e3594473d101faa90e33247689972d2892b07c589021dc265363844"
+    },
+    {
+      "path": "glim_cpu_attempt2\\config\\config_global_mapping_gpu.json",
+      "bytes": 746,
+      "sha256": "295fef03baf7b331e6e3132b81b0caab84b2d0e6c592d9e3e312619476d6c983"
+    },
+    {
+      "path": "glim_cpu_attempt2\\config\\config_global_mapping_pose_graph.json",
+      "bytes": 717,
+      "sha256": "ef04e906429f4d855b6631bcf64240df778daa71c9d5b969903b381a8822dffc"
+    },
+    {
+      "path": "glim_cpu_attempt2\\config\\config_logging.json",
+      "bytes": 143,
+      "sha256": "471a97b149fa5523386d3b9551420f377340a32d158da28d164b637ff22d0e09"
+    },
+    {
+      "path": "glim_cpu_attempt2\\config\\config_odometry_cpu.json",
+      "bytes": 744,
+      "sha256": "93fffaeff93a28114016cf1630fb85ba7745584755f7ae062d62067441b3e060"
+    },
+    {
+      "path": "glim_cpu_attempt2\\config\\config_odometry_ct.json",
+      "bytes": 500,
+      "sha256": "6abd353c111d07392fd5704745f891a2747de2b22dfd3a9ee0e061aa3d156db9"
+    },
+    {
+      "path": "glim_cpu_attempt2\\config\\config_odometry_gpu.json",
+      "bytes": 941,
+      "sha256": "b89b5e0c1917160adaba0e3576338959c734371a0391e98d28bcd28309e3834c"
+    },
+    {
+      "path": "glim_cpu_attempt2\\config\\config_preprocess.json",
+      "bytes": 589,
+      "sha256": "14915a7264c2d1799764862bf7175514ee400cb130f6daf72a5d5a5c44fed34d"
+    },
+    {
+      "path": "glim_cpu_attempt2\\config\\config_ros.json",
+      "bytes": 757,
+      "sha256": "4436a62f21d1ba9afb0b9e5ae3751c714b6a3cf177d266ef57afac480b7cec37"
+    },
+    {
+      "path": "glim_cpu_attempt2\\config\\config_sensors.json",
+      "bytes": 1134,
+      "sha256": "216a7ed72371c0fc9dca278691d3f12faecc427130b8846f9106fd9bd7c7b5c6"
+    },
+    {
+      "path": "glim_cpu_attempt2\\config\\config_sub_mapping_cpu.json",
+      "bytes": 710,
+      "sha256": "2e574e6f83128cb289e760e9e7872af482faf7792d23ff67a1611d7a3f27a2f1"
+    },
+    {
+      "path": "glim_cpu_attempt2\\config\\config_sub_mapping_gpu.json",
+      "bytes": 753,
+      "sha256": "f862c5bd40a022328a59e0fc7d3c5e43f8a39e4ddf82e622ac8cb661dee9437a"
+    },
+    {
+      "path": "glim_cpu_attempt2\\config\\config_sub_mapping_passthrough.json",
+      "bytes": 390,
+      "sha256": "6bd0f604a02457c4d980f362c000e3f32fa67871d50635e79614980fe0792ecd"
+    },
+    {
+      "path": "glim_cpu_attempt2\\config\\config_viewer.json",
+      "bytes": 705,
+      "sha256": "a36c7e022521d193f8a0dedaca871533f3fd4d72ede0eba49163b2f7345d2f12"
+    },
+    {
+      "path": "point_lio_035\\frontend.log",
+      "bytes": 846,
+      "sha256": "8c84cb555fe818fe7ba73b274aa18824c08f89dbf7bb07e2eb56cc51a537fa50"
+    },
+    {
+      "path": "point_lio_035\\na70.yaml",
+      "bytes": 1764,
+      "sha256": "9f6fbfeb40cc3dbf86345e66327c39187b842eadf8ef53f71c9ad5f13547bc3e"
+    },
+    {
+      "path": "point_lio_035\\recorder.log",
+      "bytes": 28,
+      "sha256": "37b79e0a215c35bfd968619c34a83d7a35027d47abb09e4b3f8949e45ae73caa"
+    },
+    {
+      "path": "point_lio_035\\replay.log",
+      "bytes": 896,
+      "sha256": "499d8c5ef1157f75ca799ffa777ab7d4570f30ba96eaff34b6f1bf6d9371b199"
+    },
+    {
+      "path": "point_lio_035\\run.json",
+      "bytes": 1371,
+      "sha256": "93caf2b3b1199a8b0991ae11a681eb75d705d17fdf76893dd80c0e757704ef24"
+    },
+    {
+      "path": "point_lio_035\\trajectory.csv",
+      "bytes": 91039,
+      "sha256": "40c37d582299ed4579ed23d918d04094b66d3edb43b2dc4b5bd6ebedffb6c7c9"
+    },
+    {
+      "path": "voxel_slam_attempt2\\frontend.log",
+      "bytes": 314,
+      "sha256": "10aefaa8c4c214aac7a1b66c777d23303e1737b6cc53a663314c4d0550d81154"
+    },
+    {
+      "path": "voxel_slam_attempt2\\na70.yaml",
+      "bytes": 1765,
+      "sha256": "d796c0566acf6f0d7816610f8c1c1041cdd396d37ef77dec12ffccf0ab8f54f0"
+    },
+    {
+      "path": "voxel_slam_attempt2\\recorder.log",
+      "bytes": 23,
+      "sha256": "a7b416a0d08f674bfb32e2fa9043eee5a83fdbed1dc03a09a7a9a6d68e939905"
+    },
+    {
+      "path": "voxel_slam_attempt2\\replay.log",
+      "bytes": 896,
+      "sha256": "e4cb0d825b281e2d0f40676a738f4152b60110b8aa9429d23c3fab98ea0e6a19"
+    },
+    {
+      "path": "voxel_slam_attempt2\\run.json",
+      "bytes": 1370,
+      "sha256": "54170487a4c4215a25c0c49dbf850d088f69d6844052c4d872eb71204b7907f6"
+    },
+    {
+      "path": "voxel_slam_attempt2\\trajectory.csv",
+      "bytes": 1036,
+      "sha256": "8be8d303bb46a3eb80271332adae7105610027f5491f3abb459f0499746a40fe"
+    },
+    {
+      "path": "point_lio_attempt2\\frontend.log",
+      "bytes": 501,
+      "sha256": "2a630e58fbf3c2bb94407447ee14a612a5c21794f5cfcc6be645ce340876251b"
+    },
+    {
+      "path": "point_lio_attempt2\\na70.yaml",
+      "bytes": 1763,
+      "sha256": "5f456d5ee5ac55e0621fc9b696ac5cd58a143ed2c487eeb2b3a3b540c6b05c46"
+    },
+    {
+      "path": "point_lio_attempt2\\recorder.log",
+      "bytes": 23,
+      "sha256": "bda57d25b88aa26ba0f00e6628038efaf18d38dda4957e5f55d715c2ebf7e7bd"
+    },
+    {
+      "path": "point_lio_attempt2\\replay.log",
+      "bytes": 896,
+      "sha256": "f512cbd651faaacb2edd90773e9b8392ad6cea5c7d91a2b39a3124138b7fc540"
+    },
+    {
+      "path": "point_lio_attempt2\\run.json",
+      "bytes": 1386,
+      "sha256": "b8b2f8ef10c6dc732efc4ffb7d88edc77c8c25a83a32e0eb128ca0882e936c6d"
+    },
+    {
+      "path": "point_lio_attempt2\\trajectory.csv",
+      "bytes": 23,
+      "sha256": "8e7f449c43a9bf247ba09ebd36b3a1faf81a916f067a265642f580562379b022"
+    },
+    {
+      "path": "point_lio_attempt3\\frontend.log",
+      "bytes": 26926,
+      "sha256": "c334f1fadabd55232bdc5c7f6eb34d52e6ebe3d54b1a05a1c665716192c6489b"
+    },
+    {
+      "path": "point_lio_attempt3\\na70.yaml",
+      "bytes": 1764,
+      "sha256": "c7eb4719d1099382bc4f122696b63583e4afe5b505c5de51ce315559dc77bc62"
+    },
+    {
+      "path": "point_lio_attempt3\\recorder.log",
+      "bytes": 28,
+      "sha256": "2746e8179791947769f00d80863172e31e76372679387e1d81ed6d4544f35137"
+    },
+    {
+      "path": "point_lio_attempt3\\replay.log",
+      "bytes": 896,
+      "sha256": "e82ca475a395eb68c8e64ab8706b200a10564cfca183ccd668e235daae063ca9"
+    },
+    {
+      "path": "point_lio_attempt3\\run.json",
+      "bytes": 1386,
+      "sha256": "836951e888eb6d323823600454a80f98fbbf300a417ed2063237895aa864ef29"
+    },
+    {
+      "path": "point_lio_attempt3\\trajectory.csv",
+      "bytes": 90945,
+      "sha256": "a63c509f4d959142e1f492164daac81eed92cacac85a78d8e82453461ab9e4e2"
+    },
+    {
+      "path": "fast_lio2\\frontend.log",
+      "bytes": 27249,
+      "sha256": "111742e116cdfe919efe1342605ce15966bd44ca9894a6de64e27d8aed9d0d81"
+    },
+    {
+      "path": "fast_lio2\\na70.yaml",
+      "bytes": 1193,
+      "sha256": "9b67f96d6961265612c6dcece9c586aa25330dcfeaea81dcd7d7e10d1c102093"
+    },
+    {
+      "path": "fast_lio2\\recorder.log",
+      "bytes": 28,
+      "sha256": "d5d9ffe93f147b546de677fb84ab22f25b93dd28ec29b2293ab981338538140e"
+    },
+    {
+      "path": "fast_lio2\\replay.log",
+      "bytes": 896,
+      "sha256": "d9d6771db1432cf6ce6b860430780f1c72ff160f428a051dc6cccbbc22d04e55"
+    },
+    {
+      "path": "fast_lio2\\run.json",
+      "bytes": 1149,
+      "sha256": "470a4ae20bde9df6a71a3594c4fa295415e62c1de084b2bb36becafc03304c59"
+    },
+    {
+      "path": "fast_lio2\\trajectory.csv",
+      "bytes": 90821,
+      "sha256": "33c3551d2338b9238b734e198ca7538e8d196dcd6f6e6e6ac93c49bf9309b186"
+    },
+    {
+      "path": "ports_sources\\fast_lio_existing_na70.patch",
+      "bytes": 3277,
+      "sha256": "6260d9b3a841c83ebd07647374362586993146371adb4e5d69a7c06a6233e8f4"
+    },
+    {
+      "path": "ports_sources\\na70_pointcloud_reader.hpp",
+      "bytes": 1311,
+      "sha256": "28076243d24512dd9577a1bc06461cdcc97fd90ab107914daca9437e14c12ed1"
+    },
+    {
+      "path": "ports_sources\\point_lio_final.patch",
+      "bytes": 3008,
+      "sha256": "67eb0c426038dd6f8d76d12f99d71aa41302023bd55b73aedb0920d527fc38c7"
+    },
+    {
+      "path": "ports_sources\\point_lio_na70_adapter.patch",
+      "bytes": 2223,
+      "sha256": "4b5c8d024b192cfcec0a2a96aced4fffdbbde736a188cdd8974bfaec41939ac4"
+    },
+    {
+      "path": "ports_sources\\voxel_slam_final.patch",
+      "bytes": 1123,
+      "sha256": "42e4c31096b2b6e9c0b87ae7defd3d42b5d9390f30ba170aafdd010501329028"
+    },
+    {
+      "path": "ports_sources\\voxel_slam_na70_adapter.patch",
+      "bytes": 1123,
+      "sha256": "42e4c31096b2b6e9c0b87ae7defd3d42b5d9390f30ba170aafdd010501329028"
+    },
+    {
+      "path": "ports_build_initial.log",
+      "bytes": 2955,
+      "sha256": "23e478ea360ea48d467d6169cabd7aee24faec0573fce5b625ace99ae0ff6177"
+    },
+    {
+      "path": "ports_build_adapted.log",
+      "bytes": 763,
+      "sha256": "1b211a51053ec4f35db64b1d5822d287d71a6170cfcb2628d5db2bdaf9b27a02"
+    },
+    {
+      "path": "frontend_runs.json",
+      "bytes": 1405,
+      "sha256": "e33d953dae70bef4972e2cf295cfb2fe41a90d32f779481fd226c93f361db8c6"
+    }
+  ],
+  "source": [
+    {
+      "path": "tools\\render_na70_method_comparison.py",
+      "sha256": "077f8c5b69aa4d7e0da892f7079ad63ea859abe79e58dcf13c34d7d0ea52022e"
+    },
+    {
+      "path": "tools\\reconstruct_na70_step_scan.py",
+      "sha256": "ddcfc5ed2285e0d2fa6e86c683dfc8892d5a86d145fe41734fb161fc4a64d3dc"
+    },
+    {
+      "path": "tools\\build_na70_imu_rotation_map.py",
+      "sha256": "23b2fc5fa0e14accbadcf1231f1792e3315cdd3e0ddd7dcaecd6518e2d90735c"
+    },
+    {
+      "path": "tools\\lio\\prepare_na70_comparison_bag.py",
+      "sha256": "80f02620d8b3df71e19974a8be072ef62ab45c01d9e422cb4e0e11c71ba57594"
+    },
+    {
+      "path": "tools\\lio\\run_na70_comparison_frontends.py",
+      "sha256": "b0a9fe7bfc207875631ec8f12af79e94bed23da72c7a7c832797e183bc9ac5cc"
+    },
+    {
+      "path": "tools\\lio\\run_na70_comparison_port.py",
+      "sha256": "89b6be5869d04d40f0186365716a051d530546ed5e4528a34f8205d4eecd46b8"
+    },
+    {
+      "path": "tools\\lio\\record_na70_fastlio_output.py",
+      "sha256": "8a73e3c69c869a7c18e13095ee2aca125780db55f5eb07a49de0d6eb009ae8a3"
+    },
+    {
+      "path": "tools\\lio\\replay_na70_package.py",
+      "sha256": "813a6b6e05eac7d976bdcd57c2f655cda6f94207494fea62c2d5031850a46a7f"
+    },
+    {
+      "path": "tools\\lio\\patch_na70_comparison_ports.py",
+      "sha256": "1b0b99f7d368b6bf5320640290db25c4e303fd4da508fdfd1d2528a89dc76597"
+    },
+    {
+      "path": "tools\\lio\\na70_pointcloud_reader.hpp",
+      "sha256": "28076243d24512dd9577a1bc06461cdcc97fd90ab107914daca9437e14c12ed1"
+    },
+    {
+      "path": "tools\\lio\\check_na70_pointcloud_reader.cpp",
+      "sha256": "ea4c79892134db5f038d98f0aeafcafaadf3ae51a2b643321311cfb80307794e"
+    },
+    {
+      "path": "tools\\lio\\build_na70_comparison_ports.sh",
+      "sha256": "7295ff1553caf9856b7df6d2e3104898bf51f13b7c5c9bbc6f7c7f8c03501ff7"
+    },
+    {
+      "path": "tools\\lio\\run_na70_fast035.sh",
+      "sha256": "bf338dab4ec5a968cfe76a96417adef47c29e4336e747ff8b14a558726ede031"
+    },
+    {
+      "path": "tools\\lio\\na70_fast_lio.yaml",
+      "sha256": "901bce595b6b133acfed7749cafe5c42df461c41a14ade1a4eb68fc3b51f83dc"
+    }
+  ],
+  "claims": {
+    "accuracy_validated": false,
+    "jetson_validated": false
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "status": "PASS",
+  "source_checks": [
+    {
+      "method": "imu_only",
+      "source_samples": 20,
+      "max_coordinate_roundtrip_error_m": 1.3255374507104747e-05
+    },
+    {
+      "method": "fast_lio2",
+      "source_samples": 20,
+      "max_coordinate_roundtrip_error_m": 4.8451384932883285e-06
+    },
+    {
+      "method": "glim_cpu",
+      "source_samples": 20,
+      "max_coordinate_roundtrip_error_m": 1.1467761426065056e-05
+    },
+    {
+      "method": "point_lio",
+      "source_samples": 20,
+      "max_coordinate_roundtrip_error_m": 1.021237051146459e-05
+    }
+  ],
+  "python_tests_passed": 8,
+  "cpp_adapter_contract": "SYNTHETIC_PASS",
+  "absolute_accuracy_validated": false,
+  "peak_memory_mb": null
+}

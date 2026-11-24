@@ -1,0 +1,9 @@
+bagname: na70
+All the maps are loaded
+Time0: 1794385612.958142
+scale_gravity: 1.000000 9.750386 41
+
+Global finish parameter request timed out; preserving odometry output.
+
+Global finish parameter request timed out; preserving odometry output.
+[INFO] [1794725522.058674496] [rclcpp]: signal_handler(SIGINT/SIGTERM)

@@ -1,0 +1,48 @@
+{
+  "status": "PASS",
+  "kind": "REAL_SOURCE_CHAIN_RECONSTRUCTION",
+  "checks": [
+    {
+      "session": "20261111-162048-547700",
+      "sample_count": 20000,
+      "maximum_coordinate_error_m": 0.0,
+      "source_refs_shape": [
+        3075127,
+        4
+      ]
+    },
+    {
+      "session": "20261111-162216-840500",
+      "sample_count": 20000,
+      "maximum_coordinate_error_m": 0.0,
+      "source_refs_shape": [
+        3886939,
+        4
+      ]
+    },
+    {
+      "session": "20261111-162335-049400",
+      "sample_count": 20000,
+      "maximum_coordinate_error_m": 0.0,
+      "source_refs_shape": [
+        2893679,
+        4
+      ]
+    },
+    {
+      "session": "20261111-162652-675200",
+      "sample_count": 20000,
+      "maximum_coordinate_error_m": 0.0,
+      "source_refs_shape": [
+        3299649,
+        4
+      ]
+    }
+  ],
+  "full_B0_B1_pre_ground_exact": true,
+  "B0_ground_z": -0.4439688065158701,
+  "B1_ground_z": -2.4723442395190185,
+  "plane_maximum_difference": 0.0,
+  "B0_same_solver_realization_repaired_ground_z": -2.4723442395190185,
+  "source_script_sha256": "062cb8c6231fbd1445ed206b37fbf3e7112275620a4fd4f888372358d8e05834"
+}

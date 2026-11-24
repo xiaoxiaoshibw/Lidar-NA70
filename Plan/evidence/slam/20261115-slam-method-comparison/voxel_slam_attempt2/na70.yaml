@@ -1,0 +1,80 @@
+/**:
+  ros__parameters:
+    GBA:
+      eigen_value_array:
+      - 9.0
+      - 9.0
+      - 9.0
+      - 9.0
+      min_eigen_value: 0.01
+      total_max_iter: 3
+      voxel_size: 2.0
+    General:
+      bagname: na70
+      blind: 7.4
+      extrinsic_rota:
+      - 0.9359818079856013
+      - -0.0024241791353991657
+      - 0.35204002396819134
+      - -0.009230117397341248
+      - 0.9994635608485524
+      - 0.03142284946919319
+      - -0.35192735053251617
+      - -0.03266058620802406
+      - 0.9354573352407429
+      extrinsic_tran:
+      - 0.0
+      - 0.0
+      - 0.0
+      imu_topic: /na70/imu
+      is_save_map: 1
+      lid_topic: /na70/points
+      lidar_type: 6
+      odom_topic: /Odometry
+      point_filter_num: 1
+      previous_map: ''
+      pub_trav_keyframes: false
+      save_path: /mnt/d/Code/radar/Plan/evidence/slam/20261115-slam-method-comparison/voxel_slam_attempt2/native_map/
+      static_init: true
+    LocalBA:
+      cov_acc: 1.0
+      cov_gyr: 0.01
+      imu_coef: 0.0001
+      max_layer: 2
+      min_ba_point: 1
+      plane_eigen_value_thre:
+      - 4.0
+      - 4.0
+      - 4.0
+      - 4.0
+      rdw_acc: 0.0001
+      rdw_gyr: 0.0001
+      thread_num: 2
+      win_size: 10
+    Loop:
+      acsize: 2
+      curr_halt: 10
+      icp_eigval: 15.0
+      isHighFly: 0
+      jud_default: 0.45
+      mgsize: 2
+      prev_halt: 10
+      ratio_drift: 0.01
+    Odometry:
+      beam_err: 0.01
+      cov_acc: 1.0
+      cov_gyr: 0.01
+      degrade_bound: 100
+      dept_err: 0.01
+      down_size: 0.15
+      enable_lo_fallback: false
+      imu_gap_thresh: 0.05
+      lo_cov_acc: 1.0
+      lo_cov_gyr: 1.0
+      lo_max_gap: 5.0
+      min_eigen_value: 0.01
+      point_notime: 0
+      rdw_acc: 0.0001
+      rdw_gyr: 0.0001
+      voxel_size: 2.0
+    finish: false

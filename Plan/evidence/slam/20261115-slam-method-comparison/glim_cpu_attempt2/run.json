@@ -1,0 +1,24 @@
+{
+  "method": "GLIM_CPU_GICP_POSE_GRAPH",
+  "command": [
+    "ros2",
+    "run",
+    "glim_ros",
+    "glim_rosbag",
+    "/mnt/d/Code/radar/Plan/evidence/slam/20261115-slam-method-comparison/shared_bag",
+    "--ros-args",
+    "-p",
+    "config_path:=/mnt/d/Code/radar/Plan/evidence/slam/20261115-slam-method-comparison/glim_cpu_attempt2/config",
+    "-p",
+    "auto_quit:=true",
+    "-p",
+    "dump_path:=/mnt/d/Code/radar/Plan/evidence/slam/20261115-slam-method-comparison/glim_cpu_attempt2/dump"
+  ],
+  "exit_code": 0,
+  "elapsed_s": 68.35533680199995,
+  "environment": "WSL2_HUMBLE_X86_64",
+  "source_commit": "1a197c999e4865f5cab7c9cd25474128413ebbca",
+  "mounting": "ASSUMED_NOT_CALIBRATED",
+  "time": "HOST_BATCH_PACKET_APPROXIMATION",
+  "accuracy_validated": false
+}

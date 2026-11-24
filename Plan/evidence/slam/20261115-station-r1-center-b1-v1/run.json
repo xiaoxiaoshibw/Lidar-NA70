@@ -1,0 +1,282 @@
+{
+  "status": "ready",
+  "command": [
+    "D:\\Code\\radar\\web\\.venv\\Scripts\\python.exe",
+    "tools\\run_na70_station_mapping.py",
+    "--output",
+    "Plan\\evidence\\slam\\20261115-station-r1-center-b1-v1",
+    "--variant",
+    "B1",
+    "--sessions",
+    "1"
+  ],
+  "args": {
+    "input_root": "D:\\Code\\radar\\radar_capture_data\\step_scan_20261111_extracted",
+    "output": "Plan\\evidence\\slam\\20261115-station-r1-center-b1-v1",
+    "variant": "B1",
+    "sessions": 1,
+    "max_frames": null,
+    "config": null
+  },
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "cpu_count": 20,
+    "packages": {
+      "altgraph": "0.17.5",
+      "annotated-doc": "0.0.5",
+      "annotated-types": "0.8.0",
+      "anyio": "4.15.1",
+      "asttokens": "3.0.2",
+      "attrs": "26.1.0",
+      "blinker": "1.9.0",
+      "certifi": "2026.7.22",
+      "charset-normalizer": "3.5.2",
+      "click": "8.5.0",
+      "colorama": "0.4.6",
+      "comm": "0.2.3",
+      "ConfigArgParse": "1.9.0",
+      "contourpy": "1.4.0",
+      "cycler": "0.12.1",
+      "dash": "4.5.0",
+      "executing": "2.3.0",
+      "fastapi": "0.141.1",
+      "fastjsonschema": "2.22.3",
+      "Flask": "3.1.3",
+      "fonttools": "4.65.0",
+      "h11": "0.16.0",
+      "httpcore": "1.0.9",
+      "httpx": "0.28.1",
+      "idna": "3.19",
+      "importlib_metadata": "10.1.0",
+      "iniconfig": "2.3.0",
+      "ipython": "9.18.1",
+      "ipython_pygments_lexers": "1.1.1",
+      "ipywidgets": "8.1.9",
+      "itsdangerous": "2.2.0",
+      "janus": "2.0.0",
+      "jedi": "0.20.1",
+      "Jinja2": "3.1.6",
+      "jsonschema": "4.26.0",
+      "jsonschema-specifications": "2025.9.1",
+      "jupyterlab_widgets": "3.0.17",
+      "jupyter_core": "5.9.1",
+      "kiss-icp": "1.3.0",
+      "kiwisolver": "1.5.1",
+      "markdown-it-py": "4.2.0",
+      "MarkupSafe": "3.0.4",
+      "matplotlib": "3.11.2",
+      "matplotlib-inline": "0.2.2",
+      "mdurl": "0.1.2",
+      "na70-core": "0.1.0",
+      "narwhals": "2.28.0",
+      "natsort": "8.4.0",
+      "nbformat": "5.11.1",
+      "nest-asyncio": "1.6.0",
+      "numpy": "2.5.3",
+      "open3d": "0.20.0",
+      "opencv-python-headless": "4.10.0.84",
+      "packaging": "26.3",
+      "parso": "0.8.7",
+      "pefile": "2024.8.26",
+      "pillow": "12.3.0",
+      "pip": "25.0.1",
+      "platformdirs": "4.14.5",
+      "plotly": "7.1.0",
+      "pluggy": "1.6.0",
+      "prompt_toolkit": "3.0.53",
+      "psutil": "7.2.2",
+      "pure_eval": "0.2.4",
+      "pydantic": "2.13.5",
+      "pydantic_core": "2.46.5",
+      "pydantic-settings": "2.15.0",
+      "Pygments": "2.21.0",
+      "pyinstaller": "6.22.3",
+      "pyinstaller-hooks-contrib": "2026.9",
+      "pyparsing": "3.3.2",
+      "pyquaternion": "0.9.9",
+      "pyransac3d": "0.7.0",
+      "pyserial": "3.5",
+      "PySide6_Essentials": "6.12.0",
+      "pytest": "9.1.1",
+      "python-dateutil": "2.9.0.post0",
+      "python-dotenv": "1.2.3",
+      "pywin32-ctypes": "0.2.3",
+      "referencing": "0.37.0",
+      "requests": "2.34.2",
+      "retrying": "1.4.2",
+      "rich": "15.0.0",
+      "rpds-py": "2026.9.1",
+      "scipy": "1.17.1",
+      "setuptools": "84.2.1",
+      "shellingham": "1.5.4",
+      "shiboken6": "6.12.0",
+      "six": "1.17.0",
+      "stack-data": "0.6.3",
+      "starlette": "1.6.0",
+      "tqdm": "4.70.1",
+      "traitlets": "5.16.1",
+      "typer": "0.27.2",
+      "typing_extensions": "4.16.0",
+      "typing-inspection": "0.4.4",
+      "urllib3": "2.8.0",
+      "uvicorn": "0.52.4",
+      "wcwidth": "0.9.4",
+      "Werkzeug": "3.1.9",
+      "widgetsnbextension": "4.0.16",
+      "zipp": "4.1.2"
+    },
+    "threads": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1"
+    }
+  },
+  "labels": [
+    "PCAP_ADAPTED_BASELINE",
+    "PLY_EQUIVALENCE_UNVERIFIED",
+    "PACKET_APPROXIMATION"
+  ],
+  "memory_measurement": "OS peak resident memory of this entire offline Python process, not a service job",
+  "elapsed_seconds": 37.51821780001046,
+  "peak_memory_mb": 959.54,
+  "point_count": 3075127,
+  "report": {
+    "variant": "B1",
+    "config_version": "na70-station-b1-v1",
+    "source_sha256": "062cb8c6231fbd1445ed206b37fbf3e7112275620a4fd4f888372358d8e05834",
+    "reference_yaw_deg": -76.32264861391776,
+    "input_kind": "PCAP_ADAPTED_BASELINE",
+    "ply_equivalence": "PLY_EQUIVALENCE_UNVERIFIED",
+    "point_time_kind": "PACKET_APPROXIMATION",
+    "imu_used": true,
+    "loop_closure_used": false,
+    "absolute_accuracy": "NOT_EVALUATED",
+    "point_count": 3075127,
+    "transform_chain": "float32(T_ground * float32(T_session_icp * float32(Rz(coarse) * float32(Rz(yaw_prior-reference_yaw) * p_raw)))))",
+    "rounding_note": "Center skips the second yaw rotation exactly as in original; final session matrix alone is not bit-exact due to the original intermediate float32 rounding.",
+    "ground": {
+      "plane_coefficients_abcd": [
+        -0.3612868246259066,
+        -0.01827065812483031,
+        0.9322757174803038,
+        2.267867522672269
+      ],
+      "normal": [
+        -0.3612868246259066,
+        -0.01827065812483031,
+        0.9322757174803038
+      ],
+      "tilt_deg": 21.207617079350513,
+      "ground_z_before_m": -2.26724024086963,
+      "inlier_ratio": 0.3107966069075782,
+      "ground_transform": [
+        [
+          0.9324484759253303,
+          -0.003416152259240269,
+          0.3612868246259066,
+          0.0
+        ],
+        [
+          -0.003416152259240269,
+          0.9998272415549735,
+          0.01827065812483031,
+          0.0
+        ],
+        [
+          -0.3612868246259066,
+          -0.01827065812483031,
+          0.9322757174803038,
+          2.26724024086963
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "index_domain": "final_near",
+      "sample_count": 146231,
+      "near_count": 135098,
+      "inlier_count": 41988
+    },
+    "sessions": [
+      {
+        "name": "20261111-162048-547700",
+        "label": "正中",
+        "index": 0,
+        "points": 3075127,
+        "scan": {},
+        "icp": {},
+        "session_icp": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "world_from_yaw_corrected_session": [
+          [
+            0.9324484759253303,
+            -0.003416152259240269,
+            0.3612868246259066,
+            0.0
+          ],
+          [
+            -0.003416152259240269,
+            0.9998272415549735,
+            0.01827065812483031,
+            0.0
+          ],
+          [
+            -0.3612868246259066,
+            -0.01827065812483031,
+            0.9322757174803038,
+            2.26724024086963
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      }
+    ],
+    "icp_candidate_count": 0,
+    "icp_accepted_count": 0,
+    "scan_window_count": 0,
+    "claims": {
+      "faithful_original_input_equivalence": false,
+      "complete_slam": false,
+      "absolute_accuracy_evaluated": false,
+      "jetson_performance_evaluated": false
+    },
+    "output_record_changes": [
+      "actual stabilized center reference yaw recorded",
+      "per-window original selected correction and all candidates recorded",
+      "all ICP candidates, rejection reasons and accumulated transforms recorded",
+      "two yaw rotations and intermediate float32 map rounding saved for exact reconstruction"
+    ]
+  }
+}

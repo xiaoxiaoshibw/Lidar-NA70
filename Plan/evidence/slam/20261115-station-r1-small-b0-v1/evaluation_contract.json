@@ -1,0 +1,53 @@
+{
+  "version": "station-evaluation-v1",
+  "status": "FROZEN_BEFORE_ENHANCEMENTS",
+  "time_block_s": 4,
+  "angular_sector_deg": 30,
+  "sample_budget_per_session": 24000,
+  "fit": "time_block%3!=2 AND raw_azimuth_sector%3!=2",
+  "validation": "time_block%3==2 AND raw_azimuth_sector%3==2",
+  "display_transform": "B1 ground transform frozen for every version",
+  "thresholds_m": [
+    0.1,
+    0.25,
+    0.5,
+    1.0,
+    2.0
+  ],
+  "sessions": [
+    {
+      "session": 0,
+      "name": "20261111-162048-547700",
+      "point_count": 256148,
+      "fit_count": 88536,
+      "validation_count": 0,
+      "excluded_buffer_count": 167612
+    },
+    {
+      "session": 1,
+      "name": "20261111-162216-840500",
+      "point_count": 271820,
+      "fit_count": 97924,
+      "validation_count": 0,
+      "excluded_buffer_count": 173896
+    },
+    {
+      "session": 2,
+      "name": "20261111-162335-049400",
+      "point_count": 241647,
+      "fit_count": 78085,
+      "validation_count": 0,
+      "excluded_buffer_count": 163562
+    },
+    {
+      "session": 3,
+      "name": "20261111-162652-675200",
+      "point_count": 333595,
+      "fit_count": 128164,
+      "validation_count": 0,
+      "excluded_buffer_count": 205431
+    }
+  ],
+  "structure_labels": "UNREVIEWED_GEOMETRIC_CANDIDATES",
+  "absolute_accuracy": "NOT_EVALUATED"
+}

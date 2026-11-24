@@ -1,0 +1,44 @@
+{
+  "method": "voxel_slam",
+  "implementation": "COMMUNITY_ROS2_PORT_WITH_NA70_POINTCLOUD_INPUT_ADAPTER",
+  "source_commit": "6b2f97c946047b72e72001e8aa375e413904e4a7",
+  "commands": [
+    [
+      "ros2",
+      "run",
+      "voxel_slam",
+      "voxelslam",
+      "--ros-args",
+      "--params-file",
+      "/mnt/d/Code/radar/Plan/evidence/slam/20261115-slam-method-comparison/voxel_slam_attempt2/na70.yaml"
+    ],
+    [
+      "python3",
+      "/mnt/d/Code/radar/tools/lio/record_na70_fastlio_output.py",
+      "--odom",
+      "/mnt/d/Code/radar/Plan/evidence/slam/20261115-slam-method-comparison/voxel_slam_attempt2/trajectory.csv",
+      "--cloud",
+      "/mnt/d/Code/radar/Plan/evidence/slam/20261115-slam-method-comparison/voxel_slam_attempt2/latest_cloud.ply",
+      "--duration",
+      "145"
+    ],
+    [
+      "ros2",
+      "bag",
+      "play",
+      "/mnt/d/Code/radar/Plan/evidence/slam/20261115-slam-method-comparison/shared_bag",
+      "--rate",
+      "0.5",
+      "--read-ahead-queue-size",
+      "10000"
+    ]
+  ],
+  "replay_exit": 0,
+  "frontend_exit": 0,
+  "elapsed_s": 151.0183182840001,
+  "point_time": "PACKET_APPROXIMATION",
+  "mounting": "ASSUMED_NOT_CALIBRATED",
+  "accuracy_validated": false,
+  "finish_status": "REQUEST_TIMEOUT",
+  "note": "Point-LIO IMU saturation check disabled because physical ranges are unverified; Voxel fallback disabled."
+}

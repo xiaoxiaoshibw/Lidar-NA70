@@ -15,12 +15,11 @@ export type ViewHandle = { view: (name: string) => void };
 export type MapCloud = { key: string; positions: Float32Array; intensity: Float32Array; support?: Float32Array };
 export type Marker = { position: number[]; color: [number, number, number] };
 type Cloud = { key: string; mesh: THREE.Points; count: number; samples: THREE.Vector3[]; bounds: THREE.Box3; positions: Float32Array };
-type World = { scene: THREE.Scene; camera: THREE.OrthographicCamera; renderer: THREE.WebGLRenderer; controls: OrbitControls; material: THREE.ShaderMaterial; chunks: Map<number, Cloud>; map: Cloud | null; grid: THREE.GridHelper; axes: THREE.AxesHelper; overlay: THREE.Group; center: THREE.Vector3; radius: number; bodyCenter: THREE.Vector3; bodyRadius: number; span: number; autoFit: boolean; capture: string };
+type World = { scene: THREE.Scene; camera: THREE.OrthographicCamera; renderer: THREE.WebGLRenderer; controls: OrbitControls; material: THREE.ShaderMaterial; chunks: Map<number, Cloud>; map: Cloud | null; mapBounds?: THREE.Box3 | null; grid: THREE.GridHelper; axes: THREE.AxesHelper; overlay: THREE.Group; center: THREE.Vector3; radius: number; bodyCenter: THREE.Vector3; bodyRadius: number; span: number; autoFit: boolean; capture: string };
 
 // GPU colour/clipping: sliders never rebuild millions of positions.
 // Fixed groups of 25 frames retain their buffers across timeline updates.
-// ``tint`` marks the fused backend map so it renders in its own palette without
-// a second material or a second uniform set.
+// Raw observations and the fused map use the same selected colour palette and legend.
 const vertexShader = `
   attribute float intensity;
   attribute float motion;
@@ -57,16 +56,12 @@ const fragmentShader = `
     vec3 c = vec3(0.97, 0.91, 0.24), d = vec3(1.0, 0.26, 0.16);
     return t < .33 ? mix(a,b,t/.33) : t < .66 ? mix(b,c,(t-.33)/.33) : mix(c,d,(t-.66)/.34);
   }
-  vec3 mapPalette(float t) {
-    vec3 a = vec3(0.06, 0.52, 0.62), b = vec3(0.87, 0.99, 0.95);
-    return mix(a, b, t);
-  }
   void main() {
     if (radius < minDistance || radius > maxDistance) discard;
     if (length(gl_PointCoord - vec2(.5)) > .5) discard;
     float t = clamp((value-low)/max(high-low,0.001),0.0,1.0);
     vec3 body = showMotion > .5 && moving > .5 ? vec3(1.0, .12, .08) : palette(t);
-    body = mix(body, mapPalette(t), tinted);
+    // Fused map points use the selected mode's palette, matching its legend.
     gl_FragColor = vec4(body, opacity);
     #include <colorspace_fragment>
   }
@@ -167,12 +162,13 @@ function disposeCloud(w: World, cloud: Cloud) {
 
 export const CloudView = forwardRef<ViewHandle, {
   frames: Frame[]; settings: Settings; capture: string; focusIndex: number; playbackActive?: boolean; trail?: number[][]; selectedBand?: number | null;
-  map?: MapCloud | null; trajectory?: number[][][]; markers?: Marker[];
+  map?: MapCloud | null; mapBounds?: { minimum: number[] | null; maximum: number[] | null } | null;
+  trajectory?: number[][][]; markers?: Marker[];
   activeTool?: ViewerTool; measurement?: RangeMeasurement | null;
   onMeasure?: (measurement: RangeMeasurement | null) => void;
   onStats: (count: number, fps: number, camera: { azimuth: number; polar: number }) => void;
   onChunkNeeded?: (box: { min: number[]; max: number[] }) => void;
-}>(function CloudView({ frames, settings, capture, focusIndex, playbackActive = false, trail, selectedBand, map, trajectory, markers, activeTool = 'navigate', measurement, onMeasure, onStats, onChunkNeeded }, ref) {
+}>(function CloudView({ frames, settings, capture, focusIndex, playbackActive = false, trail, selectedBand, map, mapBounds, trajectory, markers, activeTool = 'navigate', measurement, onMeasure, onStats, onChunkNeeded }, ref) {
   const host = useRef<HTMLDivElement>(null);
   const world = useRef<World | null>(null);
   const stats = useRef(onStats); stats.current = onStats;
@@ -322,6 +318,17 @@ export const CloudView = forwardRef<ViewHandle, {
     refit(w);
   }, [frames, capture, settings.budget, playbackActive]);
 
+  // Fit the map's persisted bounds before its first chunk arrives. Fitting the
+  // first batch creates a local view that never requests the rest of the map.
+  useEffect(() => {
+    const w = world.current; if (!w) return;
+    w.mapBounds = mapBounds?.minimum && mapBounds?.maximum
+      ? new THREE.Box3(new THREE.Vector3(...mapBounds.minimum as [number, number, number]),
+                       new THREE.Vector3(...mapBounds.maximum as [number, number, number])) : null;
+    w.autoFit = true;
+    refit(w);
+  }, [mapBounds, capture]);
+
   // The fused map is produced by the backend and arrives as voxel chunks. The
   // browser never transforms a point to build it.
   useEffect(() => {
@@ -443,6 +450,14 @@ export const CloudView = forwardRef<ViewHandle, {
   // Framing: union of every resident cloud, with the 5%-95% body range driving
   // the default view. Distant returns are kept, never filtered.
   function refit(w: World) {
+    if (w.mapBounds && !w.mapBounds.isEmpty()) {
+      w.mapBounds.getCenter(w.center);
+      w.radius = Math.max(w.mapBounds.getSize(new THREE.Vector3()).length() / 2, 1);
+      w.bodyCenter.copy(w.center); w.bodyRadius = w.radius;
+      w.grid.position.set(w.center.x, w.center.y, w.mapBounds.min.z - 1);
+      if (w.autoFit) { orient(w, 'all'); w.autoFit = false; }
+      return;
+    }
     const clouds = [...w.chunks.values(), ...(w.map ? [w.map] : [])];
     const bounds = new THREE.Box3(), xs: number[] = [], ys: number[] = [], zs: number[] = [];
     for (const cloud of clouds) {

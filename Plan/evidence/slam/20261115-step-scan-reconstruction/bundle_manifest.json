@@ -1,0 +1,135 @@
+{
+  "files": [
+    {
+      "name": "B_dwell_yaw.ply",
+      "bytes": 115586481,
+      "sha256": "bf9748070ca6c66f6291b284b939c05820cab6dafc732ca7ac325456d0bf52ad"
+    },
+    {
+      "name": "D_last_sweep.ply",
+      "bytes": 32289201,
+      "sha256": "3837355e8df258679271f2b4d4baa9c44209fa720fc6733848e72ca69a93ef2e"
+    },
+    {
+      "name": "viewer.html",
+      "bytes": 24224434,
+      "sha256": "526b7e5378d259b428bd2caf0d7b88a4f6ae09b8d91c07e894ddebad48234ebc"
+    },
+    {
+      "name": "REPORT.md",
+      "bytes": 7730,
+      "sha256": "9db6988653973651360d82af9e80d7a30c67d233cf95f2f6c50d22102e7a0cad"
+    },
+    {
+      "name": "last_sweep_stadium.png",
+      "bytes": 1578296,
+      "sha256": "951f128a0360d27c62c87c2924f9f7ee017689a90c989d46aadb90a51dbdcbbd"
+    },
+    {
+      "name": "four_sessions_stadium.png",
+      "bytes": 2032450,
+      "sha256": "b7b5ccb70b3d115c3fa5fd360dc13d8eaad9e1d8062e6761d79b429f4ad744f9"
+    },
+    {
+      "name": "last_sweep_overview.png",
+      "bytes": 591683,
+      "sha256": "544e8f330e70c526679cb2c73fbd359d505f66f6f12b5c69c060c8cb2eb47fed"
+    },
+    {
+      "name": "four_sessions_overview.png",
+      "bytes": 799201,
+      "sha256": "5e2e2ff24afc56ab7cb9f203f48253f6574847732b9834518f182c0040bd1939"
+    },
+    {
+      "name": "viewer_checked.png",
+      "bytes": 485963,
+      "sha256": "c295bce1381cce36f542283d844687f17803c4eaa11135638a0d4c516f1cd7ac"
+    },
+    {
+      "name": "viewer_all_checked.png",
+      "bytes": 670608,
+      "sha256": "eadacff70e1ae2dc412930f99d1147c0717c5570827e983df8d5c96ac48e5096"
+    },
+    {
+      "name": "verify_exports.py",
+      "bytes": 2284,
+      "sha256": "ece69d1427f081fe3de000b1068a76f5d3876a8488d2fd08c3b719df0c1e00d8"
+    },
+    {
+      "name": "assembly.json",
+      "bytes": 461,
+      "sha256": "bd1bdbffd4a0d55d2cc5d240131f8a811ae41e3518ff60a9eea8b0e3a3d4ed75"
+    },
+    {
+      "name": "browser_validation.json",
+      "bytes": 491,
+      "sha256": "e229483d63e4d523e8a273ab72be05416d57fef211d1a39e15319c2b2f866ca6"
+    },
+    {
+      "name": "config.yaml.json",
+      "bytes": 489,
+      "sha256": "149242313f43df6d269f0b985e9365bc67d7ed5b9fbcc083931fac92857c977b"
+    },
+    {
+      "name": "export_run.json",
+      "bytes": 748,
+      "sha256": "7c18e860ed8528c7da065a9f816e9dbb9e485ad30c722fa89f8d5bc6ed7c3c69"
+    },
+    {
+      "name": "export_validation.json",
+      "bytes": 572,
+      "sha256": "08787d591f6b7669ac62c72756ae19f5c978898a692d0260bfe0c7f5c488cfb2"
+    },
+    {
+      "name": "inputs.json",
+      "bytes": 8944,
+      "sha256": "2d408ae7221624057b3059d89b166f703ed8a7ceb8b66e9d0904953483fa3326"
+    },
+    {
+      "name": "refinements.json",
+      "bytes": 13209,
+      "sha256": "b9381473be798254d4721aba62e01c62c008d4a4b3a21492840f334b23b1b586"
+    },
+    {
+      "name": "run.json",
+      "bytes": 750,
+      "sha256": "0f3034c21e4af6fb11d0289961c69933ad9377bc15d06bf6938f8493ad8e90ae"
+    },
+    {
+      "name": "static_geometry_diagnostic.json",
+      "bytes": 1408,
+      "sha256": "5fa23ca8a47f76c3f5cb0824164d3fb8307e84c53692b178ee5bb04c4349cff6"
+    },
+    {
+      "name": "submaps.json",
+      "bytes": 8696,
+      "sha256": "d0c025ee4bdca5cf1a1ef72565d3cde5b409179b1129d87484f0f76bcb6edb7e"
+    },
+    {
+      "name": "transforms.json",
+      "bytes": 14213,
+      "sha256": "bd9f5952459b47fb9147eb8a9cb75ce049c3aa21cbaa32197a0d7f4240408ea9"
+    },
+    {
+      "name": "view_exports.json",
+      "bytes": 413,
+      "sha256": "c189c04e20d4d8449bf58eb64a655bd57368c0fca01074bd3f93f08b1d720400"
+    },
+    {
+      "name": "yaw_sign_diagnostic.json",
+      "bytes": 388,
+      "sha256": "a584cb533c4dc16d2671470a38fdb755af7babd63aa908087a9cf8a1787d7606"
+    },
+    {
+      "name": "assemble.log",
+      "bytes": 8191,
+      "sha256": "f6c7c5be8fcec5015cb7b233b5bffafc490a93d06af25e01c95c584606e221d8"
+    },
+    {
+      "name": "export.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "original_archive_sha256": "54da2dd486527382451236135111eaff516cadc1b78e4b2dfa9c97729a1db7d5"
+}

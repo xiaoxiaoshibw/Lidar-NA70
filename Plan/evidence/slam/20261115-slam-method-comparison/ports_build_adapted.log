@@ -1,0 +1,23 @@
+Starting >>> point_lio
+Finished <<< point_lio [2min 53s]
+Starting >>> traversability_msgs
+Finished <<< traversability_msgs [50.8s]
+Starting >>> voxel_slam
+Finished <<< voxel_slam [4min 27s]
+--- stderr: voxel_slam
+CMake Warning (dev) at CMakeLists.txt:31 (find_package):
+  Policy CMP0074 is not set: find_package uses <PackageName>_ROOT variables.
+  Run "cmake --help-policy CMP0074" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+
+  CMake variable PCL_ROOT is set to:
+
+    /usr
+
+  For compatibility, CMake is ignoring the variable.
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+---
+
+Summary: 3 packages finished [8min 11s]
+  1 package had stderr output: voxel_slam

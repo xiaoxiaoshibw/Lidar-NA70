@@ -1,0 +1,14 @@
+browserType.launch: Executable doesn't exist at C:\Users\30680\AppData\Local\ms-playwright\chromium_headless_shell-1243\chrome-headless-shell-win64\chrome-headless-shell.exe
+╔════════════════════════════════════════════════════════════╗
+║ Looks like Playwright was just installed or updated.       ║
+║ Please run the following command to download new browsers: ║
+║                                                            ║
+║     npx playwright install                                 ║
+║                                                            ║
+║ <3 Playwright Team                                         ║
+╚════════════════════════════════════════════════════════════╝
+    at D:\Code\radar\tools\check_na70_station_ui.cjs:8:34
+    at Object.<anonymous> (D:\Code\radar\tools\check_na70_station_ui.cjs:34:3) {
+  log: [],
+  name: 'Error'
+}

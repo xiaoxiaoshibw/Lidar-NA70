@@ -1,0 +1,45 @@
+Starting >>> point_lio
+--- stderr: point_lio
+In file included from /home/radar/na70_comparison_ws/src/point_lio/src/parameters.h:5,
+                 from /home/radar/na70_comparison_ws/src/point_lio/src/parameters.cpp:1:
+/home/radar/na70_comparison_ws/src/point_lio/include/ivox/ivox3d.h:8:10: fatal error: glog/logging.h: No such file or directory
+    8 | #include <glog/logging.h>
+      |          ^~~~~~~~~~~~~~~~
+compilation terminated.
+gmake[2]: *** [CMakeFiles/pointlio_mapping.dir/build.make:104: CMakeFiles/pointlio_mapping.dir/src/parameters.cpp.o] Error 1
+gmake[2]: *** Waiting for unfinished jobs....
+In file included from /home/radar/na70_comparison_ws/src/point_lio/src/parameters.h:5,
+                 from /home/radar/na70_comparison_ws/src/point_lio/src/Estimator.h:5,
+                 from /home/radar/na70_comparison_ws/src/point_lio/src/Estimator.cpp:2:
+/home/radar/na70_comparison_ws/src/point_lio/include/ivox/ivox3d.h:8:10: fatal error: glog/logging.h: No such file or directory
+    8 | #include <glog/logging.h>
+      |          ^~~~~~~~~~~~~~~~
+compilation terminated.
+In file included from /home/radar/na70_comparison_ws/src/point_lio/src/parameters.h:5,
+                 from /home/radar/na70_comparison_ws/src/point_lio/src/Estimator.h:5,
+                 from /home/radar/na70_comparison_ws/src/point_lio/src/li_initialization.h:5,
+                 from /home/radar/na70_comparison_ws/src/point_lio/src/li_initialization.cpp:1:
+/home/radar/na70_comparison_ws/src/point_lio/include/ivox/ivox3d.h:8:10: fatal error: glog/logging.h: No such file or directory
+    8 | #include <glog/logging.h>
+      |          ^~~~~~~~~~~~~~~~
+compilation terminated.
+gmake[2]: *** [CMakeFiles/pointlio_mapping.dir/build.make:132: CMakeFiles/pointlio_mapping.dir/src/Estimator.cpp.o] Error 1
+gmake[2]: *** [CMakeFiles/pointlio_mapping.dir/build.make:90: CMakeFiles/pointlio_mapping.dir/src/li_initialization.cpp.o] Error 1
+In file included from /home/radar/na70_comparison_ws/src/point_lio/src/parameters.h:5,
+                 from /home/radar/na70_comparison_ws/src/point_lio/src/Estimator.h:5,
+                 from /home/radar/na70_comparison_ws/src/point_lio/src/li_initialization.h:5,
+                 from /home/radar/na70_comparison_ws/src/point_lio/src/laserMapping.cpp:14:
+/home/radar/na70_comparison_ws/src/point_lio/include/ivox/ivox3d.h:8:10: fatal error: glog/logging.h: No such file or directory
+    8 | #include <glog/logging.h>
+      |          ^~~~~~~~~~~~~~~~
+compilation terminated.
+gmake[2]: *** [CMakeFiles/pointlio_mapping.dir/build.make:76: CMakeFiles/pointlio_mapping.dir/src/laserMapping.cpp.o] Error 1
+gmake[1]: *** [CMakeFiles/Makefile2:137: CMakeFiles/pointlio_mapping.dir/all] Error 2
+gmake: *** [Makefile:146: all] Error 2
+---
+Failed   <<< point_lio [2min 0s, exited with code 2]
+
+Summary: 0 packages finished [2min 0s]
+  1 package failed: point_lio
+  1 package had stderr output: point_lio
+  1 package not processed

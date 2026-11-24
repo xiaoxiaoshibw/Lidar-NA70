@@ -1,0 +1,90 @@
+{
+  "schema": "na70-lio-scan-package-v1",
+  "status": "EXPORTED_BLOCKED",
+  "lio_ready": false,
+  "block_reasons": [
+    "calibration_candidate_unverified",
+    "imu_does_not_bracket_scan",
+    "motion_envelope_unverified",
+    "time_level_C"
+  ],
+  "time_source": "host_receive_only",
+  "point_time_mode": "packet",
+  "time_quality": {
+    "time_quality": "PACKET_APPROXIMATION",
+    "point_time_mode": "packet",
+    "packets_interpolated": 0,
+    "packets_collapsed": 0,
+    "packets_fallback": 0,
+    "frames": 601,
+    "points": 12003400,
+    "session_span_s": 60.0139000415802,
+    "max_packet_gap_s": 0.016644001007080078,
+    "gaps_over_limit": 0,
+    "points_per_packet": 200,
+    "limitations": [
+      "逐点时间由包时间复制，属于 PACKET_APPROXIMATION，不是实测逐点时间",
+      "包内采样时序仍未核实；不能用本包宣称逐点去畸变",
+      "主机接收时间与设备采样时间必须由 manifest 的时间等级区分",
+      "源引用只保证帧/包/点索引，不保证硬件时钟"
+    ]
+  },
+  "scans": {
+    "start_frame": 0,
+    "frames": 601,
+    "points": 12003400,
+    "origin_unix_s": 1794385612.955142,
+    "end_unix_s": 1794385672.969042
+  },
+  "imu": {
+    "samples": 11999,
+    "device_time_present": false,
+    "device_time_wraps": 0,
+    "first_unix_s": 1794385612.958142,
+    "last_unix_s": 1794385672.946752,
+    "brackets_scan": false,
+    "source": "radar_capture_data\\step_scan_20261111_extracted\\20261111-162652-675200\\imu_frames.jsonl",
+    "source_sha256": "5aca550252efe44560945fc44d5c9fe1c2e6bb6c1c89bf980969f07732e864bd"
+  },
+  "calibration": [
+    [
+      0.9359818079856013,
+      -0.0024241791353991657,
+      0.35204002396819134,
+      0.0
+    ],
+    [
+      -0.009230117397341248,
+      0.9994635608485524,
+      0.03142284946919319,
+      0.0
+    ],
+    [
+      -0.35192735053251617,
+      -0.03266058620802406,
+      0.9354573352407429,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "files": {
+    "pcap": {
+      "path": "radar_capture_data\\step_scan_20261111_extracted\\20261111-162652-675200\\raw\\lidar.pcap",
+      "sha256": "ed7a245d287eb456c77d9cef25dcdaa72799bb69f4afcc898ec7aa43ad0fc22d"
+    },
+    "scans": {
+      "path": "scans.npz",
+      "sha256": "a0fa969c88bf08b18e8f41437c65ed73bdb2e4ea2d4b8c570b5679f671f48798"
+    },
+    "imu": {
+      "path": "imu.npz",
+      "sha256": "11e2851143e4d0da00c35ebd62789c57b4670e4728d285d4ee4f5c672d8c546d"
+    }
+  },
+  "note": "逐点时间为包级近似（PACKET_APPROXIMATION）；适配器/滤波器仍需检查时间等级、外参与运动包络。"
+}

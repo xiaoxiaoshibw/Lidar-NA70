@@ -1,0 +1,36 @@
+{
+  "version": "na70-station-enhancements-v1",
+  "threshold_status": "EXPLORATORY_NOT_ACCURACY_ACCEPTANCE",
+  "e1": {
+    "enabled": true,
+    "window_lengths_s": [1.0, 2.0, 5.0, null],
+    "angular_bin_deg": 2.0,
+    "geometry_sample_budget": 2000,
+    "normal_neighbors": 20,
+    "normal_sample_budget": 512,
+    "reestimate_dwell_yaw": false,
+    "use_quaternions": false,
+    "include_rotation_segments": false
+  },
+  "e2a": {
+    "enabled": false,
+    "scale_basis": "Plan/evidence/slam/20261115-station-e2a-scale-freeze-v1/scale_basis.json",
+    "scale_basis_status": "FIT_ONLY_SAMPLING_LIMITED_STATIC_REPEATABILITY_NOT_ACCURACY_THRESHOLD",
+    "levels": [
+      {"voxel_m": 1.0, "normal_radius_m": 4.0, "correspondence_m": 1.2},
+      {"voxel_m": 0.5, "normal_radius_m": 2.0, "correspondence_m": 0.7},
+      {"voxel_m": 0.25, "normal_radius_m": 1.0, "correspondence_m": 0.7}
+    ],
+    "normal_max_nn": 36,
+    "tukey_k": 0.5,
+    "relative_fitness": 1e-7,
+    "relative_rmse": 1e-7,
+    "max_iteration": 80,
+    "min_fitness": 0.1,
+    "max_abs_yaw_deg": 5.0,
+    "max_translation_m": 1.5,
+    "final_acceptance": "FROZEN_INDEPENDENT_VALIDATION_REQUIRED; correspondence and voxel are not accuracy limits"
+  },
+  "e2b": {"enabled": false},
+  "e3": {"enabled": false}
+}

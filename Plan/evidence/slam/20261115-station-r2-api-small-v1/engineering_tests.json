@@ -1,0 +1,22 @@
+{
+  "environment": "Windows PowerShell; web/.venv Python 3.12.10",
+  "evidence_kind": "SYNTHETIC",
+  "runs": [
+    {
+      "elapsed_seconds": 125.29,
+      "command": ".\\.venv\\Scripts\\python.exe -m pytest tests/test_station_mapping.py tests/test_mapping_api.py -q",
+      "passed": 18,
+      "cwd": "D:\\Code\\radar\\web",
+      "warnings": 2
+    },
+    {
+      "elapsed_seconds": 5.14,
+      "command": ".\\.venv\\Scripts\\python.exe -m pytest tests/test_station_mapping.py -q",
+      "passed": 3,
+      "cwd": "D:\\Code\\radar\\web",
+      "warnings": 2
+    }
+  ],
+  "warning_summary": "Starlette httpx/TestClient and anyio BlockingPortal deprecation warnings",
+  "test_source_sha256": "CD65CB80CA6FFB9A4014A24D9DF702A516B3A07F38ACD10B2FE91015FD5C799B"
+}

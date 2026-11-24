@@ -1,0 +1,33 @@
+
+> na70-point-cloud-studio@0.2.0 build
+> tsc -b && vite build
+
+vite v7.3.6 building client environment for production...
+transforming...
+✓ 1603 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/capture.html                        0.44 kB │ gzip:   0.32 kB
+dist/local-capture.html                  0.50 kB │ gzip:   0.33 kB
+dist/wire.html                           0.64 kB │ gzip:   0.37 kB
+dist/demo.html                           0.65 kB │ gzip:   0.36 kB
+dist/annotate.html                       0.65 kB │ gzip:   0.37 kB
+dist/index.html                          0.77 kB │ gzip:   0.42 kB
+dist/assets/main-BKxyweBV.css            2.14 kB │ gzip:   0.96 kB
+dist/assets/wire-DIe43Toq.css           10.79 kB │ gzip:   2.89 kB
+dist/assets/style-PvNXFFMh.css          30.42 kB │ gzip:   7.36 kB
+dist/assets/capture-DBr411ZD.js          0.70 kB │ gzip:   0.54 kB
+dist/assets/api-BrMygZXn.js              3.12 kB │ gzip:   1.60 kB
+dist/assets/local-capture-D84WDjPT.js    4.74 kB │ gzip:   2.16 kB
+dist/assets/demo-B2_x4rkf.js            25.43 kB │ gzip:   9.44 kB
+dist/assets/annotate-hjh7W1k4.js        25.99 kB │ gzip:  10.10 kB
+dist/assets/wire-CX3NIw6-.js            27.40 kB │ gzip:   9.19 kB
+dist/assets/main-Bbhipv2Y.js            77.34 kB │ gzip:  27.01 kB
+dist/assets/PageNav-g0o90yzR.js        194.21 kB │ gzip:  61.16 kB
+dist/assets/OrbitControls-C3U14h-U.js  503.31 kB │ gzip: 126.12 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 2.45s

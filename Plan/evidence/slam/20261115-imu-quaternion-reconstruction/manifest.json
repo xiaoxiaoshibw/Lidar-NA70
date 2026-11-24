@@ -1,0 +1,54 @@
+{
+  "files": [
+    {
+      "name": "imu_quaternion_map.ply",
+      "sha256": "dbdaad13cdf0c1f2e0f82e423ba061cdd44ad4691bede58c53ac30ebb9c7e417",
+      "bytes": 53886197
+    },
+    {
+      "name": "viewer.html",
+      "sha256": "1f7d21b69e82123aa0ed19d88ae1406ef7326d5d476acf0b9afc4f4930ae64ed",
+      "bytes": 10012767
+    },
+    {
+      "name": "REPORT.md",
+      "sha256": "081d2857db49cf43a169b2abf0482ff19c16af7f06e3ea9f75b0a06c8f955e3f",
+      "bytes": 3990
+    },
+    {
+      "name": "imu_quaternion_stadium.png",
+      "sha256": "a5ecf0777a8c4cfad04a1e189dd6d7c01b4c4766c3d062633a19356e84ceef8a",
+      "bytes": 1640526
+    },
+    {
+      "name": "viewer_checked.png",
+      "sha256": "ac12ce8631eb620299d13e1004d462769526c250bfcb1324cd8762f9293d8074",
+      "bytes": 563472
+    },
+    {
+      "name": "report.json",
+      "sha256": "c8503952dc0aff0104cc114b9621f6d3cb70f6d7893ca29687be15b28e1e7ab1",
+      "bytes": 1887
+    },
+    {
+      "name": "validation.json",
+      "sha256": "8894bac0294e01b4cf57eb2509d2752eec1d9cdfe6a0970f9870349556ebbdcd",
+      "bytes": 239
+    },
+    {
+      "name": "mount_hypothesis.json",
+      "sha256": "5f5dd55403cc75c40f03e4e4c6bafafe5cd0eff4fa1b30621fa0d65fd866c51c",
+      "bytes": 1475
+    },
+    {
+      "name": "trajectory.json",
+      "sha256": "6a1895a26a9ee355f120a59955351b3cbed98bc572ccd78cba02510e8c74033d",
+      "bytes": 843454
+    },
+    {
+      "name": "frame_quality.jsonl",
+      "sha256": "00727575624837516aa520a4262a53965778c409ed0b4b243be0c9b8ba22dc96",
+      "bytes": 88832
+    }
+  ]
+}

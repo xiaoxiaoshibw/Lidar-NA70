@@ -1,0 +1,53 @@
+{
+  "status": "IMU_ROTATION_FIXED_ORIGIN_DIAGNOSTIC",
+  "session": "20261111-162652-675200",
+  "pcap_sha256": "ed7a245d287eb456c77d9cef25dcdaa72799bb69f4afcc898ec7aa43ad0fc22d",
+  "imu_sha256": "5aca550252efe44560945fc44d5c9fe1c2e6bb6c1c89bf980969f07732e864bd",
+  "points": 1858137,
+  "points_from_turns_or_margins": 661965,
+  "raw_valid_returns": 3353309,
+  "dropped_time_points": 934,
+  "config": {
+    "version": "na70-fixed-origin-step-scan-v1",
+    "threshold_status": "EXPLORATORY_NOT_ACCURACY_ACCEPTANCE",
+    "bin_s": 0.25,
+    "motion_deg_s": 0.6,
+    "settle_margin_s": 0.65,
+    "min_dwell_s": 2.5,
+    "imu_max_gap_s": 0.1,
+    "min_range_m": 7.4,
+    "max_range_m": 350.0,
+    "voxel_m": 0.12,
+    "plane_voxel_m": 0.5,
+    "plane_distance_m": 0.2,
+    "plane_iterations": 1500,
+    "seed": 114,
+    "refinement_max_yaw_deg": 6.0,
+    "refinement_max_translation_m": 0.25,
+    "refinement_min_improvement_m": 0.001
+  },
+  "frames": 601,
+  "trajectory_samples": 5590,
+  "script_sha256": "23b2fc5fa0e14accbadcf1231f1792e3315cdd3e0ddd7dcaecd6518e2d90735c",
+  "command": [
+    "tools\\build_na70_imu_rotation_map.py",
+    "--session",
+    "radar_capture_data\\step_scan_20261111_extracted\\20261111-162652-675200",
+    "--prior",
+    "Plan\\evidence\\slam\\20261115-step-scan-reconstruction",
+    "--output",
+    "Plan\\evidence\\slam\\20261115-imu-quaternion-reconstruction"
+  ],
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "elapsed_s": 19.19219630002044,
+  "claims": {
+    "pointcloud_registration_used": false,
+    "imu_full_quaternion_used": true,
+    "translation_integrated": false,
+    "mounting_calibrated": false,
+    "device_sync_verified": false,
+    "map_accuracy_validated": false,
+    "complete_slam": false
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "status": "PASS",
+  "source_samples_per_export": 20,
+  "coordinates_and_intensity": "EXACTLY_EQUAL_TO_NATIVE_DECODER",
+  "ten_frame_points_are_prefix_of_hundred_frame_points": true
+}

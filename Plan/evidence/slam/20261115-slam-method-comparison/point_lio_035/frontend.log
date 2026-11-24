@@ -1,0 +1,14 @@
+lidar_type: 5
+~~~~/home/radar/na70_comparison_ws/src/point_lio/ file opened
+[INFO] [1794725308.140042173] [ImuProcess]: IMU Initializing: 1.0 %
+[WARN] [1794725308.140541638] [ImuProcess]: reset ImuProcess
+[INFO] [1794725308.142312427] [ImuProcess]: IMU Initializing: 2.0 %
+[INFO] [1794725308.143322094] [ImuProcess]: IMU Initializing: 3.0 %
+[INFO] [1794725308.144963675] [ImuProcess]: IMU Initializing: 4.0 %
+[INFO] [1794725308.405626127] [ImuProcess]: IMU Initializing: 5.0 %
+[INFO] [1794725308.595764381] [ImuProcess]: IMU Initializing: 19.0 %
+[INFO] [1794725308.819695681] [ImuProcess]: IMU Initializing: 41.0 %
+[INFO] [1794725309.021568211] [ImuProcess]: IMU Initializing: 77.0 %
+[INFO] [1794725309.021968772] [ImuProcess]: IMU Initializing: 100.0 %
+first imu time: 1794385615.255871
+[WARN] [1794725445.831077743] [laserMapping]: catch sig 2

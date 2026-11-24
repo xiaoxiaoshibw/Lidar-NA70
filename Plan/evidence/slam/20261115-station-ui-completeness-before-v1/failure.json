@@ -1,0 +1,4 @@
+{
+  "error": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 840349\nReceived: 234345\n\nCall Log:\n- Timeout 60000ms exceeded while waiting on the predicate",
+  "page_errors": []
+}

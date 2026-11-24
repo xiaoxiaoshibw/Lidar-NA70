@@ -1,0 +1,2086 @@
+{
+  "status": "SOURCE_SELECTION_STATISTICS_ONLY_B1_GEOMETRY_PENDING",
+  "sessions": [
+    {
+      "session": "20261111-162048-547700",
+      "label": "����",
+      "source_points": 3075127,
+      "static_candidate_points": 3004792,
+      "excluded_points": 70335,
+      "coverage_loss": 0.02287222609017449,
+      "dwell_count": 1,
+      "variants": {
+        "1s": {
+          "window_count": 59,
+          "selected_points": 3004792,
+          "windows": [
+            {
+              "dwell": "s00",
+              "points": 50471,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 51304,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 51440,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 50512,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 52184,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 50539,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 50618,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 51934,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 51447,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 50316,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 52298,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 50449,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 50302,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 52070,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 50322,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 52311,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 51217,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 50515,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 52431,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 50192,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 51412,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 51594,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 50879,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 50543,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 51913,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 50754,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 51969,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 51220,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 50766,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 51609,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 51140,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 50271,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 52787,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 50531,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 50909,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 52102,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 50429,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 50816,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 52730,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 50619,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 50680,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 52276,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 50716,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 50218,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 52546,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 50484,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 51131,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 52132,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 51190,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 50246,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 51659,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 51146,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 51005,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 52180,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 50429,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 52279,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 51077,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 51027,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s00",
+              "points": 34506,
+              "duration_s": 0.6981067657470703
+            }
+          ]
+        },
+        "2s": {
+          "window_count": 30,
+          "selected_points": 3004792,
+          "windows": [
+            {
+              "dwell": "s00",
+              "points": 101775,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s00",
+              "points": 101952,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s00",
+              "points": 102723,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s00",
+              "points": 102552,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s00",
+              "points": 101763,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s00",
+              "points": 102747,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s00",
+              "points": 102372,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s00",
+              "points": 102633,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s00",
+              "points": 101732,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s00",
+              "points": 102623,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s00",
+              "points": 103006,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s00",
+              "points": 101422,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s00",
+              "points": 102667,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s00",
+              "points": 103189,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s00",
+              "points": 102375,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s00",
+              "points": 101411,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s00",
+              "points": 103318,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s00",
+              "points": 103011,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s00",
+              "points": 101245,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s00",
+              "points": 103349,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s00",
+              "points": 102956,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s00",
+              "points": 100934,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s00",
+              "points": 103030,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s00",
+              "points": 103263,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s00",
+              "points": 101436,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s00",
+              "points": 102805,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s00",
+              "points": 103185,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s00",
+              "points": 102708,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s00",
+              "points": 102104,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s00",
+              "points": 34506,
+              "duration_s": 0.6981067657470703
+            }
+          ]
+        },
+        "5s": {
+          "window_count": 12,
+          "selected_points": 3004792,
+          "windows": [
+            {
+              "dwell": "s00",
+              "points": 255911,
+              "duration_s": 5.0
+            },
+            {
+              "dwell": "s00",
+              "points": 254854,
+              "duration_s": 5.0
+            },
+            {
+              "dwell": "s00",
+              "points": 255441,
+              "duration_s": 5.0
+            },
+            {
+              "dwell": "s00",
+              "points": 256666,
+              "duration_s": 5.0
+            },
+            {
+              "dwell": "s00",
+              "points": 256341,
+              "duration_s": 5.0
+            },
+            {
+              "dwell": "s00",
+              "points": 256318,
+              "duration_s": 5.0
+            },
+            {
+              "dwell": "s00",
+              "points": 255638,
+              "duration_s": 5.0
+            },
+            {
+              "dwell": "s00",
+              "points": 256696,
+              "duration_s": 5.0
+            },
+            {
+              "dwell": "s00",
+              "points": 256436,
+              "duration_s": 5.0
+            },
+            {
+              "dwell": "s00",
+              "points": 255183,
+              "duration_s": 5.0
+            },
+            {
+              "dwell": "s00",
+              "points": 256419,
+              "duration_s": 5.0
+            },
+            {
+              "dwell": "s00",
+              "points": 188889,
+              "duration_s": 3.6981067657470703
+            }
+          ]
+        },
+        "whole_dwell": {
+          "window_count": 1,
+          "selected_points": 3004792,
+          "windows": [
+            {
+              "dwell": "s00",
+              "points": 3004792,
+              "duration_s": 58.69810676574707
+            }
+          ]
+        }
+      }
+    },
+    {
+      "session": "20261111-162216-840500",
+      "label": "��",
+      "source_points": 3886939,
+      "static_candidate_points": 3525604,
+      "excluded_points": 361335,
+      "coverage_loss": 0.09296132509411648,
+      "dwell_count": 1,
+      "variants": {
+        "1s": {
+          "window_count": 54,
+          "selected_points": 3525604,
+          "windows": [
+            {
+              "dwell": "s01",
+              "points": 66687,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 65659,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 66070,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 66082,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 65854,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 67064,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 64867,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 65360,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 67228,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 65697,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 65821,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 64675,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 65791,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 65491,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 65926,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 65801,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 65356,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 65783,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 64519,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 64325,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 66570,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 65742,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 66092,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 64841,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 65708,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 66449,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 64888,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 65918,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 65156,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 64817,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 64864,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 66684,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 65330,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 65455,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 66435,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 65765,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 65559,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 66190,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 65562,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 66171,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 65320,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 65015,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 65383,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 65785,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 65126,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 66467,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 65666,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 64875,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 64851,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 66506,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 65749,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 64915,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 65660,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s01",
+              "points": 46034,
+              "duration_s": 0.7046349048614502
+            }
+          ]
+        },
+        "2s": {
+          "window_count": 27,
+          "selected_points": 3525604,
+          "windows": [
+            {
+              "dwell": "s01",
+              "points": 132346,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s01",
+              "points": 132152,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s01",
+              "points": 132918,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s01",
+              "points": 130227,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s01",
+              "points": 132925,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s01",
+              "points": 130496,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s01",
+              "points": 131282,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s01",
+              "points": 131727,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s01",
+              "points": 131139,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s01",
+              "points": 128844,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s01",
+              "points": 132312,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s01",
+              "points": 130933,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s01",
+              "points": 132157,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s01",
+              "points": 130806,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s01",
+              "points": 129973,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s01",
+              "points": 131548,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s01",
+              "points": 130785,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s01",
+              "points": 132200,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s01",
+              "points": 131749,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s01",
+              "points": 131733,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s01",
+              "points": 130335,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s01",
+              "points": 131168,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s01",
+              "points": 131593,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s01",
+              "points": 130541,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s01",
+              "points": 131357,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s01",
+              "points": 130664,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s01",
+              "points": 111694,
+              "duration_s": 1.7046349048614502
+            }
+          ]
+        },
+        "5s": {
+          "window_count": 11,
+          "selected_points": 3525604,
+          "windows": [
+            {
+              "dwell": "s01",
+              "points": 330352,
+              "duration_s": 5.0
+            },
+            {
+              "dwell": "s01",
+              "points": 330216,
+              "duration_s": 5.0
+            },
+            {
+              "dwell": "s01",
+              "points": 327704,
+              "duration_s": 5.0
+            },
+            {
+              "dwell": "s01",
+              "points": 325784,
+              "duration_s": 5.0
+            },
+            {
+              "dwell": "s01",
+              "points": 328953,
+              "duration_s": 5.0
+            },
+            {
+              "dwell": "s01",
+              "points": 327228,
+              "duration_s": 5.0
+            },
+            {
+              "dwell": "s01",
+              "points": 328768,
+              "duration_s": 5.0
+            },
+            {
+              "dwell": "s01",
+              "points": 329247,
+              "duration_s": 5.0
+            },
+            {
+              "dwell": "s01",
+              "points": 326629,
+              "duration_s": 5.0
+            },
+            {
+              "dwell": "s01",
+              "points": 328365,
+              "duration_s": 5.0
+            },
+            {
+              "dwell": "s01",
+              "points": 242358,
+              "duration_s": 3.70463490486145
+            }
+          ]
+        },
+        "whole_dwell": {
+          "window_count": 1,
+          "selected_points": 3525604,
+          "windows": [
+            {
+              "dwell": "s01",
+              "points": 3525604,
+              "duration_s": 53.70463490486145
+            }
+          ]
+        }
+      }
+    },
+    {
+      "session": "20261111-162335-049400",
+      "label": "��",
+      "source_points": 2893679,
+      "static_candidate_points": 2829418,
+      "excluded_points": 64261,
+      "coverage_loss": 0.022207369925966218,
+      "dwell_count": 1,
+      "variants": {
+        "1s": {
+          "window_count": 59,
+          "selected_points": 2829418,
+          "windows": [
+            {
+              "dwell": "s02",
+              "points": 48109,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 47530,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 48877,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 48036,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 48464,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 48399,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 47819,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 47690,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 48565,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 47370,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 49275,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 47304,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 48461,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 49204,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 48093,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 46807,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 49396,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 48209,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 47090,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 49495,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 47677,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 48437,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 48796,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 48152,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 47995,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 48090,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 49610,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 48015,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 47815,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 47225,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 49227,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 48064,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 48445,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 47477,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 48003,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 47455,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 48167,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 47484,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 47976,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 49110,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 46923,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 48759,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 47843,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 46871,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 49471,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 47578,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 48351,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 48897,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 47183,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 47999,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 48939,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 48276,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 47802,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 48825,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 47454,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 48299,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 49695,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 47619,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s02",
+              "points": 35221,
+              "duration_s": 0.725327730178833
+            }
+          ]
+        },
+        "2s": {
+          "window_count": 30,
+          "selected_points": 2829418,
+          "windows": [
+            {
+              "dwell": "s02",
+              "points": 95639,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s02",
+              "points": 96913,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s02",
+              "points": 96863,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s02",
+              "points": 95509,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s02",
+              "points": 95935,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s02",
+              "points": 96579,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s02",
+              "points": 97665,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s02",
+              "points": 94900,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s02",
+              "points": 97605,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s02",
+              "points": 96585,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s02",
+              "points": 96114,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s02",
+              "points": 96948,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s02",
+              "points": 96085,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s02",
+              "points": 97625,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s02",
+              "points": 95040,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s02",
+              "points": 97291,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s02",
+              "points": 95922,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s02",
+              "points": 95458,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s02",
+              "points": 95651,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s02",
+              "points": 97086,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s02",
+              "points": 95682,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s02",
+              "points": 94714,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s02",
+              "points": 97049,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s02",
+              "points": 97248,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s02",
+              "points": 95182,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s02",
+              "points": 97215,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s02",
+              "points": 96627,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s02",
+              "points": 95753,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s02",
+              "points": 97314,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s02",
+              "points": 35221,
+              "duration_s": 0.725327730178833
+            }
+          ]
+        },
+        "5s": {
+          "window_count": 12,
+          "selected_points": 2829418,
+          "windows": [
+            {
+              "dwell": "s02",
+              "points": 241016,
+              "duration_s": 5.0
+            },
+            {
+              "dwell": "s02",
+              "points": 239843,
+              "duration_s": 5.0
+            },
+            {
+              "dwell": "s02",
+              "points": 242337,
+              "duration_s": 5.0
+            },
+            {
+              "dwell": "s02",
+              "points": 240997,
+              "duration_s": 5.0
+            },
+            {
+              "dwell": "s02",
+              "points": 241057,
+              "duration_s": 5.0
+            },
+            {
+              "dwell": "s02",
+              "points": 240755,
+              "duration_s": 5.0
+            },
+            {
+              "dwell": "s02",
+              "points": 241216,
+              "duration_s": 5.0
+            },
+            {
+              "dwell": "s02",
+              "points": 240192,
+              "duration_s": 5.0
+            },
+            {
+              "dwell": "s02",
+              "points": 239867,
+              "duration_s": 5.0
+            },
+            {
+              "dwell": "s02",
+              "points": 240008,
+              "duration_s": 5.0
+            },
+            {
+              "dwell": "s02",
+              "points": 241296,
+              "duration_s": 5.0
+            },
+            {
+              "dwell": "s02",
+              "points": 180834,
+              "duration_s": 3.725327730178833
+            }
+          ]
+        },
+        "whole_dwell": {
+          "window_count": 1,
+          "selected_points": 2829418,
+          "windows": [
+            {
+              "dwell": "s02",
+              "points": 2829418,
+              "duration_s": 58.72532773017883
+            }
+          ]
+        }
+      }
+    },
+    {
+      "session": "20261111-162652-675200",
+      "label": "���ҵ���",
+      "source_points": 3299649,
+      "static_candidate_points": 2238130,
+      "excluded_points": 1061519,
+      "coverage_loss": 0.3217066421307236,
+      "dwell_count": 9,
+      "variants": {
+        "1s": {
+          "window_count": 45,
+          "selected_points": 2238130,
+          "windows": [
+            {
+              "dwell": "s03",
+              "points": 66427,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s03",
+              "points": 67293,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s03",
+              "points": 65647,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s03",
+              "points": 67499,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s03",
+              "points": 66706,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s03",
+              "points": 29678,
+              "duration_s": 0.4499998092651367
+            },
+            {
+              "dwell": "s04",
+              "points": 54416,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s04",
+              "points": 54905,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s04",
+              "points": 54861,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s04",
+              "points": 10106,
+              "duration_s": 0.19999980926513672
+            },
+            {
+              "dwell": "s05",
+              "points": 51387,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s05",
+              "points": 50430,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s05",
+              "points": 52968,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s05",
+              "points": 9600,
+              "duration_s": 0.19999980926513672
+            },
+            {
+              "dwell": "s06",
+              "points": 50654,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s06",
+              "points": 49228,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s06",
+              "points": 48488,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s06",
+              "points": 23923,
+              "duration_s": 0.4499998092651367
+            },
+            {
+              "dwell": "s07",
+              "points": 29295,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s07",
+              "points": 28147,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s07",
+              "points": 27969,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s07",
+              "points": 13236,
+              "duration_s": 0.4499998092651367
+            },
+            {
+              "dwell": "s08",
+              "points": 52223,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s08",
+              "points": 51721,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s08",
+              "points": 51659,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s08",
+              "points": 51254,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s08",
+              "points": 10871,
+              "duration_s": 0.19999980926513672
+            },
+            {
+              "dwell": "s09",
+              "points": 52392,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s09",
+              "points": 50540,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s09",
+              "points": 51947,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s09",
+              "points": 36154,
+              "duration_s": 0.6999998092651367
+            },
+            {
+              "dwell": "s10",
+              "points": 55422,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s10",
+              "points": 54907,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s10",
+              "points": 56057,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s10",
+              "points": 24426,
+              "duration_s": 0.4499998092651367
+            },
+            {
+              "dwell": "s11",
+              "points": 68249,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s11",
+              "points": 68094,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s11",
+              "points": 68243,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s11",
+              "points": 70601,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s11",
+              "points": 68357,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s11",
+              "points": 68335,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s11",
+              "points": 70015,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s11",
+              "points": 68599,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s11",
+              "points": 67668,
+              "duration_s": 1.0
+            },
+            {
+              "dwell": "s11",
+              "points": 47533,
+              "duration_s": 0.6886098384857178
+            }
+          ]
+        },
+        "2s": {
+          "window_count": 23,
+          "selected_points": 2238130,
+          "windows": [
+            {
+              "dwell": "s03",
+              "points": 133720,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s03",
+              "points": 133146,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s03",
+              "points": 96384,
+              "duration_s": 1.4499998092651367
+            },
+            {
+              "dwell": "s04",
+              "points": 109321,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s04",
+              "points": 64967,
+              "duration_s": 1.1999998092651367
+            },
+            {
+              "dwell": "s05",
+              "points": 101817,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s05",
+              "points": 62568,
+              "duration_s": 1.1999998092651367
+            },
+            {
+              "dwell": "s06",
+              "points": 99882,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s06",
+              "points": 72411,
+              "duration_s": 1.4499998092651367
+            },
+            {
+              "dwell": "s07",
+              "points": 57442,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s07",
+              "points": 41205,
+              "duration_s": 1.4499998092651367
+            },
+            {
+              "dwell": "s08",
+              "points": 103944,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s08",
+              "points": 102913,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s08",
+              "points": 10871,
+              "duration_s": 0.19999980926513672
+            },
+            {
+              "dwell": "s09",
+              "points": 102932,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s09",
+              "points": 88101,
+              "duration_s": 1.6999998092651367
+            },
+            {
+              "dwell": "s10",
+              "points": 110329,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s10",
+              "points": 80483,
+              "duration_s": 1.4499998092651367
+            },
+            {
+              "dwell": "s11",
+              "points": 136343,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s11",
+              "points": 138844,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s11",
+              "points": 136692,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s11",
+              "points": 138614,
+              "duration_s": 2.0
+            },
+            {
+              "dwell": "s11",
+              "points": 115201,
+              "duration_s": 1.6886098384857178
+            }
+          ]
+        },
+        "5s": {
+          "window_count": 11,
+          "selected_points": 2238130,
+          "windows": [
+            {
+              "dwell": "s03",
+              "points": 333572,
+              "duration_s": 5.0
+            },
+            {
+              "dwell": "s03",
+              "points": 29678,
+              "duration_s": 0.4499998092651367
+            },
+            {
+              "dwell": "s04",
+              "points": 174288,
+              "duration_s": 3.1999998092651367
+            },
+            {
+              "dwell": "s05",
+              "points": 164385,
+              "duration_s": 3.1999998092651367
+            },
+            {
+              "dwell": "s06",
+              "points": 172293,
+              "duration_s": 3.4499998092651367
+            },
+            {
+              "dwell": "s07",
+              "points": 98647,
+              "duration_s": 3.4499998092651367
+            },
+            {
+              "dwell": "s08",
+              "points": 217728,
+              "duration_s": 4.199999809265137
+            },
+            {
+              "dwell": "s09",
+              "points": 191033,
+              "duration_s": 3.6999998092651367
+            },
+            {
+              "dwell": "s10",
+              "points": 190812,
+              "duration_s": 3.4499998092651367
+            },
+            {
+              "dwell": "s11",
+              "points": 343544,
+              "duration_s": 5.0
+            },
+            {
+              "dwell": "s11",
+              "points": 322150,
+              "duration_s": 4.688609838485718
+            }
+          ]
+        },
+        "whole_dwell": {
+          "window_count": 9,
+          "selected_points": 2238130,
+          "windows": [
+            {
+              "dwell": "s03",
+              "points": 363250,
+              "duration_s": 5.449999809265137
+            },
+            {
+              "dwell": "s04",
+              "points": 174288,
+              "duration_s": 3.1999998092651367
+            },
+            {
+              "dwell": "s05",
+              "points": 164385,
+              "duration_s": 3.1999998092651367
+            },
+            {
+              "dwell": "s06",
+              "points": 172293,
+              "duration_s": 3.4499998092651367
+            },
+            {
+              "dwell": "s07",
+              "points": 98647,
+              "duration_s": 3.4499998092651367
+            },
+            {
+              "dwell": "s08",
+              "points": 217728,
+              "duration_s": 4.199999809265137
+            },
+            {
+              "dwell": "s09",
+              "points": 191033,
+              "duration_s": 3.6999998092651367
+            },
+            {
+              "dwell": "s10",
+              "points": 190812,
+              "duration_s": 3.4499998092651367
+            },
+            {
+              "dwell": "s11",
+              "points": 665694,
+              "duration_s": 9.688609838485718
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "candidate_manifest": {
+    "path": "D:\\Code\\radar\\Plan\\evidence\\slam\\20261115-step-scan-reconstruction\\submaps.json",
+    "sha256": "d0c025ee4bdca5cf1a1ef72565d3cde5b409179b1129d87484f0f76bcb6edb7e",
+    "status": "EXPLORATORY_QUATERNION_SPEED_CANDIDATES_NOT_REVIEWED_STATIC_TRUTH",
+    "selected_fields": [
+      "session",
+      "id",
+      "start_unix",
+      "end_unix"
+    ],
+    "excluded_fields": "candidate plane/yaw/leveling/old point selection are not used"
+  },
+  "elapsed_s": 21.14828709998983,
+  "script_sha256": "4b24e698fbd3d9c12ceb600c676400ca558711e2b0a3f9882749e3a7852d4dcf",
+  "common_point_coordinates": "unchanged by E1 selection",
+  "assumptions": "IMU quaternion-speed dwells are exploratory candidates, not reviewed static truth"
+}

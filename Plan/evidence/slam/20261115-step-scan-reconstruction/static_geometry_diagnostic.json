@@ -1,0 +1,48 @@
+[
+  {
+    "session": "20261111-162048-547700",
+    "raw_first_last": {
+      "median_m": 0.5199404239508489,
+      "p95_m": 1.6355196108440813,
+      "overlap": {
+        "0.3": 0.19765,
+        "0.5": 0.476075,
+        "1.0": 0.82645
+      }
+    },
+    "yaw_applied": {
+      "median_m": 0.9404156543260506,
+      "p95_m": 4.2409266280948295,
+      "overlap": {
+        "0.3": 0.08845,
+        "0.5": 0.22499999999999998,
+        "1.0": 0.529675
+      }
+    },
+    "applied_yaw_deg": -1.3684159999999963,
+    "note": "Same retained source subsets, levelled before yaw. First-observation voxel retention and non-overlap affect sampling. Geometry diagnostic, not independent accuracy."
+  },
+  {
+    "session": "20261111-162335-049400",
+    "raw_first_last": {
+      "median_m": 0.7726108930577273,
+      "p95_m": 2.2473466725411626,
+      "overlap": {
+        "0.3": 0.089575,
+        "0.5": 0.27205,
+        "1.0": 0.63745
+      }
+    },
+    "yaw_applied": {
+      "median_m": 1.246396917234537,
+      "p95_m": 6.190041696854323,
+      "overlap": {
+        "0.3": 0.069975,
+        "0.5": 0.18045,
+        "1.0": 0.414
+      }
+    },
+    "applied_yaw_deg": 2.2479840000000024,
+    "note": "Same retained source subsets, levelled before yaw. First-observation voxel retention and non-overlap affect sampling. Geometry diagnostic, not independent accuracy."
+  }
+]
