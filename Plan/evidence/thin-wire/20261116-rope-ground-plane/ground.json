@@ -1,0 +1,83 @@
+{
+  "normal": [
+    -0.3692981618365619,
+    -0.020914991379424805,
+    0.9290755786262679
+  ],
+  "offset_m": 2.4015410624953977,
+  "training_frames": "0–299 stride 2",
+  "training_sample_n": 25000,
+  "training_inliers_n": 21242,
+  "validation_frames": "350–599 stride 2",
+  "validation_by_x": [
+    {
+      "x_min_m": 20,
+      "points": 42869,
+      "inliers": 33469,
+      "inlier_fraction": 0.7807273321047843,
+      "median_abs_residual_m": 0.041036061183020056
+    },
+    {
+      "x_min_m": 30,
+      "points": 47161,
+      "inliers": 45721,
+      "inlier_fraction": 0.9694662963041496,
+      "median_abs_residual_m": 0.0369599113149901
+    },
+    {
+      "x_min_m": 40,
+      "points": 31914,
+      "inliers": 31375,
+      "inlier_fraction": 0.9831108604374256,
+      "median_abs_residual_m": 0.04279547673869466
+    },
+    {
+      "x_min_m": 50,
+      "points": 18987,
+      "inliers": 17529,
+      "inlier_fraction": 0.9232106177911202,
+      "median_abs_residual_m": 0.06491737465212521
+    },
+    {
+      "x_min_m": 60,
+      "points": 10557,
+      "inliers": 9648,
+      "inlier_fraction": 0.9138959931798807,
+      "median_abs_residual_m": 0.05607545725389462
+    },
+    {
+      "x_min_m": 70,
+      "points": 7500,
+      "inliers": 5340,
+      "inlier_fraction": 0.712,
+      "median_abs_residual_m": 0.07011256595714688
+    },
+    {
+      "x_min_m": 80,
+      "points": 6692,
+      "inliers": 2676,
+      "inlier_fraction": 0.39988045427375973,
+      "median_abs_residual_m": 0.15078072239784968
+    },
+    {
+      "x_min_m": 90,
+      "points": 1740,
+      "inliers": 418,
+      "inlier_fraction": 0.24022988505747125,
+      "median_abs_residual_m": 0.19507537178636825
+    }
+  ],
+  "user_marked_endpoints_signed_normal_distance_m": {
+    "session2": [
+      1.1386688237136826,
+      1.0683738340941755
+    ],
+    "session3": [
+      1.477673273911961,
+      1.1937374015813955
+    ]
+  },
+  "threshold_m": 0.13,
+  "input_sha256": "03ddbab1fd8f5043ebff46656fe0b32ba5019ec1cadba993e3758eb5cdbede85",
+  "warning": "coarse preselection; plane not independently calibrated or confirmed ground; no gravitational frame"
+}

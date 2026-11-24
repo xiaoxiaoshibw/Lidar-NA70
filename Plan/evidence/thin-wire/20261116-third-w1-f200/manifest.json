@@ -1,0 +1,189 @@
+{
+  "schema_version": "thin-wire-w1-v1",
+  "status": "COMPLETED",
+  "wire_return_status": "NOT_EVALUATED",
+  "config": {
+    "schema_version": "thin-wire-w1-v1",
+    "window_seconds": [
+      0.5,
+      1.0,
+      2.0,
+      5.0
+    ],
+    "include_single_frame": true,
+    "install_direction": 1,
+    "max_packet_gap_s": 0.05,
+    "time_epsilon_s": 1e-06,
+    "max_window_points": 2000000,
+    "max_windows": 64,
+    "render_max_points": 60000,
+    "render_dpi": 150,
+    "target_roi": null,
+    "background_rois": [],
+    "target_reference": null,
+    "acquisition": {
+      "data_label": "REAL_PCAP_DIAGNOSTIC",
+      "capture_role": "unknown",
+      "static_status": "unknown",
+      "static_evidence": null,
+      "target_distance_m": null,
+      "wire_diameter_mm": null,
+      "wire_material": null,
+      "wire_orientation": null,
+      "sensor_settings": null,
+      "background_pairing_evidence": null,
+      "notes": null
+    }
+  },
+  "config_sha256": "8831701b6220786708aa5a311a3b03a8204191d883f3d37e7cd58e4755e946ea",
+  "command": [
+    "D:\\Code\\radar\\web\\.venv\\Scripts\\python.exe",
+    "D:\\Code\\radar\\tools\\audit_thin_wire.py",
+    "--pcap",
+    "radar_capture_data\\20261116\\20261116-141626-005000\\raw\\lidar.pcap",
+    "--config",
+    "tools\\thin_wire_config.yaml",
+    "--end-frame",
+    "200",
+    "--output",
+    "Plan\\evidence\\thin-wire\\20261116-third-w1-f200"
+  ],
+  "environment": {
+    "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.5.3",
+    "matplotlib": "3.11.2"
+  },
+  "coordinate_frame": "lidar_link",
+  "decoder_version": "ros2-na70-16mm-v1",
+  "source_hashes": {
+    "web/backend/thin_wire.py": "a74fa8450913efd78c559a801c46dc4fd96f9f181d0375cc5a9ea94ff11023c8",
+    "web/backend/decoder.py": "a1ffe8e1fc2bf763bac3d4f9cbced095cbcade103c01302f2db15db60e482f9d",
+    "packages/na70_core/na70_core/geometry.py": "d387fe6285a7353f9d1904fb46c18279f58fcae264c09686071ceddbd3c517b5",
+    "packages/na70_core/na70_core/observations.py": "2893791f2af4292eadd41f16ef92c47a3174814a9e80a30673a4c93350d320bd",
+    "packages/na70_core/na70_core/__init__.py": "42663f1cb483584e0b3a49b247686191feeb744dfced88fca057a4003db89bb7",
+    "packages/na70_core/pyproject.toml": "305e8478efef0dfb7f0d40abe9aae422c3f6651edd2ac9e289ad71facc771ba2",
+    "web/backend/thin_wire_plot.py": "0189c6f0959743cf7ba9aab80b25b4f7342838b8f158ce9bc354e11587356945",
+    "tools/audit_thin_wire.py": "5913cbd119c3f29b54d0177b61d2f6094071697f17f43efdfd40c76e2ffbc5c9",
+    "tools/thin_wire_config.yaml": "be8ca63159c525de7c4344a8f8ba466cde84bf52b1754cb75fd5c01de9c6228b",
+    "ROS2/src/double_wedge_driver/src/inno_device_lidar_node.cpp": "bccb2509ef17858aafd61e48bc563b0f955c90079b79394e5aa4026eec122756",
+    "ROS2/src/double_wedge_driver/src/test_lidar_driver.cpp": "5dadb60ca9369cadf6555287215f4f8666f144293a915dd32901e5fb00bd6dde"
+  },
+  "inputs": [
+    {
+      "role": "primary",
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-141626-005000\\raw\\lidar.pcap",
+      "sha256": "a58f4ee38f2344f90d6a35df4dfb9176c27409785cdb8dea376ab8a40058185a",
+      "capture_id": "pcap-a58f4ee38f2344f9",
+      "frame_count": 316,
+      "valid_packets": 31526,
+      "invalid_records": 0,
+      "ignored_records": 0,
+      "warnings": [],
+      "incomplete_frames": 1,
+      "missing_device_packets": null,
+      "time_boundaries": [
+        {
+          "index": 0,
+          "frame_index": 0,
+          "local_index": 0,
+          "device_time": 425.454,
+          "capture_time": 1794809786.337564,
+          "segment": 0,
+          "boundary_reason": "capture_start"
+        },
+        {
+          "index": 30314,
+          "frame_index": 303,
+          "local_index": 14,
+          "device_time": 455.512,
+          "capture_time": 1794809816.661745,
+          "segment": 1,
+          "boundary_reason": "device_backwards"
+        },
+        {
+          "index": 30315,
+          "frame_index": 303,
+          "local_index": 15,
+          "device_time": 455.768,
+          "capture_time": 1794809816.661745,
+          "segment": 2,
+          "boundary_reason": "device_gap"
+        }
+      ]
+    }
+  ],
+  "windows": [
+    {
+      "window_id": "primary-f000200-single",
+      "raw_file": "raw_windows/primary-f000200-single.npz",
+      "figures": [
+        "figures/primary-f000200-single-overview.png",
+        "figures/primary-f000200-single-timeline.png"
+      ]
+    },
+    {
+      "window_id": "primary-f000200-0.5s",
+      "raw_file": "raw_windows/primary-f000200-0.5s.npz",
+      "figures": [
+        "figures/primary-f000200-0.5s-overview.png",
+        "figures/primary-f000200-0.5s-timeline.png"
+      ]
+    },
+    {
+      "window_id": "primary-f000200-1s",
+      "raw_file": "raw_windows/primary-f000200-1s.npz",
+      "figures": [
+        "figures/primary-f000200-1s-overview.png",
+        "figures/primary-f000200-1s-timeline.png"
+      ]
+    },
+    {
+      "window_id": "primary-f000200-2s",
+      "raw_file": "raw_windows/primary-f000200-2s.npz",
+      "figures": [
+        "figures/primary-f000200-2s-overview.png",
+        "figures/primary-f000200-2s-timeline.png"
+      ]
+    },
+    {
+      "window_id": "primary-f000200-5s",
+      "raw_file": "raw_windows/primary-f000200-5s.npz",
+      "figures": [
+        "figures/primary-f000200-5s-overview.png",
+        "figures/primary-f000200-5s-timeline.png"
+      ]
+    }
+  ],
+  "evidence_gaps": [
+    "target_roi_missing",
+    "independent_target_position_not_reviewed",
+    "fixed_sensor_and_target_not_confirmed",
+    "target_presence_not_confirmed",
+    "wire_diameter_missing",
+    "same_site_background_pair_not_verified",
+    "independent_repeat_recordings_require_review",
+    "target_attribution_requires_review"
+  ],
+  "window_count": 5,
+  "artifacts": {
+    "figures/primary-f000200-0.5s-overview.png": "6ce104159bf9c63c1f75163e77f40282f7d56d2f8e160c5614c295bc0dfd72e8",
+    "figures/primary-f000200-0.5s-timeline.png": "a97b6bab6c128000cbe29c0346c54e5623f67792bd3aedf108171dc5772f28b5",
+    "figures/primary-f000200-1s-overview.png": "9fea9ccf740f2d69ca586c83eb40e22773d02bdc72425aa48eb42790f74d0ae1",
+    "figures/primary-f000200-1s-timeline.png": "c56c2a432637558b08b872cfd0e6f6fad21d013df5930ad44560fc5089eb9f16",
+    "figures/primary-f000200-2s-overview.png": "1231934e5590dc08971fd8584f57aefe1548e18104bff987b9437a3a156c9c96",
+    "figures/primary-f000200-2s-timeline.png": "77135eb1f75ccc79fbcd88340b9279689b155cb9b81dcfa92c1a64e4b9e355ca",
+    "figures/primary-f000200-5s-overview.png": "74083326f235b71d10a82ac4a647aae46f1432925c4e328a9cf5d318e7c4a429",
+    "figures/primary-f000200-5s-timeline.png": "cc6002834e6078fef83ac604634f3904e8dc6ce7708105885fb68da8acd39649",
+    "figures/primary-f000200-single-overview.png": "a645358fea7e3771987db5225908423a02828dd871c9655ae6d5e5efc51d98c8",
+    "figures/primary-f000200-single-timeline.png": "16993b355a2d5bb700e77b0016e12921c8857857f812ee6cd6bea03c57b7e556",
+    "packet_metrics.jsonl": "f86107f35874eb0d977a01222ed2f2802b92803895787287a2efc9c738596851",
+    "raw_windows/primary-f000200-0.5s.npz": "1167244b3c9cf84621140fb3ac9f2567388e3618f2d9e4020cc23741c55fc128",
+    "raw_windows/primary-f000200-1s.npz": "54fde7e05ae00c914329448c51aa1c218cdb065917be91b1c502ff7bb143b50e",
+    "raw_windows/primary-f000200-2s.npz": "343d1a7c7bcf3ae05446bc682d042f35b9987f67a1e1a8d67cc46a0524270085",
+    "raw_windows/primary-f000200-5s.npz": "47b751da46940c704a83a99daeefaf7567b675038a79a9900e9059c103a33bc8",
+    "raw_windows/primary-f000200-single.npz": "e54445f6ca1479f76ae63fc03bc45d15c9b30aff0a30835965961bfcac3c32e5",
+    "REPORT.md": "6b048a3bf4424720699b4f0decb4f1829d24a68b33e1646e1f365847897b9fc3",
+    "window_metrics.jsonl": "429614d55931a3d174df607b0ae816b3e39c6499e3d08a0c28a15a6388ae2e9c"
+  }
+}

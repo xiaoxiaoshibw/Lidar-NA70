@@ -1,0 +1,104 @@
+{
+  "config": {
+    "sessions_dir": "radar_capture_data/20261116",
+    "roi_m": [
+      [
+        23,
+        43
+      ],
+      [
+        -16,
+        1
+      ],
+      [
+        7,
+        17
+      ]
+    ],
+    "direction": [
+      3.05,
+      7.92,
+      1.2
+    ],
+    "projection_a": [
+      10,
+      60,
+      0.2
+    ],
+    "projection_b": [
+      -25,
+      10,
+      0.2
+    ],
+    "background_train_frames": 300,
+    "background_stride": 2,
+    "background_radius_m": 0.25,
+    "window_frames": 20,
+    "tube_radius_m": 0.22,
+    "span_bin_m": 1.0,
+    "min_points": 20,
+    "min_span_m": 3.0,
+    "min_bins": 3,
+    "min_frames": 3,
+    "min_direction_cos": 0.85,
+    "max_peaks": 50
+  },
+  "inputs": [
+    {
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-141154-803200\\raw\\lidar.pcap",
+      "sha256": "03ddbab1fd8f5043ebff46656fe0b32ba5019ec1cadba993e3758eb5cdbede85",
+      "frames": 601,
+      "warnings": []
+    },
+    {
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-141532-867600\\raw\\lidar.pcap",
+      "sha256": "194578552435c0293da6dbbfe73baa696c66e4dd6095162b3cddec272dc98261",
+      "frames": 295,
+      "warnings": []
+    },
+    {
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-141626-005000\\raw\\lidar.pcap",
+      "sha256": "a58f4ee38f2344f90d6a35df4dfb9176c27409785cdb8dea376ab8a40058185a",
+      "frames": 316,
+      "warnings": []
+    },
+    {
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-141715-133500\\raw\\lidar.pcap",
+      "sha256": "eca50a7a070f6fee70dcc64ae31968a8825d335e0fc8773fea9f4d5f58b033c9",
+      "frames": 293,
+      "warnings": []
+    },
+    {
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-141809-192900\\raw\\lidar.pcap",
+      "sha256": "1cedde233a48ed6ee5d9da4ca37598dea35cddcedb9595f5809069174d4e4bb0",
+      "frames": 298,
+      "warnings": []
+    },
+    {
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-141908-114600\\raw\\lidar.pcap",
+      "sha256": "e1b41220f96e70e849dd9dc198eb1b5372eeca4fbc9b59ef4aa37980cb7909ba",
+      "frames": 306,
+      "warnings": []
+    },
+    {
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-141952-546200\\raw\\lidar.pcap",
+      "sha256": "2072f0b3dc78d66a685c53df36c7493e88e20d6fb91dfad81eae9ef36e772fc3",
+      "frames": 324,
+      "warnings": []
+    },
+    {
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-142041-444200\\raw\\lidar.pcap",
+      "sha256": "9e5db61f307db7863e029fd04c8849cd0f049d34ac94e6a9e1c3a9c243453585",
+      "frames": 305,
+      "warnings": []
+    },
+    {
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-142124-303700跑动\\raw\\lidar.pcap",
+      "sha256": "2db7b3d282a8ed2d2d7d2792c71cd0d50f78f957b74caca81fe1dc31aea9e7c3",
+      "frames": 464,
+      "warnings": []
+    }
+  ],
+  "background_points": 74018,
+  "status": "DEVELOPMENT_DIAGNOSTIC"
+}

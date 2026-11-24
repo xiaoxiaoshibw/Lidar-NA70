@@ -1,0 +1,198 @@
+[
+  {
+    "session": 2,
+    "first_frame": 151,
+    "last_frame": 200,
+    "original_points": 2079,
+    "interior_candidate_points": 266,
+    "interior_candidate_frames": 48,
+    "before_per_1m": [
+      1652,
+      41,
+      54,
+      50,
+      52,
+      33,
+      39,
+      39
+    ],
+    "after_per_1m": [
+      0,
+      41,
+      54,
+      50,
+      52,
+      33,
+      36,
+      0
+    ],
+    "center_m": [
+      28.549030303955078,
+      -7.025023460388184,
+      9.715583801269531
+    ],
+    "interior_endpoints_m": [
+      [
+        27.40226394620454,
+        -9.998287019752217,
+        9.20126289978209
+      ],
+      [
+        29.57428196357747,
+        -4.366815554191588,
+        10.17540576436133
+      ]
+    ],
+    "interior_rms_m": 0.08890169113874435,
+    "background_same_position_count": 0,
+    "warning": "exploratory crop; removed points are not proven to be people; retained points not proven rope"
+  },
+  {
+    "session": 3,
+    "first_frame": 151,
+    "last_frame": 200,
+    "original_points": 1158,
+    "interior_candidate_points": 296,
+    "interior_candidate_frames": 48,
+    "before_per_1m": [
+      749,
+      53,
+      54,
+      48,
+      42,
+      56,
+      33,
+      28,
+      16,
+      79
+    ],
+    "after_per_1m": [
+      0,
+      24,
+      54,
+      48,
+      42,
+      56,
+      33,
+      28,
+      11,
+      0
+    ],
+    "center_m": [
+      36.97346496582031,
+      -8.971451759338379,
+      13.014646530151367
+    ],
+    "interior_endpoints_m": [
+      [
+        35.70516912938903,
+        -12.467546014017024,
+        12.42748382333848
+      ],
+      [
+        38.185602099249984,
+        -5.630160598129303,
+        13.575810337402848
+      ]
+    ],
+    "interior_rms_m": 0.0929860919713974,
+    "background_same_position_count": 0,
+    "warning": "exploratory crop; removed points are not proven to be people; retained points not proven rope"
+  },
+  {
+    "session": 8,
+    "first_frame": 151,
+    "last_frame": 200,
+    "original_points": 531,
+    "interior_candidate_points": 188,
+    "interior_candidate_frames": 32,
+    "before_per_1m": [
+      243,
+      90,
+      42,
+      33,
+      28,
+      27,
+      15,
+      3,
+      16,
+      34
+    ],
+    "after_per_1m": [
+      0,
+      37,
+      41,
+      33,
+      28,
+      27,
+      15,
+      3,
+      4,
+      0
+    ],
+    "center_m": [
+      73.86959075927734,
+      -22.98790740966797,
+      27.318777084350586
+    ],
+    "interior_endpoints_m": [
+      [
+        72.60987255240235,
+        -26.426844501796012,
+        26.751219510010912
+      ],
+      [
+        74.99924150386342,
+        -19.90404482396781,
+        27.82773363745048
+      ]
+    ],
+    "interior_rms_m": 0.08451927453279495,
+    "background_same_position_count": 0,
+    "warning": "exploratory crop; removed points are not proven to be people; retained points not proven rope"
+  },
+  {
+    "session": 9,
+    "first_frame": 0,
+    "last_frame": 9,
+    "original_points": 105,
+    "interior_candidate_points": 26,
+    "interior_candidate_frames": 3,
+    "before_per_1m": [
+      66,
+      1,
+      9,
+      15,
+      6,
+      3
+    ],
+    "after_per_1m": [
+      0,
+      1,
+      9,
+      15,
+      1,
+      0
+    ],
+    "center_m": [
+      73.179443359375,
+      -24.29852294921875,
+      26.9426326751709
+    ],
+    "interior_endpoints_m": [
+      [
+        72.59164455370076,
+        -26.201497430924043,
+        26.72076606311469
+      ],
+      [
+        73.60120300829075,
+        -22.93309341524913,
+        27.10182725587376
+      ]
+    ],
+    "interior_rms_m": 0.08216231316328049,
+    "background_same_position_count": 0,
+    "warning": "exploratory crop; removed points are not proven to be people; retained points not proven rope"
+  }
+]

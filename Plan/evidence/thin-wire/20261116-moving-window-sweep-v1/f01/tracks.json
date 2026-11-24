@@ -1,0 +1,7011 @@
+{
+  "label": "DEVELOPMENT_DIAGNOSTIC",
+  "background_session": "20261116-141154-803200",
+  "background_points": 160482,
+  "sector": {
+    "azimuth_deg": [
+      -32.0,
+      -6.0
+    ],
+    "range_m": [
+      20.0,
+      95.0
+    ],
+    "height_m": [
+      3.0,
+      36.0
+    ]
+  },
+  "params": {
+    "sessions_dir": "D:\\Code\\radar\\radar_capture_data\\20261116",
+    "output": "D:\\Code\\radar\\Plan\\evidence\\thin-wire\\20261116-moving-window-sweep-v1\\f01",
+    "sessions": "1,9",
+    "overwrite": false,
+    "background_radius": 0.25,
+    "init_frames": 1,
+    "update_step": 5,
+    "window_per_m": 0.0,
+    "min_frames": 1,
+    "max_frames": 1,
+    "radial_gate_min": 0.8,
+    "radial_gate_per_m": 0.03,
+    "vertical_gate": 0.45,
+    "gate_growth": 2.0,
+    "miss_limit": 8,
+    "min_points": 18,
+    "min_span": 3.0,
+    "min_bins": 4,
+    "history_frames": 80,
+    "history_fit_frames": 1,
+    "min_acquire_frames": 15,
+    "relock_memory_frames": 100,
+    "relock_gate_min": 3.0,
+    "relock_gate_per_m": 0.06,
+    "relock_growth_per_s": 1.0,
+    "relock_max_jump": 12.0,
+    "relock_min_direction_cos": 0.7,
+    "relock_min_span_ratio": 0.5,
+    "acquire_min_density": 2.0,
+    "relock_min_density": 0.8,
+    "static_cell_m": 0.3,
+    "static_min_hits": 12,
+    "static_min_span_frames": 10,
+    "static_learn_max_speed": 0.03,
+    "protect_history": 16,
+    "predict_velocity_decay": 0.08,
+    "predict_decay_grace": 4,
+    "endpoint_quantile": 0.02,
+    "box_half_width": 0.12,
+    "box_half_height": 0.12,
+    "tracking_min_span_ratio": 0.5
+  },
+  "sessions": [
+    {
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-141154-803200\\raw\\lidar.pcap",
+      "session": "20261116-141154-803200",
+      "frames": 601,
+      "track_rows": [
+        {
+          "frame": 0,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "BOOTSTRAP",
+          "buffered_points": 0
+        },
+        {
+          "frame": 5,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "BOOTSTRAP",
+          "buffered_points": 9
+        },
+        {
+          "frame": 10,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "BOOTSTRAP",
+          "buffered_points": 0
+        },
+        {
+          "frame": 15,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 3,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 20,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 0,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 25,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 18,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 30,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 0,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 35,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 16,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 40,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 0,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 45,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 4,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 50,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 0,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 55,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 7,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 60,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 0,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 65,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 6,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 70,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 0,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 75,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 12,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 80,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 0,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 85,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 17,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 90,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 0,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 95,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 35,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 100,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 0,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 105,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 6,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 110,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 0,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 115,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 38,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 120,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 0,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 125,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 22,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 130,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 0,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 135,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 9,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 140,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 0,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 145,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 6,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 150,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 0,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 155,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 10,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 160,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 0,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 165,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 26,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 170,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 0,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 175,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 2,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 180,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 0,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 185,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 3,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 190,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 0,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 195,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 10,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 200,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 0,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 205,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 17,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 210,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 0,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 215,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 1,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 220,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 0,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 225,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 5,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 230,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 0,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 235,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 10,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 240,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 0,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 245,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 20,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 250,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 0,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 255,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 14,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 260,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 0,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 265,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 9,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 270,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 0,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 275,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 5,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 280,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 0,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 285,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 39,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 290,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 0,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 295,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 26,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 300,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 1,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 305,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 8,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 310,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 44,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 315,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 16,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 320,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 39,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 325,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 75,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 330,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 7,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 335,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 45,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 340,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 19,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 345,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 25,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 350,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 32,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 355,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 21,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 360,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 5,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 365,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 44,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 370,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 58,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 375,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 31,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 380,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 32,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 385,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 15,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 390,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 52,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 395,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 4,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 400,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 19,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 405,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 21,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 410,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 7,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 415,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 41,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 420,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 5,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 425,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 21,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 430,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 8,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 435,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 18,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 440,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 31,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 445,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 57,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 450,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 17,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 455,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 50,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 460,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 15,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 465,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 14,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 470,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 15,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 475,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 14,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 480,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 12,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 485,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 20,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 490,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 76,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 495,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 61,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 500,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 62,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 505,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 73,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 510,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 36,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 515,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 2,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 520,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 16,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 525,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 77,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 530,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 22,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 535,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 41,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 540,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 29,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 545,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 69,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 550,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 185,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 555,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 76,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 560,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 55,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 565,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 36,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 570,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 4,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 575,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 32,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 580,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 26,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 585,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 53,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 590,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 11,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 595,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 23,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        }
+      ],
+      "decode_and_track_s": 6.471316300041508
+    },
+    {
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-142124-303700跑动\\raw\\lidar.pcap",
+      "session": "20261116-142124-303700跑动",
+      "frames": 464,
+      "track_rows": [
+        {
+          "frame": 0,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "BOOTSTRAP",
+          "buffered_points": 81
+        },
+        {
+          "frame": 5,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "BOOTSTRAP",
+          "buffered_points": 56
+        },
+        {
+          "frame": 10,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "BOOTSTRAP",
+          "buffered_points": 56
+        },
+        {
+          "frame": 15,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 35,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 20,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 40,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 25,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 33,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 30,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 38,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 35,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 24,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 40,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 30,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 45,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 53,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 50,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 43,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 55,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 33,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 60,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 42,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 65,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 66,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 70,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 107,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 75,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 69,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 80,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 60,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 85,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 124,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 90,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "NO_TARGET",
+          "buffered_points": 75,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0
+        },
+        {
+          "frame": 95,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "ACQUIRED",
+          "buffered_points": 101,
+          "static_cells": 0,
+          "static_protected_cells": 0,
+          "static_dropped": 0,
+          "points": 23,
+          "occupied_bins": 8,
+          "span_m": 8.318145610841254,
+          "direction_cos": 0.9994758687841738,
+          "centre_m": [
+            68.30239134846643,
+            -18.677475487528028,
+            25.335200111127314
+          ],
+          "endpoints_m": [
+            [
+              66.46296682997168,
+              -23.755052226048804,
+              24.711933268298758
+            ],
+            [
+              69.27747388408599,
+              -15.985842125452752,
+              25.665595083773535
+            ]
+          ],
+          "rms_m": 0.05871248560287424,
+          "range_m": 75.2059646515962,
+          "missed": 0,
+          "box_corners": [
+            [
+              66.77762701896135,
+              -22.534143313877927,
+              24.977577939756525
+            ],
+            [
+              66.7869989287964,
+              -22.50827294469702,
+              24.73916046702332
+            ],
+            [
+              67.00327671402214,
+              -22.615888130955092,
+              24.977577939756525
+            ],
+            [
+              67.01264862385717,
+              -22.590017761774185,
+              24.73916046702332
+            ],
+            [
+              69.59213407307568,
+              -14.76493321328187,
+              25.931239755231307
+            ],
+            [
+              69.60150598291072,
+              -14.739062844100966,
+              25.692822282498103
+            ],
+            [
+              69.81778376813647,
+              -14.846678030359035,
+              25.931239755231307
+            ],
+            [
+              69.8271556779715,
+              -14.820807661178131,
+              25.692822282498103
+            ]
+          ]
+        },
+        {
+          "frame": 100,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "TRACKING",
+          "buffered_points": 56,
+          "static_cells": 0,
+          "static_protected_cells": 27,
+          "static_dropped": 0,
+          "points": 11,
+          "occupied_bins": 4,
+          "span_m": 8.366084442279146,
+          "direction_cos": 0.9997517942741987,
+          "centre_m": [
+            67.58182509920704,
+            -19.75185603392218,
+            25.254079538023692
+          ],
+          "endpoints_m": [
+            [
+              66.180617024895,
+              -23.649538752909997,
+              24.671895658439798
+            ],
+            [
+              68.98332066168955,
+              -15.85337362094565,
+              25.83638286523388
+            ]
+          ],
+          "rms_m": 0.022415705760889613,
+          "range_m": 74.80111920177013,
+          "missed": 0,
+          "box_corners": [
+            [
+              66.06189809453551,
+              -23.625060608903723,
+              24.79066779383872
+            ],
+            [
+              66.07319935818842,
+              -23.593624349828254,
+              24.55300407541458
+            ],
+            [
+              66.28774720343111,
+              -23.70625284998046,
+              24.79066779383872
+            ],
+            [
+              66.29904846708402,
+              -23.67481659090499,
+              24.55300407541458
+            ],
+            [
+              68.86460173133005,
+              -15.828895476939373,
+              25.955155000632804
+            ],
+            [
+              68.87590299498297,
+              -15.7974592178639,
+              25.717491282208666
+            ],
+            [
+              69.09045084022566,
+              -15.910087718016111,
+              25.955155000632804
+            ],
+            [
+              69.10175210387857,
+              -15.878651458940638,
+              25.717491282208666
+            ]
+          ]
+        },
+        {
+          "frame": 105,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "SPARSE_FIT_HISTORY",
+          "buffered_points": 60,
+          "static_cells": 0,
+          "static_protected_cells": 49,
+          "static_dropped": 0,
+          "points": 13,
+          "occupied_bins": 4,
+          "span_m": 1.7785970857995426,
+          "direction_cos": 0.9892500094085632,
+          "centre_m": [
+            66.11970919262987,
+            -22.829099170437978,
+            24.41728277198347
+          ],
+          "endpoints_m": [
+            [
+              65.86201882519111,
+              -23.6778420705401,
+              24.40584380236262
+            ],
+            [
+              66.37869219177648,
+              -21.97609878878777,
+              24.428779121998407
+            ]
+          ],
+          "rms_m": 0.03506052029378084,
+          "range_m": 74.08905054472379,
+          "missed": 0,
+          "box_corners": [
+            [
+              65.74609864897585,
+              -23.646589205167526,
+              24.525805134619386
+            ],
+            [
+              65.74699775948218,
+              -23.643627846284577,
+              24.285825089711768
+            ],
+            [
+              65.97574725919219,
+              -23.716313776343707,
+              24.525805134619386
+            ],
+            [
+              65.97664636969853,
+              -23.713352417460758,
+              24.285825089711768
+            ],
+            [
+              66.26277201556121,
+              -21.944845923415198,
+              24.54874045425517
+            ],
+            [
+              66.26367112606755,
+              -21.94188456453225,
+              24.308760409347553
+            ],
+            [
+              66.49242062577756,
+              -22.01457049459138,
+              24.54874045425517
+            ],
+            [
+              66.4933197362839,
+              -22.01160913570843,
+              24.308760409347553
+            ]
+          ]
+        },
+        {
+          "frame": 110,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 9,
+          "static_cells": 0,
+          "static_protected_cells": 77,
+          "static_dropped": 0,
+          "points": 13,
+          "occupied_bins": 4,
+          "span_m": 1.7785970857995426,
+          "direction_cos": 0.9892500094085632,
+          "centre_m": [
+            65.87192640876737,
+            -22.71442521224648,
+            24.290215890236773
+          ],
+          "endpoints_m": [
+            [
+              65.61423604132861,
+              -23.5631681123486,
+              24.278776920615925
+            ],
+            [
+              66.13090940791398,
+              -21.86142483059627,
+              24.30171224025171
+            ]
+          ],
+          "rms_m": 0.03506052029378084,
+          "range_m": 73.7907202127687,
+          "missed": 1,
+          "box_corners": [
+            [
+              65.49831586511334,
+              -23.531915246976027,
+              24.39873825287269
+            ],
+            [
+              65.49921497561968,
+              -23.528953888093078,
+              24.15875820796507
+            ],
+            [
+              65.72796447532969,
+              -23.601639818152208,
+              24.39873825287269
+            ],
+            [
+              65.72886358583602,
+              -23.59867845926926,
+              24.15875820796507
+            ],
+            [
+              66.0149892316987,
+              -21.8301719652237,
+              24.421673572508475
+            ],
+            [
+              66.01588834220505,
+              -21.82721060634075,
+              24.181693527600856
+            ],
+            [
+              66.24463784191505,
+              -21.89989653639988,
+              24.421673572508475
+            ],
+            [
+              66.24553695242139,
+              -21.89693517751693,
+              24.181693527600856
+            ]
+          ]
+        },
+        {
+          "frame": 115,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 40,
+          "static_cells": 0,
+          "static_protected_cells": 106,
+          "static_dropped": 0,
+          "points": 13,
+          "occupied_bins": 4,
+          "span_m": 1.7785970857995426,
+          "direction_cos": 0.9892500094085632,
+          "centre_m": [
+            65.62414362490486,
+            -22.59975125405498,
+            24.163149008490077
+          ],
+          "endpoints_m": [
+            [
+              65.3664532574661,
+              -23.4484941541571,
+              24.15171003886923
+            ],
+            [
+              65.88312662405147,
+              -21.74675087240477,
+              24.174645358505014
+            ]
+          ],
+          "rms_m": 0.03506052029378084,
+          "range_m": 73.49241289584793,
+          "missed": 2,
+          "box_corners": [
+            [
+              65.25053308125084,
+              -23.417241288784528,
+              24.271671371125993
+            ],
+            [
+              65.25143219175717,
+              -23.41427992990158,
+              24.031691326218375
+            ],
+            [
+              65.48018169146718,
+              -23.48696585996071,
+              24.271671371125993
+            ],
+            [
+              65.48108080197352,
+              -23.48400450107776,
+              24.031691326218375
+            ],
+            [
+              65.7672064478362,
+              -21.7154980070322,
+              24.29460669076178
+            ],
+            [
+              65.76810555834254,
+              -21.71253664814925,
+              24.05462664585416
+            ],
+            [
+              65.99685505805255,
+              -21.78522257820838,
+              24.29460669076178
+            ],
+            [
+              65.99775416855888,
+              -21.78226121932543,
+              24.05462664585416
+            ]
+          ]
+        },
+        {
+          "frame": 120,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 24,
+          "static_cells": 0,
+          "static_protected_cells": 135,
+          "static_dropped": 0,
+          "points": 13,
+          "occupied_bins": 4,
+          "span_m": 1.7785970857995426,
+          "direction_cos": 0.9892500094085632,
+          "centre_m": [
+            65.37636084104236,
+            -22.48507729586348,
+            24.03608212674338
+          ],
+          "endpoints_m": [
+            [
+              65.1186704736036,
+              -23.3338201959656,
+              24.024643157122533
+            ],
+            [
+              65.63534384018897,
+              -21.632076914213272,
+              24.047578476758318
+            ]
+          ],
+          "rms_m": 0.03506052029378084,
+          "range_m": 73.19412887535916,
+          "missed": 3,
+          "box_corners": [
+            [
+              65.00275029738833,
+              -23.30256733059303,
+              24.144604489379297
+            ],
+            [
+              65.00364940789467,
+              -23.29960597171008,
+              23.90462444447168
+            ],
+            [
+              65.23239890760468,
+              -23.37229190176921,
+              24.144604489379297
+            ],
+            [
+              65.23329801811101,
+              -23.36933054288626,
+              23.90462444447168
+            ],
+            [
+              65.5194236639737,
+              -21.6008240488407,
+              24.167539809015082
+            ],
+            [
+              65.52032277448004,
+              -21.59786268995775,
+              23.927559764107464
+            ],
+            [
+              65.74907227419004,
+              -21.67054862001688,
+              24.167539809015082
+            ],
+            [
+              65.74997138469638,
+              -21.66758726113393,
+              23.927559764107464
+            ]
+          ]
+        },
+        {
+          "frame": 125,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 27,
+          "static_cells": 0,
+          "static_protected_cells": 165,
+          "static_dropped": 0,
+          "points": 13,
+          "occupied_bins": 4,
+          "span_m": 1.7785970857995426,
+          "direction_cos": 0.9892500094085632,
+          "centre_m": [
+            65.12857805717985,
+            -22.37040333767198,
+            23.909015244996684
+          ],
+          "endpoints_m": [
+            [
+              64.8708876897411,
+              -23.2191462377741,
+              23.897576275375837
+            ],
+            [
+              65.38756105632646,
+              -21.517402956021773,
+              23.92051159501162
+            ]
+          ],
+          "rms_m": 0.03506052029378084,
+          "range_m": 72.89586843728374,
+          "missed": 4,
+          "box_corners": [
+            [
+              64.75496751352583,
+              -23.18789337240153,
+              24.0175376076326
+            ],
+            [
+              64.75586662403217,
+              -23.18493201351858,
+              23.777557562724983
+            ],
+            [
+              64.98461612374217,
+              -23.25761794357771,
+              24.0175376076326
+            ],
+            [
+              64.98551523424851,
+              -23.25465658469476,
+              23.777557562724983
+            ],
+            [
+              65.27164088011119,
+              -21.4861500906492,
+              24.040472927268386
+            ],
+            [
+              65.27253999061753,
+              -21.48318873176625,
+              23.800492882360768
+            ],
+            [
+              65.50128949032754,
+              -21.55587466182538,
+              24.040472927268386
+            ],
+            [
+              65.50218860083388,
+              -21.552913302942432,
+              23.800492882360768
+            ]
+          ]
+        },
+        {
+          "frame": 130,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "TRACKING",
+          "buffered_points": 65,
+          "static_cells": 0,
+          "static_protected_cells": 200,
+          "static_dropped": 0,
+          "points": 18,
+          "occupied_bins": 4,
+          "span_m": 5.674977009921694,
+          "direction_cos": 0.9973807096204049,
+          "centre_m": [
+            64.66860114166955,
+            -21.509522473577306,
+            23.90707146811178
+          ],
+          "endpoints_m": [
+            [
+              64.17445446588448,
+              -23.13505429667405,
+              23.682673748821646
+            ],
+            [
+              65.81080453694189,
+              -17.75216042208819,
+              24.425759237198466
+            ]
+          ],
+          "rms_m": 0.17838156528607485,
+          "range_m": 72.22351138544204,
+          "missed": 0,
+          "box_corners": [
+            [
+              63.731043751985595,
+              -24.181101138238578,
+              23.654495548118113
+            ],
+            [
+              63.74018390373698,
+              -24.151033937004858,
+              23.416561899728627
+            ],
+            [
+              63.960668308544726,
+              -24.250904884735615,
+              23.654495548118113
+            ],
+            [
+              63.96980846029611,
+              -24.220837683501895,
+              23.416561899728627
+            ],
+            [
+              65.367393823043,
+              -18.798207263652717,
+              24.397581036494934
+            ],
+            [
+              65.37653397479438,
+              -18.768140062418997,
+              24.159647388105448
+            ],
+            [
+              65.59701837960212,
+              -18.868011010149754,
+              24.397581036494934
+            ],
+            [
+              65.6061585313535,
+              -18.837943808916034,
+              24.159647388105448
+            ]
+          ]
+        },
+        {
+          "frame": 135,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 28,
+          "static_cells": 0,
+          "static_protected_cells": 225,
+          "static_dropped": 0,
+          "points": 18,
+          "occupied_bins": 4,
+          "span_m": 5.674977009921694,
+          "direction_cos": 0.9973807096204049,
+          "centre_m": [
+            64.35427718434194,
+            -21.36834349895228,
+            23.774196960460998
+          ],
+          "endpoints_m": [
+            [
+              63.86013050855686,
+              -22.993875322049025,
+              23.549799241170863
+            ],
+            [
+              65.49648057961427,
+              -17.610981447463164,
+              24.292884729547684
+            ]
+          ],
+          "rms_m": 0.17838156528607485,
+          "range_m": 71.85604732326378,
+          "missed": 1,
+          "box_corners": [
+            [
+              63.41671979465798,
+              -24.039922163613554,
+              23.52162104046733
+            ],
+            [
+              63.42585994640936,
+              -24.009854962379833,
+              23.283687392077844
+            ],
+            [
+              63.64634435121711,
+              -24.10972591011059,
+              23.52162104046733
+            ],
+            [
+              63.65548450296849,
+              -24.07965870887687,
+              23.283687392077844
+            ],
+            [
+              65.0530698657154,
+              -18.657028289027693,
+              24.26470652884415
+            ],
+            [
+              65.06221001746678,
+              -18.626961087793973,
+              24.026772880454665
+            ],
+            [
+              65.28269442227452,
+              -18.72683203552473,
+              24.26470652884415
+            ],
+            [
+              65.2918345740259,
+              -18.69676483429101,
+              24.026772880454665
+            ]
+          ]
+        },
+        {
+          "frame": 140,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "TRACKING",
+          "buffered_points": 76,
+          "static_cells": 0,
+          "static_protected_cells": 261,
+          "static_dropped": 0,
+          "points": 9,
+          "occupied_bins": 4,
+          "span_m": 6.229051677319885,
+          "direction_cos": 0.9989421301113277,
+          "centre_m": [
+            64.84674219932104,
+            -18.405294246113733,
+            24.03187744987185
+          ],
+          "endpoints_m": [
+            [
+              63.32107700770696,
+              -22.478696508893854,
+              23.61572649906382
+            ],
+            [
+              65.4959758387904,
+              -16.67189311025274,
+              24.20896689115083
+            ]
+          ],
+          "rms_m": 0.018617190345471067,
+          "range_m": 71.56385934196737,
+          "missed": 0,
+          "box_corners": [
+            [
+              63.642907880094015,
+              -21.277308602710264,
+              23.854711801296766
+            ],
+            [
+              63.650924950650506,
+              -21.25590367486295,
+              23.615802706359922
+            ],
+            [
+              63.86766061690814,
+              -21.361488216005633,
+              23.854711801296766
+            ],
+            [
+              63.87567768746463,
+              -21.34008328815832,
+              23.615802706359922
+            ],
+            [
+              65.81780671117744,
+              -15.470505204069148,
+              24.447952193383777
+            ],
+            [
+              65.82582378173393,
+              -15.44910027622183,
+              24.209043098446934
+            ],
+            [
+              66.04255944799158,
+              -15.554684817364521,
+              24.447952193383777
+            ],
+            [
+              66.05057651854807,
+              -15.533279889517203,
+              24.209043098446934
+            ]
+          ]
+        },
+        {
+          "frame": 145,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 20,
+          "static_cells": 0,
+          "static_protected_cells": 292,
+          "static_dropped": 0,
+          "points": 9,
+          "occupied_bins": 4,
+          "span_m": 6.229051677319885,
+          "direction_cos": 0.9989421301113277,
+          "centre_m": [
+            64.51049123693888,
+            -18.25536670760033,
+            23.89699355840474
+          ],
+          "endpoints_m": [
+            [
+              62.984826045324795,
+              -22.32876897038045,
+              23.48084260759671
+            ],
+            [
+              65.15972487640823,
+              -16.521965571739337,
+              24.07408299968372
+            ]
+          ],
+          "rms_m": 0.018617190345471067,
+          "range_m": 71.17533417126026,
+          "missed": 1,
+          "box_corners": [
+            [
+              63.30665691771185,
+              -21.12738106419686,
+              23.719827909829657
+            ],
+            [
+              63.31467398826834,
+              -21.105976136349547,
+              23.480918814892814
+            ],
+            [
+              63.53140965452597,
+              -21.21156067749223,
+              23.719827909829657
+            ],
+            [
+              63.539426725082464,
+              -21.190155749644916,
+              23.480918814892814
+            ],
+            [
+              65.48155574879527,
+              -15.320577665555746,
+              24.31306830191667
+            ],
+            [
+              65.48957281935176,
+              -15.299172737708428,
+              24.074159206979825
+            ],
+            [
+              65.70630848560941,
+              -15.404757278851118,
+              24.31306830191667
+            ],
+            [
+              65.7143255561659,
+              -15.3833523510038,
+              24.074159206979825
+            ]
+          ]
+        },
+        {
+          "frame": 150,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "SPARSE_FIT_HISTORY",
+          "buffered_points": 42,
+          "static_cells": 0,
+          "static_protected_cells": 333,
+          "static_dropped": 0,
+          "points": 28,
+          "occupied_bins": 8,
+          "span_m": 8.322357364439872,
+          "direction_cos": 0.9977467565541649,
+          "centre_m": [
+            63.598053516970154,
+            -19.557879817483276,
+            23.186896622002543
+          ],
+          "endpoints_m": [
+            [
+              62.513687872516044,
+              -22.374711176214852,
+              22.965197372633487
+            ],
+            [
+              65.49553461530805,
+              -14.628837397396893,
+              23.57483784583692
+            ]
+          ],
+          "rms_m": 0.1486149396582467,
+          "range_m": 70.46172896730502,
+          "missed": 0,
+          "box_corners": [
+            [
+              61.99198355697133,
+              -23.39590919653631,
+              23.001753989211565
+            ],
+            [
+              61.998299613253145,
+              -23.379502124356236,
+              22.762398781590086
+            ],
+            [
+              62.21596067789516,
+              -23.482131289428274,
+              23.001753989211565
+            ],
+            [
+              62.22227673417698,
+              -23.4657242172482,
+              22.762398781590086
+            ],
+            [
+              64.97383029976334,
+              -15.650035417718353,
+              23.611394462415
+            ],
+            [
+              64.98014635604517,
+              -15.633628345538277,
+              23.37203925479352
+            ],
+            [
+              65.19780742068716,
+              -15.736257510610315,
+              23.611394462415
+            ],
+            [
+              65.20412347696899,
+              -15.719850438430239,
+              23.37203925479352
+            ]
+          ]
+        },
+        {
+          "frame": 155,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "TRACKING",
+          "buffered_points": 33,
+          "static_cells": 0,
+          "static_protected_cells": 368,
+          "static_dropped": 0,
+          "points": 27,
+          "occupied_bins": 6,
+          "span_m": 7.711162221614821,
+          "direction_cos": 0.9998645977990508,
+          "centre_m": [
+            63.439549491025595,
+            -18.955223585735467,
+            23.195423937566115
+          ],
+          "endpoints_m": [
+            [
+              62.254628009012954,
+              -22.178765066826287,
+              22.687589317501182
+            ],
+            [
+              64.88646537810152,
+              -15.01893459744214,
+              23.81554433451515
+            ]
+          ],
+          "rms_m": 0.10135204654165342,
+          "range_m": 70.15628719119137,
+          "missed": 0,
+          "box_corners": [
+            [
+              62.00494302697698,
+              -22.510212500854493,
+              22.750155694025572
+            ],
+            [
+              62.017055115104576,
+              -22.477261947510137,
+              22.51273716409269
+            ],
+            [
+              62.230206497858056,
+              -22.593015693344945,
+              22.750155694025572
+            ],
+            [
+              62.24231858598565,
+              -22.56006514000059,
+              22.51273716409269
+            ],
+            [
+              64.63678039606553,
+              -15.350382031470344,
+              23.87811071103954
+            ],
+            [
+              64.64889248419313,
+              -15.317431478125991,
+              23.640692181106658
+            ],
+            [
+              64.86204386694662,
+              -15.433185223960797,
+              23.87811071103954
+            ],
+            [
+              64.87415595507422,
+              -15.400234670616443,
+              23.640692181106658
+            ]
+          ]
+        },
+        {
+          "frame": 160,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 41,
+          "static_cells": 0,
+          "static_protected_cells": 399,
+          "static_dropped": 0,
+          "points": 27,
+          "occupied_bins": 6,
+          "span_m": 7.711162221614821,
+          "direction_cos": 0.9998645977990508,
+          "centre_m": [
+            63.096217976438695,
+            -18.799006319020567,
+            23.037024243489473
+          ],
+          "endpoints_m": [
+            [
+              61.911296494426054,
+              -22.022547800111386,
+              22.52918962342454
+            ],
+            [
+              64.54313386351463,
+              -14.862717330727241,
+              23.657144640438506
+            ]
+          ],
+          "rms_m": 0.10135204654165342,
+          "range_m": 69.75127129671517,
+          "missed": 1,
+          "box_corners": [
+            [
+              61.661611512390074,
+              -22.353995234139592,
+              22.59175599994893
+            ],
+            [
+              61.67372360051767,
+              -22.321044680795236,
+              22.35433747001605
+            ],
+            [
+              61.88687498327115,
+              -22.436798426630045,
+              22.59175599994893
+            ],
+            [
+              61.89898707139874,
+              -22.403847873285688,
+              22.35433747001605
+            ],
+            [
+              64.29344888147864,
+              -15.194164764755444,
+              23.719711016962897
+            ],
+            [
+              64.30556096960623,
+              -15.16121421141109,
+              23.482292487030016
+            ],
+            [
+              64.51871235235973,
+              -15.276967957245896,
+              23.719711016962897
+            ],
+            [
+              64.53082444048732,
+              -15.244017403901543,
+              23.482292487030016
+            ]
+          ]
+        },
+        {
+          "frame": 165,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 27,
+          "static_cells": 0,
+          "static_protected_cells": 432,
+          "static_dropped": 0,
+          "points": 27,
+          "occupied_bins": 6,
+          "span_m": 7.711162221614821,
+          "direction_cos": 0.9998645977990508,
+          "centre_m": [
+            62.752886461851794,
+            -18.642789052305666,
+            22.87862454941283
+          ],
+          "endpoints_m": [
+            [
+              61.567964979839154,
+              -21.866330533396486,
+              22.370789929347897
+            ],
+            [
+              64.19980234892773,
+              -14.706500064012342,
+              23.498744946361864
+            ]
+          ],
+          "rms_m": 0.10135204654165342,
+          "range_m": 69.34630346468244,
+          "missed": 2,
+          "box_corners": [
+            [
+              61.31827999780317,
+              -22.19777796742469,
+              22.433356305872287
+            ],
+            [
+              61.33039208593076,
+              -22.16482741408033,
+              22.195937775939406
+            ],
+            [
+              61.54354346868424,
+              -22.28058115991514,
+              22.433356305872287
+            ],
+            [
+              61.555655556811836,
+              -22.247630606570784,
+              22.195937775939406
+            ],
+            [
+              63.95011736689175,
+              -15.037947498040545,
+              23.561311322886255
+            ],
+            [
+              63.96222945501935,
+              -15.004996944696192,
+              23.323892792953373
+            ],
+            [
+              64.17538083777283,
+              -15.120750690530997,
+              23.561311322886255
+            ],
+            [
+              64.18749292590043,
+              -15.087800137186644,
+              23.323892792953373
+            ]
+          ]
+        },
+        {
+          "frame": 170,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 35,
+          "static_cells": 0,
+          "static_protected_cells": 471,
+          "static_dropped": 0,
+          "points": 27,
+          "occupied_bins": 6,
+          "span_m": 7.711162221614821,
+          "direction_cos": 0.9998645977990508,
+          "centre_m": [
+            62.409554947264894,
+            -18.486571785590765,
+            22.720224855336188
+          ],
+          "endpoints_m": [
+            [
+              61.22463346525225,
+              -21.710113266681585,
+              22.212390235271254
+            ],
+            [
+              63.85647083434083,
+              -14.550282797297443,
+              23.34034525228522
+            ]
+          ],
+          "rms_m": 0.10135204654165342,
+          "range_m": 68.94138454206235,
+          "missed": 3,
+          "box_corners": [
+            [
+              60.974948483216274,
+              -22.041560700709788,
+              22.274956611795645
+            ],
+            [
+              60.98706057134387,
+              -22.00861014736543,
+              22.037538081862763
+            ],
+            [
+              61.20021195409735,
+              -22.12436389320024,
+              22.274956611795645
+            ],
+            [
+              61.21232404222494,
+              -22.091413339855883,
+              22.037538081862763
+            ],
+            [
+              63.606785852304846,
+              -14.881730231325646,
+              23.402911628809612
+            ],
+            [
+              63.61889794043244,
+              -14.848779677981293,
+              23.16549309887673
+            ],
+            [
+              63.83204932318592,
+              -14.964533423816098,
+              23.402911628809612
+            ],
+            [
+              63.844161411313515,
+              -14.931582870471745,
+              23.16549309887673
+            ]
+          ]
+        },
+        {
+          "frame": 175,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "TRACKING",
+          "buffered_points": 22,
+          "static_cells": 0,
+          "static_protected_cells": 502,
+          "static_dropped": 0,
+          "points": 16,
+          "occupied_bins": 4,
+          "span_m": 8.086822372699299,
+          "direction_cos": 0.9937615027640041,
+          "centre_m": [
+            62.04943886989613,
+            -17.751878418601486,
+            22.871741476974563
+          ],
+          "endpoints_m": [
+            [
+              60.84278012673354,
+              -21.477866978010525,
+              21.918978545279973
+            ],
+            [
+              63.263691039221236,
+              -14.002442451904704,
+              23.830500084756697
+            ]
+          ],
+          "rms_m": 0.19837725041152626,
+          "range_m": 68.47173584514522,
+          "missed": 0,
+          "box_corners": [
+            [
+              60.716081640334544,
+              -21.479604370257633,
+              22.032580139910824
+            ],
+            [
+              60.73355990239906,
+              -21.425634012142936,
+              21.79938127456158
+            ],
+            [
+              60.9444069249055,
+              -21.553547351165854,
+              22.032580139910824
+            ],
+            [
+              60.961885186970015,
+              -21.499576993051157,
+              21.79938127456158
+            ],
+            [
+              63.13699255282224,
+              -14.004179844151814,
+              23.944101679387547
+            ],
+            [
+              63.15447081488676,
+              -13.950209486037117,
+              23.710902814038302
+            ],
+            [
+              63.3653178373932,
+              -14.078122825060035,
+              23.944101679387547
+            ],
+            [
+              63.382796099457714,
+              -14.024152466945338,
+              23.710902814038302
+            ]
+          ]
+        },
+        {
+          "frame": 180,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "SPARSE_FIT_HISTORY",
+          "buffered_points": 32,
+          "static_cells": 0,
+          "static_protected_cells": 544,
+          "static_dropped": 0,
+          "points": 21,
+          "occupied_bins": 4,
+          "span_m": 1.485037546907016,
+          "direction_cos": 0.9842650472134142,
+          "centre_m": [
+            60.514489667564845,
+            -20.83583847716902,
+            22.09584879250178
+          ],
+          "endpoints_m": [
+            [
+              60.37197230845002,
+              -21.5589881666789,
+              21.954228872809615
+            ],
+            [
+              60.6539601365307,
+              -20.12814906336791,
+              22.23444100847498
+            ]
+          ],
+          "rms_m": 0.17303355329265693,
+          "range_m": 67.70791799068697,
+          "missed": 0,
+          "box_corners": [
+            [
+              60.25138218962045,
+              -21.550270420769735,
+              22.073587122673334
+            ],
+            [
+              60.26013859743173,
+              -21.505839387039714,
+              21.83789832666486
+            ],
+            [
+              60.48685290961728,
+              -21.59667667060932,
+              22.073587122673334
+            ],
+            [
+              60.49560931742855,
+              -21.5522456368793,
+              21.83789832666486
+            ],
+            [
+              60.53337001770114,
+              -20.11943131745874,
+              22.3537992583387
+            ],
+            [
+              60.542126425512414,
+              -20.07500028372872,
+              22.118110462330225
+            ],
+            [
+              60.768840737697964,
+              -20.165837567298325,
+              22.3537992583387
+            ],
+            [
+              60.77759714550924,
+              -20.121406533568305,
+              22.118110462330225
+            ]
+          ]
+        },
+        {
+          "frame": 185,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 25,
+          "static_cells": 0,
+          "static_protected_cells": 575,
+          "static_dropped": 0,
+          "points": 21,
+          "occupied_bins": 4,
+          "span_m": 1.485037546907016,
+          "direction_cos": 0.9842650472134142,
+          "centre_m": [
+            60.15465006282266,
+            -20.673482982301774,
+            21.93889485509769
+          ],
+          "endpoints_m": [
+            [
+              60.012132703707834,
+              -21.396632671811656,
+              21.797274935405525
+            ],
+            [
+              60.294120531788515,
+              -19.965793568500665,
+              22.07748707107089
+            ]
+          ],
+          "rms_m": 0.17303355329265693,
+          "range_m": 67.28513900010316,
+          "missed": 1,
+          "box_corners": [
+            [
+              59.891542584878266,
+              -21.38791492590249,
+              21.916633185269244
+            ],
+            [
+              59.90029899268954,
+              -21.34348389217247,
+              21.68094438926077
+            ],
+            [
+              60.12701330487509,
+              -21.434321175742074,
+              21.916633185269244
+            ],
+            [
+              60.13576971268637,
+              -21.389890142012053,
+              21.68094438926077
+            ],
+            [
+              60.173530412958954,
+              -19.957075822591495,
+              22.19684532093461
+            ],
+            [
+              60.18228682077023,
+              -19.912644788861474,
+              21.961156524926135
+            ],
+            [
+              60.40900113295578,
+              -20.00348207243108,
+              22.19684532093461
+            ],
+            [
+              60.417757540767056,
+              -19.95905103870106,
+              21.961156524926135
+            ]
+          ]
+        },
+        {
+          "frame": 190,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 43,
+          "static_cells": 0,
+          "static_protected_cells": 614,
+          "static_dropped": 0,
+          "points": 21,
+          "occupied_bins": 4,
+          "span_m": 1.485037546907016,
+          "direction_cos": 0.9842650472134142,
+          "centre_m": [
+            59.79481045808048,
+            -20.51112748743453,
+            21.7819409176936
+          ],
+          "endpoints_m": [
+            [
+              59.65229309896565,
+              -21.23427717694441,
+              21.640320998001435
+            ],
+            [
+              59.93428092704633,
+              -19.80343807363342,
+              21.9205331336668
+            ]
+          ],
+          "rms_m": 0.17303355329265693,
+          "range_m": 66.86238597795817,
+          "missed": 2,
+          "box_corners": [
+            [
+              59.53170298013608,
+              -21.225559431035244,
+              21.759679247865154
+            ],
+            [
+              59.54045938794736,
+              -21.181128397305223,
+              21.52399045185668
+            ],
+            [
+              59.76717370013291,
+              -21.27196568087483,
+              21.759679247865154
+            ],
+            [
+              59.775930107944184,
+              -21.227534647144807,
+              21.52399045185668
+            ],
+            [
+              59.81369080821677,
+              -19.79472032772425,
+              22.03989138353052
+            ],
+            [
+              59.822447216028046,
+              -19.75028929399423,
+              21.804202587522045
+            ],
+            [
+              60.049161528213595,
+              -19.841126577563834,
+              22.03989138353052
+            ],
+            [
+              60.05791793602487,
+              -19.796695543833813,
+              21.804202587522045
+            ]
+          ]
+        },
+        {
+          "frame": 195,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 58,
+          "static_cells": 0,
+          "static_protected_cells": 641,
+          "static_dropped": 0,
+          "points": 21,
+          "occupied_bins": 4,
+          "span_m": 1.485037546907016,
+          "direction_cos": 0.9842650472134142,
+          "centre_m": [
+            59.43497085333829,
+            -20.348771992567283,
+            21.62498698028951
+          ],
+          "endpoints_m": [
+            [
+              59.292453494223466,
+              -21.071921682077164,
+              21.483367060597345
+            ],
+            [
+              59.574441322304146,
+              -19.641082578766174,
+              21.76357919626271
+            ]
+          ],
+          "rms_m": 0.17303355329265693,
+          "range_m": 66.43965941996056,
+          "missed": 3,
+          "box_corners": [
+            [
+              59.1718633753939,
+              -21.063203936167998,
+              21.602725310461064
+            ],
+            [
+              59.180619783205174,
+              -21.018772902437977,
+              21.36703651445259
+            ],
+            [
+              59.40733409539072,
+              -21.109610186007583,
+              21.602725310461064
+            ],
+            [
+              59.416090503202,
+              -21.06517915227756,
+              21.36703651445259
+            ],
+            [
+              59.453851203474585,
+              -19.632364832857004,
+              21.88293744612643
+            ],
+            [
+              59.46260761128586,
+              -19.587933799126983,
+              21.647248650117955
+            ],
+            [
+              59.68932192347141,
+              -19.67877108269659,
+              21.88293744612643
+            ],
+            [
+              59.69807833128269,
+              -19.634340048966568,
+              21.647248650117955
+            ]
+          ]
+        },
+        {
+          "frame": 200,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 20,
+          "static_cells": 0,
+          "static_protected_cells": 686,
+          "static_dropped": 0,
+          "points": 21,
+          "occupied_bins": 4,
+          "span_m": 1.485037546907016,
+          "direction_cos": 0.9842650472134142,
+          "centre_m": [
+            59.07513124859611,
+            -20.186416497700037,
+            21.46803304288542
+          ],
+          "endpoints_m": [
+            [
+              58.93261388948128,
+              -20.90956618720992,
+              21.326413123193255
+            ],
+            [
+              59.21460171756196,
+              -19.478727083898928,
+              21.60662525885862
+            ]
+          ],
+          "rms_m": 0.17303355329265693,
+          "range_m": 66.01695983448415,
+          "missed": 4,
+          "box_corners": [
+            [
+              58.81202377065171,
+              -20.900848441300752,
+              21.445771373056974
+            ],
+            [
+              58.82078017846299,
+              -20.85641740757073,
+              21.2100825770485
+            ],
+            [
+              59.04749449064854,
+              -20.947254691140337,
+              21.445771373056974
+            ],
+            [
+              59.056250898459815,
+              -20.902823657410316,
+              21.2100825770485
+            ],
+            [
+              59.0940115987324,
+              -19.470009337989758,
+              21.72598350872234
+            ],
+            [
+              59.10276800654368,
+              -19.425578304259737,
+              21.490294712713865
+            ],
+            [
+              59.32948231872923,
+              -19.516415587829343,
+              21.72598350872234
+            ],
+            [
+              59.3382387265405,
+              -19.471984554099322,
+              21.490294712713865
+            ]
+          ]
+        },
+        {
+          "frame": 205,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 30,
+          "static_cells": 0,
+          "static_protected_cells": 729,
+          "static_dropped": 0,
+          "points": 21,
+          "occupied_bins": 4,
+          "span_m": 1.485037546907016,
+          "direction_cos": 0.9842650472134142,
+          "centre_m": [
+            58.7440788122333,
+            -20.037049442422173,
+            21.323635420473657
+          ],
+          "endpoints_m": [
+            [
+              58.60156145311847,
+              -20.760199131932055,
+              21.182015500781493
+            ],
+            [
+              58.88354928119915,
+              -19.329360028621064,
+              21.46222763644686
+            ]
+          ],
+          "rms_m": 0.17303355329265693,
+          "range_m": 65.62810048600544,
+          "missed": 5,
+          "box_corners": [
+            [
+              58.4809713342889,
+              -20.75148138602289,
+              21.30137375064521
+            ],
+            [
+              58.48972774210018,
+              -20.707050352292868,
+              21.065684954636737
+            ],
+            [
+              58.71644205428573,
+              -20.797887635862473,
+              21.30137375064521
+            ],
+            [
+              58.725198462097005,
+              -20.753456602132452,
+              21.065684954636737
+            ],
+            [
+              58.76295916236959,
+              -19.320642282711894,
+              21.581585886310577
+            ],
+            [
+              58.77171557018087,
+              -19.276211248981873,
+              21.345897090302103
+            ],
+            [
+              58.998429882366416,
+              -19.36704853255148,
+              21.581585886310577
+            ],
+            [
+              59.00718629017769,
+              -19.322617498821458,
+              21.345897090302103
+            ]
+          ]
+        },
+        {
+          "frame": 210,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "TRACKING",
+          "buffered_points": 31,
+          "static_cells": 0,
+          "static_protected_cells": 767,
+          "static_dropped": 0,
+          "points": 21,
+          "occupied_bins": 4,
+          "span_m": 2.3811670487757315,
+          "direction_cos": 0.9936734959503424,
+          "centre_m": [
+            58.23458835720087,
+            -19.533561729596983,
+            21.316839296633926
+          ],
+          "endpoints_m": [
+            [
+              57.937828881320314,
+              -20.674942257770105,
+              21.160939710515883
+            ],
+            [
+              58.5318443670798,
+              -18.390271458742063,
+              21.472999731860863
+            ]
+          ],
+          "rms_m": 0.1705073550119682,
+          "range_m": 65.01718966992595,
+          "missed": 0,
+          "box_corners": [
+            [
+              57.8174846237134,
+              -20.6609213846357,
+              21.27977432333527
+            ],
+            [
+              57.82539922999112,
+              -20.630480646503408,
+              21.041844248587605
+            ],
+            [
+              58.049761998651135,
+              -20.7213136117186,
+              21.27977432333527
+            ],
+            [
+              58.05767660492886,
+              -20.690872873586308,
+              21.041844248587605
+            ],
+            [
+              58.41150010947288,
+              -18.376250585607657,
+              21.591834344680247
+            ],
+            [
+              58.419414715750605,
+              -18.345809847475365,
+              21.35390426993258
+            ],
+            [
+              58.64377748441062,
+              -18.436642812690557,
+              21.591834344680247
+            ],
+            [
+              58.65169209068834,
+              -18.406202074558266,
+              21.35390426993258
+            ]
+          ]
+        },
+        {
+          "frame": 215,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 26,
+          "static_cells": 0,
+          "static_protected_cells": 800,
+          "static_dropped": 0,
+          "points": 21,
+          "occupied_bins": 4,
+          "span_m": 2.3811670487757315,
+          "direction_cos": 0.9936734959503424,
+          "centre_m": [
+            57.86127264134856,
+            -19.36717992076805,
+            21.16756346948757
+          ],
+          "endpoints_m": [
+            [
+              57.56451316546801,
+              -20.50856044894117,
+              21.011663883369526
+            ],
+            [
+              58.15852865122749,
+              -18.22388964991313,
+              21.323723904714505
+            ]
+          ],
+          "rms_m": 0.1705073550119682,
+          "range_m": 64.58390103574308,
+          "missed": 1,
+          "box_corners": [
+            [
+              57.44416890786109,
+              -20.494539575806765,
+              21.130498496188913
+            ],
+            [
+              57.45208351413881,
+              -20.464098837674474,
+              20.892568421441247
+            ],
+            [
+              57.67644628279883,
+              -20.554931802889666,
+              21.130498496188913
+            ],
+            [
+              57.68436088907655,
+              -20.524491064757374,
+              20.892568421441247
+            ],
+            [
+              58.038184393620575,
+              -18.209868776778723,
+              21.44255851753389
+            ],
+            [
+              58.0460989998983,
+              -18.17942803864643,
+              21.204628442786223
+            ],
+            [
+              58.27046176855831,
+              -18.270261003861624,
+              21.44255851753389
+            ],
+            [
+              58.278376374836036,
+              -18.239820265729332,
+              21.204628442786223
+            ]
+          ]
+        },
+        {
+          "frame": 220,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 92,
+          "static_cells": 0,
+          "static_protected_cells": 843,
+          "static_dropped": 0,
+          "points": 21,
+          "occupied_bins": 4,
+          "span_m": 2.3811670487757315,
+          "direction_cos": 0.9936734959503424,
+          "centre_m": [
+            57.487956925496256,
+            -19.200798111939115,
+            21.01828764234121
+          ],
+          "endpoints_m": [
+            [
+              57.1911974496157,
+              -20.342178640112238,
+              20.862388056223168
+            ],
+            [
+              57.785212935375185,
+              -18.057507841084195,
+              21.174448077568147
+            ]
+          ],
+          "rms_m": 0.1705073550119682,
+          "range_m": 64.15063721444511,
+          "missed": 2,
+          "box_corners": [
+            [
+              57.070853192008784,
+              -20.32815776697783,
+              20.981222669042555
+            ],
+            [
+              57.078767798286506,
+              -20.29771702884554,
+              20.74329259429489
+            ],
+            [
+              57.30313056694652,
+              -20.38854999406073,
+              20.981222669042555
+            ],
+            [
+              57.311045173224244,
+              -20.35810925592844,
+              20.74329259429489
+            ],
+            [
+              57.66486867776827,
+              -18.04348696794979,
+              21.29328269038753
+            ],
+            [
+              57.67278328404599,
+              -18.013046229817498,
+              21.055352615639865
+            ],
+            [
+              57.897146052706006,
+              -18.10387919503269,
+              21.29328269038753
+            ],
+            [
+              57.90506065898373,
+              -18.073438456900398,
+              21.055352615639865
+            ]
+          ]
+        },
+        {
+          "frame": 225,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "TRACKING",
+          "buffered_points": 29,
+          "static_cells": 0,
+          "static_protected_cells": 888,
+          "static_dropped": 0,
+          "points": 22,
+          "occupied_bins": 5,
+          "span_m": 1.4849908723243792,
+          "direction_cos": 0.9791859547560339,
+          "centre_m": [
+            56.63807260889482,
+            -19.27636469650208,
+            20.68824567311806
+          ],
+          "endpoints_m": [
+            [
+              56.507192296703884,
+              -20.032304469124938,
+              20.526905398989637
+            ],
+            [
+              56.755105674731325,
+              -18.600403983260932,
+              20.832516011475796
+            ]
+          ],
+          "rms_m": 0.15650730466434531,
+          "range_m": 63.30444703015959,
+          "missed": 0,
+          "box_corners": [
+            [
+              56.39166195359632,
+              -19.996177131222,
+              20.652871664303394
+            ],
+            [
+              56.40008810880358,
+              -19.947509262504145,
+              20.418009069446565
+            ],
+            [
+              56.628143730958605,
+              -20.037120616364017,
+              20.652871664303394
+            ],
+            [
+              56.636569886165866,
+              -19.98845274764616,
+              20.418009069446565
+            ],
+            [
+              56.63957533162377,
+              -18.564276645357996,
+              20.958482276789557
+            ],
+            [
+              56.64800148683103,
+              -18.51560877664014,
+              20.72361968193273
+            ],
+            [
+              56.87605710898605,
+              -18.605220130500012,
+              20.958482276789557
+            ],
+            [
+              56.884483264193314,
+              -18.556552261782155,
+              20.72361968193273
+            ]
+          ]
+        },
+        {
+          "frame": 230,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 22,
+          "static_cells": 0,
+          "static_protected_cells": 927,
+          "static_dropped": 0,
+          "points": 22,
+          "occupied_bins": 5,
+          "span_m": 1.4849908723243792,
+          "direction_cos": 0.9791859547560339,
+          "centre_m": [
+            56.24619166105029,
+            -19.102170461436454,
+            20.53459446412312
+          ],
+          "endpoints_m": [
+            [
+              56.11531134885936,
+              -19.858110234059314,
+              20.373254189994697
+            ],
+            [
+              56.3632247268868,
+              -18.42620974819531,
+              20.678864802480856
+            ]
+          ],
+          "rms_m": 0.15650730466434531,
+          "range_m": 62.85058919783787,
+          "missed": 1,
+          "box_corners": [
+            [
+              55.99978100575179,
+              -19.821982896156378,
+              20.499220455308453
+            ],
+            [
+              56.00820716095905,
+              -19.77331502743852,
+              20.264357860451625
+            ],
+            [
+              56.23626278311408,
+              -19.862926381298394,
+              20.499220455308453
+            ],
+            [
+              56.24468893832134,
+              -19.814258512580537,
+              20.264357860451625
+            ],
+            [
+              56.24769438377924,
+              -18.390082410292372,
+              20.804831067794616
+            ],
+            [
+              56.2561205389865,
+              -18.341414541574515,
+              20.569968472937788
+            ],
+            [
+              56.48417616114153,
+              -18.431025895434388,
+              20.804831067794616
+            ],
+            [
+              56.49260231634879,
+              -18.38235802671653,
+              20.569968472937788
+            ]
+          ]
+        },
+        {
+          "frame": 235,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "TRACKING",
+          "buffered_points": 36,
+          "static_cells": 0,
+          "static_protected_cells": 965,
+          "static_dropped": 0,
+          "points": 15,
+          "occupied_bins": 4,
+          "span_m": 2.0850952260450373,
+          "direction_cos": 0.9883318440575345,
+          "centre_m": [
+            55.59354348923523,
+            -18.72961171976348,
+            20.487050204461752
+          ],
+          "endpoints_m": [
+            [
+              55.29797312726805,
+              -19.72975271330789,
+              20.476491286346622
+            ],
+            [
+              55.88888289110907,
+              -17.730252241170994,
+              20.49760087178781
+            ]
+          ],
+          "rms_m": 0.016035779443992426,
+          "range_m": 62.13823025274156,
+          "missed": 0,
+          "box_corners": [
+            [
+              55.182664488992515,
+              -19.696517643472937,
+              20.596489261813595
+            ],
+            [
+              55.18335311367056,
+              -19.694187498579204,
+              20.356501561668722
+            ],
+            [
+              55.412824100958886,
+              -19.76453641308465,
+              20.596489261813595
+            ],
+            [
+              55.413512725636934,
+              -19.762206268190916,
+              20.356501561668722
+            ],
+            [
+              55.77357425283353,
+              -17.697017171336043,
+              20.617598847254783
+            ],
+            [
+              55.774262877511575,
+              -17.69468702644231,
+              20.37761114710991
+            ],
+            [
+              56.0037338647999,
+              -17.765035940947755,
+              20.617598847254783
+            ],
+            [
+              56.004422489477946,
+              -17.76270579605402,
+              20.37761114710991
+            ]
+          ]
+        },
+        {
+          "frame": 240,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 7,
+          "static_cells": 0,
+          "static_protected_cells": 993,
+          "static_dropped": 0,
+          "points": 15,
+          "occupied_bins": 4,
+          "span_m": 2.0850952260450373,
+          "direction_cos": 0.9883318440575345,
+          "centre_m": [
+            55.18747859591366,
+            -18.550604016874505,
+            20.337680969253494
+          ],
+          "endpoints_m": [
+            [
+              54.89190823394648,
+              -19.550745010418915,
+              20.327122051138364
+            ],
+            [
+              55.4828179977875,
+              -17.55124453828202,
+              20.348231636579552
+            ]
+          ],
+          "rms_m": 0.016035779443992426,
+          "range_m": 61.67174369492437,
+          "missed": 1,
+          "box_corners": [
+            [
+              54.776599595670945,
+              -19.517509940583963,
+              20.447120026605337
+            ],
+            [
+              54.77728822034899,
+              -19.51517979569023,
+              20.207132326460464
+            ],
+            [
+              55.006759207637316,
+              -19.585528710195675,
+              20.447120026605337
+            ],
+            [
+              55.007447832315364,
+              -19.58319856530194,
+              20.207132326460464
+            ],
+            [
+              55.367509359511956,
+              -17.51800946844707,
+              20.468229612046525
+            ],
+            [
+              55.368197984190004,
+              -17.515679323553336,
+              20.22824191190165
+            ],
+            [
+              55.59766897147833,
+              -17.58602823805878,
+              20.468229612046525
+            ],
+            [
+              55.598357596156376,
+              -17.583698093165047,
+              20.22824191190165
+            ]
+          ]
+        },
+        {
+          "frame": 245,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "TRACKING",
+          "buffered_points": 92,
+          "static_cells": 0,
+          "static_protected_cells": 1032,
+          "static_dropped": 0,
+          "points": 21,
+          "occupied_bins": 5,
+          "span_m": 5.958441757202653,
+          "direction_cos": 0.9988749059590085,
+          "centre_m": [
+            55.022025433523524,
+            -17.041854517174382,
+            20.190454404263573
+          ],
+          "endpoints_m": [
+            [
+              54.242561265330295,
+              -19.386028106044076,
+              19.812792593594388
+            ],
+            [
+              56.101010569860236,
+              -13.796896554262007,
+              20.713238512760327
+            ]
+          ],
+          "rms_m": 0.07517696098426078,
+          "range_m": 61.036894885327285,
+          "missed": 0,
+          "box_corners": [
+            [
+              53.973208827251966,
+              -19.81576537768048,
+              19.858853276597536
+            ],
+            [
+              53.98465264194863,
+              -19.781349057774452,
+              19.62160961276367
+            ],
+            [
+              54.20094892056848,
+              -19.89149152835638,
+              19.858853276597536
+            ],
+            [
+              54.21239273526514,
+              -19.85707520845035,
+              19.62160961276367
+            ],
+            [
+              55.83165813178191,
+              -14.226633825898416,
+              20.759299195763475
+            ],
+            [
+              55.84310194647857,
+              -14.192217505992387,
+              20.52205553192961
+            ],
+            [
+              56.05939822509842,
+              -14.30235997657431,
+              20.759299195763475
+            ],
+            [
+              56.07084203979508,
+              -14.267943656668281,
+              20.52205553192961
+            ]
+          ]
+        },
+        {
+          "frame": 250,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "SPARSE_FIT_HISTORY",
+          "buffered_points": 34,
+          "static_cells": 0,
+          "static_protected_cells": 1074,
+          "static_dropped": 0,
+          "points": 21,
+          "occupied_bins": 4,
+          "span_m": 1.167304316896289,
+          "direction_cos": 0.9901936157479683,
+          "centre_m": [
+            53.89113320446387,
+            -18.706116963448796,
+            19.679443236399376
+          ],
+          "endpoints_m": [
+            [
+              53.760830223222264,
+              -19.268536217978188,
+              19.609517866943353
+            ],
+            [
+              54.02238461512392,
+              -18.139604057635207,
+              19.74987756794403
+            ]
+          ],
+          "rms_m": 0.17166524469566802,
+          "range_m": 60.34445737601889,
+          "missed": 0,
+          "box_corners": [
+            [
+              53.64019579716605,
+              -19.25755527070394,
+              19.728392730486696
+            ],
+            [
+              53.646709230964,
+              -19.229441711473235,
+              19.49013404131138
+            ],
+            [
+              53.874002786062086,
+              -19.311724375767334,
+              19.728392730486696
+            ],
+            [
+              53.880516219860034,
+              -19.28361081653663,
+              19.49013404131138
+            ],
+            [
+              53.901750189067705,
+              -18.128623110360962,
+              19.868752431487373
+            ],
+            [
+              53.908263622865654,
+              -18.10050955113026,
+              19.630493742312055
+            ],
+            [
+              54.13555717796374,
+              -18.182792215424357,
+              19.868752431487373
+            ],
+            [
+              54.14207061176169,
+              -18.154678656193653,
+              19.630493742312055
+            ]
+          ]
+        },
+        {
+          "frame": 255,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "TRACKING",
+          "buffered_points": 47,
+          "static_cells": 0,
+          "static_protected_cells": 1109,
+          "static_dropped": 0,
+          "points": 19,
+          "occupied_bins": 4,
+          "span_m": 3.8672735211480767,
+          "direction_cos": 0.9980225562272005,
+          "centre_m": [
+            53.84172855820823,
+            -17.222210378499835,
+            19.6293652239412
+          ],
+          "endpoints_m": [
+            [
+              53.24206645610181,
+              -19.024156647247736,
+              19.276621378881938
+            ],
+            [
+              54.44266257443854,
+              -15.416442089147894,
+              19.982857256816683
+            ]
+          ],
+          "rms_m": 0.06058745172738323,
+          "range_m": 59.840189200502664,
+          "missed": 0,
+          "box_corners": [
+            [
+              53.12065017466988,
+              -19.008969513219757,
+              19.394229345921897
+            ],
+            [
+              53.13448945294022,
+              -18.967383367032102,
+              19.158265224025758
+            ],
+            [
+              53.34837154513951,
+              -19.08475194806741,
+              19.394229345921897
+            ],
+            [
+              53.362210823409846,
+              -19.043165801879756,
+              19.158265224025758
+            ],
+            [
+              54.32124629300662,
+              -15.401254955119912,
+              20.10046522385664
+            ],
+            [
+              54.335085571276956,
+              -15.359668808932257,
+              19.864501101960503
+            ],
+            [
+              54.54896766347624,
+              -15.477037389967569,
+              20.10046522385664
+            ],
+            [
+              54.56280694174658,
+              -15.435451243779914,
+              19.864501101960503
+            ]
+          ]
+        },
+        {
+          "frame": 260,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 34,
+          "static_cells": 0,
+          "static_protected_cells": 1141,
+          "static_dropped": 0,
+          "points": 19,
+          "occupied_bins": 4,
+          "span_m": 3.8672735211480767,
+          "direction_cos": 0.9980225562272005,
+          "centre_m": [
+            53.38886058002718,
+            -17.022137745092536,
+            19.459925287996537
+          ],
+          "endpoints_m": [
+            [
+              52.789198477920756,
+              -18.824084013840437,
+              19.107181442937275
+            ],
+            [
+              53.98979459625749,
+              -15.216369455740596,
+              19.81341732087202
+            ]
+          ],
+          "rms_m": 0.06058745172738323,
+          "range_m": 59.31957770973164,
+          "missed": 1,
+          "box_corners": [
+            [
+              52.66778219648883,
+              -18.80889687981246,
+              19.224789409977234
+            ],
+            [
+              52.68162147475917,
+              -18.767310733624804,
+              18.988825288081095
+            ],
+            [
+              52.89550356695845,
+              -18.88467931466011,
+              19.224789409977234
+            ],
+            [
+              52.90934284522879,
+              -18.843093168472457,
+              18.988825288081095
+            ],
+            [
+              53.86837831482556,
+              -15.201182321712613,
+              19.93102528791198
+            ],
+            [
+              53.8822175930959,
+              -15.159596175524959,
+              19.69506116601584
+            ],
+            [
+              54.09609968529519,
+              -15.27696475656027,
+              19.93102528791198
+            ],
+            [
+              54.109938963565526,
+              -15.235378610372615,
+              19.69506116601584
+            ]
+          ]
+        },
+        {
+          "frame": 265,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 24,
+          "static_cells": 0,
+          "static_protected_cells": 1177,
+          "static_dropped": 0,
+          "points": 19,
+          "occupied_bins": 4,
+          "span_m": 3.8672735211480767,
+          "direction_cos": 0.9980225562272005,
+          "centre_m": [
+            52.935992601846124,
+            -16.822065111685237,
+            19.290485352051874
+          ],
+          "endpoints_m": [
+            [
+              52.3363304997397,
+              -18.62401138043314,
+              18.937741506992612
+            ],
+            [
+              53.536926618076436,
+              -15.016296822333297,
+              19.643977384927357
+            ]
+          ],
+          "rms_m": 0.06058745172738323,
+          "range_m": 58.799013703311495,
+          "missed": 2,
+          "box_corners": [
+            [
+              52.214914218307776,
+              -18.60882424640516,
+              19.05534947403257
+            ],
+            [
+              52.228753496578115,
+              -18.567238100217505,
+              18.819385352136432
+            ],
+            [
+              52.4426355887774,
+              -18.684606681252813,
+              19.05534947403257
+            ],
+            [
+              52.45647486704774,
+              -18.64302053506516,
+              18.819385352136432
+            ],
+            [
+              53.41551033664451,
+              -15.001109688305315,
+              19.761585351967316
+            ],
+            [
+              53.42934961491485,
+              -14.95952354211766,
+              19.525621230071177
+            ],
+            [
+              53.64323170711413,
+              -15.076892123152971,
+              19.761585351967316
+            ],
+            [
+              53.65707098538447,
+              -15.035305976965317,
+              19.525621230071177
+            ]
+          ]
+        },
+        {
+          "frame": 270,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 29,
+          "static_cells": 0,
+          "static_protected_cells": 1217,
+          "static_dropped": 0,
+          "points": 19,
+          "occupied_bins": 4,
+          "span_m": 3.8672735211480767,
+          "direction_cos": 0.9980225562272005,
+          "centre_m": [
+            52.48312462366507,
+            -16.62199247827794,
+            19.12104541610721
+          ],
+          "endpoints_m": [
+            [
+              51.88346252155865,
+              -18.42393874702584,
+              18.76830157104795
+            ],
+            [
+              53.08405863989538,
+              -14.816224188925998,
+              19.474537448982694
+            ]
+          ],
+          "rms_m": 0.06058745172738323,
+          "range_m": 58.278498453682914,
+          "missed": 3,
+          "box_corners": [
+            [
+              51.76204624012672,
+              -18.40875161299786,
+              18.88590953808791
+            ],
+            [
+              51.77588551839706,
+              -18.367165466810206,
+              18.64994541619177
+            ],
+            [
+              51.989767610596346,
+              -18.484534047845514,
+              18.88590953808791
+            ],
+            [
+              52.003606888866685,
+              -18.44294790165786,
+              18.64994541619177
+            ],
+            [
+              52.962642358463455,
+              -14.801037054898016,
+              19.592145416022653
+            ],
+            [
+              52.976481636733794,
+              -14.759450908710361,
+              19.356181294126515
+            ],
+            [
+              53.19036372893308,
+              -14.876819489745673,
+              19.592145416022653
+            ],
+            [
+              53.20420300720342,
+              -14.835233343558018,
+              19.356181294126515
+            ]
+          ]
+        },
+        {
+          "frame": 275,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "SPARSE_FIT_HISTORY",
+          "buffered_points": 35,
+          "static_cells": 0,
+          "static_protected_cells": 1250,
+          "static_dropped": 0,
+          "points": 21,
+          "occupied_bins": 4,
+          "span_m": 1.4864223158974625,
+          "direction_cos": 0.9903371843473633,
+          "centre_m": [
+            51.58063365103305,
+            -17.15032808650208,
+            18.698785913680553
+          ],
+          "endpoints_m": [
+            [
+              51.39927799035714,
+              -17.861783262300722,
+              18.53680393822755
+            ],
+            [
+              51.75781598339553,
+              -16.455244806776722,
+              18.857040385057303
+            ]
+          ],
+          "rms_m": 0.18248907897260452,
+          "range_m": 57.48338991362986,
+          "missed": 0,
+          "box_corners": [
+            [
+              51.27869716681561,
+              -17.849008032749005,
+              18.655849710887342
+            ],
+            [
+              51.29146899340366,
+              -17.79890437402333,
+              18.42148566964401
+            ],
+            [
+              51.51126031562405,
+              -17.908290254504827,
+              18.655849710887342
+            ],
+            [
+              51.5240321422121,
+              -17.858186595779152,
+              18.42148566964401
+            ],
+            [
+              51.637235159853994,
+              -16.442469577225005,
+              18.976086157717095
+            ],
+            [
+              51.650006986442044,
+              -16.39236591849933,
+              18.741722116473763
+            ],
+            [
+              51.86979830866243,
+              -16.501751798980827,
+              18.976086157717095
+            ],
+            [
+              51.88257013525048,
+              -16.451648140255152,
+              18.741722116473763
+            ]
+          ]
+        },
+        {
+          "frame": 280,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 36,
+          "static_cells": 0,
+          "static_protected_cells": 1277,
+          "static_dropped": 0,
+          "points": 21,
+          "occupied_bins": 4,
+          "span_m": 1.4864223158974625,
+          "direction_cos": 0.9903371843473633,
+          "centre_m": [
+            51.10852265269443,
+            -16.94161774763293,
+            18.52124646458813
+          ],
+          "endpoints_m": [
+            [
+              50.92716699201853,
+              -17.653072923431573,
+              18.35926448913513
+            ],
+            [
+              51.28570498505692,
+              -16.246534467907573,
+              18.67950093596488
+            ]
+          ],
+          "rms_m": 0.18248907897260452,
+          "range_m": 56.939758255984096,
+          "missed": 1,
+          "box_corners": [
+            [
+              50.806586168477,
+              -17.640297693879855,
+              18.47831026179492
+            ],
+            [
+              50.81935799506505,
+              -17.59019403515418,
+              18.24394622055159
+            ],
+            [
+              51.039149317285435,
+              -17.699579915635677,
+              18.47831026179492
+            ],
+            [
+              51.051921143873486,
+              -17.649476256910003,
+              18.24394622055159
+            ],
+            [
+              51.16512416151538,
+              -16.233759238355855,
+              18.798546708624674
+            ],
+            [
+              51.17789598810343,
+              -16.18365557963018,
+              18.564182667381342
+            ],
+            [
+              51.39768731032382,
+              -16.293041460111677,
+              18.798546708624674
+            ],
+            [
+              51.41045913691187,
+              -16.242937801386002,
+              18.564182667381342
+            ]
+          ]
+        },
+        {
+          "frame": 285,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "TRACKING",
+          "buffered_points": 57,
+          "static_cells": 0,
+          "static_protected_cells": 1309,
+          "static_dropped": 0,
+          "points": 17,
+          "occupied_bins": 4,
+          "span_m": 0.8993952661757605,
+          "direction_cos": 0.9535810787878611,
+          "centre_m": [
+            50.4964558626393,
+            -16.92198526239109,
+            18.404100563848075
+          ],
+          "endpoints_m": [
+            [
+              50.431121102054796,
+              -17.360359356155993,
+              18.436505949156754
+            ],
+            [
+              50.56334857624895,
+              -16.473157832003903,
+              18.3709224494803
+            ]
+          ],
+          "rms_m": 0.03592574186452587,
+          "range_m": 56.34675285650712,
+          "missed": 0,
+          "box_corners": [
+            [
+              50.305547610666935,
+              -17.38886237830306,
+              18.56024087884256
+            ],
+            [
+              50.30296782250167,
+              -17.406171882293542,
+              18.320879800626766
+            ],
+            [
+              50.542925701584494,
+              -17.42424093045451,
+              18.56024087884256
+            ],
+            [
+              50.54034591341923,
+              -17.44155043444499,
+              18.320879800626766
+            ],
+            [
+              50.45256581185937,
+              -16.402420090337188,
+              18.487321327069385
+            ],
+            [
+              50.44998602369411,
+              -16.41972959432767,
+              18.24796024885359
+            ],
+            [
+              50.68994390277693,
+              -16.437798642488637,
+              18.487321327069385
+            ],
+            [
+              50.68736411461167,
+              -16.45510814647912,
+              18.24796024885359
+            ]
+          ]
+        },
+        {
+          "frame": 290,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 30,
+          "static_cells": 0,
+          "static_protected_cells": 1346,
+          "static_dropped": 0,
+          "points": 17,
+          "occupied_bins": 4,
+          "span_m": 0.8993952661757605,
+          "direction_cos": 0.9535810787878611,
+          "centre_m": [
+            49.99801053977621,
+            -16.7007557185651,
+            18.210867436873578
+          ],
+          "endpoints_m": [
+            [
+              49.932675779191705,
+              -17.139129812330005,
+              18.243272822182256
+            ],
+            [
+              50.06490325338586,
+              -16.251928288177915,
+              18.177689322505802
+            ]
+          ],
+          "rms_m": 0.03592574186452587,
+          "range_m": 55.77052978330169,
+          "missed": 1,
+          "box_corners": [
+            [
+              49.80710228780384,
+              -17.16763283447707,
+              18.367007751868062
+            ],
+            [
+              49.80452249963858,
+              -17.184942338467554,
+              18.12764667365227
+            ],
+            [
+              50.0444803787214,
+              -17.20301138662852,
+              18.367007751868062
+            ],
+            [
+              50.04190059055614,
+              -17.220320890619004,
+              18.12764667365227
+            ],
+            [
+              49.95412048899628,
+              -16.1811905465112,
+              18.294088200094887
+            ],
+            [
+              49.95154070083102,
+              -16.198500050501682,
+              18.054727121879093
+            ],
+            [
+              50.19149857991384,
+              -16.21656909866265,
+              18.294088200094887
+            ],
+            [
+              50.18891879174858,
+              -16.23387860265313,
+              18.054727121879093
+            ]
+          ]
+        },
+        {
+          "frame": 295,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "TRACKING",
+          "buffered_points": 43,
+          "static_cells": 0,
+          "static_protected_cells": 1383,
+          "static_dropped": 0,
+          "points": 23,
+          "occupied_bins": 4,
+          "span_m": 1.4861965998458524,
+          "direction_cos": 0.9786263802138485,
+          "centre_m": [
+            49.57079321616393,
+            -16.44265236887525,
+            18.086957453992017
+          ],
+          "endpoints_m": [
+            [
+              49.37886084283998,
+              -17.159712220129997,
+              18.11489138783301
+            ],
+            [
+              49.76286536282705,
+              -15.725070324057953,
+              18.059003177469165
+            ]
+          ],
+          "rms_m": 0.04345888838850297,
+          "range_m": 55.26990489358454,
+          "missed": 0,
+          "box_corners": [
+            [
+              49.26403843697811,
+              -17.12458655748442,
+              18.23481668164101
+            ],
+            [
+              49.261704857778795,
+              -17.133304815507174,
+              17.99498643670687
+            ],
+            [
+              49.49587705456199,
+              -17.186641818315373,
+              18.23481668164101
+            ],
+            [
+              49.49354347536267,
+              -17.195360076338126,
+              17.99498643670687
+            ],
+            [
+              49.648042956965185,
+              -15.689944661412376,
+              18.178928471277164
+            ],
+            [
+              49.64570937776587,
+              -15.698662919435126,
+              17.939098226343024
+            ],
+            [
+              49.87988157454906,
+              -15.751999922243328,
+              18.178928471277164
+            ],
+            [
+              49.877547995349744,
+              -15.760718180266078,
+              17.939098226343024
+            ]
+          ]
+        },
+        {
+          "frame": 300,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "TRACKING",
+          "buffered_points": 67,
+          "static_cells": 0,
+          "static_protected_cells": 1427,
+          "static_dropped": 0,
+          "points": 17,
+          "occupied_bins": 5,
+          "span_m": 2.6727689395368426,
+          "direction_cos": 0.9920186586531752,
+          "centre_m": [
+            49.333862584075014,
+            -15.443856297038117,
+            17.929787921163197
+          ],
+          "endpoints_m": [
+            [
+              48.82035739443017,
+              -16.83947797793606,
+              17.9075926702835
+            ],
+            [
+              49.74318286588487,
+              -14.33139186387399,
+              17.947479984511578
+            ]
+          ],
+          "rms_m": 0.03651255146337151,
+          "range_m": 54.715811148934364,
+          "missed": 0,
+          "box_corners": [
+            [
+              48.759212726159866,
+              -16.65814308117276,
+              18.02983090048845
+            ],
+            [
+              48.76044950243347,
+              -16.654781729006018,
+              17.789857627609862
+            ],
+            [
+              48.98445019426186,
+              -16.741016979132283,
+              18.02983090048845
+            ],
+            [
+              48.98568697053546,
+              -16.73765562696554,
+              17.789857627609862
+            ],
+            [
+              49.68203819761457,
+              -14.150056967110693,
+              18.06971821471653
+            ],
+            [
+              49.68327497388817,
+              -14.146695614943948,
+              17.829744941837944
+            ],
+            [
+              49.90727566571656,
+              -14.232930865070216,
+              18.06971821471653
+            ],
+            [
+              49.90851244199016,
+              -14.22956951290347,
+              17.829744941837944
+            ]
+          ]
+        },
+        {
+          "frame": 305,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "SPARSE_FIT_HISTORY",
+          "buffered_points": 71,
+          "static_cells": 0,
+          "static_protected_cells": 1461,
+          "static_dropped": 0,
+          "points": 21,
+          "occupied_bins": 4,
+          "span_m": 6.0,
+          "direction_cos": 0.9980971705862388,
+          "centre_m": [
+            49.538989819285405,
+            -13.637290827662333,
+            17.916819978651287
+          ],
+          "endpoints_m": [
+            [
+              49.538989819285405,
+              -13.637290827662333,
+              17.916819978651287
+            ],
+            [
+              51.52864405329342,
+              -8.101215516304608,
+              19.09713611260416
+            ]
+          ],
+          "rms_m": 0.0470497988327767,
+          "range_m": 54.415987095530156,
+          "missed": 0,
+          "box_corners": [
+            [
+              48.423250481772406,
+              -16.386957489845646,
+              17.444317092306953
+            ],
+            [
+              48.43921864215954,
+              -16.34252718784845,
+              17.20900673104275
+            ],
+            [
+              48.64910676240326,
+              -16.468129778833937,
+              17.444317092306953
+            ],
+            [
+              48.66507492279039,
+              -16.42369947683674,
+              17.20900673104275
+            ],
+            [
+              50.41290471578042,
+              -10.850882178487923,
+              18.624633226259824
+            ],
+            [
+              50.42887287616755,
+              -10.806451876490728,
+              18.38932286499562
+            ],
+            [
+              50.63876099641127,
+              -10.932054467476215,
+              18.624633226259824
+            ],
+            [
+              50.6547291567984,
+              -10.88762416547902,
+              18.38932286499562
+            ]
+          ]
+        },
+        {
+          "frame": 310,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "TRACKING",
+          "buffered_points": 75,
+          "static_cells": 0,
+          "static_protected_cells": 1493,
+          "static_dropped": 0,
+          "points": 28,
+          "occupied_bins": 6,
+          "span_m": 8.045738798788028,
+          "direction_cos": 0.9994241754416301,
+          "centre_m": [
+            49.45717642400527,
+            -12.267497727703134,
+            17.866885985856563
+          ],
+          "endpoints_m": [
+            [
+              47.8899091550671,
+              -16.37585241725263,
+              17.39605966929529
+            ],
+            [
+              50.741337827828254,
+              -8.901262350945085,
+              18.252663827080646
+            ]
+          ],
+          "rms_m": 0.12044748180964536,
+          "range_m": 53.997494526746166,
+          "missed": 0,
+          "box_corners": [
+            [
+              47.914789628392484,
+              -15.973958301603377,
+              17.557901857747712
+            ],
+            [
+              47.92389709386778,
+              -15.950084454916903,
+              17.319265956180057
+            ],
+            [
+              48.1390270813816,
+              -16.059501066796912,
+              17.557901857747712
+            ],
+            [
+              48.148134546856895,
+              -16.03562722011044,
+              17.319265956180057
+            ],
+            [
+              50.76621830115364,
+              -8.49936823529583,
+              18.414506015533068
+            ],
+            [
+              50.77532576662894,
+              -8.475494388609356,
+              18.175870113965413
+            ],
+            [
+              50.99045575414276,
+              -8.584911000489367,
+              18.414506015533068
+            ],
+            [
+              50.999563219618054,
+              -8.561037153802893,
+              18.175870113965413
+            ]
+          ]
+        },
+        {
+          "frame": 315,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 51,
+          "static_cells": 0,
+          "static_protected_cells": 1545,
+          "static_dropped": 0,
+          "points": 28,
+          "occupied_bins": 6,
+          "span_m": 8.045738798788028,
+          "direction_cos": 0.9994241754416301,
+          "centre_m": [
+            48.966860735618894,
+            -12.049584649827594,
+            17.674878713193355
+          ],
+          "endpoints_m": [
+            [
+              47.39959346668073,
+              -16.15793933937709,
+              17.204052396632083
+            ],
+            [
+              50.25102213944188,
+              -8.683349273069545,
+              18.060656554417438
+            ]
+          ],
+          "rms_m": 0.12044748180964536,
+          "range_m": 53.435449638427784,
+          "missed": 1,
+          "box_corners": [
+            [
+              47.42447394000611,
+              -15.756045223727835,
+              17.365894585084504
+            ],
+            [
+              47.433581405481405,
+              -15.732171377041361,
+              17.12725868351685
+            ],
+            [
+              47.648711392995224,
+              -15.841587988921372,
+              17.365894585084504
+            ],
+            [
+              47.65781885847052,
+              -15.817714142234898,
+              17.12725868351685
+            ],
+            [
+              50.27590261276727,
+              -8.28145515742029,
+              18.22249874286986
+            ],
+            [
+              50.285010078242564,
+              -8.257581310733816,
+              17.983862841302205
+            ],
+            [
+              50.50014006575638,
+              -8.366997922613827,
+              18.22249874286986
+            ],
+            [
+              50.50924753123168,
+              -8.343124075927353,
+              17.983862841302205
+            ]
+          ]
+        },
+        {
+          "frame": 320,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 14,
+          "static_cells": 0,
+          "static_protected_cells": 1579,
+          "static_dropped": 0,
+          "points": 28,
+          "occupied_bins": 6,
+          "span_m": 8.045738798788028,
+          "direction_cos": 0.9994241754416301,
+          "centre_m": [
+            48.47654504723252,
+            -11.831671571952054,
+            17.482871440530147
+          ],
+          "endpoints_m": [
+            [
+              46.90927777829435,
+              -15.94002626150155,
+              17.012045123968875
+            ],
+            [
+              49.760706451055505,
+              -8.465436195194005,
+              17.86864928175423
+            ]
+          ],
+          "rms_m": 0.12044748180964536,
+          "range_m": 52.873572469703674,
+          "missed": 2,
+          "box_corners": [
+            [
+              46.934158251619735,
+              -15.538132145852295,
+              17.173887312421297
+            ],
+            [
+              46.94326571709503,
+              -15.51425829916582,
+              16.935251410853642
+            ],
+            [
+              47.15839570460885,
+              -15.623674911045832,
+              17.173887312421297
+            ],
+            [
+              47.167503170084146,
+              -15.599801064359358,
+              16.935251410853642
+            ],
+            [
+              49.785586924380894,
+              -8.06354207954475,
+              18.030491470206652
+            ],
+            [
+              49.79469438985619,
+              -8.039668232858276,
+              17.791855568638997
+            ],
+            [
+              50.00982437737001,
+              -8.149084844738287,
+              18.030491470206652
+            ],
+            [
+              50.018931842845305,
+              -8.125210998051813,
+              17.791855568638997
+            ]
+          ]
+        },
+        {
+          "frame": 325,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "TRACKING",
+          "buffered_points": 36,
+          "static_cells": 0,
+          "static_protected_cells": 1625,
+          "static_dropped": 0,
+          "points": 21,
+          "occupied_bins": 4,
+          "span_m": 8.093335464834233,
+          "direction_cos": 0.9957826776336209,
+          "centre_m": [
+            47.36577495417001,
+            -11.788803084153386,
+            17.40218276782333
+          ],
+          "endpoints_m": [
+            [
+              46.04131024406977,
+              -15.498932337243767,
+              16.483661101503778
+            ],
+            [
+              48.691257070444365,
+              -8.075823843154625,
+              18.32141000946493
+            ]
+          ],
+          "rms_m": 0.047592224878835854,
+          "range_m": 51.82015515463795,
+          "missed": 0,
+          "box_corners": [
+            [
+              45.91862586470489,
+              -15.485674839261499,
+              16.60017374310476
+            ],
+            [
+              45.936947940603744,
+              -15.434350504795429,
+              16.36644288458075
+            ],
+            [
+              46.14465514136168,
+              -15.566364157600486,
+              16.60017374310476
+            ],
+            [
+              46.16297721726053,
+              -15.515039823134416,
+              16.36644288458075
+            ],
+            [
+              48.56857269107948,
+              -8.062566345172357,
+              18.43792265106591
+            ],
+            [
+              48.58689476697833,
+              -8.011242010706287,
+              18.2041917925419
+            ],
+            [
+              48.79460196773627,
+              -8.143255663511344,
+              18.43792265106591
+            ],
+            [
+              48.81292404363512,
+              -8.091931329045273,
+              18.2041917925419
+            ]
+          ]
+        },
+        {
+          "frame": 330,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "TRACKING",
+          "buffered_points": 68,
+          "static_cells": 0,
+          "static_protected_cells": 1665,
+          "static_dropped": 0,
+          "points": 20,
+          "occupied_bins": 4,
+          "span_m": 8.065181643735194,
+          "direction_cos": 0.9997927951558802,
+          "centre_m": [
+            46.678302808487175,
+            -11.523463050045313,
+            17.074615190473423
+          ],
+          "endpoints_m": [
+            [
+              45.311203011202586,
+              -15.268309070639646,
+              16.467779316290635
+            ],
+            [
+              48.04546190814588,
+              -7.778454584646176,
+              17.68147738812441
+            ]
+          ],
+          "rms_m": 0.031788197568754874,
+          "range_m": 51.02153111823799,
+          "missed": 0,
+          "box_corners": [
+            [
+              45.192257178625596,
+              -15.244202582500886,
+              16.586399608786003
+            ],
+            [
+              45.20464250061808,
+              -15.210275927058873,
+              16.34913270032707
+            ],
+            [
+              45.41770421941297,
+              -15.326504659025225,
+              16.586399608786003
+            ],
+            [
+              45.43008954140545,
+              -15.292578003583213,
+              16.34913270032707
+            ],
+            [
+              47.9265160755689,
+              -7.754348096507415,
+              17.80009768061978
+            ],
+            [
+              47.93890139756138,
+              -7.7204214410654,
+              17.562830772160844
+            ],
+            [
+              48.15196311635627,
+              -7.836650173031754,
+              17.80009768061978
+            ],
+            [
+              48.16434843834875,
+              -7.802723517589739,
+              17.562830772160844
+            ]
+          ]
+        },
+        {
+          "frame": 335,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "SPARSE_FIT_HISTORY",
+          "buffered_points": 44,
+          "static_cells": 0,
+          "static_protected_cells": 1701,
+          "static_dropped": 0,
+          "points": 21,
+          "occupied_bins": 4,
+          "span_m": 1.483438071165935,
+          "direction_cos": 0.9848339728693439,
+          "centre_m": [
+            44.6828897388536,
+            -14.313312454143084,
+            16.25938822891633
+          ],
+          "endpoints_m": [
+            [
+              44.457103346264425,
+              -15.0203888379652,
+              16.27710991286839
+            ],
+            [
+              44.90822394854015,
+              -13.607652133742464,
+              16.241702036219507
+            ]
+          ],
+          "rms_m": 0.01832581159353487,
+          "range_m": 49.6568147831,
+          "missed": 0,
+          "box_corners": [
+            [
+              44.343887409049714,
+              -14.98044931265629,
+              16.39705797921315
+            ],
+            [
+              44.342144845225775,
+              -14.985906354212585,
+              16.15712635526839
+            ],
+            [
+              44.57251403020571,
+              -15.053455258296317,
+              16.39705797921315
+            ],
+            [
+              44.57077146638177,
+              -15.058912299852611,
+              16.15712635526839
+            ],
+            [
+              44.795008011325436,
+              -13.567712608433556,
+              16.36165010256427
+            ],
+            [
+              44.7932654475015,
+              -13.57316964998985,
+              16.121718478619506
+            ],
+            [
+              45.02363463248143,
+              -13.640718554073583,
+              16.36165010256427
+            ],
+            [
+              45.02189206865749,
+              -13.646175595629877,
+              16.121718478619506
+            ]
+          ]
+        },
+        {
+          "frame": 340,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 44,
+          "static_cells": 0,
+          "static_protected_cells": 1733,
+          "static_dropped": 0,
+          "points": 21,
+          "occupied_bins": 4,
+          "span_m": 1.483438071165935,
+          "direction_cos": 0.9848339728693439,
+          "centre_m": [
+            44.09794741825437,
+            -14.056683321010045,
+            16.05236434842798
+          ],
+          "endpoints_m": [
+            [
+              43.87216102566519,
+              -14.763759704832161,
+              16.07008603238004
+            ],
+            [
+              44.323281627940915,
+              -13.351023000609425,
+              16.034678155731157
+            ]
+          ],
+          "rms_m": 0.01832581159353487,
+          "range_m": 48.98875088900483,
+          "missed": 1,
+          "box_corners": [
+            [
+              43.75894508845048,
+              -14.723820179523251,
+              16.1900340987248
+            ],
+            [
+              43.75720252462654,
+              -14.729277221079546,
+              15.950102474780037
+            ],
+            [
+              43.98757170960648,
+              -14.796826125163278,
+              16.1900340987248
+            ],
+            [
+              43.98582914578254,
+              -14.802283166719572,
+              15.950102474780037
+            ],
+            [
+              44.2100656907262,
+              -13.311083475300517,
+              16.15462622207592
+            ],
+            [
+              44.208323126902265,
+              -13.316540516856811,
+              15.914694598131154
+            ],
+            [
+              44.4386923118822,
+              -13.384089420940544,
+              16.15462622207592
+            ],
+            [
+              44.43694974805826,
+              -13.389546462496838,
+              15.914694598131154
+            ]
+          ]
+        },
+        {
+          "frame": 345,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 10,
+          "static_cells": 0,
+          "static_protected_cells": 1763,
+          "static_dropped": 0,
+          "points": 21,
+          "occupied_bins": 4,
+          "span_m": 1.483438071165935,
+          "direction_cos": 0.9848339728693439,
+          "centre_m": [
+            43.51300509765514,
+            -13.800054187877006,
+            15.845340467939629
+          ],
+          "endpoints_m": [
+            [
+              43.28721870506596,
+              -14.507130571699122,
+              15.86306215189169
+            ],
+            [
+              43.73833930734168,
+              -13.094393867476386,
+              15.827654275242807
+            ]
+          ],
+          "rms_m": 0.01832581159353487,
+          "range_m": 48.32078147921274,
+          "missed": 2,
+          "box_corners": [
+            [
+              43.17400276785125,
+              -14.467191046390212,
+              15.983010218236453
+            ],
+            [
+              43.17226020402731,
+              -14.472648087946506,
+              15.743078594291687
+            ],
+            [
+              43.402629389007245,
+              -14.54019699203024,
+              15.983010218236453
+            ],
+            [
+              43.400886825183306,
+              -14.545654033586533,
+              15.743078594291687
+            ],
+            [
+              43.62512337012697,
+              -13.054454342167478,
+              15.94760234158757
+            ],
+            [
+              43.62338080630303,
+              -13.059911383723772,
+              15.707670717642804
+            ],
+            [
+              43.85374999128297,
+              -13.127460287807505,
+              15.94760234158757
+            ],
+            [
+              43.85200742745903,
+              -13.1329173293638,
+              15.707670717642804
+            ]
+          ]
+        },
+        {
+          "frame": 350,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "TRACKING",
+          "buffered_points": 42,
+          "static_cells": 0,
+          "static_protected_cells": 1798,
+          "static_dropped": 0,
+          "points": 20,
+          "occupied_bins": 4,
+          "span_m": 1.1817962468148655,
+          "direction_cos": 0.9769791426990261,
+          "centre_m": [
+            42.219094899177335,
+            -13.332830617305095,
+            15.285428570999429
+          ],
+          "endpoints_m": [
+            [
+              42.067981767183326,
+              -13.905846501052652,
+              15.311857687598128
+            ],
+            [
+              42.369037553424306,
+              -12.764253145572276,
+              15.259204166542187
+            ]
+          ],
+          "rms_m": 0.05058358336450484,
+          "range_m": 46.83866643036089,
+          "missed": 0,
+          "box_corners": [
+            [
+              41.953897332044086,
+              -13.867857888261849,
+              15.431636169863506
+            ],
+            [
+              41.951170666306176,
+              -13.878197312485774,
+              15.191874493191293
+            ],
+            [
+              42.185963345807515,
+              -13.929057277604791,
+              15.431636169863506
+            ],
+            [
+              42.183236680069605,
+              -13.939396701828716,
+              15.191874493191293
+            ],
+            [
+              42.254953118285066,
+              -12.726264532781475,
+              15.378982648807565
+            ],
+            [
+              42.252226452547156,
+              -12.7366039570054,
+              15.139220972135352
+            ],
+            [
+              42.487019132048495,
+              -12.787463922124417,
+              15.378982648807565
+            ],
+            [
+              42.484292466310585,
+              -12.797803346348342,
+              15.139220972135352
+            ]
+          ]
+        },
+        {
+          "frame": 355,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "TRACKING",
+          "buffered_points": 82,
+          "static_cells": 0,
+          "static_protected_cells": 1843,
+          "static_dropped": 0,
+          "points": 18,
+          "occupied_bins": 4,
+          "span_m": 3.6931146360681804,
+          "direction_cos": 0.9971157234961506,
+          "centre_m": [
+            42.37966864355347,
+            -11.034486804288708,
+            15.40757170555242
+          ],
+          "endpoints_m": [
+            [
+              41.35367389169235,
+              -13.31390698761497,
+              15.186932868884336
+            ],
+            [
+              42.86364113491678,
+              -9.959260383308393,
+              15.511649360218835
+            ]
+          ],
+          "rms_m": 0.02768019626362962,
+          "range_m": 46.42401834431344,
+          "missed": 0,
+          "box_corners": [
+            [
+              41.51092838790838,
+              -12.672177400324848,
+              15.364748713343475
+            ],
+            [
+              41.519589681805925,
+              -12.652934876824634,
+              15.125678206426867
+            ],
+            [
+              41.729780362076596,
+              -12.770685336059355,
+              15.364748713343475
+            ],
+            [
+              41.73844165597414,
+              -12.75144281255914,
+              15.125678206426867
+            ],
+            [
+              43.0208956311328,
+              -9.317530796018275,
+              15.689465204677974
+            ],
+            [
+              43.02955692503035,
+              -9.298288272518061,
+              15.450394697761366
+            ],
+            [
+              43.23974760530102,
+              -9.416038731752781,
+              15.689465204677974
+            ],
+            [
+              43.248408899198566,
+              -9.396796208252567,
+              15.450394697761366
+            ]
+          ]
+        },
+        {
+          "frame": 360,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "SPARSE_FIT_HISTORY",
+          "buffered_points": 55,
+          "static_cells": 0,
+          "static_protected_cells": 1874,
+          "static_dropped": 0,
+          "points": 26,
+          "occupied_bins": 4,
+          "span_m": 3.565513617581148,
+          "direction_cos": 0.9999262264354094,
+          "centre_m": [
+            41.19987682853122,
+            -11.785580507945426,
+            14.808393419370997
+          ],
+          "endpoints_m": [
+            [
+              40.56128790101223,
+              -13.434962284089746,
+              14.579953992591822
+            ],
+            [
+              41.838020174822034,
+              -10.137349602926285,
+              15.036673450463901
+            ]
+          ],
+          "rms_m": 0.1050498646930837,
+          "range_m": 45.33892669945195,
+          "missed": 0,
+          "box_corners": [
+            [
+              40.444055408111744,
+              -13.405394933622151,
+              14.699045140491886
+            ],
+            [
+              40.455155048113006,
+              -13.376726187342797,
+              14.461022240378028
+            ],
+            [
+              40.667866335139614,
+              -13.492047509711519,
+              14.699045140491886
+            ],
+            [
+              40.678965975140876,
+              -13.463378763432164,
+              14.461022240378028
+            ],
+            [
+              41.72078768192156,
+              -10.107782252458687,
+              15.155764598363966
+            ],
+            [
+              41.73188732192282,
+              -10.079113506179333,
+              14.917741698250108
+            ],
+            [
+              41.94459860894943,
+              -10.194434828548054,
+              15.155764598363966
+            ],
+            [
+              41.95569824895069,
+              -10.1657660822687,
+              14.917741698250108
+            ]
+          ]
+        },
+        {
+          "frame": 365,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 58,
+          "static_cells": 0,
+          "static_protected_cells": 1909,
+          "static_dropped": 0,
+          "points": 26,
+          "occupied_bins": 4,
+          "span_m": 3.565513617581148,
+          "direction_cos": 0.9999262264354094,
+          "centre_m": [
+            40.48224794498508,
+            -11.47230617200874,
+            14.564756214535285
+          ],
+          "endpoints_m": [
+            [
+              39.843659017466095,
+              -13.12168794815306,
+              14.33631678775611
+            ],
+            [
+              41.1203912912759,
+              -9.824075266989599,
+              14.793036245628189
+            ]
+          ],
+          "rms_m": 0.1050498646930837,
+          "range_m": 44.525928751373655,
+          "missed": 1,
+          "box_corners": [
+            [
+              39.72642652456561,
+              -13.092120597685465,
+              14.455407935656174
+            ],
+            [
+              39.73752616456687,
+              -13.06345185140611,
+              14.217385035542316
+            ],
+            [
+              39.95023745159348,
+              -13.178773173774832,
+              14.455407935656174
+            ],
+            [
+              39.96133709159474,
+              -13.150104427495478,
+              14.217385035542316
+            ],
+            [
+              41.00315879837542,
+              -9.794507916522,
+              14.912127393528253
+            ],
+            [
+              41.014258438376686,
+              -9.765839170242646,
+              14.674104493414395
+            ],
+            [
+              41.22696972540329,
+              -9.881160492611368,
+              14.912127393528253
+            ],
+            [
+              41.238069365404556,
+              -9.852491746332014,
+              14.674104493414395
+            ]
+          ]
+        },
+        {
+          "frame": 370,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 20,
+          "static_cells": 0,
+          "static_protected_cells": 1939,
+          "static_dropped": 0,
+          "points": 26,
+          "occupied_bins": 4,
+          "span_m": 3.565513617581148,
+          "direction_cos": 0.9999262264354094,
+          "centre_m": [
+            39.76461906143895,
+            -11.159031836072053,
+            14.321119009699572
+          ],
+          "endpoints_m": [
+            [
+              39.12603013391996,
+              -12.808413612216373,
+              14.092679582920397
+            ],
+            [
+              40.40276240772977,
+              -9.510800931052913,
+              14.549399040792476
+            ]
+          ],
+          "rms_m": 0.1050498646930837,
+          "range_m": 43.71319446471285,
+          "missed": 2,
+          "box_corners": [
+            [
+              39.00879764101948,
+              -12.778846261748779,
+              14.211770730820461
+            ],
+            [
+              39.01989728102074,
+              -12.750177515469424,
+              13.973747830706603
+            ],
+            [
+              39.23260856804735,
+              -12.865498837838146,
+              14.211770730820461
+            ],
+            [
+              39.24370820804861,
+              -12.836830091558792,
+              13.973747830706603
+            ],
+            [
+              40.28552991482929,
+              -9.481233580585315,
+              14.668490188692541
+            ],
+            [
+              40.29662955483055,
+              -9.45256483430596,
+              14.430467288578683
+            ],
+            [
+              40.50934084185716,
+              -9.567886156674682,
+              14.668490188692541
+            ],
+            [
+              40.52044048185842,
+              -9.539217410395327,
+              14.430467288578683
+            ]
+          ]
+        },
+        {
+          "frame": 375,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 33,
+          "static_cells": 0,
+          "static_protected_cells": 1979,
+          "static_dropped": 0,
+          "points": 26,
+          "occupied_bins": 4,
+          "span_m": 3.565513617581148,
+          "direction_cos": 0.9999262264354094,
+          "centre_m": [
+            39.046990177892816,
+            -10.845757500135367,
+            14.07748180486386
+          ],
+          "endpoints_m": [
+            [
+              38.40840125037383,
+              -12.495139276279687,
+              13.849042378084684
+            ],
+            [
+              39.685133524183634,
+              -9.197526595116226,
+              14.305761835956764
+            ]
+          ],
+          "rms_m": 0.1050498646930837,
+          "range_m": 42.900738824296184,
+          "missed": 3,
+          "box_corners": [
+            [
+              38.29116875747334,
+              -12.465571925812093,
+              13.968133525984749
+            ],
+            [
+              38.302268397474606,
+              -12.436903179532738,
+              13.730110625870891
+            ],
+            [
+              38.51497968450121,
+              -12.55222450190146,
+              13.968133525984749
+            ],
+            [
+              38.526079324502476,
+              -12.523555755622105,
+              13.730110625870891
+            ],
+            [
+              39.56790103128316,
+              -9.167959244648628,
+              14.424852983856828
+            ],
+            [
+              39.57900067128442,
+              -9.139290498369274,
+              14.18683008374297
+            ],
+            [
+              39.791711958311026,
+              -9.254611820737995,
+              14.424852983856828
+            ],
+            [
+              39.80281159831229,
+              -9.225943074458641,
+              14.18683008374297
+            ]
+          ]
+        },
+        {
+          "frame": 380,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "TRACKING",
+          "buffered_points": 62,
+          "static_cells": 0,
+          "static_protected_cells": 2010,
+          "static_dropped": 0,
+          "points": 26,
+          "occupied_bins": 4,
+          "span_m": 2.375527790370116,
+          "direction_cos": 0.9901837238986931,
+          "centre_m": [
+            37.90338941893603,
+            -11.195617789788894,
+            13.322184501232885
+          ],
+          "endpoints_m": [
+            [
+              37.520064547539285,
+              -12.26728726636664,
+              12.996498534204221
+            ],
+            [
+              38.289253294982345,
+              -10.116849964038238,
+              13.650027693754307
+            ]
+          ],
+          "rms_m": 0.08131927962497285,
+          "range_m": 41.70718627555015,
+          "missed": 0,
+          "box_corners": [
+            [
+              37.39468702185515,
+              -12.26150572440395,
+              13.11078948532334
+            ],
+            [
+              37.41692416021523,
+              -12.199336884849924,
+              12.880050357592344
+            ],
+            [
+              37.62066593021376,
+              -12.342335997056267,
+              13.11078948532334
+            ],
+            [
+              37.642903068573844,
+              -12.280167157502241,
+              12.880050357592344
+            ],
+            [
+              38.163875769298215,
+              -10.111068422075547,
+              13.764318644873425
+            ],
+            [
+              38.1861129076583,
+              -10.048899582521521,
+              13.53357951714243
+            ],
+            [
+              38.38985467765683,
+              -10.191898694727865,
+              13.764318644873425
+            ],
+            [
+              38.41209181601691,
+              -10.129729855173839,
+              13.53357951714243
+            ]
+          ]
+        },
+        {
+          "frame": 385,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 70,
+          "static_cells": 0,
+          "static_protected_cells": 2052,
+          "static_dropped": 0,
+          "points": 26,
+          "occupied_bins": 4,
+          "span_m": 2.375527790370116,
+          "direction_cos": 0.9901837238986931,
+          "centre_m": [
+            37.16804325693319,
+            -10.875534863425882,
+            13.078642015660895
+          ],
+          "endpoints_m": [
+            [
+              36.78471838553644,
+              -11.947204340003628,
+              12.752956048632232
+            ],
+            [
+              37.553907132979504,
+              -9.796767037675226,
+              13.406485208182318
+            ]
+          ],
+          "rms_m": 0.08131927962497285,
+          "range_m": 40.87531743104461,
+          "missed": 1,
+          "box_corners": [
+            [
+              36.65934085985231,
+              -11.941422798040938,
+              12.86724699975135
+            ],
+            [
+              36.68157799821239,
+              -11.879253958486911,
+              12.636507872020355
+            ],
+            [
+              36.88531976821092,
+              -12.022253070693255,
+              12.86724699975135
+            ],
+            [
+              36.907556906571,
+              -11.960084231139229,
+              12.636507872020355
+            ],
+            [
+              37.428529607295374,
+              -9.790985495712535,
+              13.520776159301436
+            ],
+            [
+              37.45076674565546,
+              -9.728816656158509,
+              13.29003703157044
+            ],
+            [
+              37.65450851565399,
+              -9.871815768364852,
+              13.520776159301436
+            ],
+            [
+              37.67674565401407,
+              -9.809646928810826,
+              13.29003703157044
+            ]
+          ]
+        },
+        {
+          "frame": 390,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 41,
+          "static_cells": 0,
+          "static_protected_cells": 2097,
+          "static_dropped": 0,
+          "points": 26,
+          "occupied_bins": 4,
+          "span_m": 2.375527790370116,
+          "direction_cos": 0.9901837238986931,
+          "centre_m": [
+            36.43269709493035,
+            -10.55545193706287,
+            12.835099530088906
+          ],
+          "endpoints_m": [
+            [
+              36.0493722235336,
+              -11.627121413640616,
+              12.509413563060242
+            ],
+            [
+              36.81856097097666,
+              -9.476684111312213,
+              13.162942722610328
+            ]
+          ],
+          "rms_m": 0.08131927962497285,
+          "range_m": 40.04371065665467,
+          "missed": 2,
+          "box_corners": [
+            [
+              35.923994697849466,
+              -11.621339871677925,
+              12.62370451417936
+            ],
+            [
+              35.94623183620955,
+              -11.5591710321239,
+              12.392965386448365
+            ],
+            [
+              36.14997360620808,
+              -11.702170144330243,
+              12.62370451417936
+            ],
+            [
+              36.17221074456816,
+              -11.640001304776217,
+              12.392965386448365
+            ],
+            [
+              36.69318344529253,
+              -9.470902569349523,
+              13.277233673729446
+            ],
+            [
+              36.715420583652616,
+              -9.408733729795497,
+              13.046494545998451
+            ],
+            [
+              36.919162353651146,
+              -9.55173284200184,
+              13.277233673729446
+            ],
+            [
+              36.94139949201123,
+              -9.489564002447814,
+              13.046494545998451
+            ]
+          ]
+        },
+        {
+          "frame": 395,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 22,
+          "static_cells": 0,
+          "static_protected_cells": 2133,
+          "static_dropped": 0,
+          "points": 26,
+          "occupied_bins": 4,
+          "span_m": 2.375527790370116,
+          "direction_cos": 0.9901837238986931,
+          "centre_m": [
+            35.697350932927506,
+            -10.235369010699857,
+            12.591557044516916
+          ],
+          "endpoints_m": [
+            [
+              35.31402606153076,
+              -11.307038487277604,
+              12.265871077488253
+            ],
+            [
+              36.08321480897382,
+              -9.156601184949201,
+              12.919400237038339
+            ]
+          ],
+          "rms_m": 0.08131927962497285,
+          "range_m": 39.212382626143736,
+          "missed": 3,
+          "box_corners": [
+            [
+              35.188648535846625,
+              -11.301256945314913,
+              12.380162028607371
+            ],
+            [
+              35.21088567420671,
+              -11.239088105760887,
+              12.149422900876376
+            ],
+            [
+              35.41462744420524,
+              -11.38208721796723,
+              12.380162028607371
+            ],
+            [
+              35.43686458256532,
+              -11.319918378413204,
+              12.149422900876376
+            ],
+            [
+              35.95783728328969,
+              -9.15081964298651,
+              13.033691188157457
+            ],
+            [
+              35.980074421649775,
+              -9.088650803432484,
+              12.802952060426462
+            ],
+            [
+              36.183816191648305,
+              -9.231649915638828,
+              13.033691188157457
+            ],
+            [
+              36.20605333000839,
+              -9.169481076084802,
+              12.802952060426462
+            ]
+          ]
+        },
+        {
+          "frame": 400,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 29,
+          "static_cells": 0,
+          "static_protected_cells": 2179,
+          "static_dropped": 0,
+          "points": 26,
+          "occupied_bins": 4,
+          "span_m": 2.375527790370116,
+          "direction_cos": 0.9901837238986931,
+          "centre_m": [
+            34.962004770924665,
+            -9.915286084336845,
+            12.348014558944927
+          ],
+          "endpoints_m": [
+            [
+              34.57867989952792,
+              -10.986955560914591,
+              12.022328591916263
+            ],
+            [
+              35.34786864697098,
+              -8.836518258586189,
+              12.67585775146635
+            ]
+          ],
+          "rms_m": 0.08131927962497285,
+          "range_m": 38.381351452030955,
+          "missed": 4,
+          "box_corners": [
+            [
+              34.45330237384378,
+              -10.9811740189519,
+              12.136619543035382
+            ],
+            [
+              34.475539512203866,
+              -10.919005179397875,
+              11.905880415304386
+            ],
+            [
+              34.679281282202396,
+              -11.062004291604218,
+              12.136619543035382
+            ],
+            [
+              34.70151842056248,
+              -10.999835452050192,
+              11.905880415304386
+            ],
+            [
+              35.22249112128685,
+              -8.830736716623498,
+              12.790148702585467
+            ],
+            [
+              35.244728259646934,
+              -8.768567877069472,
+              12.559409574854472
+            ],
+            [
+              35.44847002964546,
+              -8.911566989275816,
+              12.790148702585467
+            ],
+            [
+              35.470707168005546,
+              -8.84939814972179,
+              12.559409574854472
+            ]
+          ]
+        },
+        {
+          "frame": 405,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 29,
+          "static_cells": 0,
+          "static_protected_cells": 2215,
+          "static_dropped": 0,
+          "points": 26,
+          "occupied_bins": 4,
+          "span_m": 2.375527790370116,
+          "direction_cos": 0.9901837238986931,
+          "centre_m": [
+            34.28548630188205,
+            -9.620809792082873,
+            12.123955472218697
+          ],
+          "endpoints_m": [
+            [
+              33.90216143048531,
+              -10.69247926866062,
+              11.798269505190033
+            ],
+            [
+              34.67135017792837,
+              -8.542041966332217,
+              12.451798664740119
+            ]
+          ],
+          "rms_m": 0.08131927962497285,
+          "range_m": 37.61708186853841,
+          "missed": 5,
+          "box_corners": [
+            [
+              33.77678390480117,
+              -10.686697726697929,
+              11.912560456309151
+            ],
+            [
+              33.799021043161254,
+              -10.624528887143903,
+              11.681821328578156
+            ],
+            [
+              34.002762813159784,
+              -10.767527999350246,
+              11.912560456309151
+            ],
+            [
+              34.02499995151987,
+              -10.70535915979622,
+              11.681821328578156
+            ],
+            [
+              34.54597265224424,
+              -8.536260424369527,
+              12.566089615859237
+            ],
+            [
+              34.56820979060432,
+              -8.4740915848155,
+              12.335350488128242
+            ],
+            [
+              34.77195156060285,
+              -8.617090697021844,
+              12.566089615859237
+            ],
+            [
+              34.794188698962934,
+              -8.554921857467818,
+              12.335350488128242
+            ]
+          ]
+        },
+        {
+          "frame": 410,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 36,
+          "static_cells": 0,
+          "static_protected_cells": 2244,
+          "static_dropped": 0,
+          "points": 26,
+          "occupied_bins": 4,
+          "span_m": 2.375527790370116,
+          "direction_cos": 0.9901837238986931,
+          "centre_m": [
+            33.66779552579967,
+            -9.351940133937944,
+            11.919379784338226
+          ],
+          "endpoints_m": [
+            [
+              33.284470654402924,
+              -10.42360961051569,
+              11.593693817309562
+            ],
+            [
+              34.053659401845984,
+              -8.273172308187288,
+              12.247222976859648
+            ]
+          ],
+          "rms_m": 0.08131927962497285,
+          "range_m": 36.919518608442154,
+          "missed": 6,
+          "box_corners": [
+            [
+              33.15909312871879,
+              -10.417828068553,
+              11.70798476842868
+            ],
+            [
+              33.18133026707887,
+              -10.355659228998974,
+              11.477245640697685
+            ],
+            [
+              33.3850720370774,
+              -10.498658341205317,
+              11.70798476842868
+            ],
+            [
+              33.40730917543748,
+              -10.436489501651291,
+              11.477245640697685
+            ],
+            [
+              33.928281876161854,
+              -8.267390766224597,
+              12.361513927978766
+            ],
+            [
+              33.95051901452194,
+              -8.205221926670571,
+              12.13077480024777
+            ],
+            [
+              34.15426078452047,
+              -8.348221038876915,
+              12.361513927978766
+            ],
+            [
+              34.17649792288055,
+              -8.286052199322889,
+              12.13077480024777
+            ]
+          ]
+        },
+        {
+          "frame": 415,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "TRACKING",
+          "buffered_points": 38,
+          "static_cells": 0,
+          "static_protected_cells": 2270,
+          "static_dropped": 0,
+          "points": 28,
+          "occupied_bins": 4,
+          "span_m": 3.272413289217691,
+          "direction_cos": 0.9974946907496753,
+          "centre_m": [
+            33.37842639118137,
+            -8.802493989528363,
+            11.451534738361042
+          ],
+          "endpoints_m": [
+            [
+              32.82227210371166,
+              -10.337061998341076,
+              11.333018608690908
+            ],
+            [
+              33.93435629358639,
+              -7.268545114919394,
+              11.570003051714693
+            ]
+          ],
+          "rms_m": 0.02956245554731417,
+          "range_m": 36.36950503720233,
+          "missed": 0,
+          "box_corners": [
+            [
+              32.706603946237905,
+              -10.304034985908459,
+              11.452727433707935
+            ],
+            [
+              32.7125260262945,
+              -10.287694494060737,
+              11.213357599990363
+            ],
+            [
+              32.93224256619351,
+              -10.385810368417673,
+              11.452727433707935
+            ],
+            [
+              32.9381646462501,
+              -10.369469876569951,
+              11.213357599990363
+            ],
+            [
+              33.81868813611264,
+              -7.235518102486776,
+              11.689711876731721
+            ],
+            [
+              33.82461021616923,
+              -7.219177610639055,
+              11.45034204301415
+            ],
+            [
+              34.044326756068244,
+              -7.3172934849959885,
+              11.689711876731721
+            ],
+            [
+              34.05024883612484,
+              -7.300952993148267,
+              11.45034204301415
+            ]
+          ]
+        },
+        {
+          "frame": 420,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 35,
+          "static_cells": 0,
+          "static_protected_cells": 2302,
+          "static_dropped": 0,
+          "points": 28,
+          "occupied_bins": 4,
+          "span_m": 3.272413289217691,
+          "direction_cos": 0.9974946907496753,
+          "centre_m": [
+            32.651879833835864,
+            -8.485792671924946,
+            11.207945208764981
+          ],
+          "endpoints_m": [
+            [
+              32.095725546366154,
+              -10.020360680737658,
+              11.089429079094847
+            ],
+            [
+              33.20780973624088,
+              -6.951843797315976,
+              11.326413522118632
+            ]
+          ],
+          "rms_m": 0.02956245554731417,
+          "range_m": 35.54957059876856,
+          "missed": 1,
+          "box_corners": [
+            [
+              31.980057388892394,
+              -9.987333668305041,
+              11.209137904111873
+            ],
+            [
+              31.985979468948987,
+              -9.97099317645732,
+              10.969768070394302
+            ],
+            [
+              32.205696008848,
+              -10.069109050814255,
+              11.209137904111873
+            ],
+            [
+              32.21161808890459,
+              -10.052768558966534,
+              10.969768070394302
+            ],
+            [
+              33.092141578767134,
+              -6.918816784883359,
+              11.44612234713566
+            ],
+            [
+              33.098063658823726,
+              -6.902476293035638,
+              11.206752513418088
+            ],
+            [
+              33.31778019872274,
+              -7.000592167392571,
+              11.44612234713566
+            ],
+            [
+              33.32370227877933,
+              -6.98425167554485,
+              11.206752513418088
+            ]
+          ]
+        },
+        {
+          "frame": 425,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 21,
+          "static_cells": 0,
+          "static_protected_cells": 2330,
+          "static_dropped": 0,
+          "points": 28,
+          "occupied_bins": 4,
+          "span_m": 3.272413289217691,
+          "direction_cos": 0.9974946907496753,
+          "centre_m": [
+            31.925333276490356,
+            -8.169091354321528,
+            10.96435567916892
+          ],
+          "endpoints_m": [
+            [
+              31.369178989020646,
+              -9.703659363134241,
+              10.845839549498786
+            ],
+            [
+              32.481263178895375,
+              -6.635142479712559,
+              11.08282399252257
+            ]
+          ],
+          "rms_m": 0.02956245554731417,
+          "range_m": 34.73007419844589,
+          "missed": 2,
+          "box_corners": [
+            [
+              31.25351083154689,
+              -9.670632350701624,
+              10.965548374515812
+            ],
+            [
+              31.259432911603483,
+              -9.654291858853902,
+              10.72617854079824
+            ],
+            [
+              31.4791494515025,
+              -9.752407733210838,
+              10.965548374515812
+            ],
+            [
+              31.485071531559093,
+              -9.736067241363116,
+              10.72617854079824
+            ],
+            [
+              32.365595021421626,
+              -6.602115467279941,
+              11.202532817539598
+            ],
+            [
+              32.37151710147822,
+              -6.58577497543222,
+              10.963162983822027
+            ],
+            [
+              32.59123364137723,
+              -6.683890849789154,
+              11.202532817539598
+            ],
+            [
+              32.59715572143382,
+              -6.667550357941432,
+              10.963162983822027
+            ]
+          ]
+        },
+        {
+          "frame": 430,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 26,
+          "static_cells": 0,
+          "static_protected_cells": 2361,
+          "static_dropped": 0,
+          "points": 28,
+          "occupied_bins": 4,
+          "span_m": 3.272413289217691,
+          "direction_cos": 0.9974946907496753,
+          "centre_m": [
+            31.19878671914485,
+            -7.852390036718111,
+            10.720766149572858
+          ],
+          "endpoints_m": [
+            [
+              30.64263243167514,
+              -9.386958045530823,
+              10.602250019902725
+            ],
+            [
+              31.754716621549868,
+              -6.318441162109141,
+              10.839234462926509
+            ]
+          ],
+          "rms_m": 0.02956245554731417,
+          "range_m": 33.911047593214604,
+          "missed": 3,
+          "box_corners": [
+            [
+              30.526964274201383,
+              -9.353931033098206,
+              10.721958844919751
+            ],
+            [
+              30.532886354257975,
+              -9.337590541250485,
+              10.48258901120218
+            ],
+            [
+              30.752602894156993,
+              -9.43570641560742,
+              10.721958844919751
+            ],
+            [
+              30.758524974213586,
+              -9.419365923759699,
+              10.48258901120218
+            ],
+            [
+              31.63904846407611,
+              -6.285414149676524,
+              10.958943287943537
+            ],
+            [
+              31.644970544132704,
+              -6.269073657828803,
+              10.719573454225966
+            ],
+            [
+              31.864687084031722,
+              -6.367189532185736,
+              10.958943287943537
+            ],
+            [
+              31.870609164088314,
+              -6.350849040338015,
+              10.719573454225966
+            ]
+          ]
+        },
+        {
+          "frame": 435,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 56,
+          "static_cells": 0,
+          "static_protected_cells": 2388,
+          "static_dropped": 0,
+          "points": 28,
+          "occupied_bins": 4,
+          "span_m": 3.272413289217691,
+          "direction_cos": 0.9974946907496753,
+          "centre_m": [
+            30.47224016179934,
+            -7.5356887191146935,
+            10.477176619976797
+          ],
+          "endpoints_m": [
+            [
+              29.91608587432963,
+              -9.070256727927406,
+              10.358660490306663
+            ],
+            [
+              31.02817006420436,
+              -6.001739844505724,
+              10.595644933330448
+            ]
+          ],
+          "rms_m": 0.02956245554731417,
+          "range_m": 33.09252566480772,
+          "missed": 4,
+          "box_corners": [
+            [
+              29.800417716855875,
+              -9.037229715494789,
+              10.47836931532369
+            ],
+            [
+              29.806339796912468,
+              -9.020889223647067,
+              10.238999481606118
+            ],
+            [
+              30.026056336811486,
+              -9.119005098004003,
+              10.47836931532369
+            ],
+            [
+              30.03197841686808,
+              -9.102664606156281,
+              10.238999481606118
+            ],
+            [
+              30.912501906730604,
+              -5.968712832073106,
+              10.715353758347476
+            ],
+            [
+              30.918423986787197,
+              -5.952372340225385,
+              10.475983924629904
+            ],
+            [
+              31.138140526686215,
+              -6.050488214582319,
+              10.715353758347476
+            ],
+            [
+              31.144062606742807,
+              -6.034147722734597,
+              10.475983924629904
+            ]
+          ]
+        },
+        {
+          "frame": 440,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 41,
+          "static_cells": 0,
+          "static_protected_cells": 2410,
+          "static_dropped": 0,
+          "points": 28,
+          "occupied_bins": 4,
+          "span_m": 3.272413289217691,
+          "direction_cos": 0.9974946907496753,
+          "centre_m": [
+            29.803817329041475,
+            -7.2443235069195495,
+            10.253074252748421
+          ],
+          "endpoints_m": [
+            [
+              29.247663041571766,
+              -8.778891515732262,
+              10.134558123078287
+            ],
+            [
+              30.359747231446494,
+              -5.71037463231058,
+              10.371542566102072
+            ]
+          ],
+          "rms_m": 0.02956245554731417,
+          "range_m": 32.3399641633715,
+          "missed": 5,
+          "box_corners": [
+            [
+              29.13199488409801,
+              -8.745864503299645,
+              10.254266948095314
+            ],
+            [
+              29.137916964154602,
+              -8.729524011451923,
+              10.014897114377742
+            ],
+            [
+              29.35763350405362,
+              -8.827639885808859,
+              10.254266948095314
+            ],
+            [
+              29.363555584110212,
+              -8.811299393961137,
+              10.014897114377742
+            ],
+            [
+              30.24407907397274,
+              -5.677347619877962,
+              10.4912513911191
+            ],
+            [
+              30.25000115402933,
+              -5.661007128030241,
+              10.251881557401529
+            ],
+            [
+              30.46971769392835,
+              -5.759123002387175,
+              10.4912513911191
+            ],
+            [
+              30.47563977398494,
+              -5.742782510539453,
+              10.251881557401529
+            ]
+          ]
+        },
+        {
+          "frame": 445,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 43,
+          "static_cells": 0,
+          "static_protected_cells": 2431,
+          "static_dropped": 0,
+          "points": 28,
+          "occupied_bins": 4,
+          "span_m": 3.272413289217691,
+          "direction_cos": 0.9974946907496753,
+          "centre_m": [
+            29.19351822087125,
+            -6.978294400132679,
+            10.04845904788773
+          ],
+          "endpoints_m": [
+            [
+              28.63736393340154,
+              -8.512862408945391,
+              9.929942918217597
+            ],
+            [
+              29.74944812327627,
+              -5.444345525523709,
+              10.166927361241381
+            ]
+          ],
+          "rms_m": 0.02956245554731417,
+          "range_m": 31.6532719964989,
+          "missed": 6,
+          "box_corners": [
+            [
+              28.521695775927785,
+              -8.479835396512774,
+              10.049651743234623
+            ],
+            [
+              28.527617855984378,
+              -8.463494904665053,
+              9.810281909517052
+            ],
+            [
+              28.747334395883396,
+              -8.561610779021988,
+              10.049651743234623
+            ],
+            [
+              28.75325647593999,
+              -8.545270287174267,
+              9.810281909517052
+            ],
+            [
+              29.633779965802514,
+              -5.411318513091092,
+              10.28663618625841
+            ],
+            [
+              29.639702045859107,
+              -5.394978021243371,
+              10.047266352540838
+            ],
+            [
+              29.859418585758124,
+              -5.493093895600304,
+              10.28663618625841
+            ],
+            [
+              29.865340665814717,
+              -5.476753403752583,
+              10.047266352540838
+            ]
+          ]
+        },
+        {
+          "frame": 450,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 47,
+          "static_cells": 0,
+          "static_protected_cells": 2453,
+          "static_dropped": 0,
+          "points": 28,
+          "occupied_bins": 4,
+          "span_m": 3.272413289217691,
+          "direction_cos": 0.9974946907496753,
+          "centre_m": [
+            28.641342837288665,
+            -6.737601398754082,
+            9.863331005394723
+          ],
+          "endpoints_m": [
+            [
+              28.085188549818955,
+              -8.272169407566794,
+              9.74481487572459
+            ],
+            [
+              29.197272739693684,
+              -5.203652524145111,
+              9.981799318748374
+            ]
+          ],
+          "rms_m": 0.02956245554731417,
+          "range_m": 31.032355544714626,
+          "missed": 7,
+          "box_corners": [
+            [
+              27.9695203923452,
+              -8.239142395134177,
+              9.864523700741616
+            ],
+            [
+              27.97544247240179,
+              -8.222801903286456,
+              9.625153867024045
+            ],
+            [
+              28.19515901230081,
+              -8.320917777643391,
+              9.864523700741616
+            ],
+            [
+              28.201081092357402,
+              -8.30457728579567,
+              9.625153867024045
+            ],
+            [
+              29.081604582219928,
+              -5.170625511712495,
+              10.101508143765402
+            ],
+            [
+              29.08752666227652,
+              -5.154285019864774,
+              9.86213831004783
+            ],
+            [
+              29.30724320217554,
+              -5.252400894221707,
+              10.101508143765402
+            ],
+            [
+              29.31316528223213,
+              -5.236060402373986,
+              9.86213831004783
+            ]
+          ]
+        },
+        {
+          "frame": 455,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "HELD_PREDICTED",
+          "buffered_points": 77,
+          "static_cells": 0,
+          "static_protected_cells": 2478,
+          "static_dropped": 0,
+          "points": 28,
+          "occupied_bins": 4,
+          "span_m": 3.272413289217691,
+          "direction_cos": 0.9974946907496753,
+          "centre_m": [
+            28.14729117829372,
+            -6.522244502783758,
+            9.697690125269402
+          ],
+          "endpoints_m": [
+            [
+              27.59113689082401,
+              -8.05681251159647,
+              9.579173995599268
+            ],
+            [
+              28.70322108069874,
+              -4.988295628174788,
+              9.816158438623052
+            ]
+          ],
+          "rms_m": 0.02956245554731417,
+          "range_m": 30.47712039867763,
+          "missed": 8,
+          "box_corners": [
+            [
+              27.475468733350255,
+              -8.023785499163854,
+              9.698882820616294
+            ],
+            [
+              27.481390813406847,
+              -8.007445007316132,
+              9.459512986898723
+            ],
+            [
+              27.701107353305865,
+              -8.105560881673068,
+              9.698882820616294
+            ],
+            [
+              27.707029433362457,
+              -8.089220389825346,
+              9.459512986898723
+            ],
+            [
+              28.587552923224983,
+              -4.955268615742171,
+              9.93586726364008
+            ],
+            [
+              28.593475003281576,
+              -4.93892812389445,
+              9.696497429922509
+            ],
+            [
+              28.813191543180594,
+              -5.0370439982513835,
+              9.93586726364008
+            ],
+            [
+              28.819113623237186,
+              -5.020703506403662,
+              9.696497429922509
+            ]
+          ]
+        },
+        {
+          "frame": 460,
+          "window_frames": 1,
+          "window_s": 0.1,
+          "status": "LOST",
+          "buffered_points": 51,
+          "static_cells": 0,
+          "static_protected_cells": 2497,
+          "static_dropped": 0
+        }
+      ],
+      "decode_and_track_s": 4.630076300003566
+    }
+  ],
+  "limits": "Causal replay only; first session is the declared no-rope background; no reviewed point labels."
+}

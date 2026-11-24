@@ -1,0 +1,9 @@
+session 1 no lock
+session 2 rows=59 current=56 first=15 range=30.8
+session 3 rows=63 current=59 first=15 range=40.0
+session 4 rows=59 current=56 first=15 range=47.4
+session 5 rows=60 current=57 first=15 range=55.9
+session 6 rows=61 current=58 first=15 range=65.0
+session 7 rows=65 current=57 first=15 range=73.3
+session 8 rows=61 current=57 first=15 range=82.0
+session 9 rows=93 current=49 first=15 range=81.5

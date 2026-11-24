@@ -1,0 +1,134 @@
+{
+  "近距静止 · 第2段": {
+    "1": {
+      "updates": 49,
+      "direct": 28,
+      "history": 3,
+      "predicted": 14,
+      "lost": 4
+    },
+    "3": {
+      "updates": 49,
+      "direct": 47,
+      "history": 0,
+      "predicted": 2,
+      "lost": 0
+    },
+    "5": {
+      "updates": 49,
+      "direct": 49,
+      "history": 0,
+      "predicted": 0,
+      "lost": 0
+    },
+    "8": {
+      "updates": 49,
+      "direct": 49,
+      "history": 0,
+      "predicted": 0,
+      "lost": 0
+    },
+    "10": {
+      "updates": 49,
+      "direct": 49,
+      "history": 0,
+      "predicted": 0,
+      "lost": 0
+    },
+    "20": {
+      "updates": 49,
+      "direct": 49,
+      "history": 0,
+      "predicted": 0,
+      "lost": 0
+    }
+  },
+  "远距静止 · 第8段": {
+    "1": {
+      "updates": 51,
+      "direct": 8,
+      "history": 3,
+      "predicted": 7,
+      "lost": 27
+    },
+    "3": {
+      "updates": 51,
+      "direct": 42,
+      "history": 8,
+      "predicted": 1,
+      "lost": 0
+    },
+    "5": {
+      "updates": 51,
+      "direct": 42,
+      "history": 6,
+      "predicted": 3,
+      "lost": 0
+    },
+    "8": {
+      "updates": 51,
+      "direct": 51,
+      "history": 0,
+      "predicted": 0,
+      "lost": 0
+    },
+    "10": {
+      "updates": 51,
+      "direct": 50,
+      "history": 0,
+      "predicted": 1,
+      "lost": 0
+    },
+    "20": {
+      "updates": 51,
+      "direct": 50,
+      "history": 0,
+      "predicted": 1,
+      "lost": 0
+    }
+  },
+  "移动 · 第9段": {
+    "1": {
+      "updates": 83,
+      "direct": 11,
+      "history": 5,
+      "predicted": 10,
+      "lost": 48
+    },
+    "3": {
+      "updates": 83,
+      "direct": 55,
+      "history": 14,
+      "predicted": 7,
+      "lost": 7
+    },
+    "5": {
+      "updates": 83,
+      "direct": 59,
+      "history": 10,
+      "predicted": 11,
+      "lost": 3
+    },
+    "8": {
+      "updates": 83,
+      "direct": 56,
+      "history": 1,
+      "predicted": 22,
+      "lost": 4
+    },
+    "10": {
+      "updates": 83,
+      "direct": 48,
+      "history": 1,
+      "predicted": 29,
+      "lost": 5
+    },
+    "20": {
+      "updates": 83,
+      "direct": 30,
+      "history": 0,
+      "predicted": 49,
+      "lost": 4
+    }
+  }
+}

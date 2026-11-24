@@ -1,0 +1,31 @@
+{
+  "inputs": [
+    {
+      "session": 1,
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-141154-803200\\raw\\lidar.pcap",
+      "sha256": "03ddbab1fd8f5043ebff46656fe0b32ba5019ec1cadba993e3758eb5cdbede85",
+      "scan_warnings": []
+    },
+    {
+      "session": 2,
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-141532-867600\\raw\\lidar.pcap",
+      "sha256": "194578552435c0293da6dbbfe73baa696c66e4dd6095162b3cddec272dc98261",
+      "scan_warnings": []
+    },
+    {
+      "session": 3,
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-141626-005000\\raw\\lidar.pcap",
+      "sha256": "a58f4ee38f2344f90d6a35df4dfb9176c27409785cdb8dea376ab8a40058185a",
+      "scan_warnings": []
+    }
+  ],
+  "end_frames": [
+    100,
+    200,
+    280
+  ],
+  "radius_m": 0.5,
+  "end_exclusion_m": 1.0,
+  "endpoint_source": "user point-cloud markings, not independent truth",
+  "notes": "Non-overlapping 5s windows; nested durations overlap within each endpoint; no ground-truth attribution."
+}

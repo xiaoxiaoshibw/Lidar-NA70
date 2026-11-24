@@ -1,0 +1,85 @@
+{
+  "schema_version": "na70-wire-w3-run-v1",
+  "status": "COMPLETED",
+  "pcap_path": "radar_capture_data\\20261116\\20261116-141626-005000\\raw\\lidar.pcap",
+  "capture_sha256": "a58f4ee38f2344f90d6a35df4dfb9176c27409785cdb8dea376ab8a40058185a",
+  "capture_frames": 316,
+  "install_direction": 1,
+  "end_frame": 200,
+  "requested_duration_s": 5.0,
+  "manual_roi_m": [
+    34.0,
+    40.0,
+    -14.0,
+    -4.0,
+    11.5,
+    15.0
+  ],
+  "config": {
+    "schema_version": "na70-wire-config-v1",
+    "fit": {
+      "thresh_m": 0.6,
+      "max_iteration": 400,
+      "min_points": 6,
+      "fixed_seed": 7
+    },
+    "proposal": {
+      "use_manual_roi": true
+    },
+    "validation": {
+      "min_unique_packets": 4,
+      "min_span_m": 1.0,
+      "min_coverage_fraction": 0.25,
+      "max_internal_gap_m": 50.0,
+      "max_bin_lateral_spread_m": 1.0,
+      "max_sag_m": 1.0,
+      "min_span_for_density_check_m": 25.0,
+      "min_support_density_per_m": 1.0,
+      "max_rms_orthogonal_m": 0.5,
+      "max_p95_orthogonal_m": 1.0,
+      "max_window_age_s": 5.0,
+      "span_bin_m": 1.0,
+      "require_direction_known": true
+    }
+  },
+  "config_sha256": "3d575987e91813b1db12ddd3c7aff2c6fade46727839a91d9e1573012d6ca388",
+  "command": [
+    "D:\\Code\\radar\\web\\.venv\\Scripts\\python.exe",
+    "tools\\run_wire_w3_offline.py",
+    "--pcap",
+    "radar_capture_data\\20261116\\20261116-141626-005000\\raw\\lidar.pcap",
+    "--end-frame",
+    "200",
+    "--duration",
+    "5",
+    "--roi",
+    "34,40,-14,-4,11.5,15",
+    "--output",
+    "Plan\\evidence\\thin-wire\\20261116-third-w3-f200"
+  ],
+  "environment": {
+    "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.5.3",
+    "pyransac3d": "D:\\Code\\radar\\web\\.venv\\Lib\\site-packages\\pyransac3d\\__init__.py"
+  },
+  "source_hashes": {
+    "web/backend/decoder.py": "a1ffe8e1fc2bf763bac3d4f9cbced095cbcade103c01302f2db15db60e482f9d",
+    "packages/na70_core/na70_core/__init__.py": "42663f1cb483584e0b3a49b247686191feeb744dfced88fca057a4003db89bb7",
+    "packages/na70_core/na70_core/observations.py": "2893791f2af4292eadd41f16ef92c47a3174814a9e80a30673a4c93350d320bd",
+    "packages/na70_core/na70_core/windows.py": "ade135a99d2682d36755e375c8442d826372523637b3c8495402bb85f61c1894",
+    "packages/na70_core/na70_core/wire/__init__.py": "fd5d659f61f6a1c80ce35e531c209c204c76425e5113cb1223a96f6e5bf52784",
+    "packages/na70_core/na70_core/wire/pipeline.py": "53361d2dba2e7337b9e4c0afa9c4b5738483bcbfc469f79f56646592e10ef55d",
+    "packages/na70_core/na70_core/wire/fitting.py": "9c81a9cec591140c879434de73c207fa66bd8697762bc53aecc8964839336f84",
+    "packages/na70_core/na70_core/wire/proposals.py": "c4c1119f075592a8df6bf49c168a2940232034274a839344e86f5ef072eecba5",
+    "packages/na70_core/na70_core/wire/validation.py": "bac5f2dfac575631425e6e71066b4b879a461824cdb72475546bd66e68d84a40",
+    "packages/na70_core/na70_core/wire/config.py": "9557969a02cd94436a50107015cbf7a71cdac4765faf6e536fb1efa5e6990140",
+    "packages/na70_core/na70_core/wire_default.yaml": "000bdbbf2b62d7bb0dbcd71d526954ae45e28413cd48aaea81731abd7ffc549a",
+    "tools/run_wire_w3_offline.py": "6b9b5df790e35c5e3bd66afe480c957122518b4ab9f16b088731656ee92c488f"
+  },
+  "wire_return_status": "NOT_EVALUATED",
+  "incomplete_frames_skipped": [],
+  "warnings": [
+    "This run is W3 detection evidence only; real-world HV-line identity and presence require independent reviewed truth."
+  ]
+}

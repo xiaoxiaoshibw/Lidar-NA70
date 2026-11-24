@@ -1,0 +1,1581 @@
+{
+  "label": "REAL_PCAP_DIAGNOSTIC",
+  "criterion": "continuous = 6/6 along-axis bins occupied, longest empty gap <=1 m, >=15 inner points",
+  "sessions": [
+    {
+      "session": 2,
+      "center_range_m": 30.927002360506894,
+      "axis_length_m": 7.613782616917481,
+      "end_frame": 293,
+      "first_any_line_frames": 2,
+      "first_continuous_frames": 8,
+      "ladder": [
+        {
+          "frames": 1,
+          "span_s": 0.09461784362792969,
+          "inner_points": 9,
+          "occupied_of_6_bins": 3,
+          "counts_by_bin": [
+            0,
+            1,
+            0,
+            0,
+            6,
+            2
+          ],
+          "longest_empty_gap_m": 3.0,
+          "fit": {
+            "points": 9,
+            "frames_with_points": 1,
+            "direction_cos": 0.9994851727596201,
+            "pca_span_m": 2.161275863647461,
+            "rms_m": 0.012437183409929276
+          }
+        },
+        {
+          "frames": 2,
+          "span_s": 0.19318580627441406,
+          "inner_points": 11,
+          "occupied_of_6_bins": 4,
+          "counts_by_bin": [
+            0,
+            1,
+            0,
+            2,
+            6,
+            2
+          ],
+          "longest_empty_gap_m": 2.0,
+          "fit": {
+            "points": 11,
+            "frames_with_points": 2,
+            "direction_cos": 0.999551356095799,
+            "pca_span_m": 2.3239145278930664,
+            "rms_m": 0.02051037736237049
+          }
+        },
+        {
+          "frames": 3,
+          "span_s": 0.2941858768463135,
+          "inner_points": 15,
+          "occupied_of_6_bins": 6,
+          "counts_by_bin": [
+            1,
+            3,
+            1,
+            2,
+            6,
+            2
+          ],
+          "longest_empty_gap_m": 1.5,
+          "fit": {
+            "points": 15,
+            "frames_with_points": 3,
+            "direction_cos": 0.9993993615944156,
+            "pca_span_m": 3.6651949882507324,
+            "rms_m": 0.037321969866752625
+          }
+        },
+        {
+          "frames": 5,
+          "span_s": 0.49776792526245117,
+          "inner_points": 26,
+          "occupied_of_6_bins": 6,
+          "counts_by_bin": [
+            3,
+            4,
+            3,
+            2,
+            6,
+            8
+          ],
+          "longest_empty_gap_m": 1.25,
+          "fit": {
+            "points": 26,
+            "frames_with_points": 5,
+            "direction_cos": 0.9993236082613532,
+            "pca_span_m": 4.424507141113281,
+            "rms_m": 0.03977656736969948
+          }
+        },
+        {
+          "frames": 8,
+          "span_s": 0.8003368377685547,
+          "inner_points": 37,
+          "occupied_of_6_bins": 6,
+          "counts_by_bin": [
+            8,
+            5,
+            7,
+            3,
+            6,
+            8
+          ],
+          "longest_empty_gap_m": 0.75,
+          "fit": {
+            "points": 37,
+            "frames_with_points": 8,
+            "direction_cos": 0.9993942399980164,
+            "pca_span_m": 4.571972370147705,
+            "rms_m": 0.04311167821288109
+          }
+        },
+        {
+          "frames": 10,
+          "span_s": 0.9862298965454102,
+          "inner_points": 45,
+          "occupied_of_6_bins": 6,
+          "counts_by_bin": [
+            8,
+            7,
+            11,
+            5,
+            6,
+            8
+          ],
+          "longest_empty_gap_m": 0.75,
+          "fit": {
+            "points": 45,
+            "frames_with_points": 10,
+            "direction_cos": 0.9993813367045995,
+            "pca_span_m": 4.505242824554443,
+            "rms_m": 0.0479065403342247
+          }
+        },
+        {
+          "frames": 15,
+          "span_s": 1.4971249103546143,
+          "inner_points": 73,
+          "occupied_of_6_bins": 6,
+          "counts_by_bin": [
+            10,
+            18,
+            13,
+            11,
+            6,
+            15
+          ],
+          "longest_empty_gap_m": 0.75,
+          "fit": {
+            "points": 73,
+            "frames_with_points": 15,
+            "direction_cos": 0.9994184134083731,
+            "pca_span_m": 4.417410850524902,
+            "rms_m": 0.0544346384704113
+          }
+        },
+        {
+          "frames": 20,
+          "span_s": 1.995985984802246,
+          "inner_points": 96,
+          "occupied_of_6_bins": 6,
+          "counts_by_bin": [
+            11,
+            20,
+            19,
+            18,
+            9,
+            19
+          ],
+          "longest_empty_gap_m": 0.5,
+          "fit": {
+            "points": 96,
+            "frames_with_points": 20,
+            "direction_cos": 0.9994982545154699,
+            "pca_span_m": 4.35331916809082,
+            "rms_m": 0.059461869299411774
+          }
+        },
+        {
+          "frames": 30,
+          "span_s": 2.994332790374756,
+          "inner_points": 136,
+          "occupied_of_6_bins": 6,
+          "counts_by_bin": [
+            15,
+            29,
+            29,
+            22,
+            15,
+            26
+          ],
+          "longest_empty_gap_m": 0.0,
+          "fit": {
+            "points": 136,
+            "frames_with_points": 30,
+            "direction_cos": 0.9995368256399393,
+            "pca_span_m": 4.490817070007324,
+            "rms_m": 0.0965588390827179
+          }
+        },
+        {
+          "frames": 50,
+          "span_s": 4.993959903717041,
+          "inner_points": 221,
+          "occupied_of_6_bins": 6,
+          "counts_by_bin": [
+            24,
+            53,
+            44,
+            40,
+            24,
+            36
+          ],
+          "longest_empty_gap_m": 0.0,
+          "fit": {
+            "points": 221,
+            "frames_with_points": 50,
+            "direction_cos": 0.9993602375541025,
+            "pca_span_m": 4.454461097717285,
+            "rms_m": 0.10853638499975204
+          }
+        }
+      ]
+    },
+    {
+      "session": 3,
+      "center_range_m": 40.15799451958965,
+      "axis_length_m": 8.864704529118498,
+      "end_frame": 314,
+      "first_any_line_frames": 2,
+      "first_continuous_frames": 15,
+      "ladder": [
+        {
+          "frames": 1,
+          "span_s": 0.10916686058044434,
+          "inner_points": 8,
+          "occupied_of_6_bins": 2,
+          "counts_by_bin": [
+            1,
+            0,
+            7,
+            0,
+            0,
+            0
+          ],
+          "longest_empty_gap_m": 2.25,
+          "fit": {
+            "points": 8,
+            "frames_with_points": 1,
+            "direction_cos": 0.9981344687032101,
+            "pca_span_m": 1.874706506729126,
+            "rms_m": 0.02329089678823948
+          }
+        },
+        {
+          "frames": 2,
+          "span_s": 0.20251083374023438,
+          "inner_points": 14,
+          "occupied_of_6_bins": 2,
+          "counts_by_bin": [
+            1,
+            0,
+            13,
+            0,
+            0,
+            0
+          ],
+          "longest_empty_gap_m": 2.25,
+          "fit": {
+            "points": 14,
+            "frames_with_points": 2,
+            "direction_cos": 0.9981389983736977,
+            "pca_span_m": 1.2101402282714844,
+            "rms_m": 0.04403962939977646
+          }
+        },
+        {
+          "frames": 3,
+          "span_s": 0.3064749240875244,
+          "inner_points": 17,
+          "occupied_of_6_bins": 2,
+          "counts_by_bin": [
+            4,
+            0,
+            13,
+            0,
+            0,
+            0
+          ],
+          "longest_empty_gap_m": 1.5,
+          "fit": {
+            "points": 17,
+            "frames_with_points": 3,
+            "direction_cos": 0.9980892911411294,
+            "pca_span_m": 2.302285671234131,
+            "rms_m": 0.041199881583452225
+          }
+        },
+        {
+          "frames": 5,
+          "span_s": 0.5030539035797119,
+          "inner_points": 29,
+          "occupied_of_6_bins": 3,
+          "counts_by_bin": [
+            6,
+            3,
+            20,
+            0,
+            0,
+            0
+          ],
+          "longest_empty_gap_m": 0.75,
+          "fit": {
+            "points": 29,
+            "frames_with_points": 5,
+            "direction_cos": 0.9979641997875789,
+            "pca_span_m": 2.55119252204895,
+            "rms_m": 0.03900768235325813
+          }
+        },
+        {
+          "frames": 8,
+          "span_s": 0.801429033279419,
+          "inner_points": 42,
+          "occupied_of_6_bins": 3,
+          "counts_by_bin": [
+            16,
+            3,
+            23,
+            0,
+            0,
+            0
+          ],
+          "longest_empty_gap_m": 0.75,
+          "fit": {
+            "points": 42,
+            "frames_with_points": 8,
+            "direction_cos": 0.9973110850344235,
+            "pca_span_m": 2.946321487426758,
+            "rms_m": 0.044861819595098495
+          }
+        },
+        {
+          "frames": 10,
+          "span_s": 1.0055298805236816,
+          "inner_points": 60,
+          "occupied_of_6_bins": 4,
+          "counts_by_bin": [
+            18,
+            10,
+            23,
+            0,
+            0,
+            9
+          ],
+          "longest_empty_gap_m": 2.5,
+          "fit": {
+            "points": 60,
+            "frames_with_points": 10,
+            "direction_cos": 0.998868423380622,
+            "pca_span_m": 5.995708465576172,
+            "rms_m": 0.05784013494849205
+          }
+        },
+        {
+          "frames": 15,
+          "span_s": 1.503216028213501,
+          "inner_points": 93,
+          "occupied_of_6_bins": 6,
+          "counts_by_bin": [
+            22,
+            21,
+            23,
+            14,
+            4,
+            9
+          ],
+          "longest_empty_gap_m": 1.0,
+          "fit": {
+            "points": 93,
+            "frames_with_points": 15,
+            "direction_cos": 0.9988587962513389,
+            "pca_span_m": 5.859105587005615,
+            "rms_m": 0.05238625407218933
+          }
+        },
+        {
+          "frames": 20,
+          "span_s": 2.0011329650878906,
+          "inner_points": 129,
+          "occupied_of_6_bins": 6,
+          "counts_by_bin": [
+            35,
+            25,
+            42,
+            14,
+            4,
+            9
+          ],
+          "longest_empty_gap_m": 1.0,
+          "fit": {
+            "points": 129,
+            "frames_with_points": 20,
+            "direction_cos": 0.9986653529271361,
+            "pca_span_m": 5.792108058929443,
+            "rms_m": 0.05438397079706192
+          }
+        },
+        {
+          "frames": 30,
+          "span_s": 3.004256010055542,
+          "inner_points": 192,
+          "occupied_of_6_bins": 6,
+          "counts_by_bin": [
+            50,
+            44,
+            48,
+            25,
+            16,
+            9
+          ],
+          "longest_empty_gap_m": 0.25,
+          "fit": {
+            "points": 192,
+            "frames_with_points": 29,
+            "direction_cos": 0.9985373607746015,
+            "pca_span_m": 5.005773544311523,
+            "rms_m": 0.05253823474049568
+          }
+        },
+        {
+          "frames": 50,
+          "span_s": 5.00285792350769,
+          "inner_points": 296,
+          "occupied_of_6_bins": 6,
+          "counts_by_bin": [
+            67,
+            70,
+            61,
+            54,
+            27,
+            17
+          ],
+          "longest_empty_gap_m": 0.25,
+          "fit": {
+            "points": 296,
+            "frames_with_points": 48,
+            "direction_cos": 0.9985753540351224,
+            "pca_span_m": 5.730144500732422,
+            "rms_m": 0.0673879012465477
+          }
+        }
+      ]
+    },
+    {
+      "session": 4,
+      "center_range_m": 47.784071643677756,
+      "axis_length_m": 7.761925138991321,
+      "end_frame": 291,
+      "first_any_line_frames": 3,
+      "first_continuous_frames": 30,
+      "ladder": [
+        {
+          "frames": 1,
+          "span_s": 0.09987807273864746,
+          "inner_points": 0,
+          "occupied_of_6_bins": 0,
+          "counts_by_bin": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "longest_empty_gap_m": 7.761925138991321,
+          "fit": null
+        },
+        {
+          "frames": 2,
+          "span_s": 0.2009890079498291,
+          "inner_points": 5,
+          "occupied_of_6_bins": 1,
+          "counts_by_bin": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            5
+          ],
+          "longest_empty_gap_m": 0.0,
+          "fit": {
+            "points": 5,
+            "frames_with_points": 1,
+            "direction_cos": 0.8070420143903252,
+            "pca_span_m": 0.204607293009758,
+            "rms_m": 0.014164113439619541
+          }
+        },
+        {
+          "frames": 3,
+          "span_s": 0.29892897605895996,
+          "inner_points": 13,
+          "occupied_of_6_bins": 2,
+          "counts_by_bin": [
+            0,
+            0,
+            0,
+            8,
+            0,
+            5
+          ],
+          "longest_empty_gap_m": 1.25,
+          "fit": {
+            "points": 13,
+            "frames_with_points": 2,
+            "direction_cos": 0.9966390473589413,
+            "pca_span_m": 1.9361975193023682,
+            "rms_m": 0.03560664504766464
+          }
+        },
+        {
+          "frames": 5,
+          "span_s": 0.49963998794555664,
+          "inner_points": 23,
+          "occupied_of_6_bins": 2,
+          "counts_by_bin": [
+            0,
+            0,
+            0,
+            15,
+            0,
+            8
+          ],
+          "longest_empty_gap_m": 1.25,
+          "fit": {
+            "points": 23,
+            "frames_with_points": 4,
+            "direction_cos": 0.9960770546413746,
+            "pca_span_m": 2.515449047088623,
+            "rms_m": 0.04517463594675064
+          }
+        },
+        {
+          "frames": 8,
+          "span_s": 0.7975091934204102,
+          "inner_points": 45,
+          "occupied_of_6_bins": 3,
+          "counts_by_bin": [
+            0,
+            0,
+            7,
+            26,
+            0,
+            12
+          ],
+          "longest_empty_gap_m": 1.0,
+          "fit": {
+            "points": 45,
+            "frames_with_points": 7,
+            "direction_cos": 0.9967565518828102,
+            "pca_span_m": 2.786374807357788,
+            "rms_m": 0.04450105503201485
+          }
+        },
+        {
+          "frames": 10,
+          "span_s": 0.9996311664581299,
+          "inner_points": 53,
+          "occupied_of_6_bins": 3,
+          "counts_by_bin": [
+            0,
+            0,
+            7,
+            26,
+            0,
+            20
+          ],
+          "longest_empty_gap_m": 1.0,
+          "fit": {
+            "points": 53,
+            "frames_with_points": 9,
+            "direction_cos": 0.996307991566073,
+            "pca_span_m": 2.872199058532715,
+            "rms_m": 0.043400056660175323
+          }
+        },
+        {
+          "frames": 15,
+          "span_s": 1.4983701705932617,
+          "inner_points": 77,
+          "occupied_of_6_bins": 5,
+          "counts_by_bin": [
+            5,
+            0,
+            7,
+            34,
+            4,
+            27
+          ],
+          "longest_empty_gap_m": 2.25,
+          "fit": {
+            "points": 77,
+            "frames_with_points": 13,
+            "direction_cos": 0.9983574129912199,
+            "pca_span_m": 5.429006576538086,
+            "rms_m": 0.06841607391834259
+          }
+        },
+        {
+          "frames": 20,
+          "span_s": 1.9996612071990967,
+          "inner_points": 113,
+          "occupied_of_6_bins": 5,
+          "counts_by_bin": [
+            20,
+            0,
+            7,
+            34,
+            21,
+            31
+          ],
+          "longest_empty_gap_m": 2.0,
+          "fit": {
+            "points": 113,
+            "frames_with_points": 18,
+            "direction_cos": 0.9989425282274443,
+            "pca_span_m": 5.529263019561768,
+            "rms_m": 0.0843246802687645
+          }
+        },
+        {
+          "frames": 30,
+          "span_s": 3.002634048461914,
+          "inner_points": 157,
+          "occupied_of_6_bins": 6,
+          "counts_by_bin": [
+            20,
+            8,
+            8,
+            46,
+            35,
+            40
+          ],
+          "longest_empty_gap_m": 1.0,
+          "fit": {
+            "points": 157,
+            "frames_with_points": 25,
+            "direction_cos": 0.9988907242710939,
+            "pca_span_m": 5.49652099609375,
+            "rms_m": 0.0829947292804718
+          }
+        },
+        {
+          "frames": 50,
+          "span_s": 4.9991350173950195,
+          "inner_points": 244,
+          "occupied_of_6_bins": 6,
+          "counts_by_bin": [
+            22,
+            8,
+            12,
+            74,
+            57,
+            71
+          ],
+          "longest_empty_gap_m": 1.0,
+          "fit": {
+            "points": 244,
+            "frames_with_points": 42,
+            "direction_cos": 0.9985845302371859,
+            "pca_span_m": 5.448942184448242,
+            "rms_m": 0.09392045438289642
+          }
+        }
+      ]
+    },
+    {
+      "session": 5,
+      "center_range_m": 55.76217669248631,
+      "axis_length_m": 5.2884699406262055,
+      "end_frame": 296,
+      "first_any_line_frames": 3,
+      "first_continuous_frames": 8,
+      "ladder": [
+        {
+          "frames": 1,
+          "span_s": 0.09753584861755371,
+          "inner_points": 5,
+          "occupied_of_6_bins": 2,
+          "counts_by_bin": [
+            0,
+            0,
+            3,
+            2,
+            0,
+            0
+          ],
+          "longest_empty_gap_m": 5.2884699406262055,
+          "fit": {
+            "points": 5,
+            "frames_with_points": 1,
+            "direction_cos": 0.9702805860116221,
+            "pca_span_m": 0.20708763599395752,
+            "rms_m": 0.020015645772218704
+          }
+        },
+        {
+          "frames": 2,
+          "span_s": 0.2050340175628662,
+          "inner_points": 7,
+          "occupied_of_6_bins": 3,
+          "counts_by_bin": [
+            2,
+            0,
+            3,
+            2,
+            0,
+            0
+          ],
+          "longest_empty_gap_m": 1.25,
+          "fit": {
+            "points": 7,
+            "frames_with_points": 2,
+            "direction_cos": 0.9969177714684723,
+            "pca_span_m": 1.6269125938415527,
+            "rms_m": 0.024494389072060585
+          }
+        },
+        {
+          "frames": 3,
+          "span_s": 0.29761695861816406,
+          "inner_points": 10,
+          "occupied_of_6_bins": 3,
+          "counts_by_bin": [
+            5,
+            0,
+            3,
+            2,
+            0,
+            0
+          ],
+          "longest_empty_gap_m": 1.0,
+          "fit": {
+            "points": 10,
+            "frames_with_points": 3,
+            "direction_cos": 0.9989746673762518,
+            "pca_span_m": 1.6118378639221191,
+            "rms_m": 0.047080449759960175
+          }
+        },
+        {
+          "frames": 5,
+          "span_s": 0.5003328323364258,
+          "inner_points": 15,
+          "occupied_of_6_bins": 4,
+          "counts_by_bin": [
+            5,
+            3,
+            5,
+            2,
+            0,
+            0
+          ],
+          "longest_empty_gap_m": 0.25,
+          "fit": {
+            "points": 15,
+            "frames_with_points": 4,
+            "direction_cos": 0.9990591225452609,
+            "pca_span_m": 1.5875558853149414,
+            "rms_m": 0.04469866678118706
+          }
+        },
+        {
+          "frames": 8,
+          "span_s": 0.7975978851318359,
+          "inner_points": 30,
+          "occupied_of_6_bins": 6,
+          "counts_by_bin": [
+            5,
+            3,
+            10,
+            2,
+            5,
+            5
+          ],
+          "longest_empty_gap_m": 0.5,
+          "fit": {
+            "points": 30,
+            "frames_with_points": 7,
+            "direction_cos": 0.9987416917972197,
+            "pca_span_m": 2.893198013305664,
+            "rms_m": 0.04814854636788368
+          }
+        },
+        {
+          "frames": 10,
+          "span_s": 0.9981188774108887,
+          "inner_points": 36,
+          "occupied_of_6_bins": 6,
+          "counts_by_bin": [
+            10,
+            4,
+            10,
+            2,
+            5,
+            5
+          ],
+          "longest_empty_gap_m": 0.5,
+          "fit": {
+            "points": 36,
+            "frames_with_points": 9,
+            "direction_cos": 0.9985976052136442,
+            "pca_span_m": 2.8714170455932617,
+            "rms_m": 0.048395510762929916
+          }
+        },
+        {
+          "frames": 15,
+          "span_s": 1.4983999729156494,
+          "inner_points": 53,
+          "occupied_of_6_bins": 6,
+          "counts_by_bin": [
+            14,
+            9,
+            17,
+            3,
+            5,
+            5
+          ],
+          "longest_empty_gap_m": 0.5,
+          "fit": {
+            "points": 53,
+            "frames_with_points": 14,
+            "direction_cos": 0.9985632582862094,
+            "pca_span_m": 2.8554575443267822,
+            "rms_m": 0.05055353417992592
+          }
+        },
+        {
+          "frames": 20,
+          "span_s": 2.0000109672546387,
+          "inner_points": 76,
+          "occupied_of_6_bins": 6,
+          "counts_by_bin": [
+            18,
+            13,
+            17,
+            3,
+            12,
+            13
+          ],
+          "longest_empty_gap_m": 0.5,
+          "fit": {
+            "points": 76,
+            "frames_with_points": 18,
+            "direction_cos": 0.9991999170827832,
+            "pca_span_m": 2.963193893432617,
+            "rms_m": 0.06829668581485748
+          }
+        },
+        {
+          "frames": 30,
+          "span_s": 2.9986789226531982,
+          "inner_points": 108,
+          "occupied_of_6_bins": 6,
+          "counts_by_bin": [
+            22,
+            29,
+            17,
+            8,
+            15,
+            17
+          ],
+          "longest_empty_gap_m": 0.0,
+          "fit": {
+            "points": 108,
+            "frames_with_points": 25,
+            "direction_cos": 0.9990388514944757,
+            "pca_span_m": 2.961172103881836,
+            "rms_m": 0.07126832008361816
+          }
+        },
+        {
+          "frames": 50,
+          "span_s": 4.997725009918213,
+          "inner_points": 183,
+          "occupied_of_6_bins": 6,
+          "counts_by_bin": [
+            42,
+            38,
+            25,
+            24,
+            30,
+            24
+          ],
+          "longest_empty_gap_m": 0.0,
+          "fit": {
+            "points": 183,
+            "frames_with_points": 41,
+            "direction_cos": 0.999217579077097,
+            "pca_span_m": 2.9316229820251465,
+            "rms_m": 0.07387389987707138
+          }
+        }
+      ]
+    },
+    {
+      "session": 6,
+      "center_range_m": 64.88803692806202,
+      "axis_length_m": 5.507470231686198,
+      "end_frame": 304,
+      "first_any_line_frames": 5,
+      "first_continuous_frames": 15,
+      "ladder": [
+        {
+          "frames": 1,
+          "span_s": 0.10033106803894043,
+          "inner_points": 0,
+          "occupied_of_6_bins": 0,
+          "counts_by_bin": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "longest_empty_gap_m": 5.507470231686198,
+          "fit": null
+        },
+        {
+          "frames": 2,
+          "span_s": 0.19660305976867676,
+          "inner_points": 0,
+          "occupied_of_6_bins": 0,
+          "counts_by_bin": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "longest_empty_gap_m": 5.507470231686198,
+          "fit": null
+        },
+        {
+          "frames": 3,
+          "span_s": 0.2963380813598633,
+          "inner_points": 0,
+          "occupied_of_6_bins": 0,
+          "counts_by_bin": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "longest_empty_gap_m": 5.507470231686198,
+          "fit": null
+        },
+        {
+          "frames": 5,
+          "span_s": 0.4962489604949951,
+          "inner_points": 15,
+          "occupied_of_6_bins": 2,
+          "counts_by_bin": [
+            8,
+            7,
+            0,
+            0,
+            0,
+            0
+          ],
+          "longest_empty_gap_m": 0.0,
+          "fit": {
+            "points": 15,
+            "frames_with_points": 1,
+            "direction_cos": 0.9992002306921028,
+            "pca_span_m": 0.8635966181755066,
+            "rms_m": 0.046374864876270294
+          }
+        },
+        {
+          "frames": 8,
+          "span_s": 0.8011140823364258,
+          "inner_points": 15,
+          "occupied_of_6_bins": 2,
+          "counts_by_bin": [
+            8,
+            7,
+            0,
+            0,
+            0,
+            0
+          ],
+          "longest_empty_gap_m": 0.0,
+          "fit": {
+            "points": 15,
+            "frames_with_points": 1,
+            "direction_cos": 0.9992002306921028,
+            "pca_span_m": 0.8635966181755066,
+            "rms_m": 0.046374864876270294
+          }
+        },
+        {
+          "frames": 10,
+          "span_s": 0.9974169731140137,
+          "inner_points": 25,
+          "occupied_of_6_bins": 4,
+          "counts_by_bin": [
+            8,
+            7,
+            0,
+            4,
+            6,
+            0
+          ],
+          "longest_empty_gap_m": 1.0,
+          "fit": {
+            "points": 25,
+            "frames_with_points": 2,
+            "direction_cos": 0.9997931223626474,
+            "pca_span_m": 2.555992841720581,
+            "rms_m": 0.04072963818907738
+          }
+        },
+        {
+          "frames": 15,
+          "span_s": 1.500040054321289,
+          "inner_points": 44,
+          "occupied_of_6_bins": 6,
+          "counts_by_bin": [
+            8,
+            7,
+            4,
+            12,
+            6,
+            7
+          ],
+          "longest_empty_gap_m": 0.25,
+          "fit": {
+            "points": 44,
+            "frames_with_points": 4,
+            "direction_cos": 0.9994099742541471,
+            "pca_span_m": 3.081876277923584,
+            "rms_m": 0.04471307247877121
+          }
+        },
+        {
+          "frames": 20,
+          "span_s": 1.9936420917510986,
+          "inner_points": 54,
+          "occupied_of_6_bins": 6,
+          "counts_by_bin": [
+            8,
+            7,
+            4,
+            19,
+            9,
+            7
+          ],
+          "longest_empty_gap_m": 0.25,
+          "fit": {
+            "points": 54,
+            "frames_with_points": 5,
+            "direction_cos": 0.999330636033389,
+            "pca_span_m": 2.9971461296081543,
+            "rms_m": 0.04665559157729149
+          }
+        },
+        {
+          "frames": 30,
+          "span_s": 2.9940781593322754,
+          "inner_points": 91,
+          "occupied_of_6_bins": 6,
+          "counts_by_bin": [
+            8,
+            7,
+            16,
+            32,
+            14,
+            14
+          ],
+          "longest_empty_gap_m": 0.25,
+          "fit": {
+            "points": 91,
+            "frames_with_points": 8,
+            "direction_cos": 0.9992755482984882,
+            "pca_span_m": 2.9368648529052734,
+            "rms_m": 0.04331675171852112
+          }
+        },
+        {
+          "frames": 50,
+          "span_s": 4.994196176528931,
+          "inner_points": 144,
+          "occupied_of_6_bins": 6,
+          "counts_by_bin": [
+            24,
+            21,
+            17,
+            33,
+            20,
+            29
+          ],
+          "longest_empty_gap_m": 0.0,
+          "fit": {
+            "points": 144,
+            "frames_with_points": 15,
+            "direction_cos": 0.9995471792157212,
+            "pca_span_m": 3.2182438373565674,
+            "rms_m": 0.045935098081827164
+          }
+        }
+      ]
+    },
+    {
+      "session": 7,
+      "center_range_m": 73.45675739608451,
+      "axis_length_m": 8.448956813780029,
+      "end_frame": 322,
+      "first_any_line_frames": 3,
+      "first_continuous_frames": 50,
+      "ladder": [
+        {
+          "frames": 1,
+          "span_s": 0.10157513618469238,
+          "inner_points": 1,
+          "occupied_of_6_bins": 1,
+          "counts_by_bin": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "longest_empty_gap_m": 8.448956813780029,
+          "fit": null
+        },
+        {
+          "frames": 2,
+          "span_s": 0.20009303092956543,
+          "inner_points": 7,
+          "occupied_of_6_bins": 1,
+          "counts_by_bin": [
+            7,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "longest_empty_gap_m": 0.25,
+          "fit": {
+            "points": 7,
+            "frames_with_points": 2,
+            "direction_cos": 0.9892210816414745,
+            "pca_span_m": 0.7060011029243469,
+            "rms_m": 0.040984977036714554
+          }
+        },
+        {
+          "frames": 3,
+          "span_s": 0.29914116859436035,
+          "inner_points": 13,
+          "occupied_of_6_bins": 3,
+          "counts_by_bin": [
+            7,
+            0,
+            4,
+            2,
+            0,
+            0
+          ],
+          "longest_empty_gap_m": 1.75,
+          "fit": {
+            "points": 13,
+            "frames_with_points": 3,
+            "direction_cos": 0.9907779979646983,
+            "pca_span_m": 3.007188320159912,
+            "rms_m": 0.041870273649692535
+          }
+        },
+        {
+          "frames": 5,
+          "span_s": 0.503101110458374,
+          "inner_points": 18,
+          "occupied_of_6_bins": 3,
+          "counts_by_bin": [
+            7,
+            0,
+            4,
+            7,
+            0,
+            0
+          ],
+          "longest_empty_gap_m": 1.75,
+          "fit": {
+            "points": 18,
+            "frames_with_points": 4,
+            "direction_cos": 0.9945053055052272,
+            "pca_span_m": 3.7083652019500732,
+            "rms_m": 0.07448962330818176
+          }
+        },
+        {
+          "frames": 8,
+          "span_s": 0.8006360530853271,
+          "inner_points": 29,
+          "occupied_of_6_bins": 3,
+          "counts_by_bin": [
+            12,
+            0,
+            10,
+            7,
+            0,
+            0
+          ],
+          "longest_empty_gap_m": 1.25,
+          "fit": {
+            "points": 29,
+            "frames_with_points": 6,
+            "direction_cos": 0.9952262727287696,
+            "pca_span_m": 3.8050413131713867,
+            "rms_m": 0.07157301157712936
+          }
+        },
+        {
+          "frames": 10,
+          "span_s": 0.9990639686584473,
+          "inner_points": 34,
+          "occupied_of_6_bins": 3,
+          "counts_by_bin": [
+            12,
+            0,
+            10,
+            12,
+            0,
+            0
+          ],
+          "longest_empty_gap_m": 1.25,
+          "fit": {
+            "points": 34,
+            "frames_with_points": 7,
+            "direction_cos": 0.9963984376797167,
+            "pca_span_m": 3.752902030944824,
+            "rms_m": 0.08931789547204971
+          }
+        },
+        {
+          "frames": 15,
+          "span_s": 1.5062379837036133,
+          "inner_points": 66,
+          "occupied_of_6_bins": 5,
+          "counts_by_bin": [
+            22,
+            7,
+            15,
+            16,
+            0,
+            6
+          ],
+          "longest_empty_gap_m": 1.5,
+          "fit": {
+            "points": 66,
+            "frames_with_points": 12,
+            "direction_cos": 0.9984939217795189,
+            "pca_span_m": 5.935100555419922,
+            "rms_m": 0.1350177675485611
+          }
+        },
+        {
+          "frames": 20,
+          "span_s": 2.005357027053833,
+          "inner_points": 80,
+          "occupied_of_6_bins": 5,
+          "counts_by_bin": [
+            22,
+            14,
+            22,
+            16,
+            0,
+            6
+          ],
+          "longest_empty_gap_m": 1.5,
+          "fit": {
+            "points": 80,
+            "frames_with_points": 14,
+            "direction_cos": 0.9985511256781703,
+            "pca_span_m": 5.801636695861816,
+            "rms_m": 0.12648603320121765
+          }
+        },
+        {
+          "frames": 30,
+          "span_s": 3.000411033630371,
+          "inner_points": 100,
+          "occupied_of_6_bins": 5,
+          "counts_by_bin": [
+            30,
+            26,
+            22,
+            16,
+            0,
+            6
+          ],
+          "longest_empty_gap_m": 1.5,
+          "fit": {
+            "points": 100,
+            "frames_with_points": 18,
+            "direction_cos": 0.9989562274009574,
+            "pca_span_m": 5.72116231918335,
+            "rms_m": 0.12295297533273697
+          }
+        },
+        {
+          "frames": 50,
+          "span_s": 4.9991021156311035,
+          "inner_points": 190,
+          "occupied_of_6_bins": 6,
+          "counts_by_bin": [
+            45,
+            39,
+            45,
+            35,
+            8,
+            18
+          ],
+          "longest_empty_gap_m": 0.25,
+          "fit": {
+            "points": 190,
+            "frames_with_points": 32,
+            "direction_cos": 0.9990133430218359,
+            "pca_span_m": 5.744726657867432,
+            "rms_m": 0.10788184404373169
+          }
+        }
+      ]
+    },
+    {
+      "session": 8,
+      "center_range_m": 82.03335485736675,
+      "axis_length_m": 8.531589229119781,
+      "end_frame": 303,
+      "first_any_line_frames": 5,
+      "first_continuous_frames": 30,
+      "ladder": [
+        {
+          "frames": 1,
+          "span_s": 0.09853196144104004,
+          "inner_points": 0,
+          "occupied_of_6_bins": 0,
+          "counts_by_bin": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "longest_empty_gap_m": 8.531589229119781,
+          "fit": null
+        },
+        {
+          "frames": 2,
+          "span_s": 0.19854307174682617,
+          "inner_points": 4,
+          "occupied_of_6_bins": 1,
+          "counts_by_bin": [
+            4,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "longest_empty_gap_m": 0.0,
+          "fit": {
+            "points": 4,
+            "frames_with_points": 1,
+            "direction_cos": 0.983142866243664,
+            "pca_span_m": 0.2362837791442871,
+            "rms_m": 0.028104670345783234
+          }
+        },
+        {
+          "frames": 3,
+          "span_s": 0.29860401153564453,
+          "inner_points": 4,
+          "occupied_of_6_bins": 1,
+          "counts_by_bin": [
+            4,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "longest_empty_gap_m": 0.0,
+          "fit": {
+            "points": 4,
+            "frames_with_points": 1,
+            "direction_cos": 0.983142866243664,
+            "pca_span_m": 0.2362837791442871,
+            "rms_m": 0.028104670345783234
+          }
+        },
+        {
+          "frames": 5,
+          "span_s": 0.4987020492553711,
+          "inner_points": 16,
+          "occupied_of_6_bins": 2,
+          "counts_by_bin": [
+            10,
+            0,
+            0,
+            0,
+            0,
+            6
+          ],
+          "longest_empty_gap_m": 5.0,
+          "fit": {
+            "points": 16,
+            "frames_with_points": 3,
+            "direction_cos": 0.9996181497416214,
+            "pca_span_m": 6.346600532531738,
+            "rms_m": 0.04300260543823242
+          }
+        },
+        {
+          "frames": 8,
+          "span_s": 0.7993810176849365,
+          "inner_points": 28,
+          "occupied_of_6_bins": 3,
+          "counts_by_bin": [
+            15,
+            7,
+            0,
+            0,
+            0,
+            6
+          ],
+          "longest_empty_gap_m": 4.0,
+          "fit": {
+            "points": 28,
+            "frames_with_points": 5,
+            "direction_cos": 0.9996124897438912,
+            "pca_span_m": 6.321761131286621,
+            "rms_m": 0.0438651479780674
+          }
+        },
+        {
+          "frames": 10,
+          "span_s": 1.0034830570220947,
+          "inner_points": 28,
+          "occupied_of_6_bins": 3,
+          "counts_by_bin": [
+            15,
+            7,
+            0,
+            0,
+            0,
+            6
+          ],
+          "longest_empty_gap_m": 4.0,
+          "fit": {
+            "points": 28,
+            "frames_with_points": 5,
+            "direction_cos": 0.9996124897438912,
+            "pca_span_m": 6.321761131286621,
+            "rms_m": 0.0438651479780674
+          }
+        },
+        {
+          "frames": 15,
+          "span_s": 1.5003199577331543,
+          "inner_points": 48,
+          "occupied_of_6_bins": 4,
+          "counts_by_bin": [
+            27,
+            14,
+            1,
+            0,
+            0,
+            6
+          ],
+          "longest_empty_gap_m": 3.75,
+          "fit": {
+            "points": 48,
+            "frames_with_points": 8,
+            "direction_cos": 0.9996026934451957,
+            "pca_span_m": 6.183838844299316,
+            "rms_m": 0.0472845658659935
+          }
+        },
+        {
+          "frames": 20,
+          "span_s": 1.9998140335083008,
+          "inner_points": 58,
+          "occupied_of_6_bins": 4,
+          "counts_by_bin": [
+            29,
+            22,
+            1,
+            0,
+            0,
+            6
+          ],
+          "longest_empty_gap_m": 3.75,
+          "fit": {
+            "points": 58,
+            "frames_with_points": 10,
+            "direction_cos": 0.9995997053209381,
+            "pca_span_m": 6.166193962097168,
+            "rms_m": 0.04703753441572189
+          }
+        },
+        {
+          "frames": 30,
+          "span_s": 2.999526023864746,
+          "inner_points": 110,
+          "occupied_of_6_bins": 6,
+          "counts_by_bin": [
+            39,
+            30,
+            7,
+            14,
+            9,
+            11
+          ],
+          "longest_empty_gap_m": 0.5,
+          "fit": {
+            "points": 110,
+            "frames_with_points": 16,
+            "direction_cos": 0.999710442793278,
+            "pca_span_m": 5.840826988220215,
+            "rms_m": 0.05337169021368027
+          }
+        },
+        {
+          "frames": 50,
+          "span_s": 5.004738092422485,
+          "inner_points": 196,
+          "occupied_of_6_bins": 6,
+          "counts_by_bin": [
+            52,
+            56,
+            35,
+            20,
+            15,
+            18
+          ],
+          "longest_empty_gap_m": 0.25,
+          "fit": {
+            "points": 196,
+            "frames_with_points": 27,
+            "direction_cos": 0.9997305232802357,
+            "pca_span_m": 5.682764053344727,
+            "rms_m": 0.05816144123673439
+          }
+        }
+      ]
+    }
+  ],
+  "limits": "Axes from earlier guided fits; raw returns may include people/background; not a blind detection benchmark."
+}

@@ -1,0 +1,46 @@
+{
+  "sessions_dir": "radar_capture_data/20261116",
+  "roi_m": [
+    [
+      26.5,
+      43
+    ],
+    [
+      -16,
+      1
+    ],
+    [
+      7,
+      17
+    ]
+  ],
+  "direction": [
+    3.05,
+    7.92,
+    1.2
+  ],
+  "projection_a": [
+    10,
+    60,
+    0.2
+  ],
+  "projection_b": [
+    -25,
+    10,
+    0.2
+  ],
+  "background_train_frames": 300,
+  "background_stride": 2,
+  "background_radius_m": 0.25,
+  "window_frames": 20,
+  "tube_radius_m": 0.22,
+  "span_bin_m": 1.0,
+  "min_points": 20,
+  "min_span_m": 3.0,
+  "min_bins": 3,
+  "min_frames": 3,
+  "min_direction_cos": 0.85,
+  "max_peaks": 50,
+  "track_max_step_m": 10.0,
+  "track_max_gap_windows": 1
+}

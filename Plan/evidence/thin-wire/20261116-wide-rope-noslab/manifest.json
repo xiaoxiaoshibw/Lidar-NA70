@@ -1,0 +1,46 @@
+{
+  "schema": "development-wide-candidate-v1",
+  "status": "DIAGNOSTIC",
+  "command": ".\\web\\.venv\\Scripts\\python.exe tools\\rope_wide_noslab_probe_20261116.py",
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "numpy": "2.5.3",
+  "source_sha256": "5fd2e474f1591053ce9f9c45d69a094bb7c95563bebd299e2c42eed11ff4d359",
+  "decoder_sha256": "a1ffe8e1fc2bf763bac3d4f9cbced095cbcade103c01302f2db15db60e482f9d",
+  "inputs": [
+    {
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-141154-803200\\raw\\lidar.pcap",
+      "sha256": "03ddbab1fd8f5043ebff46656fe0b32ba5019ec1cadba993e3758eb5cdbede85"
+    },
+    {
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-141532-867600\\raw\\lidar.pcap",
+      "sha256": "194578552435c0293da6dbbfe73baa696c66e4dd6095162b3cddec272dc98261"
+    },
+    {
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-141626-005000\\raw\\lidar.pcap",
+      "sha256": "a58f4ee38f2344f90d6a35df4dfb9176c27409785cdb8dea376ab8a40058185a"
+    },
+    {
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-141715-133500\\raw\\lidar.pcap",
+      "sha256": "eca50a7a070f6fee70dcc64ae31968a8825d335e0fc8773fea9f4d5f58b033c9"
+    },
+    {
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-141809-192900\\raw\\lidar.pcap",
+      "sha256": "1cedde233a48ed6ee5d9da4ca37598dea35cddcedb9595f5809069174d4e4bb0"
+    },
+    {
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-141908-114600\\raw\\lidar.pcap",
+      "sha256": "e1b41220f96e70e849dd9dc198eb1b5372eeca4fbc9b59ef4aa37980cb7909ba"
+    },
+    {
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-141952-546200\\raw\\lidar.pcap",
+      "sha256": "2072f0b3dc78d66a685c53df36c7493e88e20d6fb91dfad81eae9ef36e772fc3"
+    },
+    {
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-142041-444200\\raw\\lidar.pcap",
+      "sha256": "9e5db61f307db7863e029fd04c8849cd0f049d34ac94e6a9e1c3a9c243453585"
+    }
+  ],
+  "comparison": "same batch manually ROI chosen centers, not independent truth",
+  "notes": "first 300 frames stride2 background, no-rope evaluation windows 350:599; 0.25 m bg distance; XYZ common bounds and direction/ground prior; 50 frames nonoverlapping per session; no voxelization"
+}

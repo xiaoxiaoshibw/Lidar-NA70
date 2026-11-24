@@ -1,0 +1,72 @@
+{
+  "label": "REAL_PCAP_DIAGNOSTIC",
+  "environment": {
+    "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.5.3",
+    "matplotlib": "3.11.2"
+  },
+  "tracker_sha256": "ee47dc57a4dde26cef7a9de9bdaca2d1c98481304c73182e7fe4e0a8645e658b",
+  "prior_sha256": "c8d66b72d3c63d15f42f63cd1eea212f10b0372f24dbe2a2b58c027ccd306fc8",
+  "script_sha256": "a93d36bb3ed3b786074050125492cc815a18df4d7bd825454650b2d7265bc637",
+  "inputs": [
+    {
+      "session": 1,
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-141154-803200\\raw\\lidar.pcap",
+      "sha256": "03ddbab1fd8f5043ebff46656fe0b32ba5019ec1cadba993e3758eb5cdbede85"
+    },
+    {
+      "session": 2,
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-141532-867600\\raw\\lidar.pcap",
+      "sha256": "194578552435c0293da6dbbfe73baa696c66e4dd6095162b3cddec272dc98261"
+    },
+    {
+      "session": 3,
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-141626-005000\\raw\\lidar.pcap",
+      "sha256": "a58f4ee38f2344f90d6a35df4dfb9176c27409785cdb8dea376ab8a40058185a"
+    },
+    {
+      "session": 4,
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-141715-133500\\raw\\lidar.pcap",
+      "sha256": "eca50a7a070f6fee70dcc64ae31968a8825d335e0fc8773fea9f4d5f58b033c9"
+    },
+    {
+      "session": 5,
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-141809-192900\\raw\\lidar.pcap",
+      "sha256": "1cedde233a48ed6ee5d9da4ca37598dea35cddcedb9595f5809069174d4e4bb0"
+    },
+    {
+      "session": 6,
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-141908-114600\\raw\\lidar.pcap",
+      "sha256": "e1b41220f96e70e849dd9dc198eb1b5372eeca4fbc9b59ef4aa37980cb7909ba"
+    },
+    {
+      "session": 7,
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-141952-546200\\raw\\lidar.pcap",
+      "sha256": "2072f0b3dc78d66a685c53df36c7493e88e20d6fb91dfad81eae9ef36e772fc3"
+    },
+    {
+      "session": 8,
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-142041-444200\\raw\\lidar.pcap",
+      "sha256": "9e5db61f307db7863e029fd04c8849cd0f049d34ac94e6a9e1c3a9c243453585"
+    },
+    {
+      "session": 9,
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-142124-303700跑动\\raw\\lidar.pcap",
+      "sha256": "2db7b3d282a8ed2d2d7d2792c71cd0d50f78f957b74caca81fe1dc31aea9e7c3"
+    }
+  ],
+  "windows": [
+    1,
+    5,
+    10,
+    20,
+    30,
+    50
+  ],
+  "metric_start_frame": 50,
+  "negative_metric_start_frame": 300,
+  "update_step_frames": 5,
+  "common_tracker_options": "--window-per-m 0 --init-frames N --min-frames N --max-frames N --history-fit-frames N",
+  "note": "Development only: fixed ROI/direction, background built using session 1, no independently reviewed truth. Windows overlap."
+}

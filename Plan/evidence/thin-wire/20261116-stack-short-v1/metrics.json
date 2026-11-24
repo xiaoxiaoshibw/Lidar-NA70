@@ -1,0 +1,267 @@
+{
+  "label": "REAL_PCAP_DIAGNOSTIC",
+  "session": 8,
+  "session_name": "20261116-142041-444200",
+  "pcap": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-142041-444200\\raw\\lidar.pcap",
+  "axis_endpoints_m": [
+    [
+      72.38153839111328,
+      -27.135208129882812,
+      26.645143508911133
+    ],
+    [
+      75.25926208496094,
+      -19.19937515258789,
+      27.88178253173828
+    ]
+  ],
+  "length_m": 8.531589229119781,
+  "last_complete_frame": 303,
+  "ladder": [
+    {
+      "frames": 1,
+      "frame_begin": 303,
+      "frame_end": 303,
+      "span_s": 0.09853196144104004,
+      "all_slab_points": 7,
+      "inner_corridor_points": 0,
+      "occupied_of_6_bins": 0,
+      "counts_by_bin": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "longest_empty_gap_m": 8.531589229119781,
+      "fit": null
+    },
+    {
+      "frames": 2,
+      "frame_begin": 302,
+      "frame_end": 303,
+      "span_s": 0.19854307174682617,
+      "all_slab_points": 19,
+      "inner_corridor_points": 4,
+      "occupied_of_6_bins": 1,
+      "counts_by_bin": [
+        4,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "longest_empty_gap_m": 0.0,
+      "fit": {
+        "points": 4,
+        "frames_with_points": 1,
+        "direction_cos": 0.983142866243664,
+        "pca_span_m": 0.2362837791442871,
+        "rms_m": 0.028104670345783234
+      }
+    },
+    {
+      "frames": 3,
+      "frame_begin": 301,
+      "frame_end": 303,
+      "span_s": 0.29860401153564453,
+      "all_slab_points": 24,
+      "inner_corridor_points": 4,
+      "occupied_of_6_bins": 1,
+      "counts_by_bin": [
+        4,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "longest_empty_gap_m": 0.0,
+      "fit": {
+        "points": 4,
+        "frames_with_points": 1,
+        "direction_cos": 0.983142866243664,
+        "pca_span_m": 0.2362837791442871,
+        "rms_m": 0.028104670345783234
+      }
+    },
+    {
+      "frames": 5,
+      "frame_begin": 299,
+      "frame_end": 303,
+      "span_s": 0.4987020492553711,
+      "all_slab_points": 71,
+      "inner_corridor_points": 16,
+      "occupied_of_6_bins": 2,
+      "counts_by_bin": [
+        10,
+        0,
+        0,
+        0,
+        0,
+        6
+      ],
+      "longest_empty_gap_m": 5.0,
+      "fit": {
+        "points": 16,
+        "frames_with_points": 3,
+        "direction_cos": 0.9996181497416214,
+        "pca_span_m": 6.346600532531738,
+        "rms_m": 0.04300260543823242
+      }
+    },
+    {
+      "frames": 8,
+      "frame_begin": 296,
+      "frame_end": 303,
+      "span_s": 0.7993810176849365,
+      "all_slab_points": 99,
+      "inner_corridor_points": 28,
+      "occupied_of_6_bins": 3,
+      "counts_by_bin": [
+        15,
+        7,
+        0,
+        0,
+        0,
+        6
+      ],
+      "longest_empty_gap_m": 4.0,
+      "fit": {
+        "points": 28,
+        "frames_with_points": 5,
+        "direction_cos": 0.9996124897438912,
+        "pca_span_m": 6.321761131286621,
+        "rms_m": 0.0438651479780674
+      }
+    },
+    {
+      "frames": 10,
+      "frame_begin": 294,
+      "frame_end": 303,
+      "span_s": 1.0034830570220947,
+      "all_slab_points": 114,
+      "inner_corridor_points": 28,
+      "occupied_of_6_bins": 3,
+      "counts_by_bin": [
+        15,
+        7,
+        0,
+        0,
+        0,
+        6
+      ],
+      "longest_empty_gap_m": 4.0,
+      "fit": {
+        "points": 28,
+        "frames_with_points": 5,
+        "direction_cos": 0.9996124897438912,
+        "pca_span_m": 6.321761131286621,
+        "rms_m": 0.0438651479780674
+      }
+    },
+    {
+      "frames": 15,
+      "frame_begin": 289,
+      "frame_end": 303,
+      "span_s": 1.5003199577331543,
+      "all_slab_points": 170,
+      "inner_corridor_points": 48,
+      "occupied_of_6_bins": 4,
+      "counts_by_bin": [
+        27,
+        14,
+        1,
+        0,
+        0,
+        6
+      ],
+      "longest_empty_gap_m": 3.75,
+      "fit": {
+        "points": 48,
+        "frames_with_points": 8,
+        "direction_cos": 0.9996026934451957,
+        "pca_span_m": 6.183838844299316,
+        "rms_m": 0.0472845658659935
+      }
+    },
+    {
+      "frames": 20,
+      "frame_begin": 284,
+      "frame_end": 303,
+      "span_s": 1.9998140335083008,
+      "all_slab_points": 225,
+      "inner_corridor_points": 58,
+      "occupied_of_6_bins": 4,
+      "counts_by_bin": [
+        29,
+        22,
+        1,
+        0,
+        0,
+        6
+      ],
+      "longest_empty_gap_m": 3.75,
+      "fit": {
+        "points": 58,
+        "frames_with_points": 10,
+        "direction_cos": 0.9995997053209381,
+        "pca_span_m": 6.166193962097168,
+        "rms_m": 0.04703753441572189
+      }
+    },
+    {
+      "frames": 30,
+      "frame_begin": 274,
+      "frame_end": 303,
+      "span_s": 2.999526023864746,
+      "all_slab_points": 367,
+      "inner_corridor_points": 110,
+      "occupied_of_6_bins": 6,
+      "counts_by_bin": [
+        39,
+        30,
+        7,
+        14,
+        9,
+        11
+      ],
+      "longest_empty_gap_m": 0.5,
+      "fit": {
+        "points": 110,
+        "frames_with_points": 16,
+        "direction_cos": 0.999710442793278,
+        "pca_span_m": 5.840826988220215,
+        "rms_m": 0.05337169021368027
+      }
+    },
+    {
+      "frames": 50,
+      "frame_begin": 254,
+      "frame_end": 303,
+      "span_s": 5.004738092422485,
+      "all_slab_points": 629,
+      "inner_corridor_points": 196,
+      "occupied_of_6_bins": 6,
+      "counts_by_bin": [
+        52,
+        56,
+        35,
+        20,
+        15,
+        18
+      ],
+      "longest_empty_gap_m": 0.25,
+      "fit": {
+        "points": 196,
+        "frames_with_points": 27,
+        "direction_cos": 0.9997305232802357,
+        "pca_span_m": 5.682764053344727,
+        "rms_m": 0.05816144123673439
+      }
+    }
+  ],
+  "limits": "Axis from the earlier guided 5 s fit; slab includes ground/people; counts are raw returns, not reviewed rope points."
+}

@@ -1,0 +1,7 @@
+{"stage": "decode", "status": "completed", "input_rays": 1000000, "source_window_id": "pcap-03ddbab1-f200-d5.0"}
+{"stage": "time_quality", "status": "completed"}
+{"stage": "direction_quality", "status": "completed", "direction_known_count": 381386, "direction_unknown_count": 618614}
+{"stage": "motion_gate", "status": "skipped", "note": "static PCAP assumed; moving-without-pose rejected by W3 contract"}
+{"stage": "window_quality", "status": "completed"}
+{"stage": "valid_return", "status": "completed", "valid_count": 258043}
+{"stage": "roi_or_proposal", "status": "completed", "input_count": 1000000, "candidate_count": 0, "proposal_kind": "full_fov_component", "max_components": 16}

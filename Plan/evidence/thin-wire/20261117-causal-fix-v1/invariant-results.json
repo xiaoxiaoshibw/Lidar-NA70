@@ -1,0 +1,45 @@
+{
+  "5_moving": {
+    "states": {
+      "BOOTSTRAP": 3,
+      "NO_TARGET": 1,
+      "ACQUIRED": 1,
+      "TRACKING": 59,
+      "HELD_PREDICTED": 11,
+      "SPARSE_FIT_HISTORY": 10,
+      "LOST": 3,
+      "REACQUIRED": 5
+    },
+    "first": 0,
+    "last": 460
+  },
+  "5_background": {
+    "states": {
+      "BOOTSTRAP": 3,
+      "NO_TARGET": 57
+    },
+    "first": 300,
+    "last": 595
+  },
+  "10_moving": {
+    "states": {
+      "BOOTSTRAP": 3,
+      "ACQUIRED": 1,
+      "TRACKING": 40,
+      "HELD_PREDICTED": 30,
+      "REACQUIRED": 13,
+      "LOST": 5,
+      "SPARSE_FIT_HISTORY": 1
+    },
+    "first": 0,
+    "last": 460
+  },
+  "10_background": {
+    "states": {
+      "BOOTSTRAP": 3,
+      "NO_TARGET": 57
+    },
+    "first": 300,
+    "last": 595
+  }
+}

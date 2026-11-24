@@ -29,12 +29,14 @@ const vertexShader = `
   varying float radius;
   varying float moving;
   varying float tinted;
+  varying vec3 observedPosition;
   uniform float pointSize;
   uniform float mode;
   void main() {
     radius = length(position);
     moving = motion;
     tinted = tint;
+    observedPosition = position;
     value = mode < 0.5 ? position.z : (mode < 1.5 ? intensity : (mode < 2.5 ? radius : log2(1.0 + support)));
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
     gl_PointSize = pointSize;
@@ -45,12 +47,21 @@ const fragmentShader = `
   varying float radius;
   varying float moving;
   varying float tinted;
+  varying vec3 observedPosition;
   uniform float low;
   uniform float high;
   uniform float minDistance;
   uniform float maxDistance;
   uniform float opacity;
   uniform float showMotion;
+  uniform float focusEnabled;
+  uniform float focusRadius;
+  uniform vec3 focusCenter;
+  uniform float displayHeightEnabled;
+  uniform vec3 displayPlaneNormal;
+  uniform float displayPlaneOffset;
+  uniform float displayHeightMin;
+  uniform float displayHeightMax;
   vec3 palette(float t) {
     vec3 a = vec3(0.10, 0.35, 0.95), b = vec3(0.08, 0.87, 0.74);
     vec3 c = vec3(0.97, 0.91, 0.24), d = vec3(1.0, 0.26, 0.16);
@@ -58,9 +69,14 @@ const fragmentShader = `
   }
   void main() {
     if (radius < minDistance || radius > maxDistance) discard;
+    // This is a display-only, uncalibrated experimental plane, not a
+    // segmentation result or a transformation of the stored points.
+    float estimatedHeight = dot(observedPosition, displayPlaneNormal) + displayPlaneOffset;
+    if (displayHeightEnabled > .5 && (estimatedHeight < displayHeightMin || estimatedHeight > displayHeightMax)) discard;
     if (length(gl_PointCoord - vec2(.5)) > .5) discard;
     float t = clamp((value-low)/max(high-low,0.001),0.0,1.0);
     vec3 body = showMotion > .5 && moving > .5 ? vec3(1.0, .12, .08) : palette(t);
+    if (focusEnabled > .5 && distance(observedPosition, focusCenter) > focusRadius) body *= .14;
     // Fused map points use the selected mode's palette, matching its legend.
     gl_FragColor = vec4(body, opacity);
     #include <colorspace_fragment>
@@ -163,12 +179,15 @@ function disposeCloud(w: World, cloud: Cloud) {
 export const CloudView = forwardRef<ViewHandle, {
   frames: Frame[]; settings: Settings; capture: string; focusIndex: number; playbackActive?: boolean; trail?: number[][]; selectedBand?: number | null;
   map?: MapCloud | null; mapBounds?: { minimum: number[] | null; maximum: number[] | null } | null;
-  trajectory?: number[][][]; markers?: Marker[];
+  trajectory?: number[][][]; markers?: Marker[]; markerSize?: number;
+  ropeTrack?: { center_m: [number,number,number]; endpoints_m: [[number,number,number],[number,number,number]]; status: string } | null;
+  followRope?: boolean; dimOutsideRope?: boolean; ropeBoxCorners?: [number,number,number][];
+  displayPlane?: {normal: [number, number, number]; offset_m: number; min_height_m: number; max_height_m: number} | null;
   activeTool?: ViewerTool; measurement?: RangeMeasurement | null;
   onMeasure?: (measurement: RangeMeasurement | null) => void;
   onStats: (count: number, fps: number, camera: { azimuth: number; polar: number }) => void;
   onChunkNeeded?: (box: { min: number[]; max: number[] }) => void;
-}>(function CloudView({ frames, settings, capture, focusIndex, playbackActive = false, trail, selectedBand, map, mapBounds, trajectory, markers, activeTool = 'navigate', measurement, onMeasure, onStats, onChunkNeeded }, ref) {
+}>(function CloudView({ frames, settings, capture, focusIndex, playbackActive = false, trail, selectedBand, map, mapBounds, trajectory, markers, markerSize = 10, ropeTrack, ropeBoxCorners, followRope = false, dimOutsideRope = false, displayPlane = null, activeTool = 'navigate', measurement, onMeasure, onStats, onChunkNeeded }, ref) {
   const host = useRef<HTMLDivElement>(null);
   const world = useRef<World | null>(null);
   const stats = useRef(onStats); stats.current = onStats;
@@ -176,6 +195,7 @@ export const CloudView = forwardRef<ViewHandle, {
   const tool = useRef(activeTool); tool.current = activeTool;
   const measure = useRef(onMeasure); measure.current = onMeasure;
   const count = useRef(0), measuredFps = useRef(0);
+  const following = useRef(false);
   const [error, setError] = useState('');
   const [legend, setLegend] = useState([0, 0]);
   useImperativeHandle(ref, () => ({ view(name) { if (world.current) orient(world.current, name); } }), []);
@@ -210,7 +230,7 @@ export const CloudView = forwardRef<ViewHandle, {
     // the scene never flips underneath the viewer.
     controls.minPolarAngle = .25; controls.maxPolarAngle = Math.PI / 2 + .02;
     const material = new THREE.ShaderMaterial({ vertexShader, fragmentShader, transparent: false, depthWrite: true,
-      uniforms: { pointSize: { value: 2 }, mode: { value: 0 }, low: { value: -10 }, high: { value: 30 }, minDistance: { value: 0 }, maxDistance: { value: 1200 }, opacity: { value: 1 }, showMotion: { value: 1 } },
+      uniforms: { pointSize: { value: 2 }, mode: { value: 0 }, low: { value: -10 }, high: { value: 30 }, minDistance: { value: 0 }, maxDistance: { value: 1200 }, opacity: { value: 1 }, showMotion: { value: 1 }, focusEnabled: { value: 0 }, focusRadius: { value: 1 }, focusCenter: { value: new THREE.Vector3() }, displayHeightEnabled: { value: 0 }, displayPlaneNormal: { value: new THREE.Vector3() }, displayPlaneOffset: { value: 0 }, displayHeightMin: { value: 0 }, displayHeightMax: { value: 0 } },
     });
     const grid = makeGrid(settings.gridSize);
     scene.add(grid);
@@ -275,7 +295,7 @@ export const CloudView = forwardRef<ViewHandle, {
     const w = world.current; if (!w) return;
     if (capture !== w.capture) {
       for (const chunk of w.chunks.values()) { w.scene.remove(chunk.mesh); chunk.mesh.geometry.dispose(); }
-      w.chunks.clear(); w.capture = capture; w.autoFit = true;
+      w.chunks.clear(); w.capture = capture; w.autoFit = true; following.current = false;
     }
     const total = frames.reduce((sum, frame) => sum + frame.meta.point_count, 0);
     // Dense raw windows remain available when paused. During playback, draw a
@@ -345,6 +365,49 @@ export const CloudView = forwardRef<ViewHandle, {
     refit(w);
   }, [map, capture]);
 
+  // Translate camera with the candidate while preserving user-controlled orbit/zoom.
+  // A missing or held track never moves the camera to an invented measurement.
+  useEffect(() => {
+    const w = world.current; if (!w) return;
+    if (!followRope) { following.current = false; return; }
+    if (!ropeTrack || ropeTrack.status !== 'CANDIDATE_CURRENT') return;
+    const target = new THREE.Vector3(...ropeTrack.center_m);
+    if (!following.current) {
+      w.span = 24;
+      const aspect = w.renderer.domElement.clientWidth / Math.max(1, w.renderer.domElement.clientHeight);
+      w.camera.left = -w.span * aspect / 2; w.camera.right = w.span * aspect / 2;
+      w.camera.top = w.span / 2; w.camera.bottom = -w.span / 2;
+      w.camera.zoom = 1; w.camera.updateProjectionMatrix(); following.current = true;
+    }
+    w.autoFit = false;
+    w.camera.position.add(target.clone().sub(w.controls.target));
+    w.controls.target.copy(target); w.controls.update();
+  }, [followRope, ropeTrack, capture]);
+
+  // Display-only contrast: all raw points remain in the buffer and no target
+  // attribution follows from a point being inside the bright region.
+  useEffect(() => {
+    const w = world.current; if (!w) return;
+    const current = dimOutsideRope && ropeTrack?.status === 'CANDIDATE_CURRENT';
+    w.material.uniforms.focusEnabled.value = current ? 1 : 0;
+    if (current && ropeTrack) {
+      const center = new THREE.Vector3(...ropeTrack.center_m);
+      w.material.uniforms.focusCenter.value.copy(center);
+      w.material.uniforms.focusRadius.value = Math.max(3, ...ropeTrack.endpoints_m.map(p => center.distanceTo(new THREE.Vector3(...p))) ) + 1;
+    }
+  }, [dimOutsideRope, ropeTrack]);
+
+  useEffect(() => {
+    const w = world.current; if (!w) return;
+    w.material.uniforms.displayHeightEnabled.value = displayPlane ? 1 : 0;
+    if (displayPlane) {
+      w.material.uniforms.displayPlaneNormal.value.set(...displayPlane.normal);
+      w.material.uniforms.displayPlaneOffset.value = displayPlane.offset_m;
+      w.material.uniforms.displayHeightMin.value = displayPlane.min_height_m;
+      w.material.uniforms.displayHeightMax.value = displayPlane.max_height_m;
+    }
+  }, [displayPlane]);
+
   useEffect(() => {
     const w = world.current; if (!w) return;
     w.grid.visible = settings.grid; w.axes.visible = settings.axes;
@@ -387,6 +450,21 @@ export const CloudView = forwardRef<ViewHandle, {
   useEffect(() => {
     const w = world.current; if (!w) return;
     clearOverlay(w.overlay);
+    if (ropeTrack) {
+      const endpoints = ropeTrack.endpoints_m.map(p => new THREE.Vector3(...p));
+      const stale = ropeTrack.status === 'HELD_STALE_NO_CURRENT_SUPPORT';
+      const material = stale ? new THREE.LineDashedMaterial({color:0xe6b56b, dashSize:.5, gapSize:.3, depthTest:false}) : new THREE.LineBasicMaterial({color:0xff956f, depthTest:false});
+      const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(endpoints), material);
+      if (stale) line.computeLineDistances();
+      line.renderOrder = 15; w.overlay.add(line);
+      const min = endpoints[0].clone().min(endpoints[1]).addScalar(-.25);
+      const max = endpoints[0].clone().max(endpoints[1]).addScalar(.25);
+      const corners = ropeBoxCorners?.map(p => new THREE.Vector3(...p)) ?? [new THREE.Vector3(min.x,min.y,min.z),new THREE.Vector3(max.x,min.y,min.z),new THREE.Vector3(max.x,max.y,min.z),new THREE.Vector3(min.x,max.y,min.z),new THREE.Vector3(min.x,min.y,max.z),new THREE.Vector3(max.x,min.y,max.z),new THREE.Vector3(max.x,max.y,max.z),new THREE.Vector3(min.x,max.y,max.z)];
+      const indices = [0,1,1,2,2,3,3,0,4,5,5,6,6,7,7,4,0,4,1,5,2,6,3,7];
+      const edges = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(indices.map(i => corners[i])), material.clone());
+      if (stale) edges.computeLineDistances();
+      edges.renderOrder=15; w.overlay.add(edges);
+    }
     // Trajectory: one polyline per segment. Segments are never joined, because
     // two segments have no measured relative constraint.
     const palette = [0x51d1e0, 0xf0b34c, 0xa78bfa, 0xff7ab6, 0x7bd88f, 0xe0e0e0];
@@ -403,7 +481,7 @@ export const CloudView = forwardRef<ViewHandle, {
       const geometry = new THREE.BufferGeometry();
       geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
       geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-      const points = new THREE.Points(geometry, new THREE.PointsMaterial({ size: 10, vertexColors: true, sizeAttenuation: false, depthTest: false, transparent: true }));
+      const points = new THREE.Points(geometry, new THREE.PointsMaterial({ size: markerSize, vertexColors: true, sizeAttenuation: false, depthTest: false, transparent: true }));
       points.renderOrder = 14; w.overlay.add(points);
     }
     if (measurement) {
@@ -445,7 +523,7 @@ export const CloudView = forwardRef<ViewHandle, {
       const line = new THREE.Line(geometry, new THREE.LineBasicMaterial({ color: 0xffd23d, transparent: true, opacity: .9 }));
       (line.material as THREE.LineBasicMaterial).depthTest = false; line.renderOrder = 13; w.overlay.add(line);
     }
-  }, [frames, focusIndex, settings.showMotion, selectedBand, trail, trajectory, markers, measurement]);
+  }, [frames, focusIndex, settings.showMotion, selectedBand, trail, trajectory, markers, markerSize, measurement, ropeTrack, ropeBoxCorners]);
 
   // Framing: union of every resident cloud, with the 5%-95% body range driving
   // the default view. Distant returns are kept, never filtered.

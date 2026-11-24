@@ -1,0 +1,31 @@
+{
+  "status": "REAL_PCAP_DIAGNOSTIC_NOT_EVALUATED",
+  "python": "3.12.10",
+  "tracker_sha256": "ee47dc57a4dde26cef7a9de9bdaca2d1c98481304c73182e7fe4e0a8645e658b",
+  "decoder_sha256": "a1ffe8e1fc2bf763bac3d4f9cbced095cbcade103c01302f2db15db60e482f9d",
+  "sources": {
+    "Plan\\evidence\\thin-wire\\20261116-all-session-window-audit-v1\\f01\\tracks.json": "6627a8f92f101d9cd6b0a31fd6a626f28ffc7cc3e4bbeeb1a383f274ad3492e1",
+    "Plan\\evidence\\thin-wire\\20261116-moving-window-sweep-v1\\f01\\tracks.json": "8b94b49a6e3adf5881e383011a185f5641e5ee6fa3168133d5ed9382f677925c",
+    "Plan\\evidence\\thin-wire\\20261116-window-increment-v1\\f2\\tracks.json": "9d02bb2242c08bba84a9d101e1dcfe8a83314bafa4601194b164b68e04045d35",
+    "Plan\\evidence\\thin-wire\\20261116-window-increment-v1\\f3\\tracks.json": "eb73092b2bf1ee52b1b6ca855777b0762085c5272fe522921517ed5e0e1feca3",
+    "Plan\\evidence\\thin-wire\\20261116-window-increment-v1\\f4\\tracks.json": "bc846376b1d8824fa859b4d52185c6e7da5c5fe7ee8f9d7c9b381168862f348b",
+    "Plan\\evidence\\thin-wire\\20261116-all-session-window-audit-v1\\f05\\tracks.json": "0233083d17324693c9afd037a7b9089107795fa0e37c2b548e5acf9b82e57c62",
+    "Plan\\evidence\\thin-wire\\20261116-moving-window-sweep-v1\\f05\\tracks.json": "8823e1e12061155601f5b7b7321feafdf4bc2d98f2cea9f3ede4e274fca8ef69",
+    "Plan\\evidence\\thin-wire\\20261116-window-increment-v1\\f6\\tracks.json": "5e30d0c9c95310b85c4763b7e63602de64bd8e57739a3bd60e869c5dec66a40f",
+    "Plan\\evidence\\thin-wire\\20261116-window-increment-v1\\f7\\tracks.json": "bdf0bb268035076660d5f92f56a4572438afef571f09d86ef5dfc23a0c18a287",
+    "Plan\\evidence\\thin-wire\\20261116-window-increment-v1\\f8\\tracks.json": "d0eeb2835abbe094b264ed9c95ad3c692dede35d795e2d061856dbd8403cb4d4",
+    "Plan\\evidence\\thin-wire\\20261116-window-increment-v1\\f9\\tracks.json": "d4b0aea7c5086a6f92c96ae8d0c2206ef5a5c6018528d204c788f756eceb794e",
+    "Plan\\evidence\\thin-wire\\20261116-all-session-window-audit-v1\\f10\\tracks.json": "fab58008ae26adb9d78dc5b5870221d3eeafee65bcb2b1017e8be08fdea5382a",
+    "Plan\\evidence\\thin-wire\\20261116-moving-window-sweep-v1\\f10\\tracks.json": "1896f13569b7eca7c3085716a7b71b741b473bafd38c89a088744a32c5a8fd3d",
+    "Plan\\evidence\\thin-wire\\20261116-window-increment-v1\\f15\\tracks.json": "041de60b390e97e94942d7daa983063c48daab44c1bc79539b7b2f3b8ad9b235",
+    "Plan\\evidence\\thin-wire\\20261116-all-session-window-audit-v1\\f20\\tracks.json": "c0befb46cc9c980c8ad28632698b17183ea1069f3e7b1ab73f8959267efd5f5c",
+    "Plan\\evidence\\thin-wire\\20261116-moving-window-sweep-v1\\f20\\tracks.json": "cf186d1259cbfdafd39f4a0be3fcfb71da96369b55e0773baaa7ec39be29a7e5",
+    "Plan\\evidence\\thin-wire\\20261116-all-session-window-audit-v1\\f30\\tracks.json": "a30a8531b8c491080cb84e4c6670cead1aa7e12bc1e0eacf7ca62493b9b767a7",
+    "Plan\\evidence\\thin-wire\\20261116-moving-window-sweep-v1\\f30\\tracks.json": "b59cc7fbd20c399f728b71420d4465e7f6b3677954d49010b276b31300a885f8",
+    "Plan\\evidence\\thin-wire\\20261116-all-session-window-audit-v1\\f50\\tracks.json": "cdb10d29636497e3a838dd0bcf2e2c5a4de8d9051723f1a6922a0c6cedec82f3",
+    "Plan\\evidence\\thin-wire\\20261116-moving-window-sweep-v1\\f50\\tracks.json": "8c82f187825273e1440f9720c148a72554cabde2bc1bdd9f66cb97a46d8a5378"
+  },
+  "commands": "for n=2,3,4,6,7,8,9,15: web/.venv/Scripts/python.exe tools/rope_live_track_20261116.py --sessions 1,2,3,4,5,6,7,8,9 --output <new>/fN --init-frames N --window-per-m 0 --min-frames N --max-frames N --history-fit-frames N",
+  "grouping": "session 1 frame >=300; sessions 2–9 frame >=50; same baseline initialization, overlapping windows, actual packet capture interval",
+  "limitations": "No independent labels, point references, true endpoint support or per-window processing latency. Missing metrics NOT_EVALUATED."
+}

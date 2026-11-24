@@ -1,0 +1,17 @@
+locator.fill: Error: Malformed value
+Call log:
+  - waiting for getByLabel('滚动当前帧')
+    - locator resolved to <input min="0" max="0" value="0" type="range" aria-label="滚动当前帧"/>
+    - fill("20")
+  - attempting fill action
+    - waiting for element to be visible, enabled and editable
+
+    at D:\Code\radar\Plan\evidence\thin-wire\20261117-causal-fix-v1\browser.cjs:2:613 {
+  log: [
+    "  - waiting for getByLabel('滚动当前帧')",
+    '    - locator resolved to <input min="0" max="0" value="0" type="range" aria-label="滚动当前帧"/>',
+    '    - fill("20")',
+    '  - attempting fill action',
+    '    - waiting for element to be visible, enabled and editable'
+  ]
+}

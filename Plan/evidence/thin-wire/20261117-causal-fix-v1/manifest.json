@@ -1,0 +1,32 @@
+{
+  "classification": "REAL_PCAP_DIAGNOSTIC_NOT_EVALUATED",
+  "python": "3.12.10",
+  "files": {
+    "tools\\rope_live_track_20261116.py": "2267b64f3dbcaf5aff9734964455fee5bc6757db9488839fad2c7e6d0219baa1",
+    "web\\backend\\rope_demo.py": "40c7ef7d23367836d54045db04c16150ad856c1d9a2e86e700dff2e7078a14a8",
+    "web\\backend\\rope_causal_display.yaml": "27cf548e5d51b7726801f57e8b0eb7a54f9b27ecd8544b5feb09e4e7573f7ffd",
+    "web\\backend\\decoder.py": "a1ffe8e1fc2bf763bac3d4f9cbced095cbcade103c01302f2db15db60e482f9d",
+    "web\\frontend\\src\\wire\\RopeReplay.tsx": "2d5081166815f477ad32ceac8881351a6f4431256b48fcab0d060ed49bee97ad",
+    "tools\\rope_length_permetre_20261116.py": "a824082f607eb92e80a5baa9a3892c38574dddc4e018a3ed1355cf8be1aa37ec",
+    "Plan\\evidence\\thin-wire\\20261116-rope-length-permetre-v1\\metrics.json": "a8d02e1522c191f45de5fbea7ea4c90237f27b4af3530c1a6d306c47e099f070",
+    "radar_capture_data\\20261116\\20261116-141154-803200\\raw\\lidar.pcap": "03ddbab1fd8f5043ebff46656fe0b32ba5019ec1cadba993e3758eb5cdbede85",
+    "radar_capture_data\\20261116\\20261116-141532-867600\\raw\\lidar.pcap": "194578552435c0293da6dbbfe73baa696c66e4dd6095162b3cddec272dc98261",
+    "radar_capture_data\\20261116\\20261116-141626-005000\\raw\\lidar.pcap": "a58f4ee38f2344f90d6a35df4dfb9176c27409785cdb8dea376ab8a40058185a",
+    "radar_capture_data\\20261116\\20261116-141715-133500\\raw\\lidar.pcap": "eca50a7a070f6fee70dcc64ae31968a8825d335e0fc8773fea9f4d5f58b033c9",
+    "radar_capture_data\\20261116\\20261116-141809-192900\\raw\\lidar.pcap": "1cedde233a48ed6ee5d9da4ca37598dea35cddcedb9595f5809069174d4e4bb0",
+    "radar_capture_data\\20261116\\20261116-141908-114600\\raw\\lidar.pcap": "e1b41220f96e70e849dd9dc198eb1b5372eeca4fbc9b59ef4aa37980cb7909ba",
+    "radar_capture_data\\20261116\\20261116-141952-546200\\raw\\lidar.pcap": "2072f0b3dc78d66a685c53df36c7493e88e20d6fb91dfad81eae9ef36e772fc3",
+    "radar_capture_data\\20261116\\20261116-142041-444200\\raw\\lidar.pcap": "9e5db61f307db7863e029fd04c8849cd0f049d34ac94e6a9e1c3a9c243453585",
+    "radar_capture_data\\20261116\\20261116-142124-303700跑动\\raw\\lidar.pcap": "2db7b3d282a8ed2d2d7d2792c71cd0d50f78f957b74caca81fe1dc31aea9e7c3"
+  },
+  "commands": [
+    "python tools/rope_live_track_20261116.py --sessions 9 --start-frame 0 --init-frames N --window-per-m 0 --min-frames N --max-frames N --history-fit-frames N --max-direct-age-frames 10 --output <new>",
+    "same with --sessions 1 --start-frame 300",
+    "N=5,10",
+    "python audit_replay.py",
+    "node browser.cjs",
+    "pytest tests/test_rope_demo_api.py tests/test_rope_live_static_map.py -q",
+    "npm run build"
+  ],
+  "notes": "Fixed-station offline precomputed replay; old runs retained; background and target identity not independently reviewed."
+}

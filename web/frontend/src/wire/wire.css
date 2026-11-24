@@ -97,6 +97,26 @@
 .wire-point-info { display: flex; flex-direction: column; gap: 7px; padding: 10px; margin-top: 11px; background: #21392f; border: 1px solid #4d8968; border-radius: 6px; font-size: 11px; }
 .wire-point-info code { overflow-wrap: anywhere; color: #b9f0d5; }
 .wire-point-info span { color: #bed6c9; }
+.rope-intro { color:#b7cbd4; line-height:1.6; margin:0 0 12px; }
+.rope-controls { display:flex; align-items:end; gap:8px; flex-wrap:wrap; }
+.rope-controls label { flex:1 1 260px; margin:0 0 8px !important; }
+.rope-controls button { min-height:36px; padding:6px 14px; margin-bottom:8px; }
+.rope-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-top:10px; }
+.rope-metrics div { background:#0d1a25; border:1px solid #304858; border-radius:6px; padding:10px; display:flex; flex-direction:column; gap:7px; }
+.rope-metrics small { color:#93aebb; } .rope-metrics strong { font-size:16px; color:#e6f7f2; }
+.rope-slider { width:100%; accent-color:#65d8c1; margin:14px 0 5px; }
+.rope-window-label { color:#a8c3cd; font-size:11px; }
+.rope-scene-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:14px; }
+.rope-scene-heading label { display:flex; align-items:center; gap:7px; margin:0 !important; }
+.rope-scene { position:relative; height:420px; margin-top:8px; background:#080d12; border:1px solid #314b5a; border-radius:6px; overflow:hidden; }
+.rope-charts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:12px; }
+.rope-projection { background:#0b1722; border:1px solid #314b5a; border-radius:6px; padding:9px; }
+.rope-projection strong { font-size:11px; color:#adc9d2; }.rope-projection svg { display:block; width:100%; height:auto; }
+.rope-distance-title { display:flex; justify-content:space-between; gap:10px; font-weight:600; }.rope-distance-title span { color:#8ca8b3; font-size:11px; font-weight:400; }
+.rope-bars { height:95px; display:flex; align-items:end; gap:3px; margin-top:8px; border-bottom:1px solid #526d78; }
+.rope-bars button { flex:1; height:100%; padding:0; display:flex; align-items:end; background:transparent; border:1px solid transparent; border-radius:2px; }
+.rope-bars button.selected { border-color:#ffe2a9; }.rope-bars button span { width:100%; background:#5cccb5; }.rope-bars button span.missing { background:#677780; }
+@media (max-width: 850px) { .rope-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }.rope-charts { grid-template-columns:1fr; } }
 @media (max-width: 1050px) { .wire-header { flex-wrap: wrap; } .wire-header .page-nav { justify-content: flex-start; } .wire-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wire-projections { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 740px) { .wire-layout { display: block; } .wire-sidebar { border-right: 0; border-bottom: 1px solid #2c3a45; } .wire-content { padding: 14px; } .wire-header, .wire-banner { padding-left: 14px; padding-right: 14px; } .wire-projections { grid-template-columns: 1fr; } .wire-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wire-metric-table { grid-template-columns: 1fr; } }
 

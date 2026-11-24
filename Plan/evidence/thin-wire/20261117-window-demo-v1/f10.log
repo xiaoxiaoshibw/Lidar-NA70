@@ -1,0 +1,7 @@
+session 2 rows=59 current=56 first=15 range=30.8
+session 8 rows=61 current=57 first=15 range=82.0
+session 9 rows=93 current=55 first=15 range=81.5
+D:\Code\radar\tools\rope_live_track_20261116.py:585: UserWarning: Glyph 36305 (\N{CJK UNIFIED IDEOGRAPH-8DD1}) missing from font(s) DejaVu Sans.
+  fig.tight_layout(); fig.savefig(args.output / "track-centres.png", dpi=140)
+D:\Code\radar\tools\rope_live_track_20261116.py:585: UserWarning: Glyph 21160 (\N{CJK UNIFIED IDEOGRAPH-52A8}) missing from font(s) DejaVu Sans.
+  fig.tight_layout(); fig.savefig(args.output / "track-centres.png", dpi=140)

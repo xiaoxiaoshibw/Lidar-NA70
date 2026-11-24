@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><title>持线人与绳形候选复核</title>
+<style>body{max-width:1080px;margin:3rem auto;background:#10232b;color:#e0eff3;font:17px system-ui}input{width:70%}svg{width:100%;background:#091a22}p{line-height:1.6}</style>
+<h1>第 9 段 · 持线人与绳形候选</h1><p>5 帧窗口。灰点为线段周围前景，橙圈为端部具有高度跨度的点团候选，数字为连续关联编号。绿点为中段分箱中位位置，虚线连接拟合端点与这些位置。端部点团的人员身份有待复核。</p>
+<button id="play">播放</button> <input id="seek" type="range" min="0" value="0"><span id="status"></span><svg viewBox="0 0 1000 340" id="view"></svg><p id="summary"></p>
+<script>
+const rows=__ROWS__, seek=document.querySelector('#seek'),view=document.querySelector('#view'), play=document.querySelector('#play');seek.max=rows.length-1;
+let timer;function stop(){clearTimeout(timer);timer=null;play.textContent='播放'}
+function draw(){let r=rows[+seek.value];document.querySelector('#status').textContent='帧 '+r.frame+' · '+r.time.toFixed(2)+' s';view.replaceChildren();document.querySelector('#summary').textContent=r.status+' · 两端候选 '+r.holders.filter(Boolean).length+'/2 · 中段有点支撑 '+r.nodes.filter(Boolean).length+'/8 格';if(!r.ends)return;
+const [a,b]=r.ends,n=[-.3692981618,-.0209149914,.9290755786],dot=(u,v)=>u.reduce((t,x,i)=>t+x*v[i],0),d=b.map((x,i)=>x-a[i]),u=d.map((x,i)=>x-n[i]*dot(d,n)),len=Math.hypot(...u),scale=Math.min(65,780/len);function xy(p){let v=p.map((x,i)=>x-a[i]);return [500+scale*(dot(v,u)/len-len/2),180-scale*dot(v,n)]}
+function el(tag,attrs){let e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(let k in attrs)e.setAttribute(k,attrs[k]);view.append(e);return e}
+function circle(p,size,color){let [cx,cy]=xy(p);el('circle',{cx,cy,r:size,fill:color})}
+for(let p of r.points)circle(p,2,'#798b94');el('polyline',{points:[a,...r.nodes.filter(Boolean),b].map(p=>xy(p).join(',')).join(' '),fill:'none',stroke:'#7ddcbd','stroke-dasharray':'5 5'});for(let p of r.nodes)if(p)circle(p,4,'#7ddcbd');r.holders.forEach((p,i)=>{if(!p)return;let [x,y]=xy(p);el('circle',{cx:x,cy:y,r:9,fill:'none',stroke:'#ffae67'});el('text',{x:x+11,y:y-5,fill:'#ffae67'}).textContent='候选 '+r.ids[i]})}
+function tick(){if(+seek.value===rows.length-1){stop();return}let i=+seek.value;timer=setTimeout(()=>{seek.value=i+1;draw();tick()},1000*(rows[i+1].time-rows[i].time))}
+seek.oninput=()=>{stop();draw()};play.onclick=()=>{if(timer){stop();return}if(+seek.value===rows.length-1)seek.value=0;draw();play.textContent='暂停';tick()};seek.value=Math.max(0,rows.findIndex(r=>r.frame===100));draw();
+</script></html>

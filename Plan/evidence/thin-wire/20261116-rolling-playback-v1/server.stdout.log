@@ -1,0 +1,21 @@
+INFO:     127.0.0.1:64604 - "GET /wire.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64604 - "GET /assets/wire-DBIWpMIw.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49850 - "GET /assets/PageNav-g0o90yzR.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59361 - "GET /assets/api-BrMygZXn.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57630 - "GET /assets/OrbitControls-DUU_Zey-.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57405 - "GET /assets/CloudView-ErDqcrqv.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54185 - "GET /assets/wire-DaVe7nNG.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61818 - "GET /assets/style-PvNXFFMh.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61818 - "GET /api/rope-demo/duration-comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60094 - "GET /api/rope-demo?mode=review HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61797 - "GET /api/captures HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63125 - "GET /api/wire/capabilities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61818 - "GET /api/wire/runs?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58953 - "GET /api/api/captures HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:61750 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:61750 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:61818 - "GET /api/rope-demo/2/rolling?end_frame=0&count=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61750 - "GET /api/rope-demo/2/151/cloud?mode=review HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61750 - "GET /api/rope-demo/2/rolling?end_frame=30&count=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61750 - "GET /api/rope-demo/2/rolling?end_frame=31&count=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61818 - "GET /api/rope-demo/2/rolling?end_frame=30&count=10 HTTP/1.1" 200 OK

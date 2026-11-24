@@ -1,0 +1,60 @@
+{
+  "schema_version": "na70-wire-w4-run-v1",
+  "status": "COMPLETED",
+  "pcap_path": "radar_capture_data\\20261116\\20261116-141154-803200\\raw\\lidar.pcap",
+  "capture_sha256": "03ddbab1fd8f5043ebff46656fe0b32ba5019ec1cadba993e3758eb5cdbede85",
+  "capture_frames": 601,
+  "install_direction": 1,
+  "end_frame": 200,
+  "requested_duration_s": 5.0,
+  "window_packet_count": 5000,
+  "window_quality": "ok",
+  "window_partial": false,
+  "config_sha256": "3d575987e91813b1db12ddd3c7aff2c6fade46727839a91d9e1573012d6ca388",
+  "full_fov_config": {
+    "azimuth_slab_deg": 2.0,
+    "elevation_slab_deg": 2.0,
+    "min_component_points": 6,
+    "min_horizontal_extent_m": 8.0,
+    "max_component_spatial_diameter_m": 120.0,
+    "min_component_span_along_dominant_axis_m": 6.0,
+    "max_components": 16
+  },
+  "command": [
+    "D:\\Code\\radar\\web\\.venv\\Scripts\\python.exe",
+    "tools\\run_wire_w4_full_fov_offline.py",
+    "--pcap",
+    "radar_capture_data\\20261116\\20261116-141154-803200\\raw\\lidar.pcap",
+    "--end-frame",
+    "200",
+    "--duration",
+    "5",
+    "--output",
+    "Plan\\evidence\\thin-wire\\20261116-first-w4-f200"
+  ],
+  "environment": {
+    "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.5.3"
+  },
+  "incomplete_frames_skipped": [],
+  "wire_return_status": "NOT_EVALUATED",
+  "warnings": [
+    "Full-FOV UNKNOWN_LINE evidence only; identity requires reviewed truth."
+  ],
+  "source_hashes": {
+    "packages/na70_core/na70_core/wire/pipeline.py": "53361d2dba2e7337b9e4c0afa9c4b5738483bcbfc469f79f56646592e10ef55d",
+    "packages/na70_core/na70_core/wire/proposals.py": "c4c1119f075592a8df6bf49c168a2940232034274a839344e86f5ef072eecba5",
+    "packages/na70_core/na70_core/wire/proposal_full_fov.py": "fa6d3dede09470c6168536912ee413c5a7fea45c3974541fba07bbb3e0aadd83",
+    "packages/na70_core/na70_core/wire/fitting.py": "9c81a9cec591140c879434de73c207fa66bd8697762bc53aecc8964839336f84",
+    "packages/na70_core/na70_core/wire/validation.py": "bac5f2dfac575631425e6e71066b4b879a461824cdb72475546bd66e68d84a40",
+    "packages/na70_core/na70_core/wire/constants.py": "18b7e7abf625374fe5c3cbaf08a599a37fdfa6f5546670b9bc21233ef2c103fc",
+    "packages/na70_core/na70_core/wire/config.py": "9557969a02cd94436a50107015cbf7a71cdac4765faf6e536fb1efa5e6990140",
+    "packages/na70_core/na70_core/wire_default.yaml": "000bdbbf2b62d7bb0dbcd71d526954ae45e28413cd48aaea81731abd7ffc549a",
+    "packages/na70_core/na70_core/windows.py": "ade135a99d2682d36755e375c8442d826372523637b3c8495402bb85f61c1894",
+    "packages/na70_core/na70_core/observations.py": "2893791f2af4292eadd41f16ef92c47a3174814a9e80a30673a4c93350d320bd",
+    "web/backend/decoder.py": "a1ffe8e1fc2bf763bac3d4f9cbced095cbcade103c01302f2db15db60e482f9d",
+    "web/backend/thin_wire.py": "a74fa8450913efd78c559a801c46dc4fd96f9f181d0375cc5a9ea94ff11023c8",
+    "tools/run_wire_w4_full_fov_offline.py": "12237002a7a832db99ba90e4fd4a2847554e8bd9baca31f17b98882e611dfa1e"
+  }
+}

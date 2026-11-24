@@ -1,0 +1,53 @@
+{
+  "status": "REAL_PCAP_DIAGNOSTIC_NOT_EVALUATED",
+  "python": "3.12.10",
+  "sha256": {
+    "web\\backend\\rope_demo.py": "154362a21f8039b4cf0b91d56be881b80b00786d6dcc15450fa67a9b002c3070",
+    "web\\backend\\rope_causal_display.yaml": "27cf548e5d51b7726801f57e8b0eb7a54f9b27ecd8544b5feb09e4e7573f7ffd",
+    "web\\backend\\decoder.py": "a1ffe8e1fc2bf763bac3d4f9cbced095cbcade103c01302f2db15db60e482f9d",
+    "web\\frontend\\src\\wire\\RopeReplay.tsx": "1539fe913104c0c682276d3bef119acccfcfffe05b98cafbafd568b6e1688646",
+    "tools\\rope_live_track_20261116.py": "ee47dc57a4dde26cef7a9de9bdaca2d1c98481304c73182e7fe4e0a8645e658b",
+    "Plan\\evidence\\thin-wire\\20261116-moving-window-sweep-v1\\f05\\tracks.json": "8823e1e12061155601f5b7b7321feafdf4bc2d98f2cea9f3ede4e274fca8ef69",
+    "Plan\\evidence\\thin-wire\\20261116-moving-window-sweep-v1\\f10\\tracks.json": "1896f13569b7eca7c3085716a7b71b741b473bafd38c89a088744a32c5a8fd3d",
+    "radar_capture_data\\20261116\\20261116-141154-803200\\raw\\lidar.pcap": "03ddbab1fd8f5043ebff46656fe0b32ba5019ec1cadba993e3758eb5cdbede85",
+    "radar_capture_data\\20261116\\20261116-142124-303700跑动\\raw\\lidar.pcap": "2db7b3d282a8ed2d2d7d2792c71cd0d50f78f957b74caca81fe1dc31aea9e7c3"
+  },
+  "results": {
+    "5:20261116-141154-803200": {
+      "frames": 601,
+      "states": {
+        "UNKNOWN_LINE": 601
+      }
+    },
+    "5:20261116-142124-303700跑动": {
+      "frames": 464,
+      "states": {
+        "UNKNOWN_LINE": 41,
+        "ACQUIRED": 1,
+        "HELD_LAST_FIT": 276,
+        "TRACKING": 68,
+        "HELD_PREDICTED": 42,
+        "SPARSE_FIT_HISTORY": 36
+      }
+    },
+    "10:20261116-141154-803200": {
+      "frames": 601,
+      "states": {
+        "UNKNOWN_LINE": 601
+      }
+    },
+    "10:20261116-142124-303700跑动": {
+      "frames": 464,
+      "states": {
+        "UNKNOWN_LINE": 216,
+        "ACQUIRED": 1,
+        "HELD_LAST_FIT": 168,
+        "TRACKING": 40,
+        "HELD_PREDICTED": 38,
+        "REACQUIRED": 1
+      }
+    }
+  },
+  "command": "existing f05/f10 tracks plus select_causal_row; node check.cjs; pytest tests/test_rope_demo_api.py tests/test_rope_live_static_map.py -q; npm run build",
+  "limits": "offline precomputed causal candidate; not measured ground truth, not live inference; histories may influence subsequent direct fit"
+}

@@ -1,0 +1,71 @@
+{
+  "label": "REAL_PCAP_DIAGNOSTIC_WITH_HYPOTHETICAL_MODEL",
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "inputs": [
+    {
+      "session": 1,
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-141154-803200\\raw\\lidar.pcap",
+      "sha256": "03ddbab1fd8f5043ebff46656fe0b32ba5019ec1cadba993e3758eb5cdbede85",
+      "scan_warnings": []
+    },
+    {
+      "session": 2,
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-141532-867600\\raw\\lidar.pcap",
+      "sha256": "194578552435c0293da6dbbfe73baa696c66e4dd6095162b3cddec272dc98261",
+      "scan_warnings": []
+    },
+    {
+      "session": 3,
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-141626-005000\\raw\\lidar.pcap",
+      "sha256": "a58f4ee38f2344f90d6a35df4dfb9176c27409785cdb8dea376ab8a40058185a",
+      "scan_warnings": []
+    }
+  ],
+  "script_sha256": "e49eb25e74191a56db5158ebace96f878f18a3715211cf7db16883626acb3023",
+  "end_frames": [
+    100,
+    200,
+    280
+  ],
+  "widths_m": [
+    0.02,
+    0.03,
+    1.0
+  ],
+  "depth_half_m": 0.5,
+  "coordinates": {
+    "2": [
+      [
+        27.33,
+        -10.4,
+        9.27
+      ],
+      [
+        30.32,
+        -2.53,
+        10.56
+      ]
+    ],
+    "3": [
+      [
+        35.28,
+        -12.84,
+        12.74
+      ],
+      [
+        38.39,
+        -4.87,
+        13.85
+      ]
+    ]
+  },
+  "end_margin_m": 1.0,
+  "fov_angular_code_extrema": [
+    2133,
+    3488
+  ],
+  "assumed_fov_solid_angle_sr": 1.134326852556458,
+  "model": "All recorded slots are assumed to correspond to uniformly distributed opportunities over full azimuth and measured pitch-band solid angle; NOT validated emission directions or actual firing rate.",
+  "limitations": "Reference endpoints are point-cloud clicks, not surveyed. 2-3cm strips are hypothetical projected sizes; no beam divergence, range error or wire identity verification. Unknown directions unallocated."
+}

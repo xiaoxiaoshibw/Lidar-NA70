@@ -1,0 +1,9 @@
+{"stage": "decode", "status": "completed", "input_rays": 1000000, "source_window_id": "pcap-19457855-f200-d5.0"}
+{"stage": "time_quality", "status": "completed"}
+{"stage": "direction_quality", "status": "completed", "direction_known_count": 378424, "direction_unknown_count": 621576}
+{"stage": "motion_gate", "status": "skipped", "note": "static PCAP assumed; moving-without-pose rejected by W3 contract"}
+{"stage": "window_quality", "status": "completed"}
+{"stage": "valid_return", "status": "completed", "valid_count": 258095}
+{"stage": "roi_or_proposal", "status": "completed", "input_count": 1000000, "output_count": 9945, "proposal_kind": "manual_roi", "aabb": [26.0, 32.0, -12.0, -1.0, 8.0, 12.0]}
+{"stage": "proposals_outcomes", "status": "completed", "proposal_count": 1, "outcomes": [{"proposal_index": 0, "proposal_kind": "manual_roi", "stage": "finite_support", "status": "rejected", "reject_reason": "LATERAL_SPREAD", "reject_counts": {"LATERAL_SPREAD": 1}, "input_count": 9945, "unique_packet_count": 182, "span_m": 2.2056758050114786, "coverage_fraction": 1.0}]}
+{"stage": "finite_support", "status": "rejected", "reject_reason": "LATERAL_SPREAD", "proposal_count": 1}

@@ -1,0 +1,27 @@
+{
+  "background": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-141154-803200\\raw\\lidar.pcap",
+  "input": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-142124-303700\u8dd1\u52a8\\raw\\lidar.pcap",
+  "bounds": [
+    [
+      15,
+      145
+    ],
+    [
+      -60,
+      30
+    ],
+    [
+      0,
+      65
+    ]
+  ],
+  "background_frames": "0:300:2",
+  "ground_plane_diagnostic": [
+    0.39694425,
+    0.02070543,
+    -2.67381324
+  ],
+  "background_radius_m": 0.25,
+  "window_frames": 10,
+  "status": "DIAGNOSTIC_NOT_IDENTITY"
+}

@@ -1,0 +1,127 @@
+INFO:     127.0.0.1:63383 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63383 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63383 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51686 - "GET /wire.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51686 - "GET /assets/wire-DBIWpMIw.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49700 - "GET /assets/PageNav-g0o90yzR.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56809 - "GET /assets/api-BrMygZXn.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51981 - "GET /assets/OrbitControls-DUU_Zey-.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57821 - "GET /assets/CloudView-ErDqcrqv.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52421 - "GET /assets/wire-DaVe7nNG.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56809 - "GET /assets/style-PvNXFFMh.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51981 - "GET /api/rope-demo/duration-comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57821 - "GET /api/captures HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51686 - "GET /api/wire/capabilities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56809 - "GET /api/rope-demo?mode=review HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51981 - "GET /api/wire/runs?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49700 - "GET /api/api/captures HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52421 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:57821 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54094 - "GET /api/rope-demo/9/rolling?end_frame=0&count=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50771 - "GET /api/rope-demo/9/0/cloud?mode=review HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50771 - "GET /api/rope-demo/9/rolling?end_frame=30&count=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50771 - "GET /api/rope-demo/9/rolling?end_frame=31&count=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54094 - "GET /api/rope-demo/9/rolling?end_frame=30&count=10 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63383 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63383 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63383 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63383 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63383 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63383 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63383 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63383 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63383 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63383 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63383 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63383 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63383 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63383 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63383 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62934 - "GET /wire.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62934 - "GET /assets/wire-BRKyfb9c.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49855 - "GET /assets/PageNav-g0o90yzR.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54259 - "GET /assets/api-BrMygZXn.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58465 - "GET /assets/OrbitControls-DUU_Zey-.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55628 - "GET /assets/wire-DaVe7nNG.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60333 - "GET /assets/CloudView-ErDqcrqv.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54259 - "GET /assets/style-PvNXFFMh.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54259 - "GET /api/captures HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55628 - "GET /api/wire/capabilities HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49855 - "GET /api/rope-demo/duration-comparison HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58465 - "GET /api/rope-demo?mode=review HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54259 - "GET /api/wire/runs?limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62934 - "GET /api/api/captures HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:60333 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:55628 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63383 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52095 - "GET /api/rope-demo/9/rolling?end_frame=0&count=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53215 - "GET /api/rope-demo/9/0/cloud?mode=review HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53215 - "GET /api/rope-demo/9/rolling?end_frame=30&count=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53215 - "GET /api/rope-demo/9/rolling?end_frame=31&count=5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52095 - "GET /api/rope-demo/9/rolling?end_frame=30&count=10 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63383 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:64159 - "GET /api/rope-demo/9/rolling?end_frame=463&count=10 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63383 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63383 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63383 - "GET /api/rope-demo?mode=near HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63383 - "GET /api/rope-demo/9/0/scene?mode=near&accumulation=1&anchor=center HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63383 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63383 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63383 - "GET /api/rope-demo/9/0/scene?mode=near&accumulation=10&anchor=center HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63383 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63383 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63383 - "GET /api/rope-demo/9/20/scene?mode=near&accumulation=10&anchor=center HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63383 - "GET /api/rope-demo/9/40/scene?mode=near&accumulation=10&anchor=center HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63383 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63383 - "GET /api/rope-demo/9/60/scene?mode=near&accumulation=10&anchor=center HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63383 - "GET /api/rope-demo/1/300/scene?mode=near&accumulation=10&anchor=center HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63383 - "GET /api/rope-demo/2/0/cloud?mode=near HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65529 - "GET /api/rope-demo/2/0/scene?mode=near&accumulation=10&anchor=center HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65529 - "GET /api/api/wire/detect/runs HTTP/1.1" 404 Not Found

@@ -1,0 +1,36 @@
+{
+  "session 3": {
+    "points_in_4m_corridor": 2771,
+    "within_0_2m": 136,
+    "frames_within_0_2m": 26,
+    "bin_counts_0_2m": [
+      28,
+      0,
+      0,
+      0,
+      0,
+      6,
+      17,
+      21,
+      64
+    ]
+  },
+  "session 4": {
+    "points_in_4m_corridor": 1826,
+    "within_0_2m": 0,
+    "frames_within_0_2m": 0,
+    "bin_counts_0_2m": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "endpoint_span_m": 8.62699831923016,
+  "warning": "user-selected endpoints are point-cloud guide, not independent truth; time alignment unverified; no person/background separation"
+}

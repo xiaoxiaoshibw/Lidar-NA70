@@ -1,0 +1,59 @@
+{
+  "label": "REAL_PCAP_DIAGNOSTIC",
+  "generated_at": "2026-11-16T19:07:26",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]"
+  },
+  "inputs": {
+    "moving_pcap": {
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-142124-303700跑动\\raw\\lidar.pcap",
+      "sha256": "2db7b3d282a8ed2d2d7d2792c71cd0d50f78f957b74caca81fe1dc31aea9e7c3"
+    },
+    "background_pcap": {
+      "path": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-141154-803200\\raw\\lidar.pcap",
+      "sha256": "03ddbab1fd8f5043ebff46656fe0b32ba5019ec1cadba993e3758eb5cdbede85"
+    },
+    "original_v4_tracks": {
+      "path": "D:\\Code\\radar\\Plan\\evidence\\thin-wire\\20261116-live-track-v4\\tracks.json",
+      "sha256": "5e1f31d32b8222ada704c239458518d84c7c6c25a78ac6ea6a73a9dc713247c1"
+    },
+    "offline_review_candidates": {
+      "path": "D:\\Code\\radar\\Plan\\evidence\\thin-wire\\20261116-running-wide-exploration\\review-windows.jsonl",
+      "sha256": "da73e49cf02146055b2898fa8f2f19221c9e956e322298f03e6a4ab5e0ec9285"
+    },
+    "original_html": {
+      "path": "D:\\Code\\radar\\Plan\\evidence\\thin-wire\\20261116-tracking-html\\单线跟踪回放.html",
+      "sha256": "ab540c6bb6305b510235df4128856e8a77fe0726e6914dd99f88c80b0ee9970c"
+    }
+  },
+  "source": {
+    "tracker": "D:\\Code\\radar\\tools\\rope_live_track_20261116.py",
+    "tracker_sha256": "ee47dc57a4dde26cef7a9de9bdaca2d1c98481304c73182e7fe4e0a8645e658b",
+    "summarizer": "D:\\Code\\radar\\Plan\\evidence\\thin-wire\\20261116-moving-window-sweep-v1\\summarize.py",
+    "summarizer_sha256": "9220d5dfb990515c372f8bd9d3a8b183b4de4e0c102880e87e9ac57902ba6842"
+  },
+  "original_html_unchanged": true,
+  "commands": [
+    ".\\web\\.venv\\Scripts\\python.exe .\\tools\\rope_live_track_20261116.py --sessions 1,9 --output Plan\\evidence\\thin-wire\\20261116-moving-window-sweep-v1\\f01 --init-frames 1 --window-per-m 0 --min-frames 1 --max-frames 1 --history-fit-frames 1",
+    ".\\web\\.venv\\Scripts\\python.exe .\\tools\\rope_live_track_20261116.py --sessions 1,9 --output Plan\\evidence\\thin-wire\\20261116-moving-window-sweep-v1\\f02 --init-frames 2 --window-per-m 0 --min-frames 2 --max-frames 2 --history-fit-frames 2",
+    ".\\web\\.venv\\Scripts\\python.exe .\\tools\\rope_live_track_20261116.py --sessions 1,9 --output Plan\\evidence\\thin-wire\\20261116-moving-window-sweep-v1\\f03 --init-frames 3 --window-per-m 0 --min-frames 3 --max-frames 3 --history-fit-frames 3",
+    ".\\web\\.venv\\Scripts\\python.exe .\\tools\\rope_live_track_20261116.py --sessions 1,9 --output Plan\\evidence\\thin-wire\\20261116-moving-window-sweep-v1\\f04 --init-frames 4 --window-per-m 0 --min-frames 4 --max-frames 4 --history-fit-frames 4",
+    ".\\web\\.venv\\Scripts\\python.exe .\\tools\\rope_live_track_20261116.py --sessions 1,9 --output Plan\\evidence\\thin-wire\\20261116-moving-window-sweep-v1\\f05 --init-frames 5 --window-per-m 0 --min-frames 5 --max-frames 5 --history-fit-frames 5",
+    ".\\web\\.venv\\Scripts\\python.exe .\\tools\\rope_live_track_20261116.py --sessions 1,9 --output Plan\\evidence\\thin-wire\\20261116-moving-window-sweep-v1\\f06 --init-frames 6 --window-per-m 0 --min-frames 6 --max-frames 6 --history-fit-frames 6",
+    ".\\web\\.venv\\Scripts\\python.exe .\\tools\\rope_live_track_20261116.py --sessions 1,9 --output Plan\\evidence\\thin-wire\\20261116-moving-window-sweep-v1\\f07 --init-frames 7 --window-per-m 0 --min-frames 7 --max-frames 7 --history-fit-frames 7",
+    ".\\web\\.venv\\Scripts\\python.exe .\\tools\\rope_live_track_20261116.py --sessions 1,9 --output Plan\\evidence\\thin-wire\\20261116-moving-window-sweep-v1\\f08 --init-frames 8 --window-per-m 0 --min-frames 8 --max-frames 8 --history-fit-frames 8",
+    ".\\web\\.venv\\Scripts\\python.exe .\\tools\\rope_live_track_20261116.py --sessions 1,9 --output Plan\\evidence\\thin-wire\\20261116-moving-window-sweep-v1\\f10 --init-frames 10 --window-per-m 0 --min-frames 10 --max-frames 10 --history-fit-frames 10",
+    ".\\web\\.venv\\Scripts\\python.exe .\\tools\\rope_live_track_20261116.py --sessions 1,9 --output Plan\\evidence\\thin-wire\\20261116-moving-window-sweep-v1\\f15 --init-frames 15 --window-per-m 0 --min-frames 15 --max-frames 15 --history-fit-frames 15",
+    ".\\web\\.venv\\Scripts\\python.exe .\\tools\\rope_live_track_20261116.py --sessions 1,9 --output Plan\\evidence\\thin-wire\\20261116-moving-window-sweep-v1\\f20 --init-frames 20 --window-per-m 0 --min-frames 20 --max-frames 20 --history-fit-frames 20",
+    ".\\web\\.venv\\Scripts\\python.exe .\\tools\\rope_live_track_20261116.py --sessions 1,9 --output Plan\\evidence\\thin-wire\\20261116-moving-window-sweep-v1\\f30 --init-frames 30 --window-per-m 0 --min-frames 30 --max-frames 30 --history-fit-frames 30",
+    ".\\web\\.venv\\Scripts\\python.exe .\\tools\\rope_live_track_20261116.py --sessions 1,9 --output Plan\\evidence\\thin-wire\\20261116-moving-window-sweep-v1\\f50 --init-frames 50 --window-per-m 0 --min-frames 50 --max-frames 50 --history-fit-frames 50"
+  ],
+  "summary_command": ".\\web\\.venv\\Scripts\\python.exe D:\\Code\\radar\\Plan\\evidence\\thin-wire\\20261116-moving-window-sweep-v1\\summarize.py",
+  "artifacts": {
+    "metrics": "summary.json",
+    "table": "summary.csv",
+    "figure": "window-sweep.png"
+  },
+  "limits": "No reviewed point-level truth. The candidate trajectory is offline and manually trajectory-guided, not independent ground truth. Static far-rope conclusions do not transfer to this moving session."
+}

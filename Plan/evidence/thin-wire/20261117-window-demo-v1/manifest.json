@@ -1,0 +1,36 @@
+{
+  "status": "REAL_PCAP_DIAGNOSTIC_NOT_EVALUATED",
+  "python": "3.12.10",
+  "files_sha256": {
+    "tools\\rope_live_track_20261116.py": "2267b64f3dbcaf5aff9734964455fee5bc6757db9488839fad2c7e6d0219baa1",
+    "tools\\build_rope_window_demo_20261117.py": "72419fc3e38062054fa4bbb50dd7854a1eb196cdebe0216fb24ad32b9bda9652",
+    "tools\\rope_window_demo_template.html": "e89df7ae722f861ca47ba45b6f4d802dd8c6d451bbc6230f465ea1596d72294b",
+    "web\\backend\\decoder.py": "a1ffe8e1fc2bf763bac3d4f9cbced095cbcade103c01302f2db15db60e482f9d",
+    "Plan\\evidence\\thin-wire\\20261117-window-demo-v1\\f01\\tracks.json": "040ddbdec1e710c042e080707ccb1581913ae476d8d052da0152a14a2ca44e93",
+    "Plan\\evidence\\thin-wire\\20261117-window-demo-v1\\f03\\tracks.json": "fd815e8ea4bd732de7dc041a1507f8f98b27f2e33048ab0f1ce63d7dc4d6f9f7",
+    "Plan\\evidence\\thin-wire\\20261117-window-demo-v1\\f05\\tracks.json": "7eb7f7a272be7e4803207eeebe53d6efcfe62cbea5c34b03e06583c0e36c0a65",
+    "Plan\\evidence\\thin-wire\\20261117-window-demo-v1\\f08\\tracks.json": "62f35e545817ca749229c2976b40946df809884e696724b8ce1525fac0c9378a",
+    "Plan\\evidence\\thin-wire\\20261117-window-demo-v1\\f10\\tracks.json": "26a198641685b522287b527b2ca6c061d8982580a8dbb4f97a89dd3f393722f7",
+    "Plan\\evidence\\thin-wire\\20261117-window-demo-v1\\f20\\tracks.json": "76e7efe649c7b243bb5204b74e6878f4ca64c2ffdb95ef5d462bdc25965b2c1a",
+    "radar_capture_data\\20261116\\20261116-141154-803200\\raw\\lidar.pcap": "03ddbab1fd8f5043ebff46656fe0b32ba5019ec1cadba993e3758eb5cdbede85",
+    "radar_capture_data\\20261116\\20261116-141532-867600\\raw\\lidar.pcap": "194578552435c0293da6dbbfe73baa696c66e4dd6095162b3cddec272dc98261",
+    "radar_capture_data\\20261116\\20261116-141626-005000\\raw\\lidar.pcap": "a58f4ee38f2344f90d6a35df4dfb9176c27409785cdb8dea376ab8a40058185a",
+    "radar_capture_data\\20261116\\20261116-141715-133500\\raw\\lidar.pcap": "eca50a7a070f6fee70dcc64ae31968a8825d335e0fc8773fea9f4d5f58b033c9",
+    "radar_capture_data\\20261116\\20261116-141809-192900\\raw\\lidar.pcap": "1cedde233a48ed6ee5d9da4ca37598dea35cddcedb9595f5809069174d4e4bb0",
+    "radar_capture_data\\20261116\\20261116-141908-114600\\raw\\lidar.pcap": "e1b41220f96e70e849dd9dc198eb1b5372eeca4fbc9b59ef4aa37980cb7909ba",
+    "radar_capture_data\\20261116\\20261116-141952-546200\\raw\\lidar.pcap": "2072f0b3dc78d66a685c53df36c7493e88e20d6fb91dfad81eae9ef36e772fc3",
+    "radar_capture_data\\20261116\\20261116-142041-444200\\raw\\lidar.pcap": "9e5db61f307db7863e029fd04c8849cd0f049d34ac94e6a9e1c3a9c243453585",
+    "radar_capture_data\\20261116\\20261116-142124-303700跑动\\raw\\lidar.pcap": "2db7b3d282a8ed2d2d7d2792c71cd0d50f78f957b74caca81fe1dc31aea9e7c3"
+  },
+  "commands": [
+    "python tools/rope_live_track_20261116.py --sessions 2,8,9 --output <new>/fNN --init-frames N --window-per-m 0 --min-frames N --max-frames N --history-fit-frames N --max-direct-age-frames 10",
+    "N = 1,3,5,8,10,20",
+    "python tools/build_rope_window_demo_20261117.py",
+    "node record.cjs",
+    "ffmpeg -i recording.webm -c:v libx264 -crf 20 -pix_fmt yuv420p -movflags +faststart demo.mp4"
+  ],
+  "point_contract": "sector foreground after distance-to-background >0.25m; unlabelled; positions rounded to 0.001m for viewer; no spatial subsampling; display may clip local field; all retained PCAP inputs",
+  "camera": "same pose in all panes; center from most recent direct 5-frame fit at/before source frame; no per-source-frame motion alignment; normal is uncalibrated scene candidate plane",
+  "metrics_grouping": "all end-frame>=50 updates per session; shared grouping; direct=ACQUIRED/REACQUIRED/TRACKING; not recognition accuracy",
+  "limits": "fixed sector+direction+background priors; no independent target labels; end support unverified; offline precomputed playback, not hardware realtime"
+}
