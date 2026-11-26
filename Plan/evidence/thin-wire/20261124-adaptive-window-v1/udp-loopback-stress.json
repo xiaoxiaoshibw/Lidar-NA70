@@ -1,0 +1,68 @@
+{
+  "label": "WINDOWS_UDP_LOOPBACK_DIAGNOSTIC",
+  "disclaimer": "Windows local loopback PCAP->UDP 2368 replay diagnostic; NOT Jetson Orin Nano hardware acceptance.",
+  "timestamp": "2026-11-24 17:26:43",
+  "udp_bind": "127.0.0.1:2368",
+  "http_bind": "127.0.0.1:8797",
+  "seed_background_pcap": "radar_capture_data\\20261116\\20261116-141154-803200\\raw\\lidar.pcap",
+  "replay_pcap": "radar_capture_data\\20261116\\20261116-142124-303700跑动\\raw\\lidar.pcap",
+  "replay_summary": {
+    "pcap": "D:\\Code\\radar\\radar_capture_data\\20261116\\20261116-142124-303700跑动\\raw\\lidar.pcap",
+    "target": "127.0.0.1:2368",
+    "rate": 1.0,
+    "packets_sent": 46300,
+    "frames_sent": 463,
+    "elapsed_s": 46.187,
+    "effective_fps": 10.02,
+    "label": "WINDOWS_UDP_LOOPBACK_DIAGNOSTIC"
+  },
+  "receiver_frames": 463,
+  "receiver_packets": 46300,
+  "tracker_frames_processed": 463,
+  "dropped_queue_frames": 0,
+  "config_sha256": "19c31f205bdf912d3ccfa4c70cc68f79436d8d38ec432ae1e981a748896a07fd",
+  "ground_status": "GROUND_RELIABLE",
+  "deskew_enabled": true,
+  "deskew_sampled_active_count": 146,
+  "deskew_max_speed_perp_mps": 1.7965,
+  "sampled_window_policy_counts": {
+    "BOOTSTRAP": 1,
+    "UNLOCKED_INIT": 14,
+    "UNLOCKED_SHORT_FALLBACK": 2,
+    "DESKEW_FAR_SLOW": 79,
+    "DESKEW_MEDIUM": 83
+  },
+  "latency_ms": {
+    "p50": 22.5,
+    "p95": 106.18,
+    "p99": 189.11,
+    "e2e_p50": 32.0,
+    "e2e_p95": 100.0
+  },
+  "sampled_status_counts": {
+    "BOOTSTRAP": 1,
+    "NO_TARGET": 7,
+    "TENTATIVE": 7,
+    "MEASURED_CURRENT": 160,
+    "PREDICTED_RECENT": 4
+  },
+  "observed_transitions": [
+    "ACQUIRED",
+    "COASTING",
+    "EXTERNAL_BG_SEEDED",
+    "TENTATIVE",
+    "TRACKING"
+  ],
+  "measured_range_span_m": [
+    30.4,
+    79.38
+  ],
+  "memory_rss_mb": {
+    "before": 76.15,
+    "peak": 336.38,
+    "after": 119.88,
+    "delta_mb": 43.73
+  },
+  "receiver_error": null,
+  "passed": true
+}

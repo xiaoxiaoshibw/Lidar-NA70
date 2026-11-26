@@ -1,0 +1,389 @@
+{
+  "schema_version": "na70-wire-1125-v7-diagnostic-v1",
+  "classification": "REAL_PCAP_DIAGNOSTIC / DEVELOPMENT / NOT_EVALUATED",
+  "identity_status": "NOT_EVALUATED",
+  "created_at": "2026-11-26T13:32:45",
+  "config_schema_version": "na70-wire-playground-config-v7",
+  "config_sha256": "c83fcb5eee96dfc4336b180f217fffbc5827cb307f79a2524b0212dd9cdddf0a",
+  "background_note": "CROSS_SESSION_STATIC_BG_DIAGNOSTIC uses persistent static voxels present in >= 62% of 10 s chunks across the 3 stationary-tripod 1125 rope sessions (no empty-field PCAP exists in 1125). Mode B 50f uses zero external background.",
+  "inputs": [
+    {
+      "session": 1,
+      "session_name": "20261125-165113-617800静止",
+      "label": "静止",
+      "pcap_path": "radar_capture_data/1125/20261125-165113-617800静止/raw/lidar.pcap",
+      "sha256": "53212fbd00dd3a9e8dd82c4e1fc6c7ada61bccfc69831d29684bb0aa1682d862",
+      "complete_frames": 600,
+      "total_frames": 601
+    },
+    {
+      "session": 2,
+      "session_name": "20261125-165238-426300往远处走",
+      "label": "往远处走",
+      "pcap_path": "radar_capture_data/1125/20261125-165238-426300往远处走/raw/lidar.pcap",
+      "sha256": "ed707f931de851d60435eba45f1aadd5ef31d0c7dff166a8b2d53b16ce6b1c91",
+      "complete_frames": 529,
+      "total_frames": 530
+    },
+    {
+      "session": 3,
+      "session_name": "20261125-165400-209800左右",
+      "label": "左右",
+      "pcap_path": "radar_capture_data/1125/20261125-165400-209800左右/raw/lidar.pcap",
+      "sha256": "f8ef1509ba9c8136ab67578fcaf2c9db3a19d279829178e15489aa9bf61be9fe",
+      "complete_frames": 550,
+      "total_frames": 551
+    }
+  ],
+  "causal_audit_summary": {
+    "all_passed": true,
+    "total_checked_rows": 1104,
+    "total_violations": 0
+  },
+  "results": {
+    "v6_equiv": {
+      "静止_clean_bg": {
+        "updates": 120,
+        "rope_measured": 0,
+        "rope_predicted": 0,
+        "rope_continuity_pct": 0.0,
+        "near_track_fp": 8,
+        "far_track_fp": 14,
+        "coasting_fp": 23,
+        "total_fp": 45,
+        "lost_count": 55,
+        "acquired_count": 2,
+        "reacquired_count": 8,
+        "deskew_modes": {
+          "PERP": 4
+        },
+        "rope_range_min_m": null,
+        "rope_range_max_m": null,
+        "rope_span_median_m": null,
+        "rope_rms_median_m": null,
+        "latency_ms": {
+          "p50": 46.193,
+          "p95": 101.025,
+          "p99": 139.318,
+          "max": 143.427
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 120,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 595
+        }
+      },
+      "往远处走_clean_bg": {
+        "updates": 106,
+        "rope_measured": 0,
+        "rope_predicted": 0,
+        "rope_continuity_pct": 0.0,
+        "near_track_fp": 0,
+        "far_track_fp": 34,
+        "coasting_fp": 33,
+        "total_fp": 67,
+        "lost_count": 20,
+        "acquired_count": 1,
+        "reacquired_count": 13,
+        "deskew_modes": {
+          "PERP": 3
+        },
+        "rope_range_min_m": null,
+        "rope_range_max_m": null,
+        "rope_span_median_m": null,
+        "rope_rms_median_m": null,
+        "latency_ms": {
+          "p50": 17.732,
+          "p95": 68.811,
+          "p99": 84.476,
+          "max": 94.344
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 106,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 525
+        }
+      },
+      "左右_clean_bg": {
+        "updates": 110,
+        "rope_measured": 76,
+        "rope_predicted": 29,
+        "rope_continuity_pct": 95.5,
+        "near_track_fp": 0,
+        "far_track_fp": 0,
+        "coasting_fp": 0,
+        "total_fp": 0,
+        "lost_count": 3,
+        "acquired_count": 1,
+        "reacquired_count": 9,
+        "deskew_modes": {
+          "PERP": 3
+        },
+        "rope_range_min_m": 74.14,
+        "rope_range_max_m": 77.58,
+        "rope_span_median_m": 3.702,
+        "rope_rms_median_m": 0.1221,
+        "latency_ms": {
+          "p50": 14.107,
+          "p95": 30.155,
+          "p99": 33.083,
+          "max": 55.432
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 110,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 545
+        }
+      },
+      "往远处走_mode_b_50f": {
+        "updates": 96,
+        "rope_measured": 27,
+        "rope_predicted": 12,
+        "rope_continuity_pct": 40.6,
+        "near_track_fp": 1,
+        "far_track_fp": 0,
+        "coasting_fp": 2,
+        "total_fp": 3,
+        "lost_count": 18,
+        "acquired_count": 2,
+        "reacquired_count": 3,
+        "deskew_modes": {
+          "PERP": 3
+        },
+        "rope_range_min_m": 63.52,
+        "rope_range_max_m": 74.8,
+        "rope_span_median_m": 3.765,
+        "rope_rms_median_m": 0.1293,
+        "latency_ms": {
+          "p50": 22.131,
+          "p95": 84.276,
+          "p99": 111.854,
+          "max": 116.099
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 106,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 525
+        }
+      },
+      "左右_mode_b_50f": {
+        "updates": 100,
+        "rope_measured": 25,
+        "rope_predicted": 13,
+        "rope_continuity_pct": 38.0,
+        "near_track_fp": 7,
+        "far_track_fp": 2,
+        "coasting_fp": 8,
+        "total_fp": 17,
+        "lost_count": 38,
+        "acquired_count": 3,
+        "reacquired_count": 5,
+        "deskew_modes": {
+          "PERP": 1
+        },
+        "rope_range_min_m": 74.28,
+        "rope_range_max_m": 77.16,
+        "rope_span_median_m": 5.035,
+        "rope_rms_median_m": 0.1395,
+        "latency_ms": {
+          "p50": 22.165,
+          "p95": 115.547,
+          "p99": 178.404,
+          "max": 200.878
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 110,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 545
+        }
+      }
+    },
+    "v7": {
+      "静止_clean_bg": {
+        "updates": 120,
+        "rope_measured": 105,
+        "rope_predicted": 12,
+        "rope_continuity_pct": 97.5,
+        "near_track_fp": 0,
+        "far_track_fp": 0,
+        "coasting_fp": 0,
+        "total_fp": 0,
+        "lost_count": 0,
+        "acquired_count": 1,
+        "reacquired_count": 1,
+        "deskew_modes": {},
+        "rope_range_min_m": 35.93,
+        "rope_range_max_m": 36.18,
+        "rope_span_median_m": 2.752,
+        "rope_rms_median_m": 0.0714,
+        "latency_ms": {
+          "p50": 9.186,
+          "p95": 17.794,
+          "p99": 76.62,
+          "max": 79.894
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 120,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 595
+        }
+      },
+      "往远处走_clean_bg": {
+        "updates": 106,
+        "rope_measured": 73,
+        "rope_predicted": 17,
+        "rope_continuity_pct": 84.9,
+        "near_track_fp": 0,
+        "far_track_fp": 0,
+        "coasting_fp": 0,
+        "total_fp": 0,
+        "lost_count": 12,
+        "acquired_count": 1,
+        "reacquired_count": 5,
+        "deskew_modes": {
+          "PERP": 28
+        },
+        "rope_range_min_m": 36.01,
+        "rope_range_max_m": 74.81,
+        "rope_span_median_m": 2.493,
+        "rope_rms_median_m": 0.1063,
+        "latency_ms": {
+          "p50": 14.565,
+          "p95": 73.165,
+          "p99": 94.413,
+          "max": 96.686
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 106,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 525
+        }
+      },
+      "左右_clean_bg": {
+        "updates": 110,
+        "rope_measured": 92,
+        "rope_predicted": 14,
+        "rope_continuity_pct": 96.4,
+        "near_track_fp": 0,
+        "far_track_fp": 0,
+        "coasting_fp": 0,
+        "total_fp": 0,
+        "lost_count": 2,
+        "acquired_count": 1,
+        "reacquired_count": 4,
+        "deskew_modes": {
+          "HOLDER_AXIAL_3D": 33,
+          "PERP": 1
+        },
+        "rope_range_min_m": 74.2,
+        "rope_range_max_m": 77.64,
+        "rope_span_median_m": 3.682,
+        "rope_rms_median_m": 0.1177,
+        "latency_ms": {
+          "p50": 12.994,
+          "p95": 28.706,
+          "p99": 75.462,
+          "max": 91.117
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 110,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 545
+        }
+      },
+      "往远处走_mode_b_50f": {
+        "updates": 96,
+        "rope_measured": 53,
+        "rope_predicted": 20,
+        "rope_continuity_pct": 76.0,
+        "near_track_fp": 0,
+        "far_track_fp": 0,
+        "coasting_fp": 0,
+        "total_fp": 0,
+        "lost_count": 14,
+        "acquired_count": 1,
+        "reacquired_count": 5,
+        "deskew_modes": {
+          "PERP": 18
+        },
+        "rope_range_min_m": 38.72,
+        "rope_range_max_m": 74.81,
+        "rope_span_median_m": 2.558,
+        "rope_rms_median_m": 0.109,
+        "latency_ms": {
+          "p50": 13.657,
+          "p95": 71.767,
+          "p99": 80.794,
+          "max": 95.9
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 106,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 525
+        }
+      },
+      "左右_mode_b_50f": {
+        "updates": 100,
+        "rope_measured": 47,
+        "rope_predicted": 8,
+        "rope_continuity_pct": 55.0,
+        "near_track_fp": 0,
+        "far_track_fp": 0,
+        "coasting_fp": 0,
+        "total_fp": 0,
+        "lost_count": 13,
+        "acquired_count": 1,
+        "reacquired_count": 3,
+        "deskew_modes": {
+          "HOLDER_AXIAL_3D": 19
+        },
+        "rope_range_min_m": 74.27,
+        "rope_range_max_m": 77.59,
+        "rope_span_median_m": 2.885,
+        "rope_rms_median_m": 0.1221,
+        "latency_ms": {
+          "p50": 21.925,
+          "p95": 116.706,
+          "p99": 147.192,
+          "max": 149.46
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 110,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 545
+        }
+      }
+    }
+  },
+  "elapsed_s": 43.98
+}

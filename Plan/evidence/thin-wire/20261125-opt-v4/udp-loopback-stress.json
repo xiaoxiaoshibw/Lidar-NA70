@@ -1,0 +1,72 @@
+{
+  "label": "WINDOWS_UDP_LOOPBACK_DIAGNOSTIC",
+  "disclaimer": "Windows local loopback PCAP->UDP 2368 replay diagnostic; NOT Jetson Orin Nano hardware acceptance.",
+  "timestamp": "2026-11-25 01:24:59",
+  "udp_bind": "127.0.0.1:2368",
+  "http_bind": "127.0.0.1:59562",
+  "seed_background_pcap": "radar_capture_data\\20261116\\20261116-141154-803200\\raw\\lidar.pcap",
+  "replay_pcap": "radar_capture_data\\20261116\\20261116-142124-303700跑动\\raw\\lidar.pcap",
+  "replay_summary": {
+    "pcap": "d:\\Code\\radar\\radar_capture_data\\20261116\\20261116-142124-303700跑动\\raw\\lidar.pcap",
+    "target": "127.0.0.1:2368",
+    "rate": 1.0,
+    "packets_sent": 46300,
+    "frames_sent": 463,
+    "elapsed_s": 46.189,
+    "effective_fps": 10.02,
+    "label": "WINDOWS_UDP_LOOPBACK_DIAGNOSTIC"
+  },
+  "receiver_frames": 463,
+  "receiver_packets": 46300,
+  "tracker_frames_processed": 463,
+  "dropped_queue_frames": 0,
+  "config_schema_version": "na70-wire-playground-config-v4",
+  "config_sha256": "ab6894e3529b05556b0bb09609232d2c5ec51305fce96155a41aed2e884e7e28",
+  "ground_status": "GROUND_RELIABLE",
+  "deskew_enabled": true,
+  "packet_time_enabled": true,
+  "velocity_refine_enabled": true,
+  "use_kalman_filter": true,
+  "deskew_sampled_active_count": 156,
+  "deskew_sampled_vel_refined_count": 24,
+  "deskew_max_speed_perp_mps": 1.7838,
+  "sampled_window_policy_counts": {
+    "BOOTSTRAP": 1,
+    "UNLOCKED_INIT": 9,
+    "DESKEW_FAR_SLOW": 83,
+    "DESKEW_MEDIUM": 81
+  },
+  "latency_ms": {
+    "p50": 7.45,
+    "p95": 17.22,
+    "p99": 31.04,
+    "e2e_p50": 0.0,
+    "e2e_p95": 16.0
+  },
+  "sampled_status_counts": {
+    "BOOTSTRAP": 1,
+    "NO_TARGET": 5,
+    "TENTATIVE": 2,
+    "MEASURED_CURRENT": 160,
+    "PREDICTED_RECENT": 6
+  },
+  "observed_transitions": [
+    "ACQUIRED",
+    "COASTING",
+    "EXTERNAL_BG_SEEDED",
+    "TENTATIVE",
+    "TRACKING"
+  ],
+  "measured_range_span_m": [
+    30.35,
+    81.2
+  ],
+  "memory_rss_mb": {
+    "before": 77.18,
+    "peak": 160.04,
+    "after": 113.29,
+    "delta_mb": 36.11
+  },
+  "receiver_error": null,
+  "passed": true
+}

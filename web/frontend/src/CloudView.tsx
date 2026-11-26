@@ -14,6 +14,7 @@ export type RangeMeasurement = {
 export type ViewHandle = { view: (name: string) => void };
 export type MapCloud = { key: string; positions: Float32Array; intensity: Float32Array; support?: Float32Array };
 export type Marker = { position: number[]; color: [number, number, number] };
+export type DashedPath = { points: number[][]; color?: number };
 type Cloud = { key: string; mesh: THREE.Points; count: number; samples: THREE.Vector3[]; bounds: THREE.Box3; positions: Float32Array };
 type World = { scene: THREE.Scene; camera: THREE.OrthographicCamera; renderer: THREE.WebGLRenderer; controls: OrbitControls; material: THREE.ShaderMaterial; chunks: Map<number, Cloud>; map: Cloud | null; mapBounds?: THREE.Box3 | null; grid: THREE.GridHelper; axes: THREE.AxesHelper; overlay: THREE.Group; center: THREE.Vector3; radius: number; bodyCenter: THREE.Vector3; bodyRadius: number; span: number; autoFit: boolean; capture: string };
 
@@ -179,7 +180,7 @@ function disposeCloud(w: World, cloud: Cloud) {
 export const CloudView = forwardRef<ViewHandle, {
   frames: Frame[]; settings: Settings; capture: string; focusIndex: number; playbackActive?: boolean; trail?: number[][]; selectedBand?: number | null;
   map?: MapCloud | null; mapBounds?: { minimum: number[] | null; maximum: number[] | null } | null;
-  trajectory?: number[][][]; markers?: Marker[]; markerSize?: number;
+  trajectory?: number[][][]; dashedPaths?: DashedPath[]; markers?: Marker[]; markerSize?: number;
   ropeTrack?: { center_m: [number,number,number]; endpoints_m: [[number,number,number],[number,number,number]]; status: string } | null;
   followRope?: boolean; dimOutsideRope?: boolean; ropeBoxCorners?: [number,number,number][];
   displayPlane?: {normal: [number, number, number]; offset_m: number; min_height_m: number; max_height_m: number} | null;
@@ -187,7 +188,7 @@ export const CloudView = forwardRef<ViewHandle, {
   onMeasure?: (measurement: RangeMeasurement | null) => void;
   onStats: (count: number, fps: number, camera: { azimuth: number; polar: number }) => void;
   onChunkNeeded?: (box: { min: number[]; max: number[] }) => void;
-}>(function CloudView({ frames, settings, capture, focusIndex, playbackActive = false, trail, selectedBand, map, mapBounds, trajectory, markers, markerSize = 10, ropeTrack, ropeBoxCorners, followRope = false, dimOutsideRope = false, displayPlane = null, activeTool = 'navigate', measurement, onMeasure, onStats, onChunkNeeded }, ref) {
+}>(function CloudView({ frames, settings, capture, focusIndex, playbackActive = false, trail, selectedBand, map, mapBounds, trajectory, dashedPaths, markers, markerSize = 10, ropeTrack, ropeBoxCorners, followRope = false, dimOutsideRope = false, displayPlane = null, activeTool = 'navigate', measurement, onMeasure, onStats, onChunkNeeded }, ref) {
   const host = useRef<HTMLDivElement>(null);
   const world = useRef<World | null>(null);
   const stats = useRef(onStats); stats.current = onStats;
@@ -475,6 +476,14 @@ export const CloudView = forwardRef<ViewHandle, {
       (line.material as THREE.LineBasicMaterial).depthTest = false;
       line.renderOrder = 13; w.overlay.add(line);
     });
+    (dashedPaths || []).forEach((entry) => {
+      if (!entry?.points || entry.points.length < 2) return;
+      const geometry = new THREE.BufferGeometry().setFromPoints(entry.points.map(point => new THREE.Vector3(point[0], point[1], point[2])));
+      const mat = new THREE.LineDashedMaterial({ color: entry.color ?? 0x4ade80, dashSize: 0.45, gapSize: 0.25, depthTest: false });
+      const line = new THREE.Line(geometry, mat);
+      line.computeLineDistances();
+      line.renderOrder = 14; w.overlay.add(line);
+    });
     if (markers && markers.length) {
       const positions = new Float32Array(markers.length * 3), colors = new Float32Array(markers.length * 3);
       markers.forEach((marker, index) => { positions.set(marker.position, index * 3); colors.set(marker.color, index * 3); });
@@ -523,7 +532,7 @@ export const CloudView = forwardRef<ViewHandle, {
       const line = new THREE.Line(geometry, new THREE.LineBasicMaterial({ color: 0xffd23d, transparent: true, opacity: .9 }));
       (line.material as THREE.LineBasicMaterial).depthTest = false; line.renderOrder = 13; w.overlay.add(line);
     }
-  }, [frames, focusIndex, settings.showMotion, selectedBand, trail, trajectory, markers, markerSize, measurement, ropeTrack, ropeBoxCorners]);
+  }, [frames, focusIndex, settings.showMotion, selectedBand, trail, trajectory, dashedPaths, markers, markerSize, measurement, ropeTrack, ropeBoxCorners]);
 
   // Framing: union of every resident cloud, with the 5%-95% body range driving
   // the default view. Distant returns are kept, never filtered.

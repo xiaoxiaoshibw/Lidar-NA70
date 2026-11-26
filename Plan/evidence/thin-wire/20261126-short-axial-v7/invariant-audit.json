@@ -1,0 +1,525 @@
+{
+  "all_passed": true,
+  "total_checked_rows": 4127,
+  "total_violations": 0,
+  "by_suite": {
+    "mode_a_dynamic": {
+      "s1": {
+        "passed": true,
+        "checked_rows": 60,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 300,
+        "last_frame": 595
+      },
+      "s2": {
+        "passed": true,
+        "checked_rows": 59,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 290
+      },
+      "s3": {
+        "passed": true,
+        "checked_rows": 63,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 310
+      },
+      "s4": {
+        "passed": true,
+        "checked_rows": 59,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 290
+      },
+      "s5": {
+        "passed": true,
+        "checked_rows": 60,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 295
+      },
+      "s6": {
+        "passed": true,
+        "checked_rows": 61,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 300
+      },
+      "s7": {
+        "passed": true,
+        "checked_rows": 65,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 320
+      },
+      "s8": {
+        "passed": true,
+        "checked_rows": 61,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 300
+      },
+      "s9": {
+        "passed": true,
+        "checked_rows": 93,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 460
+      }
+    },
+    "mode_a_nodeskew_dynamic": {
+      "s1": {
+        "passed": true,
+        "checked_rows": 60,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 300,
+        "last_frame": 595
+      },
+      "s2": {
+        "passed": true,
+        "checked_rows": 59,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 290
+      },
+      "s3": {
+        "passed": true,
+        "checked_rows": 63,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 310
+      },
+      "s4": {
+        "passed": true,
+        "checked_rows": 59,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 290
+      },
+      "s5": {
+        "passed": true,
+        "checked_rows": 60,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 295
+      },
+      "s6": {
+        "passed": true,
+        "checked_rows": 61,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 300
+      },
+      "s7": {
+        "passed": true,
+        "checked_rows": 65,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 320
+      },
+      "s8": {
+        "passed": true,
+        "checked_rows": 61,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 300
+      },
+      "s9": {
+        "passed": true,
+        "checked_rows": 93,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 460
+      }
+    },
+    "mode_a_f05": {
+      "s1": {
+        "passed": true,
+        "checked_rows": 60,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 300,
+        "last_frame": 595
+      },
+      "s2": {
+        "passed": true,
+        "checked_rows": 59,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 290
+      },
+      "s3": {
+        "passed": true,
+        "checked_rows": 63,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 310
+      },
+      "s4": {
+        "passed": true,
+        "checked_rows": 59,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 290
+      },
+      "s5": {
+        "passed": true,
+        "checked_rows": 60,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 295
+      },
+      "s6": {
+        "passed": true,
+        "checked_rows": 61,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 300
+      },
+      "s7": {
+        "passed": true,
+        "checked_rows": 65,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 320
+      },
+      "s8": {
+        "passed": true,
+        "checked_rows": 61,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 300
+      },
+      "s9": {
+        "passed": true,
+        "checked_rows": 93,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 460
+      }
+    },
+    "mode_a_f10": {
+      "s1": {
+        "passed": true,
+        "checked_rows": 60,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 300,
+        "last_frame": 595
+      },
+      "s2": {
+        "passed": true,
+        "checked_rows": 59,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 290
+      },
+      "s3": {
+        "passed": true,
+        "checked_rows": 63,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 310
+      },
+      "s4": {
+        "passed": true,
+        "checked_rows": 59,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 290
+      },
+      "s5": {
+        "passed": true,
+        "checked_rows": 60,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 295
+      },
+      "s6": {
+        "passed": true,
+        "checked_rows": 61,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 300
+      },
+      "s7": {
+        "passed": true,
+        "checked_rows": 65,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 320
+      },
+      "s8": {
+        "passed": true,
+        "checked_rows": 61,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 300
+      },
+      "s9": {
+        "passed": true,
+        "checked_rows": 93,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 460
+      }
+    },
+    "mode_a_deskew_f08": {
+      "s1": {
+        "passed": true,
+        "checked_rows": 60,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 300,
+        "last_frame": 595
+      },
+      "s2": {
+        "passed": true,
+        "checked_rows": 59,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 290
+      },
+      "s3": {
+        "passed": true,
+        "checked_rows": 63,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 310
+      },
+      "s4": {
+        "passed": true,
+        "checked_rows": 59,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 290
+      },
+      "s5": {
+        "passed": true,
+        "checked_rows": 60,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 295
+      },
+      "s6": {
+        "passed": true,
+        "checked_rows": 61,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 300
+      },
+      "s7": {
+        "passed": true,
+        "checked_rows": 65,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 320
+      },
+      "s8": {
+        "passed": true,
+        "checked_rows": 61,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 300
+      },
+      "s9": {
+        "passed": true,
+        "checked_rows": 93,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 460
+      }
+    },
+    "mode_a_deskew_f10": {
+      "s1": {
+        "passed": true,
+        "checked_rows": 60,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 300,
+        "last_frame": 595
+      },
+      "s2": {
+        "passed": true,
+        "checked_rows": 59,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 290
+      },
+      "s3": {
+        "passed": true,
+        "checked_rows": 63,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 310
+      },
+      "s4": {
+        "passed": true,
+        "checked_rows": 59,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 290
+      },
+      "s5": {
+        "passed": true,
+        "checked_rows": 60,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 295
+      },
+      "s6": {
+        "passed": true,
+        "checked_rows": 61,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 300
+      },
+      "s7": {
+        "passed": true,
+        "checked_rows": 65,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 320
+      },
+      "s8": {
+        "passed": true,
+        "checked_rows": 61,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 300
+      },
+      "s9": {
+        "passed": true,
+        "checked_rows": 93,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 460
+      }
+    },
+    "mode_b_self_bootstrap": {
+      "s1": {
+        "passed": true,
+        "checked_rows": 120,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 595
+      },
+      "s2": {
+        "passed": true,
+        "checked_rows": 59,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 290
+      },
+      "s3": {
+        "passed": true,
+        "checked_rows": 63,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 310
+      },
+      "s4": {
+        "passed": true,
+        "checked_rows": 59,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 290
+      },
+      "s5": {
+        "passed": true,
+        "checked_rows": 60,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 295
+      },
+      "s6": {
+        "passed": true,
+        "checked_rows": 61,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 300
+      },
+      "s7": {
+        "passed": true,
+        "checked_rows": 65,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 320
+      },
+      "s8": {
+        "passed": true,
+        "checked_rows": 61,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 300
+      },
+      "s9": {
+        "passed": true,
+        "checked_rows": 93,
+        "violation_count": 0,
+        "violations": [],
+        "first_frame": 0,
+        "last_frame": 460
+      }
+    }
+  }
+}

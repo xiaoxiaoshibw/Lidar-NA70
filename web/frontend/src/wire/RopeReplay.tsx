@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CloudView, type MapCloud, type Settings } from '../CloudView';
+import { CloudView, type DashedPath, type MapCloud, type Marker, type Settings } from '../CloudView';
 import groundConfig from './rope-ground-display-20261116.json';
 import { Quaternion, Vector3 } from 'three';
 
@@ -233,4 +233,604 @@ export function RopeReplay() {
     </>}
     <DurationComparison />
   </section>;
+}
+
+type PlaygroundGround = {
+  status: string;
+  reason: string | null;
+  normal: Vec | null;
+  offset_m: number | null;
+  level_rotation: [Vec, Vec, Vec] | null;
+  reliable_max_range_m: number | null;
+};
+type HolderCandidate = {
+  end_index: number;
+  centroid_m: Vec;
+  aabb_min_m: Vec;
+  aabb_max_m: Vec;
+  point_count: number;
+  vertical_span_m: number;
+  density_ratio: number;
+};
+type PlaygroundFrameRow = {
+  status: string;
+  transition?: string | null;
+  evidence_role?: string;
+  is_causal?: boolean;
+  query_frame?: number;
+  source_frame?: number | null;
+  last_direct_frame?: number | null;
+  direct_age_frames?: number | null;
+  window_frames_requested?: number;
+  window_frames_actual?: number;
+  window_policy_reason?: string | null;
+  window_start_frame?: number;
+  window_end_frame?: number;
+  window_span_s?: number;
+  ground_status?: string;
+  ground_reliable_max_range_m?: number | null;
+  center_m?: Vec;
+  center_range_m?: number | null;
+  nearest_distance_m?: number | null;
+  span_m?: number | null;
+  locked_length_m?: number | null;
+  raw_observed_span_m?: number | null;
+  raw_observed_segment_m?: [Vec, Vec] | null;
+  track_confidence?: number | null;
+  length_confidence?: number | null;
+  length_change_diagnosis?: string | null;
+  length_constrained?: boolean;
+  length_radar_dropout_likely?: boolean;
+  rms_orthogonal_m?: number | null;
+  sag_amplitude_m?: number | null;
+  support_point_count?: number;
+  outside_box_count?: number;
+  active_track_count?: number;
+  tracks?: Array<{
+    track_id?: string;
+    status: string;
+    measured_segment_m?: [Vec, Vec] | null;
+    predicted_segment_m?: [Vec, Vec] | null;
+    center_range_m?: number | null;
+  }>;
+  ego_motion_status?: string | null;
+  ego_motion_compensated?: boolean;
+  deskew_velocity_refined?: boolean;
+  measured_segment_m?: [Vec, Vec] | null;
+  predicted_segment_m?: [Vec, Vec] | null;
+  extrapolated_endpoints_m?: [Vec, Vec] | null;
+  forecast_endpoints_m?: [Vec, Vec] | null;
+  forecast_target_frame?: number | null;
+  box_corners?: Vec[] | null;
+  holder_candidates?: HolderCandidate[];
+  processing_ms?: number;
+  deskew_applied?: boolean;
+  deskew_eligible?: boolean;
+  deskew_velocity_mps?: Vec | null;
+  deskew_speed_perp_mps?: number | null;
+  deskew_window_frames?: number;
+  deskew_rms_raw_vs_shifted?: {
+    raw_rms_m: number | null;
+    shifted_rms_m: number | null;
+    raw_bins: number | null;
+    shifted_bins: number | null;
+    raw_span_m: number | null;
+    shifted_span_m: number | null;
+  } | null;
+  deskew_fallback_reason?: string | null;
+  measurement_time_s?: number | null;
+  display_note?: string;
+  reason?: string;
+};
+type PlaygroundSessionSummary = {
+  session: number;
+  name: string;
+  start_frame: number;
+  total_frames: number | null;
+  background_voxels: number | null;
+  ground: PlaygroundGround | null;
+  invariant_passed: boolean;
+  update_frames: number[];
+  summary: {
+    updates: number;
+    measured_count: number;
+    predicted_count: number;
+    lost_count: number;
+    range_median_m: number | null;
+    nearest_median_m: number | null;
+    span_median_m: number | null;
+    holders_any_updates: number;
+  };
+};
+
+function applyMat3(R: [Vec, Vec, Vec], p: Vec): Vec {
+  return [
+    R[0][0] * p[0] + R[0][1] * p[1] + R[0][2] * p[2],
+    R[1][0] * p[0] + R[1][1] * p[1] + R[1][2] * p[2],
+    R[2][0] * p[0] + R[2][1] * p[1] + R[2][2] * p[2],
+  ];
+}
+
+const PG_STATUS_LABEL: Record<string, string> = {
+  MEASURED_CURRENT: '当前实测 (MEASURED_CURRENT)',
+  PREDICTED_RECENT: '短期速度预测 (PREDICTED_RECENT)',
+  LOST: '失锁 (LOST · 框已清空)',
+  NO_TARGET: '无目标 (NO_TARGET)',
+  TENTATIVE: '待确认 (TENTATIVE)',
+  BOOTSTRAP: '背景自学习 (BOOTSTRAP)',
+};
+
+type PlaygroundMode =
+  | 'mode_a_dynamic'
+  | 'mode_a_nodeskew_dynamic'
+  | 'mode_a_f05'
+  | 'mode_a_f10'
+  | 'mode_a_deskew_f08'
+  | 'mode_a_deskew_f10'
+  | 'mode_b_self_bootstrap';
+
+const PG_MODE_LABEL: Record<PlaygroundMode, string> = {
+  mode_a_dynamic: 'Mode A · 速度+距离自适应滑窗（去畸变 5–15 帧）',
+  mode_a_nodeskew_dynamic: 'Mode A · 基线动态滑窗（去畸变关）',
+  mode_a_f05: 'Mode A · 固定 5 帧（去畸变关）',
+  mode_a_f10: 'Mode A · 固定 10 帧（去畸变关）',
+  mode_a_deskew_f08: 'Mode A · 去畸变固定 8 帧',
+  mode_a_deskew_f10: 'Mode A · 去畸变固定 10 帧',
+  mode_b_self_bootstrap: 'Mode B · 开场 50 帧自建背景',
+};
+
+const WINDOW_POLICY_LABEL: Record<string, string> = {
+  UNLOCKED_INIT: '未锁定初捕',
+  UNLOCKED_SHORT_FALLBACK: '初捕短窗回退',
+  STATIC_NEAR: '静止近距',
+  STATIC_MID: '静止中距',
+  STATIC_FAR: '静止远距扩窗',
+  MOVING_RAW: '无去畸变短窗',
+  DESKEW_FAR_SLOW: '去畸变远慢扩窗',
+  DESKEW_MEDIUM: '去畸变中速',
+  DESKEW_FAST: '去畸变高速收紧',
+  DESKEW_SPRINT: '去畸变冲刺收紧',
+  DESKEW_SPRINT_FAR: '去畸变远距保底',
+  DESKEW_FIXED_TARGET: '去畸变固定窗',
+  DESKEW_SHORT_FALLBACK: '去畸变短窗回退',
+  FIXED_OVERRIDE: '固定窗覆盖',
+  BOOTSTRAP: '背景学习',
+};
+
+const LENGTH_DIAG_LABEL: Record<string, string> = {
+  CONSISTENT: '长度一致',
+  RADAR_PARTIAL_SCAN_SHORT: '雷达局部漏扫·保持绳长',
+  CLUTTER_OR_HOLDER_ELONGATION: '端杂点抑制·保持绳长',
+  INITIAL_FULL_REVEAL_GROWTH: '初捕扫全收敛',
+  LATE_FULL_REVEAL_GROWTH: '持续扫全修正',
+  INITIAL_CLEAN_REFINEMENT: '初捕去噪收敛',
+  COASTING_HOLD_LENGTH: '外推滑行·保持绳长',
+  INITIALIZING: '初捕建立中',
+  LOST: '失锁',
+  DISABLED: '未启用长度锁定',
+};
+
+export function PlaygroundWireReplay() {
+  const [pgMode, setPgMode] = useState<PlaygroundMode>('mode_a_dynamic');
+  const [availableModes, setAvailableModes] = useState<PlaygroundMode[]>([
+    'mode_a_dynamic', 'mode_a_f05', 'mode_a_f10', 'mode_b_self_bootstrap',
+  ]);
+  const [sessions, setSessions] = useState<PlaygroundSessionSummary[]>([]);
+  const [evidenceDir, setEvidenceDir] = useState<string>('');
+  const [configSha, setConfigSha] = useState<string>('');
+  const [sessionId, setSessionId] = useState<number>(9);
+  const [frame, setFrame] = useState<number>(100);
+  const [playing, setPlaying] = useState<boolean>(false);
+  const [level, setLevel] = useState<boolean>(false);
+  const [follow, setFollow] = useState<boolean>(true);
+  const [showHolders, setShowHolders] = useState<boolean>(true);
+  const [showOutsideSupport, setShowOutsideSupport] = useState<boolean>(true);
+  const [rowState, setRowState] = useState<{ session: number; frame: number; mode: string; ground: PlaygroundGround | null; result: PlaygroundFrameRow } | null>(null);
+  const [scene, setScene] = useState<MapCloud | null>(null);
+  const [sceneInfo, setSceneInfo] = useState<SceneInfo | null>(null);
+  const [cloudReady, setCloudReady] = useState<boolean>(false);
+  const [liveSupport, setLiveSupport] = useState<{ session: number; frame: number; body: Vec[]; outside: Vec[]; elapsed_ms: number } | null>(null);
+  const [liveBusy, setLiveBusy] = useState<boolean>(false);
+  const [error, setError] = useState<string>('');
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/wire/playground/capabilities', { signal: controller.signal })
+      .then(r => (r.ok ? r.json() : null))
+      .then(cap => {
+        if (cap?.available_modes?.length) {
+          const valid = (cap.available_modes as string[]).filter((m): m is PlaygroundMode => m in PG_MODE_LABEL);
+          if (valid.length) setAvailableModes(valid);
+        }
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    setError('');
+    setSessions([]);
+    const controller = new AbortController();
+    fetch(`/api/wire/playground/overview?mode=${pgMode}`, { signal: controller.signal })
+      .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+      .then(data => {
+        setEvidenceDir(data.evidence_dir || '');
+        setConfigSha(data.config_sha256 || '');
+        setSessions(data.sessions || []);
+      })
+      .catch(e => { if (e.name !== 'AbortError') setError(`无先验追踪总览不可用：${String(e)}`); });
+    return () => controller.abort();
+  }, [pgMode]);
+
+  const currentSession = sessions.find(s => s.session === sessionId) ?? sessions[0] ?? null;
+  const minFrame = currentSession?.start_frame ?? 0;
+  const maxFrame = Math.max(minFrame, (currentSession?.total_frames ?? 1) - 1);
+  const safeFrame = Math.max(minFrame, Math.min(maxFrame, frame));
+
+  useEffect(() => {
+    if (!currentSession) return;
+    setFrame(prev => {
+      if (prev < currentSession.start_frame || prev > maxFrame) {
+        return currentSession.session === 1 ? Math.max(currentSession.start_frame, 350) : Math.min(maxFrame, Math.max(currentSession.start_frame, 100));
+      }
+      return prev;
+    });
+  }, [currentSession?.session, currentSession?.start_frame, maxFrame]);
+
+  useEffect(() => {
+    if (!currentSession) return;
+    setError('');
+    const controller = new AbortController();
+    fetch(`/api/wire/playground/sessions/${currentSession.session}/frame?frame=${safeFrame}&mode=${pgMode}`, { signal: controller.signal })
+      .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+      .then(data => setRowState({ session: currentSession.session, frame: safeFrame, mode: pgMode, ground: data.ground, result: data.result }))
+      .catch(e => { if (e.name !== 'AbortError') setError(`帧状态加载失败：${String(e)}`); });
+    return () => controller.abort();
+  }, [currentSession?.session, safeFrame, pgMode]);
+
+  const activeRow = rowState && rowState.session === currentSession?.session && rowState.frame === safeFrame && rowState.mode === pgMode ? rowState.result : null;
+  const activeGround = rowState?.ground ?? currentSession?.ground ?? null;
+  const cloudCount = Math.max(
+    1,
+    Math.min(
+      20,
+      activeRow?.window_frames_requested ||
+        (pgMode === 'mode_a_f10' || pgMode === 'mode_a_deskew_f10' ? 10 : pgMode === 'mode_a_deskew_f08' ? 8 : 5),
+    ),
+  );
+
+  useEffect(() => {
+    if (!currentSession) return;
+    setCloudReady(false);
+    const controller = new AbortController();
+    fetch(`/api/wire/playground/sessions/${currentSession.session}/cloud?end_frame=${safeFrame}&count=${cloudCount}`, { signal: controller.signal })
+      .then(async r => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const positions = new Float32Array(await r.arrayBuffer());
+        const count = Number(r.headers.get('X-Point-Count'));
+        if (positions.length !== count * 3) throw new Error('点云长度不匹配');
+        setScene({ key: `pg-${currentSession.session}-${safeFrame}-${cloudCount}`, positions, intensity: new Float32Array(count) });
+        setSceneInfo({
+          count,
+          start: Number(r.headers.get('X-Frame-Start')),
+          end: Number(r.headers.get('X-Frame-End')),
+          frames: Number(r.headers.get('X-Frame-Count')),
+          skipped: Number(r.headers.get('X-Frame-Skipped') ?? 0),
+          future: r.headers.get('X-Window-Contains-Future') === 'true',
+        });
+        setCloudReady(true);
+      })
+      .catch(e => { if (e.name !== 'AbortError') { setError(`点云加载失败：${String(e)}`); setPlaying(false); } });
+    return () => controller.abort();
+  }, [currentSession?.session, safeFrame, cloudCount]);
+
+  useEffect(() => {
+    if (!playing || !cloudReady || !activeRow) return;
+    if (frame >= maxFrame) { setPlaying(false); return; }
+    const timer = window.setTimeout(() => setFrame(f => Math.min(maxFrame, f + 5)), 260);
+    return () => window.clearTimeout(timer);
+  }, [playing, cloudReady, activeRow, frame, maxFrame]);
+
+  const groundUsable = Boolean(activeGround?.level_rotation && activeGround.status !== 'GROUND_UNKNOWN');
+  const transformPt = (p: Vec): Vec => (level && groundUsable && activeGround?.level_rotation ? applyMat3(activeGround.level_rotation, p) : p);
+
+  const displayedScene = useMemo(() => {
+    if (!scene || !level || !groundUsable || !activeGround?.level_rotation) return scene;
+    const R = activeGround.level_rotation;
+    const out = new Float32Array(scene.positions.length);
+    for (let i = 0; i < out.length; i += 3) {
+      const x = scene.positions[i], y = scene.positions[i + 1], z = scene.positions[i + 2];
+      out[i] = R[0][0] * x + R[0][1] * y + R[0][2] * z;
+      out[i + 1] = R[1][0] * x + R[1][1] * y + R[1][2] * z;
+      out[i + 2] = R[2][0] * x + R[2][1] * y + R[2][2] * z;
+    }
+    return { ...scene, key: `${scene.key}-pglevel`, positions: out };
+  }, [scene, level, groundUsable, activeGround]);
+
+  const displayedTrack = useMemo(() => {
+    if (!activeRow) return null;
+    if (activeRow.status === 'MEASURED_CURRENT' && activeRow.measured_segment_m && activeRow.center_m) {
+      return {
+        status: 'CANDIDATE_CURRENT',
+        center_m: transformPt(activeRow.center_m),
+        endpoints_m: [transformPt(activeRow.measured_segment_m[0]), transformPt(activeRow.measured_segment_m[1])] as [Vec, Vec],
+      };
+    }
+    if (activeRow.status === 'PREDICTED_RECENT' && activeRow.predicted_segment_m && activeRow.center_m) {
+      return {
+        status: 'HELD_STALE_NO_CURRENT_SUPPORT',
+        center_m: transformPt(activeRow.center_m),
+        endpoints_m: [transformPt(activeRow.predicted_segment_m[0]), transformPt(activeRow.predicted_segment_m[1])] as [Vec, Vec],
+      };
+    }
+    return null;
+  }, [activeRow, level, groundUsable, activeGround]);
+
+  const displayedBox = useMemo(() => {
+    if (!activeRow?.box_corners || !displayedTrack) return undefined;
+    return activeRow.box_corners.map(c => transformPt(c));
+  }, [activeRow, displayedTrack, level, groundUsable, activeGround]);
+
+  const dashedPaths = useMemo<DashedPath[]>(() => {
+    const out: DashedPath[] = [];
+    if (activeRow?.forecast_endpoints_m) {
+      out.push({
+        points: [transformPt(activeRow.forecast_endpoints_m[0]), transformPt(activeRow.forecast_endpoints_m[1])],
+        color: 0x4ade80,
+      });
+    }
+    if (activeRow?.length_constrained && activeRow?.raw_observed_segment_m) {
+      out.push({
+        points: [transformPt(activeRow.raw_observed_segment_m[0]), transformPt(activeRow.raw_observed_segment_m[1])],
+        color: 0xf8fafc,
+      });
+    }
+    if (activeRow?.extrapolated_endpoints_m) {
+      out.push({
+        points: [transformPt(activeRow.extrapolated_endpoints_m[0]), transformPt(activeRow.extrapolated_endpoints_m[1])],
+        color: 0xfbbf24,
+      });
+    }
+    if (Array.isArray(activeRow?.tracks) && activeRow.tracks.length > 1) {
+      for (const sec of activeRow.tracks.slice(1)) {
+        const seg = sec.measured_segment_m ?? sec.predicted_segment_m;
+        if (seg) {
+          out.push({
+            points: [transformPt(seg[0]), transformPt(seg[1])],
+            color: 0xe879f9,
+          });
+        }
+      }
+    }
+    return out;
+  }, [activeRow, level, groundUsable, activeGround]);
+
+  const markers = useMemo<Marker[]>(() => {
+    const out: Marker[] = [];
+    if (showHolders && activeRow?.holder_candidates) {
+      for (const h of activeRow.holder_candidates) {
+        out.push({ position: transformPt(h.centroid_m), color: [1.0, 0.62, 0.12] });
+      }
+    }
+    if (showOutsideSupport && liveSupport && liveSupport.session === currentSession?.session && liveSupport.frame === safeFrame) {
+      for (const p of liveSupport.body) {
+        out.push({ position: transformPt(p), color: [0.18, 0.92, 0.98] });
+      }
+      for (const p of liveSupport.outside) {
+        out.push({ position: transformPt(p), color: [1.0, 0.42, 0.72] });
+      }
+    }
+    return out;
+  }, [showHolders, showOutsideSupport, activeRow, liveSupport, currentSession?.session, safeFrame, level, groundUsable, activeGround]);
+
+  async function runBackendCoreNow() {
+    if (!currentSession || liveBusy) return;
+    setLiveBusy(true);
+    setError('');
+    try {
+      const resp = await fetch('/api/wire/playground/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          session: currentSession.session,
+          end_frame: safeFrame,
+          span_frames: 35,
+          fixed_window_frames:
+            pgMode === 'mode_a_f10' || pgMode === 'mode_a_deskew_f10'
+              ? 10
+              : pgMode === 'mode_a_deskew_f08'
+                ? 8
+                : pgMode === 'mode_a_f05'
+                  ? 5
+                  : null,
+          deskew_enabled: !(pgMode === 'mode_a_nodeskew_dynamic' || pgMode === 'mode_a_f05' || pgMode === 'mode_a_f10'),
+        }),
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const data = await resp.json();
+      if (data.latest) {
+        setRowState({ session: currentSession.session, frame: safeFrame, mode: pgMode, ground: data.ground, result: data.latest });
+      }
+      setLiveSupport({
+        session: currentSession.session,
+        frame: safeFrame,
+        body: data.body_support_points || [],
+        outside: data.outside_box_points || [],
+        elapsed_ms: data.elapsed_ms || 0,
+      });
+    } catch (e) {
+      setError(`后端核心即时复算失败：${String(e)}`);
+    } finally {
+      setLiveBusy(false);
+    }
+  }
+
+  return (
+    <section className="wire-card rope-replay" aria-label="无先验操场细线统一核心追踪">
+      <div className="wire-section-head">
+        <h2>无先验操场细线追踪（统一 na70_core/wire 核心）</h2>
+        <span>REAL_PCAP_DIAGNOSTIC · 纯因果 · NOT_EVALUATED</span>
+      </div>
+      <p className="rope-intro">
+        已移除固定方位扇区、固定高度带与固定线方向常量；同一后端 <code>PlaygroundWireEngine</code> 驱动离线对照与实时流，前端不单独重算识别。
+        {evidenceDir ? <> 证据包 <code>{evidenceDir}</code> · 配置 <code>{configSha.slice(0, 12)}</code>。</> : null}
+      </p>
+      {error && <div className="wire-error" role="alert">{error}</div>}
+      {!sessions.length ? (
+        <p className="wire-muted">正在加载无先验追踪总览…</p>
+      ) : (
+        <>
+          <div className="rope-controls">
+            <label>
+              追踪模式
+              <select aria-label="无先验追踪模式" value={pgMode} onChange={e => { setPlaying(false); setPgMode(e.target.value as PlaygroundMode); }}>
+                {availableModes.map(m => (
+                  <option key={m} value={m}>{PG_MODE_LABEL[m]}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              录制会话
+              <select aria-label="无先验录制会话" value={sessionId} onChange={e => { setPlaying(false); setSessionId(Number(e.target.value)); }}>
+                {sessions.map(s => (
+                  <option key={s.session} value={s.session}>
+                    第 {s.session} 段 · {s.name}{s.session === 1 ? '（无绳留出）' : s.session === 9 ? '（移动）' : ''} · M={s.summary.measured_count}/{s.summary.updates}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button onClick={() => setPlaying(p => !p)}>{playing ? '暂停' : '步进播放'}</button>
+            <button onClick={() => { setPlaying(false); setFrame(minFrame); }}>回到起点</button>
+            <button onClick={runBackendCoreNow} disabled={liveBusy}>
+              {liveBusy ? '核心计算中…' : '后端核心复算当前窗'}
+            </button>
+          </div>
+
+          <div className="rope-controls">
+            <label>
+              当前帧 ({safeFrame} / {maxFrame})
+              <input
+                aria-label="无先验当前帧"
+                type="range"
+                min={minFrame}
+                max={maxFrame}
+                value={safeFrame}
+                onChange={e => { setPlaying(false); setFrame(Number(e.target.value)); }}
+              />
+            </label>
+            <label className="wire-check"><input type="checkbox" checked={level} disabled={!groundUsable} onChange={e => setLevel(e.target.checked)} /> 地面配平（仅显示旋转）</label>
+            <label className="wire-check"><input type="checkbox" checked={follow} onChange={e => setFollow(e.target.checked)} /> 跟随实测线段</label>
+            <label className="wire-check"><input type="checkbox" checked={showHolders} onChange={e => setShowHolders(e.target.checked)} /> 持线人候选标记（橙）</label>
+            <label className="wire-check"><input type="checkbox" checked={showOutsideSupport} onChange={e => setShowOutsideSupport(e.target.checked)} /> 线身/框外点高亮</label>
+          </div>
+
+          <div className="rope-metrics" data-testid="playground-status-bar">
+            <div>
+              <small>状态与因果年龄（限龄 ≤10 帧）</small>
+              <strong>{activeRow ? (PG_STATUS_LABEL[activeRow.status] || activeRow.status) : '读取中'}</strong>
+              <span className="wire-muted">
+                {activeRow?.transition ? `转换 ${activeRow.transition} · ` : ''}
+                最后实测帧 {activeRow?.last_direct_frame ?? '—'} · 年龄 {activeRow?.direct_age_frames ?? '—'} 帧 · 纯因果
+              </span>
+            </div>
+            <div>
+              <small>中心距 / 最近点距（明确区分）</small>
+              <strong>
+                {activeRow?.center_range_m != null ? `${activeRow.center_range_m.toFixed(2)} m` : '—'}
+                {' / '}
+                {activeRow?.nearest_distance_m != null ? `${activeRow.nearest_distance_m.toFixed(2)} m` : '—'}
+              </strong>
+              <span className="wire-muted">
+                锁定绳长 {activeRow?.span_m != null ? `${activeRow.span_m.toFixed(2)} m` : '—'}
+                {activeRow?.raw_observed_span_m != null ? `（当窗实测 ${activeRow.raw_observed_span_m.toFixed(2)} m）` : ''}
+                {' · '}RMS {activeRow?.rms_orthogonal_m != null ? `${activeRow.rms_orthogonal_m.toFixed(3)} m` : '—'}
+                {activeRow?.sag_amplitude_m != null ? ` · 垂度 ${activeRow.sag_amplitude_m.toFixed(3)} m` : ''}
+                {activeRow?.active_track_count && activeRow.active_track_count > 1 ? ` · 多目标 ${activeRow.active_track_count}` : ''}
+              </span>
+            </div>
+            <div>
+              <small>锁定置信度 / 长度恒定诊断</small>
+              <strong>
+                {activeRow?.track_confidence != null ? `${(activeRow.track_confidence * 100).toFixed(0)}%` : '—'}
+                {' / '}
+                {activeRow?.length_confidence != null ? `${(activeRow.length_confidence * 100).toFixed(0)}%` : '—'}
+              </strong>
+              <span className="wire-muted">
+                {activeRow?.length_change_diagnosis
+                  ? (LENGTH_DIAG_LABEL[activeRow.length_change_diagnosis] || activeRow.length_change_diagnosis)
+                  : '—'}
+                {activeRow?.length_radar_dropout_likely ? ' · 优先判雷达未扫全' : ''}
+              </span>
+            </div>
+            <div>
+              <small>检测窗口与调窗策略</small>
+              <strong>
+                {activeRow?.window_start_frame != null && activeRow?.window_end_frame != null
+                  ? `帧 ${activeRow.window_start_frame}–${activeRow.window_end_frame} (${activeRow.window_frames_actual ?? '—'} 帧)`
+                  : '—'}
+              </strong>
+              <span className="wire-muted">
+                {activeRow?.window_policy_reason
+                  ? `${WINDOW_POLICY_LABEL[activeRow.window_policy_reason] || activeRow.window_policy_reason} · `
+                  : ''}
+                跨度 {activeRow?.window_span_s != null ? `${activeRow.window_span_s.toFixed(3)} s` : '—'} · 处理 {activeRow?.processing_ms != null ? `${activeRow.processing_ms.toFixed(1)} ms` : '—'}
+              </span>
+            </div>
+            <div>
+              <small>地面质量与持线人剥离</small>
+              <strong>{activeGround?.status ?? activeRow?.ground_status ?? 'GROUND_UNKNOWN'}</strong>
+              <span className="wire-muted">
+                可靠上限 {activeGround?.reliable_max_range_m != null ? `${activeGround.reliable_max_range_m.toFixed(0)} m` : '—'} · 持线人 {activeRow?.holder_candidates?.length ?? 0} · 框外点 {activeRow?.outside_box_count ?? 0}
+              </span>
+            </div>
+            <div>
+              <small>因果速度去畸变</small>
+              <strong>
+                {activeRow?.deskew_applied
+                  ? `已激活 (${activeRow.deskew_window_frames ?? activeRow.window_frames_actual ?? '—'} 帧${activeRow.deskew_velocity_refined ? '·4D精修' : ''})`
+                  : '未激活'}
+              </strong>
+              <span className="wire-muted">
+                v⊥ {activeRow?.deskew_speed_perp_mps != null ? `${activeRow.deskew_speed_perp_mps.toFixed(2)} m/s` : '—'}
+                {' · '}
+                {activeRow?.deskew_applied && activeRow.deskew_rms_raw_vs_shifted?.raw_rms_m != null && activeRow.deskew_rms_raw_vs_shifted?.shifted_rms_m != null
+                  ? `RMS ${activeRow.deskew_rms_raw_vs_shifted.raw_rms_m.toFixed(3)}→${activeRow.deskew_rms_raw_vs_shifted.shifted_rms_m.toFixed(3)} m`
+                  : activeRow?.deskew_fallback_reason
+                    ? `未用: ${activeRow.deskew_fallback_reason}`
+                    : '未触发'}
+              </span>
+            </div>
+          </div>
+
+          <div className="rope-scene">
+            <CloudView
+              frames={[]}
+              settings={sceneSettings}
+              capture={`pg-${currentSession?.session ?? 0}-${level ? 'level' : 'raw'}`}
+              focusIndex={safeFrame}
+              map={displayedScene}
+              dashedPaths={dashedPaths}
+              ropeTrack={displayedTrack}
+              ropeBoxCorners={displayedBox}
+              followRope={follow}
+              dimOutsideRope={false}
+              markers={markers}
+              markerSize={7}
+              onStats={reportStats}
+            />
+          </div>
+
+          <p className="wire-muted">
+            {sceneInfo
+              ? `当前因果点云窗口：帧 ${sceneInfo.start}–${sceneInfo.end}（有效 ${sceneInfo.frames} 帧，${sceneInfo.count.toLocaleString()} 点，不含未来帧）。`
+              : '正在加载因果窗口点云…'}
+            {' '}实线橙红框 = 实测连续线身 <code>measured_segment_m</code>；黄色虚线 = <code>PREDICTED_RECENT</code> 速度外推；绿色虚线 = 下一更新速度预测；橙点 = 剥离的持线人质心（不计入线身支撑）。
+            {liveSupport && liveSupport.session === currentSession?.session && liveSupport.frame === safeFrame
+              ? ` 后端即时复算完成（${liveSupport.elapsed_ms.toFixed(1)} ms）：高亮线身 ${liveSupport.body.length} 点（青）、框外支持 ${liveSupport.outside.length} 点（粉）。`
+              : ''}
+          </p>
+        </>
+      )}
+    </section>
+  );
 }

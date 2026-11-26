@@ -11,22 +11,76 @@ from .constants import (STATUS_MEASURED_CURRENT, STATUS_NO_CURRENT_MEASUREMENT,
                         STATUS_PREDICTED_RECENT, STATUS_UNOBSERVABLE,
                         STATUS_UNKNOWN, STATUS_UNVERIFIED, GEOMETRY_LINE,
                         GEOMETRY_UNKNOWN_LINE, REJECT_CODES, SCHEMA_VERSION)
-from .config import (FitConfig, ProposalConfig, ValidationConfig, WireConfig,
-                     load_wire_config, validate_wire_config_dict)
+from .config import (FitConfig, PlaygroundBackgroundConfig, PlaygroundDeskewConfig,
+                     PlaygroundEgoMotionConfig, PlaygroundGroundConfig,
+                     PlaygroundHolderConfig,
+                     PlaygroundProposalConfig, PlaygroundRefineConfig,
+                     PlaygroundSupportConfig, PlaygroundTrackingConfig,
+                     PlaygroundWindowConfig, PlaygroundWireConfig,
+                     ProposalConfig, SCHEMA_VERSION_PLAYGROUND_CONFIG,
+                     SCHEMA_VERSION_PLAYGROUND_CONFIG_V1,
+                     SCHEMA_VERSION_PLAYGROUND_CONFIG_V2,
+                     SCHEMA_VERSION_PLAYGROUND_CONFIG_V3,
+                     SCHEMA_VERSION_PLAYGROUND_CONFIG_V4,
+                     SCHEMA_VERSION_PLAYGROUND_CONFIG_V5,
+                     SCHEMA_VERSION_PLAYGROUND_CONFIG_V6,
+                     ValidationConfig, WireConfig,
+                     load_playground_wire_config, load_wire_config,
+                     playground_config_sha256, validate_playground_wire_config_dict,
+                     validate_wire_config_dict)
+from .deskew import (DeskewEligibility, choose_deskew_or_raw_candidate,
+                     compute_deskew_target_window, compute_packet_time_offsets,
+                     compute_safe_frame_dts, deskew_window_points,
+                     evaluate_deskew_eligibility, refine_deskew_velocity_4d)
+from .ego_motion import (EGO_STATUS_COMPENSATED, EGO_STATUS_FIXED,
+                         EGO_STATUS_UNOBS_BUDGET, EGO_STATUS_UNOBS_EXTRINSIC,
+                         EGO_STATUS_UNOBS_PARTIAL, EGO_STATUS_UNOBS_POSE,
+                         EGO_STATUS_UNOBS_TIME, EgoPoseSample,
+                         transform_points_between_poses,
+                         validate_ego_pose_sample)
+from .background import (CorridorAnchor, ForegroundFilterStats, OnlineStaticMap,
+                         OnlineVoxelBackground, corridor_protect_3d)
+from .ground import (GROUND_DEGRADED_FAR, GROUND_RELIABLE, GROUND_UNKNOWN,
+                     GroundModel, fit_candidate_ground)
+from .holder_separation import (HolderCandidate, HolderSeparationResult,
+                                separate_holders_and_body)
 from .proposals import Proposal, make_manual_roi_proposal
-from .fitting import FitResult, fit_line_ransac, recompute_inliers
-from .validation import FiniteSupportReport, evaluate_finite_support
-from .pipeline import (DetectionBatchOutput, DetectionOutput, WindowInputs,
+from .fitting import (FitResult, MedianRidgeFitResult, fit_line_median_ridge,
+                      fit_line_ransac, recompute_inliers)
+from .validation import (FiniteSupportReport, MotionSmearReport,
+                         PlaygroundSupportReport, evaluate_finite_support,
+                         evaluate_motion_smear, evaluate_playground_wire_support)
+from .pipeline import (DetectionBatchOutput, DetectionOutput, PlaygroundWireEngine,
+                       WindowInputs, detect_playground_foreground_candidates,
                        run_detection_window, run_detection_window_multi)
 from .proposal_full_fov import FullFovConfig, propose_full_fov
-from .proposal_hough import HoughConfig, propose_hough
-from .proposal_pca import PcaConfig, PcaReport, propose_pca
-from .synthetic import SCENARIO_BUILDERS, SyntheticScene, build_scenario
-from .tracking import (AssociationGates, MultiTargetTracker, TrackEntry,
-                       TrackGeometry, TrackOutput, associate_candidate,
-                       bucket_outputs, STATE_TENTATIVE, STATE_CONFIRMED,
-                       STATE_COASTING, STATE_EXPIRED, ROLE_MEASURED,
-                       ROLE_PREDICTED, ROLE_EXPIRED)
+from .proposal_hough import (ForegroundProposal, HoughConfig, propose_hough,
+                             propose_hough_foreground)
+from .proposal_pca import (PcaConfig, PcaReport, propose_pca,
+                           propose_pca_foreground, propose_prior_free_foreground)
+from .synthetic import (PLAYGROUND_SCENARIO_BUILDERS, PlaygroundSyntheticSequence,
+                        SCENARIO_BUILDERS, SyntheticScene,
+                        build_playground_scenario, build_scenario)
+from .tracking import (AssociationGates, CausalVelocityWireTracker,
+                       LENGTH_DIAG_CLUTTER_ELONGATION,
+                       LENGTH_DIAG_COASTING_HOLD,
+                       LENGTH_DIAG_CONSISTENT,
+                       LENGTH_DIAG_DISABLED,
+                       LENGTH_DIAG_INIT_CLEAN_REFINE,
+                       LENGTH_DIAG_INIT_FULL_REVEAL,
+                       LENGTH_DIAG_INITIALIZING,
+                       LENGTH_DIAG_LATE_FULL_REVEAL,
+                       LENGTH_DIAG_RADAR_PARTIAL_SHORT,
+                       MultiTargetTracker, PLAYGROUND_STATUS_BOOTSTRAP,
+                       PLAYGROUND_STATUS_LOST, PLAYGROUND_STATUS_MEASURED,
+                       PLAYGROUND_STATUS_NO_TARGET, PLAYGROUND_STATUS_PREDICTED,
+                       PLAYGROUND_STATUS_TENTATIVE, PLAYGROUND_TRACKER_SCHEMA,
+                       PlaygroundTrackState, TrackEntry, TrackGeometry,
+                       TrackOutput, associate_candidate, bucket_outputs,
+                       select_dynamic_window_frames,
+                       select_dynamic_window_with_reason, STATE_TENTATIVE,
+                       STATE_CONFIRMED, STATE_COASTING, STATE_EXPIRED,
+                       ROLE_MEASURED, ROLE_PREDICTED, ROLE_EXPIRED)
 
 __all__ = ["DetectionBatchOutput", "DetectionOutput", "FiniteSupportReport", "FitConfig",
            "FitResult", "FullFovConfig", "GEOMETRY_LINE", "GEOMETRY_UNKNOWN_LINE",

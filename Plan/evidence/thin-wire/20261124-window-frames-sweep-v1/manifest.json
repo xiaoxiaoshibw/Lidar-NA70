@@ -1,0 +1,26 @@
+{
+  "schema_version": "na70-wire-window-sweep-manifest-v1",
+  "generated_at": "2026-11-24T15:52:28",
+  "real_classification": "REAL_PCAP_DIAGNOSTIC / DEVELOPMENT / NOT_EVALUATED",
+  "synth_classification": "SYNTHETIC",
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "numpy": "2.5.3",
+    "scipy": "1.17.1",
+    "matplotlib": "3.11.2"
+  },
+  "files_sha256": {
+    "Plan/evidence/thin-wire/20261124-window-frames-sweep-v1/real_fixed_sweep.json": "7e5bf075fe20818b1107aa3e3028b6a486b36be50017fe2bca307e44f8b4e1e2",
+    "Plan/evidence/thin-wire/20261124-window-frames-sweep-v1/synth_fixed_sweep.json": "597cf41474d126381901e2db85fc59e379287508e2457f490faed346c48d92ff",
+    "Plan/evidence/thin-wire/20261124-window-frames-sweep-v1/dynamic_policies.json": "cad49d11bca1990ba90f6b48db2988338d165723a1389799d55893a4a36861fd",
+    "Plan/evidence/thin-wire/20261124-window-frames-sweep-v1/REPORT.md": "2befbe43112eba0964cf97b14bae6a99d5ea81982d2e29d963259a42a42ba001",
+    "Plan/evidence/thin-wire/20261124-window-frames-sweep-v1/figures/fig1_real_fixed_window_tradeoff.png": "46d9d3712de5f6b8f547eecddc2d6f0060f9003eb124a086181fdef980ddafb4",
+    "Plan/evidence/thin-wire/20261124-window-frames-sweep-v1/figures/fig2_synth_speed_range_heatmaps.png": "9c07440ef062a08d3cf9916c9cecdf979e47fa8aa2dcba044b66e5f3ee3e0098",
+    "Plan/evidence/thin-wire/20261124-window-frames-sweep-v1/figures/fig3_synth_maneuver_and_pareto.png": "d6aa85307dfbd5f2500ca95d873dd660ba87262ca6ab113dfcecff69c6f812c1",
+    "Plan/evidence/thin-wire/20261124-window-frames-sweep-v1/figures/fig4_dynamic_policy_s9_timeline.png": "6aa29d0748e60848eeaa4db31f53676daa1af7ebae0b7dbc87c0385ccb603214",
+    "tools/exp_wire_window_sweep.py": "0ce86c6f88e1c59995be67ef4adb6e69ace31ff779b2544da4da5b20d1438cfd",
+    "tools/report_wire_window_sweep.py": "f9fa5dc365c0b71514ebb3840903027e55db75945cd4198252a577a95fa5a3e6",
+    "packages/na70_core/na70_core/wire_playground.yaml": "2b4f5e12e3cdacf54e8a80f6e27849b2074f615ac0bedcc3cdab5c8dfaab70f4"
+  }
+}

@@ -311,3 +311,537 @@ def build_scenario(name: str, seed: int | None = None) -> SyntheticScene:
         raise ValueError(f"unknown synthetic scenario {name!r}")
     builder = SCENARIO_BUILDERS[name]
     return builder() if seed is None else builder(seed)
+
+
+# ---------------------------------------------------------------------------
+# SYNTHETIC playground multi-frame adversarial sequences (M2/M3)
+# ---------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class PlaygroundSyntheticSequence:
+    """Deterministic multi-frame SYNTHETIC playground sequence (10 Hz)."""
+    name: str
+    frames: tuple[np.ndarray, ...]  # each (Ni, 3) float64 XYZ in sensor frame
+    times_s: tuple[float, ...]
+    bootstrap_frames: int
+    has_wire: bool
+    truth: dict
+    expect: dict
+    schema_version: str = "na70-wire-playground-synthetic-v1"
+
+
+def _person_blob(center_xy: tuple[float, float], ground_z: float,
+                 height_m: float, count: int, rng: np.random.Generator) -> np.ndarray:
+    cx, cy = float(center_xy[0]), float(center_xy[1])
+    xs = rng.normal(cx, 0.16, count)
+    ys = rng.normal(cy, 0.16, count)
+    zs = ground_z + rng.uniform(0.08, height_m, count)
+    return np.column_stack([xs, ys, zs])
+
+
+def _static_playground_env(rng: np.random.Generator, *, tilt_deg: float = 0.0) -> tuple[np.ndarray, np.ndarray]:
+    """Build static ground + goal frame + fence + light poles (returns pts, R_tilt)."""
+    gx, gy = np.meshgrid(np.linspace(12.0, 90.0, 34), np.linspace(-35.0, 35.0, 30))
+    ground = np.column_stack([gx.ravel(), gy.ravel(), np.zeros(gx.size)])
+
+    # Static football goal frame (7.32 m wide x 2.44 m tall) at x=58, y=14
+    post_l = np.column_stack([np.full(18, 58.0), np.full(18, 10.34), np.linspace(0.0, 2.44, 18)])
+    post_r = np.column_stack([np.full(18, 58.0), np.full(18, 17.66), np.linspace(0.0, 2.44, 18)])
+    crossbar = np.column_stack([np.full(36, 58.0), np.linspace(10.34, 17.66, 36), np.full(36, 2.44)])
+
+    # Static perimeter fence rail at x=82, y in [-30, 30], z=1.5 m
+    fence = np.column_stack([np.full(80, 82.0), np.linspace(-30.0, 30.0, 80), np.full(80, 1.5)])
+
+    # Two vertical light poles
+    pole1 = np.column_stack([np.full(25, 34.0), np.full(25, -22.0), np.linspace(0.0, 6.0, 25)])
+    pole2 = np.column_stack([np.full(25, 62.0), np.full(25, -24.0), np.linspace(0.0, 6.0, 25)])
+
+    static = np.vstack([ground, post_l, post_r, crossbar, fence, pole1, pole2])
+    if abs(tilt_deg) > 1e-6:
+        rad = np.deg2rad(tilt_deg)
+        c, s = np.cos(rad), np.sin(rad)
+        # Pitch sensor downward by tilt_deg -> ground rises in sensor +Z with +X.
+        R = np.array([[c, 0.0, -s], [0.0, 1.0, 0.0], [s, 0.0, c]], dtype=np.float64)
+        static = static @ R.T
+    else:
+        R = np.eye(3, dtype=np.float64)
+    return static, R
+
+
+def _sample_wire_frame(p0: np.ndarray, p1: np.ndarray, pts_per_frame: int,
+                       rng: np.random.Generator, noise_m: float = 0.025) -> np.ndarray:
+    t = rng.uniform(0.0, 1.0, pts_per_frame)
+    pts = p0[None, :] + t[:, None] * (p1 - p0)[None, :]
+    return pts + rng.normal(0.0, noise_m, pts.shape)
+
+
+def _assemble_playground_sequence(
+    name: str,
+    n_frames: int,
+    bootstrap_frames: int,
+    frame_fn,
+    *,
+    has_wire: bool,
+    truth: dict,
+    expect: dict,
+    seed: int,
+    tilt_deg: float = 0.0,
+) -> PlaygroundSyntheticSequence:
+    rng = np.random.default_rng(seed)
+    static_base, R = _static_playground_env(rng, tilt_deg=tilt_deg)
+    frames = []
+    times = []
+    for f in range(n_frames):
+        t_s = f * 0.1
+        # Simulate non-repetitive sampling by picking ~55% of static points per frame + sensor noise
+        sub_mask = rng.random(len(static_base)) < 0.55
+        env_pts = static_base[sub_mask] + rng.normal(0.0, 0.02, (int(sub_mask.sum()), 3))
+        if f < bootstrap_frames:
+            dyn_pts = np.empty((0, 3), dtype=np.float64)
+        else:
+            dyn_world = frame_fn(f, f - bootstrap_frames, t_s, rng)
+            dyn_pts = (dyn_world @ R.T) if len(dyn_world) else np.empty((0, 3), dtype=np.float64)
+        frame_xyz = np.vstack([env_pts, dyn_pts]) if len(dyn_pts) else env_pts
+        frames.append(frame_xyz.astype(np.float64))
+        times.append(round(t_s, 4))
+    return PlaygroundSyntheticSequence(
+        name=name,
+        frames=tuple(frames),
+        times_s=tuple(times),
+        bootstrap_frames=bootstrap_frames,
+        has_wire=has_wire,
+        truth={**truth, "tilt_deg": tilt_deg, "R_world_to_sensor": R.tolist()},
+        expect=expect,
+    )
+
+
+def oblique_wire_30deg_stationary(seed: int = 101) -> PlaygroundSyntheticSequence:
+    """SYNTHETIC: stationary 8 m wire at 30 deg orientation, +22 deg azimuth (outside old sector)."""
+    center = np.array([44.0, 18.0, 1.35])
+    rad = np.deg2rad(30.0)
+    d = np.array([np.cos(rad), np.sin(rad), 0.0])
+    p0, p1 = center - 4.0 * d, center + 4.0 * d
+
+    def fn(f, active_f, t_s, rng):
+        return _sample_wire_frame(p0, p1, 18, rng)
+
+    return _assemble_playground_sequence(
+        "oblique_wire_30deg_stationary",
+        n_frames=65, bootstrap_frames=15, frame_fn=fn, has_wire=True,
+        truth={"endpoints_world_m": [p0.tolist(), p1.tolist()], "direction_world": d.tolist(), "angle_deg": 30.0},
+        expect={"min_measured_updates": 6, "max_center_err_m": 0.6, "max_angle_err_deg": 8.0},
+        seed=seed, tilt_deg=18.0,
+    )
+
+
+def oblique_wire_60deg_moving(seed: int = 102) -> PlaygroundSyntheticSequence:
+    """SYNTHETIC: moving 8 m wire oriented at 60 deg, velocity (-1.1, +0.4, 0) m/s."""
+    c0 = np.array([62.0, -8.0, 1.30])
+    vel = np.array([-1.1, 0.4, 0.0])
+    rad = np.deg2rad(60.0)
+    d = np.array([np.cos(rad), np.sin(rad), 0.0])
+
+    def fn(f, active_f, t_s, rng):
+        dt = active_f * 0.1
+        c = c0 + vel * dt
+        return _sample_wire_frame(c - 4.0 * d, c + 4.0 * d, 18, rng)
+
+    return _assemble_playground_sequence(
+        "oblique_wire_60deg_moving",
+        n_frames=90, bootstrap_frames=15, frame_fn=fn, has_wire=True,
+        truth={"start_center_world_m": c0.tolist(), "velocity_mps": vel.tolist(), "direction_world": d.tolist(), "angle_deg": 60.0},
+        expect={"min_measured_updates": 10, "max_angle_err_deg": 10.0},
+        seed=seed, tilt_deg=15.0,
+    )
+
+
+def oblique_wire_90deg_far(seed: int = 103) -> PlaygroundSyntheticSequence:
+    """SYNTHETIC: far ~70 m wire oriented at 90 deg (along +X, nearly radial)."""
+    center = np.array([68.0, 22.0, 1.40])
+    d = np.array([1.0, 0.0, 0.0])
+    p0, p1 = center - 4.5 * d, center + 4.5 * d
+
+    def fn(f, active_f, t_s, rng):
+        return _sample_wire_frame(p0, p1, 14, rng)
+
+    return _assemble_playground_sequence(
+        "oblique_wire_90deg_far",
+        n_frames=70, bootstrap_frames=15, frame_fn=fn, has_wire=True,
+        truth={"endpoints_world_m": [p0.tolist(), p1.tolist()], "direction_world": d.tolist(), "angle_deg": 90.0},
+        expect={"min_measured_updates": 6, "max_angle_err_deg": 10.0},
+        seed=seed, tilt_deg=0.0,
+    )
+
+
+def held_wire_two_holders_45deg(seed: int = 104) -> PlaygroundSyntheticSequence:
+    """SYNTHETIC: 8.5 m oblique wire at 45 deg with two 1.7 m holders at both endpoints."""
+    center = np.array([40.0, 6.0, 1.25])
+    rad = np.deg2rad(45.0)
+    d = np.array([np.cos(rad), np.sin(rad), 0.0])
+    p0 = center - 4.25 * d
+    p1 = center + 4.25 * d
+
+    def fn(f, active_f, t_s, rng):
+        wire = _sample_wire_frame(p0, p1, 20, rng)
+        h0 = _person_blob((p0[0], p0[1]), 0.0, 1.72, 45, rng)
+        h1 = _person_blob((p1[0], p1[1]), 0.0, 1.68, 45, rng)
+        return np.vstack([wire, h0, h1])
+
+    return _assemble_playground_sequence(
+        "held_wire_two_holders_45deg",
+        n_frames=65, bootstrap_frames=15, frame_fn=fn, has_wire=True,
+        truth={
+            "endpoints_world_m": [p0.tolist(), p1.tolist()],
+            "holder_centroids_world_m": [
+                [float(p0[0]), float(p0[1]), 0.86],
+                [float(p1[0]), float(p1[1]), 0.84],
+            ],
+            "direction_world": d.tolist(),
+            "expected_body_span_min_m": 5.0,
+            "expected_body_span_max_m": 8.0,
+        },
+        expect={"min_measured_updates": 6, "expect_holders": True},
+        seed=seed, tilt_deg=12.0,
+    )
+
+
+def no_rope_two_runners_negative(seed: int = 105) -> PlaygroundSyntheticSequence:
+    """SYNTHETIC hard negative: 2 pedestrians running across playground, NO rope."""
+    def fn(f, active_f, t_s, rng):
+        dt = active_f * 0.1
+        # Runner 1 moves diagonally; runner 2 moves roughly parallel ~5 m away
+        r1 = _person_blob((30.0 + 1.4 * dt, -12.0 + 1.1 * dt), 0.0, 1.75, 45, rng)
+        r2 = _person_blob((34.5 + 1.2 * dt, -9.0 + 1.0 * dt), 0.0, 1.68, 45, rng)
+        return np.vstack([r1, r2])
+
+    return _assemble_playground_sequence(
+        "no_rope_two_runners_negative",
+        n_frames=85, bootstrap_frames=15, frame_fn=fn, has_wire=False,
+        truth={"wire": None, "pedestrians": 2},
+        expect={"confirmed_measured_updates": 0},
+        seed=seed, tilt_deg=18.0,
+    )
+
+
+def no_rope_pedestrian_near_goal_fence_negative(seed: int = 106) -> PlaygroundSyntheticSequence:
+    """SYNTHETIC hard negative: pedestrians walking near static goal frame & fence, NO rope."""
+    def fn(f, active_f, t_s, rng):
+        dt = active_f * 0.1
+        # Pedestrian 1 walks right along the goal mouth at x=57
+        p1 = _person_blob((57.0, 9.0 + 0.9 * dt), 0.0, 1.72, 42, rng)
+        # Pedestrian 2 walks along the perimeter fence at x=80.5
+        p2 = _person_blob((80.5, -10.0 + 1.1 * dt), 0.0, 1.70, 35, rng)
+        return np.vstack([p1, p2])
+
+    return _assemble_playground_sequence(
+        "no_rope_pedestrian_near_goal_fence_negative",
+        n_frames=80, bootstrap_frames=15, frame_fn=fn, has_wire=False,
+        truth={"wire": None, "pedestrians": 2, "near_static_structures": True},
+        expect={"confirmed_measured_updates": 0},
+        seed=seed, tilt_deg=15.0,
+    )
+
+
+def moving_wire_occlusion_reacquire(seed: int = 107) -> PlaygroundSyntheticSequence:
+    """SYNTHETIC: moving oblique wire fully occluded for 16 frames (>10 max direct age), then reappears."""
+    c0 = np.array([56.0, -4.0, 1.30])
+    vel = np.array([-0.9, 0.3, 0.0])
+    rad = np.deg2rad(50.0)
+    d = np.array([np.cos(rad), np.sin(rad), 0.0])
+
+    def fn(f, active_f, t_s, rng):
+        # Fully occluded during active frames 32..53 (22 frames -> >10 age LOST even with 5f window)
+        if 32 <= active_f <= 53:
+            return np.empty((0, 3), dtype=np.float64)
+        dt = active_f * 0.1
+        c = c0 + vel * dt
+        p0, p1 = c - 4.0 * d, c + 4.0 * d
+        wire = _sample_wire_frame(p0, p1, 20, rng)
+        h0 = _person_blob((p0[0], p0[1]), 0.0, 1.70, 35, rng)
+        h1 = _person_blob((p1[0], p1[1]), 0.0, 1.68, 35, rng)
+        return np.vstack([wire, h0, h1])
+
+    return _assemble_playground_sequence(
+        "moving_wire_occlusion_reacquire",
+        n_frames=110, bootstrap_frames=15, frame_fn=fn, has_wire=True,
+        truth={
+            "start_center_world_m": c0.tolist(),
+            "velocity_mps": vel.tolist(),
+            "direction_world": d.tolist(),
+            "occlusion_frames": [47, 68],
+        },
+        expect={"expect_lost": True, "expect_reacquired": True},
+        seed=seed, tilt_deg=10.0,
+    )
+
+
+def _build_fast_oblique_moving_wire(
+    name: str,
+    *,
+    angle_deg: float,
+    c0_world: tuple[float, float, float],
+    speed_perp_mps: float,
+    tilt_deg: float,
+    seed: int,
+    n_frames: int = 85,
+    bootstrap_frames: int = 15,
+    pts_per_frame: int = 15,
+) -> PlaygroundSyntheticSequence:
+    c0 = np.asarray(c0_world, dtype=np.float64)
+    rad = np.deg2rad(angle_deg)
+    d = np.array([np.cos(rad), np.sin(rad), 0.0], dtype=np.float64)
+    n_perp = np.array([-np.sin(rad), np.cos(rad), 0.0], dtype=np.float64)
+    vel = float(speed_perp_mps) * n_perp
+
+    def center_at(f: int) -> np.ndarray:
+        active_f = max(0, f - bootstrap_frames)
+        return c0 + vel * (active_f * 0.1)
+
+    def fn(f, active_f, t_s, rng):
+        c = center_at(f)
+        return _sample_wire_frame(c - 4.0 * d, c + 4.0 * d, pts_per_frame, rng, noise_m=0.025)
+
+    seq = _assemble_playground_sequence(
+        name,
+        n_frames=n_frames,
+        bootstrap_frames=bootstrap_frames,
+        frame_fn=fn,
+        has_wire=True,
+        truth={},
+        expect={"min_measured_updates": 8, "max_angle_err_deg": 8.0},
+        seed=seed,
+        tilt_deg=tilt_deg,
+    )
+    R = np.asarray(seq.truth["R_world_to_sensor"], dtype=np.float64)
+    centers_sensor = [(R @ center_at(f)).tolist() for f in range(n_frames)]
+    vel_sensor = (R @ vel).tolist()
+    dir_sensor = (R @ d).tolist()
+    return PlaygroundSyntheticSequence(
+        name=seq.name,
+        frames=seq.frames,
+        times_s=seq.times_s,
+        bootstrap_frames=seq.bootstrap_frames,
+        has_wire=seq.has_wire,
+        truth={
+            **seq.truth,
+            "start_center_world_m": c0.tolist(),
+            "velocity_world_mps": vel.tolist(),
+            "velocity_sensor_mps": vel_sensor,
+            "direction_world": d.tolist(),
+            "direction_sensor": dir_sensor,
+            "angle_deg": float(angle_deg),
+            "speed_perp_mps": float(abs(speed_perp_mps)),
+            "per_frame_center_sensor_m": centers_sensor,
+        },
+        expect=seq.expect,
+    )
+
+
+def fast_oblique_wire_30deg_moving(seed: int = 201) -> PlaygroundSyntheticSequence:
+    """SYNTHETIC: fast 8 m wire at 30 deg moving perpendicular at 2.4 m/s."""
+    return _build_fast_oblique_moving_wire(
+        "fast_oblique_wire_30deg_moving",
+        angle_deg=30.0,
+        c0_world=(48.0, -10.0, 1.35),
+        speed_perp_mps=2.4,
+        tilt_deg=14.0,
+        seed=seed,
+    )
+
+
+def fast_oblique_wire_60deg_moving(seed: int = 202) -> PlaygroundSyntheticSequence:
+    """SYNTHETIC: fast 8 m wire at 60 deg moving perpendicular at 2.8 m/s."""
+    return _build_fast_oblique_moving_wire(
+        "fast_oblique_wire_60deg_moving",
+        angle_deg=60.0,
+        c0_world=(60.0, -4.0, 1.30),
+        speed_perp_mps=2.8,
+        tilt_deg=12.0,
+        seed=seed,
+    )
+
+
+def fast_oblique_wire_90deg_moving(seed: int = 203) -> PlaygroundSyntheticSequence:
+    """SYNTHETIC: fast 8 m wire at 90 deg moving perpendicular along +Y at 2.5 m/s."""
+    return _build_fast_oblique_moving_wire(
+        "fast_oblique_wire_90deg_moving",
+        angle_deg=90.0,
+        c0_world=(52.0, -8.0, 1.40),
+        speed_perp_mps=2.5,
+        tilt_deg=10.0,
+        seed=seed,
+    )
+
+
+def moving_wire_abrupt_stop(seed: int = 204) -> PlaygroundSyntheticSequence:
+    """SYNTHETIC adversarial: 45 deg wire moving at 2.4 m/s then abruptly stopping."""
+    bootstrap_frames = 15
+    n_frames = 100
+    stop_active_f = 35
+    c0 = np.array([54.0, -6.0, 1.30], dtype=np.float64)
+    rad = np.deg2rad(45.0)
+    d = np.array([np.cos(rad), np.sin(rad), 0.0], dtype=np.float64)
+    vel = 2.4 * np.array([-np.sin(rad), np.cos(rad), 0.0], dtype=np.float64)
+    c_stop = c0 + vel * (stop_active_f * 0.1)
+
+    def state_at(f: int) -> tuple[np.ndarray, np.ndarray]:
+        active_f = max(0, f - bootstrap_frames)
+        if active_f < stop_active_f:
+            return c0 + vel * (active_f * 0.1), vel
+        return c_stop, np.zeros(3, dtype=np.float64)
+
+    def fn(f, active_f, t_s, rng):
+        c, _ = state_at(f)
+        p0, p1 = c - 4.0 * d, c + 4.0 * d
+        wire = _sample_wire_frame(p0, p1, 18, rng, noise_m=0.025)
+        h0 = _person_blob((p0[0], p0[1]), 0.0, 1.70, 28, rng)
+        h1 = _person_blob((p1[0], p1[1]), 0.0, 1.68, 28, rng)
+        return np.vstack([wire, h0, h1])
+
+    seq = _assemble_playground_sequence(
+        "moving_wire_abrupt_stop",
+        n_frames=n_frames,
+        bootstrap_frames=bootstrap_frames,
+        frame_fn=fn,
+        has_wire=True,
+        truth={},
+        expect={"stop_frame": bootstrap_frames + stop_active_f},
+        seed=seed,
+        tilt_deg=12.0,
+    )
+    R = np.asarray(seq.truth["R_world_to_sensor"], dtype=np.float64)
+    centers_sensor = [(R @ state_at(f)[0]).tolist() for f in range(n_frames)]
+    vels_sensor = [(R @ state_at(f)[1]).tolist() for f in range(n_frames)]
+    return PlaygroundSyntheticSequence(
+        name=seq.name,
+        frames=seq.frames,
+        times_s=seq.times_s,
+        bootstrap_frames=seq.bootstrap_frames,
+        has_wire=seq.has_wire,
+        truth={
+            **seq.truth,
+            "stop_frame": bootstrap_frames + stop_active_f,
+            "direction_sensor": (R @ d).tolist(),
+            "per_frame_center_sensor_m": centers_sensor,
+            "per_frame_vel_sensor_mps": vels_sensor,
+        },
+        expect=seq.expect,
+    )
+
+
+def moving_wire_reversal(seed: int = 205) -> PlaygroundSyntheticSequence:
+    """SYNTHETIC adversarial: 50 deg wire moving at +2.2 m/s then abruptly reversing to -2.0 m/s."""
+    bootstrap_frames = 15
+    n_frames = 105
+    rev_active_f = 35
+    c0 = np.array([52.0, -8.0, 1.30], dtype=np.float64)
+    rad = np.deg2rad(50.0)
+    d = np.array([np.cos(rad), np.sin(rad), 0.0], dtype=np.float64)
+    n_perp = np.array([-np.sin(rad), np.cos(rad), 0.0], dtype=np.float64)
+    vel_fwd = 2.2 * n_perp
+    vel_rev = -2.0 * n_perp
+    c_turn = c0 + vel_fwd * (rev_active_f * 0.1)
+
+    def state_at(f: int) -> tuple[np.ndarray, np.ndarray]:
+        active_f = max(0, f - bootstrap_frames)
+        if active_f < rev_active_f:
+            return c0 + vel_fwd * (active_f * 0.1), vel_fwd
+        return c_turn + vel_rev * ((active_f - rev_active_f) * 0.1), vel_rev
+
+    def fn(f, active_f, t_s, rng):
+        c, _ = state_at(f)
+        p0, p1 = c - 4.0 * d, c + 4.0 * d
+        return _sample_wire_frame(p0, p1, 18, rng, noise_m=0.025)
+
+    seq = _assemble_playground_sequence(
+        "moving_wire_reversal",
+        n_frames=n_frames,
+        bootstrap_frames=bootstrap_frames,
+        frame_fn=fn,
+        has_wire=True,
+        truth={},
+        expect={"reversal_frame": bootstrap_frames + rev_active_f},
+        seed=seed,
+        tilt_deg=10.0,
+    )
+    R = np.asarray(seq.truth["R_world_to_sensor"], dtype=np.float64)
+    centers_sensor = [(R @ state_at(f)[0]).tolist() for f in range(n_frames)]
+    vels_sensor = [(R @ state_at(f)[1]).tolist() for f in range(n_frames)]
+    return PlaygroundSyntheticSequence(
+        name=seq.name,
+        frames=seq.frames,
+        times_s=seq.times_s,
+        bootstrap_frames=seq.bootstrap_frames,
+        has_wire=seq.has_wire,
+        truth={
+            **seq.truth,
+            "reversal_frame": bootstrap_frames + rev_active_f,
+            "direction_sensor": (R @ d).tolist(),
+            "per_frame_center_sensor_m": centers_sensor,
+            "per_frame_vel_sensor_mps": vels_sensor,
+        },
+        expect=seq.expect,
+    )
+
+
+def sagging_catenary_wire_50m(seed: int = 113) -> PlaygroundSyntheticSequence:
+    """SYNTHETIC: 10 m suspended wire at ~50 m with realistic 0.22 m parabolic sag + 2 holders."""
+    center = np.array([48.0, 12.0, 1.85])
+    rad = np.deg2rad(38.0)
+    d = np.array([np.cos(rad), np.sin(rad), 0.0])
+    half_span = 5.0
+    sag_m = 0.22
+    p0 = center - half_span * d
+    p1 = center + half_span * d
+
+    def fn(f, active_f, t_s, rng):
+        u = rng.uniform(0.0, 1.0, size=24)
+        base = p0[None, :] + u[:, None] * (p1 - p0)[None, :]
+        # Gravity-aligned parabolic sag: z drops by sag_m at midpoint (u = 0.5).
+        base[:, 2] -= 4.0 * sag_m * u * (1.0 - u)
+        wire = base + rng.normal(0.0, 0.015, base.shape)
+        h0 = _person_blob((p0[0], p0[1]), 0.0, 1.80, 35, rng)
+        h1 = _person_blob((p1[0], p1[1]), 0.0, 1.78, 35, rng)
+        return np.vstack([wire, h0, h1])
+
+    return _assemble_playground_sequence(
+        "sagging_catenary_wire_50m",
+        n_frames=65,
+        bootstrap_frames=15,
+        frame_fn=fn,
+        has_wire=True,
+        truth={
+            "endpoints_world_m": [p0.tolist(), p1.tolist()],
+            "direction_world": d.tolist(),
+            "sag_amplitude_m": sag_m,
+        },
+        expect={"min_measured_updates": 6, "min_sag_m": 0.10, "max_sag_m": 0.35},
+        seed=seed,
+        tilt_deg=14.0,
+    )
+
+
+PLAYGROUND_SCENARIO_BUILDERS = {
+    fn.__name__: fn for fn in (
+        oblique_wire_30deg_stationary,
+        oblique_wire_60deg_moving,
+        oblique_wire_90deg_far,
+        held_wire_two_holders_45deg,
+        no_rope_two_runners_negative,
+        no_rope_pedestrian_near_goal_fence_negative,
+        moving_wire_occlusion_reacquire,
+        fast_oblique_wire_30deg_moving,
+        fast_oblique_wire_60deg_moving,
+        fast_oblique_wire_90deg_moving,
+        moving_wire_abrupt_stop,
+        moving_wire_reversal,
+        sagging_catenary_wire_50m,
+    )
+}
+
+
+def build_playground_scenario(name: str, seed: int | None = None) -> PlaygroundSyntheticSequence:
+    if name not in PLAYGROUND_SCENARIO_BUILDERS:
+        raise ValueError(f"unknown playground synthetic scenario {name!r}")
+    builder = PLAYGROUND_SCENARIO_BUILDERS[name]
+    return builder() if seed is None else builder(seed)

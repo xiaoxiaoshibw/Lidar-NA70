@@ -1,0 +1,26 @@
+{
+  "label": "WSL2_HUMBLE_INTEGRATION_ONLY",
+  "disclaimer": "WSL2 Ubuntu 22.04 / ROS2 Humble integration test; NOT Jetson Orin Nano hardware performance acceptance.",
+  "ros_distro": "humble",
+  "colcon_packages_built": [
+    "double_wedge_driver",
+    "na70_wire_tracker"
+  ],
+  "replayed_frames": 200,
+  "subscriber_discovered": true,
+  "status_messages_received": 40,
+  "marker_array_messages_received": 40,
+  "max_markers_in_array": 7,
+  "measured_count": 35,
+  "deskew_applied_count": 32,
+  "lost_count": 0,
+  "all_causal": true,
+  "all_identity_not_evaluated": true,
+  "config_schema_version": "na70-wire-playground-config-v5",
+  "ego_motion_status": "FIXED_RADAR_ASSUMED",
+  "wsl2_processing_ms": {
+    "p50": 6.97,
+    "p95": 21.51
+  },
+  "passed": true
+}

@@ -1,0 +1,1948 @@
+{
+  "classification": "REAL_PCAP_DIAGNOSTIC / DEVELOPMENT / NOT_EVALUATED",
+  "identity_status": "NOT_EVALUATED",
+  "config_sha256": "9fa92c150d6001428ad24c7c5ad91334f834ddc773d5b60fd74cc89cec24bc97",
+  "historical_fixed_prior_baseline": {
+    "source": "Plan/evidence/thin-wire/20261117-causal-fix-v1 + 20261117-window-demo-v1 + 20261116-live-track-v4",
+    "priors_used": "AZIMUTH_DEG=(-32,-6), RANGE_M=(20,95), HEIGHT_M=(3,36), fixed DIRECTION vector, pre-recorded S1 background",
+    "s1_holdout_300_595_f05_locks": 0,
+    "s1_holdout_300_595_f10_locks": 0,
+    "s9_f05_93upd": {
+      "direct": 65,
+      "acquired": 1,
+      "tracking": 59,
+      "reacquired": 5,
+      "history": 10,
+      "predicted": 11,
+      "lost": 3
+    },
+    "s9_f10_93upd": {
+      "direct": 54,
+      "acquired": 1,
+      "tracking": 40,
+      "reacquired": 13,
+      "history": 1,
+      "predicted": 30,
+      "lost": 5
+    },
+    "window_demo_end_ge_50": {
+      "s2_f05_direct_of_49": 49,
+      "s2_f08_direct_of_49": 49,
+      "s8_f05_direct_of_51": 42,
+      "s8_f08_direct_of_51": 51,
+      "s8_f10_direct_of_51": 50,
+      "s9_f05_direct_of_83": 59,
+      "s9_f08_direct_of_83": 56,
+      "s9_f10_direct_of_83": 48
+    }
+  },
+  "mode_a_dynamic": {
+    "ground": {
+      "status": "GROUND_RELIABLE",
+      "reason": null,
+      "calibrated": false,
+      "normal": [
+        -0.36904141432579163,
+        -0.02211877401977677,
+        0.9291497157876558
+      ],
+      "offset_m": 2.3581208342586404,
+      "level_rotation": [
+        [
+          0.9294033198289254,
+          -0.004231264987164671,
+          0.36904141432579163
+        ],
+        [
+          -0.004231264987164671,
+          0.9997463959587304,
+          0.02211877401977677
+        ],
+        [
+          -0.36904141432579163,
+          -0.02211877401977677,
+          0.9291497157876558
+        ]
+      ],
+      "inlier_count": 3823,
+      "sample_count": 4275,
+      "inlier_ratio": 0.8942690058479532,
+      "median_residual_m": 0.04565664124126245,
+      "p95_residual_m": 0.11764163372939947,
+      "reliable_max_range_m": 100.0,
+      "range_profile": [
+        {
+          "range_min_m": 20.0,
+          "range_max_m": 30.0,
+          "ground_band_points": 98,
+          "inlier_ratio": 1.0,
+          "median_residual_m": 0.0555
+        },
+        {
+          "range_min_m": 30.0,
+          "range_max_m": 40.0,
+          "ground_band_points": 1110,
+          "inlier_ratio": 0.8676,
+          "median_residual_m": 0.0486
+        },
+        {
+          "range_min_m": 40.0,
+          "range_max_m": 50.0,
+          "ground_band_points": 765,
+          "inlier_ratio": 1.0,
+          "median_residual_m": 0.0356
+        },
+        {
+          "range_min_m": 50.0,
+          "range_max_m": 60.0,
+          "ground_band_points": 767,
+          "inlier_ratio": 0.987,
+          "median_residual_m": 0.0455
+        },
+        {
+          "range_min_m": 60.0,
+          "range_max_m": 70.0,
+          "ground_band_points": 538,
+          "inlier_ratio": 0.9591,
+          "median_residual_m": 0.0606
+        },
+        {
+          "range_min_m": 70.0,
+          "range_max_m": 80.0,
+          "ground_band_points": 395,
+          "inlier_ratio": 0.9494,
+          "median_residual_m": 0.0484
+        },
+        {
+          "range_min_m": 80.0,
+          "range_max_m": 90.0,
+          "ground_band_points": 329,
+          "inlier_ratio": 0.7477,
+          "median_residual_m": 0.0786
+        },
+        {
+          "range_min_m": 90.0,
+          "range_max_m": 100.0,
+          "ground_band_points": 163,
+          "inlier_ratio": 0.6319,
+          "median_residual_m": 0.1113
+        }
+      ]
+    },
+    "overall_latency_ms": {
+      "count": 581,
+      "p50": 16.743,
+      "p95": 73.058,
+      "p99": 139.807,
+      "max": 235.463
+    },
+    "sessions": [
+      {
+        "session": 1,
+        "session_name": "20261116-141154-803200",
+        "elapsed_s": 4.225,
+        "bootstrap_frames": null,
+        "background_voxels": 126218,
+        "summary": {
+          "updates": 60,
+          "status_counts": {
+            "NO_TARGET": 58,
+            "TENTATIVE": 2
+          },
+          "transition_counts": {
+            "TENTATIVE": 2
+          },
+          "measured_count": 0,
+          "predicted_count": 0,
+          "lost_count": 0,
+          "end_ge_50_updates": 60,
+          "end_ge_50_measured": 0,
+          "end_ge_50_predicted": 0,
+          "end_ge_50_lost": 0,
+          "first_measured_frame": null,
+          "range_min_m": null,
+          "range_median_m": null,
+          "range_max_m": null,
+          "nearest_median_m": null,
+          "span_median_m": null,
+          "rms_median_m": null,
+          "holders_any_updates": 0,
+          "holders_both_updates": 0,
+          "window_histogram": {
+            "5": 60
+          },
+          "latency_ms": {
+            "p50": 14.713,
+            "p95": 67.49,
+            "p99": 94.857,
+            "max": 113.592
+          }
+        },
+        "invariant_passed": true
+      },
+      {
+        "session": 2,
+        "session_name": "20261116-141532-867600",
+        "elapsed_s": 4.53,
+        "bootstrap_frames": null,
+        "background_voxels": 126218,
+        "summary": {
+          "updates": 59,
+          "status_counts": {
+            "NO_TARGET": 1,
+            "TENTATIVE": 1,
+            "MEASURED_CURRENT": 57
+          },
+          "transition_counts": {
+            "TENTATIVE": 1,
+            "ACQUIRED": 1,
+            "TRACKING": 56
+          },
+          "measured_count": 57,
+          "predicted_count": 0,
+          "lost_count": 0,
+          "end_ge_50_updates": 49,
+          "end_ge_50_measured": 49,
+          "end_ge_50_predicted": 0,
+          "end_ge_50_lost": 0,
+          "first_measured_frame": 10,
+          "range_min_m": 30.637,
+          "range_median_m": 31.236,
+          "range_max_m": 31.35,
+          "nearest_median_m": 30.72,
+          "span_median_m": 7.74,
+          "rms_median_m": 0.0647,
+          "holders_any_updates": 57,
+          "holders_both_updates": 4,
+          "window_histogram": {
+            "5": 59
+          },
+          "latency_ms": {
+            "p50": 22.361,
+            "p95": 88.273,
+            "p99": 124.332,
+            "max": 125.737
+          }
+        },
+        "invariant_passed": true
+      },
+      {
+        "session": 3,
+        "session_name": "20261116-141626-005000",
+        "elapsed_s": 4.592,
+        "bootstrap_frames": null,
+        "background_voxels": 126218,
+        "summary": {
+          "updates": 63,
+          "status_counts": {
+            "NO_TARGET": 1,
+            "TENTATIVE": 1,
+            "MEASURED_CURRENT": 57,
+            "PREDICTED_RECENT": 4
+          },
+          "transition_counts": {
+            "TENTATIVE": 1,
+            "ACQUIRED": 1,
+            "TRACKING": 56,
+            "COASTING": 4
+          },
+          "measured_count": 57,
+          "predicted_count": 4,
+          "lost_count": 0,
+          "end_ge_50_updates": 53,
+          "end_ge_50_measured": 49,
+          "end_ge_50_predicted": 4,
+          "end_ge_50_lost": 0,
+          "first_measured_frame": 10,
+          "range_min_m": 39.804,
+          "range_median_m": 40.201,
+          "range_max_m": 40.398,
+          "nearest_median_m": 39.952,
+          "span_median_m": 7.091,
+          "rms_median_m": 0.0591,
+          "holders_any_updates": 57,
+          "holders_both_updates": 1,
+          "window_histogram": {
+            "5": 63
+          },
+          "latency_ms": {
+            "p50": 16.172,
+            "p95": 27.102,
+            "p99": 121.421,
+            "max": 125.094
+          }
+        },
+        "invariant_passed": true
+      },
+      {
+        "session": 4,
+        "session_name": "20261116-141715-133500",
+        "elapsed_s": 4.256,
+        "bootstrap_frames": null,
+        "background_voxels": 126218,
+        "summary": {
+          "updates": 59,
+          "status_counts": {
+            "NO_TARGET": 4,
+            "TENTATIVE": 1,
+            "MEASURED_CURRENT": 50,
+            "PREDICTED_RECENT": 4
+          },
+          "transition_counts": {
+            "TENTATIVE": 1,
+            "ACQUIRED": 1,
+            "TRACKING": 49,
+            "COASTING": 4
+          },
+          "measured_count": 50,
+          "predicted_count": 4,
+          "lost_count": 0,
+          "end_ge_50_updates": 49,
+          "end_ge_50_measured": 46,
+          "end_ge_50_predicted": 3,
+          "end_ge_50_lost": 0,
+          "first_measured_frame": 25,
+          "range_min_m": 47.5,
+          "range_median_m": 47.884,
+          "range_max_m": 48.467,
+          "nearest_median_m": 47.552,
+          "span_median_m": 6.611,
+          "rms_median_m": 0.0585,
+          "holders_any_updates": 48,
+          "holders_both_updates": 8,
+          "window_histogram": {
+            "5": 7,
+            "8": 52
+          },
+          "latency_ms": {
+            "p50": 16.768,
+            "p95": 93.362,
+            "p99": 179.3,
+            "max": 235.463
+          }
+        },
+        "invariant_passed": true
+      },
+      {
+        "session": 5,
+        "session_name": "20261116-141809-192900",
+        "elapsed_s": 4.296,
+        "bootstrap_frames": null,
+        "background_voxels": 126218,
+        "summary": {
+          "updates": 60,
+          "status_counts": {
+            "NO_TARGET": 1,
+            "TENTATIVE": 1,
+            "MEASURED_CURRENT": 52,
+            "PREDICTED_RECENT": 5,
+            "LOST": 1
+          },
+          "transition_counts": {
+            "TENTATIVE": 1,
+            "ACQUIRED": 1,
+            "TRACKING": 49,
+            "COASTING": 5,
+            "REACQUIRED": 2
+          },
+          "measured_count": 52,
+          "predicted_count": 5,
+          "lost_count": 1,
+          "end_ge_50_updates": 50,
+          "end_ge_50_measured": 44,
+          "end_ge_50_predicted": 5,
+          "end_ge_50_lost": 1,
+          "first_measured_frame": 10,
+          "range_min_m": 55.653,
+          "range_median_m": 55.943,
+          "range_max_m": 56.149,
+          "nearest_median_m": 55.568,
+          "span_median_m": 7.918,
+          "rms_median_m": 0.0807,
+          "holders_any_updates": 52,
+          "holders_both_updates": 4,
+          "window_histogram": {
+            "5": 6,
+            "8": 54
+          },
+          "latency_ms": {
+            "p50": 18.591,
+            "p95": 32.289,
+            "p99": 185.886,
+            "max": 218.763
+          }
+        },
+        "invariant_passed": true
+      },
+      {
+        "session": 6,
+        "session_name": "20261116-141908-114600",
+        "elapsed_s": 3.949,
+        "bootstrap_frames": null,
+        "background_voxels": 126218,
+        "summary": {
+          "updates": 61,
+          "status_counts": {
+            "NO_TARGET": 2,
+            "TENTATIVE": 1,
+            "MEASURED_CURRENT": 39,
+            "PREDICTED_RECENT": 14,
+            "LOST": 5
+          },
+          "transition_counts": {
+            "TENTATIVE": 1,
+            "ACQUIRED": 1,
+            "COASTING": 14,
+            "TRACKING": 33,
+            "REACQUIRED": 5
+          },
+          "measured_count": 39,
+          "predicted_count": 14,
+          "lost_count": 5,
+          "end_ge_50_updates": 51,
+          "end_ge_50_measured": 33,
+          "end_ge_50_predicted": 13,
+          "end_ge_50_lost": 5,
+          "first_measured_frame": 15,
+          "range_min_m": 64.874,
+          "range_median_m": 65.055,
+          "range_max_m": 65.427,
+          "nearest_median_m": 64.816,
+          "span_median_m": 3.87,
+          "rms_median_m": 0.0675,
+          "holders_any_updates": 30,
+          "holders_both_updates": 2,
+          "window_histogram": {
+            "5": 16,
+            "8": 45
+          },
+          "latency_ms": {
+            "p50": 15.871,
+            "p95": 40.212,
+            "p99": 75.531,
+            "max": 90.017
+          }
+        },
+        "invariant_passed": true
+      },
+      {
+        "session": 7,
+        "session_name": "20261116-141952-546200",
+        "elapsed_s": 4.476,
+        "bootstrap_frames": null,
+        "background_voxels": 126218,
+        "summary": {
+          "updates": 65,
+          "status_counts": {
+            "TENTATIVE": 3,
+            "NO_TARGET": 2,
+            "MEASURED_CURRENT": 45,
+            "PREDICTED_RECENT": 13,
+            "LOST": 2
+          },
+          "transition_counts": {
+            "TENTATIVE": 3,
+            "ACQUIRED": 1,
+            "TRACKING": 39,
+            "COASTING": 13,
+            "REACQUIRED": 5
+          },
+          "measured_count": 45,
+          "predicted_count": 13,
+          "lost_count": 2,
+          "end_ge_50_updates": 55,
+          "end_ge_50_measured": 41,
+          "end_ge_50_predicted": 12,
+          "end_ge_50_lost": 2,
+          "first_measured_frame": 25,
+          "range_min_m": 73.147,
+          "range_median_m": 73.445,
+          "range_max_m": 73.756,
+          "nearest_median_m": 73.264,
+          "span_median_m": 6.548,
+          "rms_median_m": 0.0749,
+          "holders_any_updates": 41,
+          "holders_both_updates": 2,
+          "window_histogram": {
+            "5": 11,
+            "8": 54
+          },
+          "latency_ms": {
+            "p50": 15.517,
+            "p95": 75.933,
+            "p99": 106.346,
+            "max": 122.484
+          }
+        },
+        "invariant_passed": true
+      },
+      {
+        "session": 8,
+        "session_name": "20261116-142041-444200",
+        "elapsed_s": 4.531,
+        "bootstrap_frames": null,
+        "background_voxels": 126218,
+        "summary": {
+          "updates": 61,
+          "status_counts": {
+            "TENTATIVE": 3,
+            "MEASURED_CURRENT": 40,
+            "PREDICTED_RECENT": 6,
+            "LOST": 12
+          },
+          "transition_counts": {
+            "TENTATIVE": 3,
+            "ACQUIRED": 1,
+            "TRACKING": 38,
+            "COASTING": 6,
+            "REACQUIRED": 1
+          },
+          "measured_count": 40,
+          "predicted_count": 6,
+          "lost_count": 12,
+          "end_ge_50_updates": 51,
+          "end_ge_50_measured": 33,
+          "end_ge_50_predicted": 6,
+          "end_ge_50_lost": 12,
+          "first_measured_frame": 15,
+          "range_min_m": 81.747,
+          "range_median_m": 82.048,
+          "range_max_m": 82.396,
+          "nearest_median_m": 81.776,
+          "span_median_m": 6.412,
+          "rms_median_m": 0.075,
+          "holders_any_updates": 37,
+          "holders_both_updates": 8,
+          "window_histogram": {
+            "5": 16,
+            "8": 45
+          },
+          "latency_ms": {
+            "p50": 16.198,
+            "p95": 32.348,
+            "p99": 161.629,
+            "max": 163.942
+          }
+        },
+        "invariant_passed": true
+      },
+      {
+        "session": 9,
+        "session_name": "20261116-142124-303700跑动",
+        "elapsed_s": 5.672,
+        "bootstrap_frames": null,
+        "background_voxels": 126218,
+        "summary": {
+          "updates": 93,
+          "status_counts": {
+            "NO_TARGET": 4,
+            "TENTATIVE": 2,
+            "MEASURED_CURRENT": 41,
+            "PREDICTED_RECENT": 32,
+            "LOST": 14
+          },
+          "transition_counts": {
+            "TENTATIVE": 2,
+            "ACQUIRED": 1,
+            "COASTING": 32,
+            "TRACKING": 30,
+            "REACQUIRED": 10
+          },
+          "measured_count": 41,
+          "predicted_count": 32,
+          "lost_count": 14,
+          "end_ge_50_updates": 83,
+          "end_ge_50_measured": 38,
+          "end_ge_50_predicted": 31,
+          "end_ge_50_lost": 14,
+          "first_measured_frame": 30,
+          "range_min_m": 25.614,
+          "range_median_m": 63.61,
+          "range_max_m": 80.185,
+          "nearest_median_m": 63.248,
+          "span_median_m": 3.583,
+          "rms_median_m": 0.1032,
+          "holders_any_updates": 24,
+          "holders_both_updates": 1,
+          "window_histogram": {
+            "5": 93
+          },
+          "latency_ms": {
+            "p50": 16.101,
+            "p95": 101.238,
+            "p99": 110.265,
+            "max": 114.917
+          }
+        },
+        "invariant_passed": true
+      }
+    ]
+  },
+  "mode_a_f05": {
+    "sessions": [
+      {
+        "session": 1,
+        "session_name": "20261116-141154-803200",
+        "elapsed_s": 4.04,
+        "bootstrap_frames": null,
+        "background_voxels": 126218,
+        "summary": {
+          "updates": 60,
+          "status_counts": {
+            "NO_TARGET": 58,
+            "TENTATIVE": 2
+          },
+          "transition_counts": {
+            "TENTATIVE": 2
+          },
+          "measured_count": 0,
+          "predicted_count": 0,
+          "lost_count": 0,
+          "end_ge_50_updates": 60,
+          "end_ge_50_measured": 0,
+          "end_ge_50_predicted": 0,
+          "end_ge_50_lost": 0,
+          "first_measured_frame": null,
+          "range_min_m": null,
+          "range_median_m": null,
+          "range_max_m": null,
+          "nearest_median_m": null,
+          "span_median_m": null,
+          "rms_median_m": null,
+          "holders_any_updates": 0,
+          "holders_both_updates": 0,
+          "window_histogram": {
+            "5": 60
+          },
+          "latency_ms": {
+            "p50": 14.189,
+            "p95": 76.611,
+            "p99": 98.355,
+            "max": 119.139
+          }
+        },
+        "invariant_passed": true
+      },
+      {
+        "session": 2,
+        "session_name": "20261116-141532-867600",
+        "elapsed_s": 4.123,
+        "bootstrap_frames": null,
+        "background_voxels": 126218,
+        "summary": {
+          "updates": 59,
+          "status_counts": {
+            "NO_TARGET": 1,
+            "TENTATIVE": 1,
+            "MEASURED_CURRENT": 57
+          },
+          "transition_counts": {
+            "TENTATIVE": 1,
+            "ACQUIRED": 1,
+            "TRACKING": 56
+          },
+          "measured_count": 57,
+          "predicted_count": 0,
+          "lost_count": 0,
+          "end_ge_50_updates": 49,
+          "end_ge_50_measured": 49,
+          "end_ge_50_predicted": 0,
+          "end_ge_50_lost": 0,
+          "first_measured_frame": 10,
+          "range_min_m": 30.637,
+          "range_median_m": 31.236,
+          "range_max_m": 31.35,
+          "nearest_median_m": 30.72,
+          "span_median_m": 7.74,
+          "rms_median_m": 0.0647,
+          "holders_any_updates": 57,
+          "holders_both_updates": 4,
+          "window_histogram": {
+            "5": 59
+          },
+          "latency_ms": {
+            "p50": 21.101,
+            "p95": 78.004,
+            "p99": 92.25,
+            "max": 101.84
+          }
+        },
+        "invariant_passed": true
+      },
+      {
+        "session": 3,
+        "session_name": "20261116-141626-005000",
+        "elapsed_s": 4.201,
+        "bootstrap_frames": null,
+        "background_voxels": 126218,
+        "summary": {
+          "updates": 63,
+          "status_counts": {
+            "NO_TARGET": 1,
+            "TENTATIVE": 1,
+            "MEASURED_CURRENT": 57,
+            "PREDICTED_RECENT": 4
+          },
+          "transition_counts": {
+            "TENTATIVE": 1,
+            "ACQUIRED": 1,
+            "TRACKING": 56,
+            "COASTING": 4
+          },
+          "measured_count": 57,
+          "predicted_count": 4,
+          "lost_count": 0,
+          "end_ge_50_updates": 53,
+          "end_ge_50_measured": 49,
+          "end_ge_50_predicted": 4,
+          "end_ge_50_lost": 0,
+          "first_measured_frame": 10,
+          "range_min_m": 39.804,
+          "range_median_m": 40.201,
+          "range_max_m": 40.398,
+          "nearest_median_m": 39.952,
+          "span_median_m": 7.091,
+          "rms_median_m": 0.0591,
+          "holders_any_updates": 57,
+          "holders_both_updates": 1,
+          "window_histogram": {
+            "5": 63
+          },
+          "latency_ms": {
+            "p50": 16.784,
+            "p95": 28.836,
+            "p99": 131.055,
+            "max": 137.124
+          }
+        },
+        "invariant_passed": true
+      },
+      {
+        "session": 4,
+        "session_name": "20261116-141715-133500",
+        "elapsed_s": 4.566,
+        "bootstrap_frames": null,
+        "background_voxels": 126218,
+        "summary": {
+          "updates": 59,
+          "status_counts": {
+            "NO_TARGET": 4,
+            "TENTATIVE": 1,
+            "MEASURED_CURRENT": 38,
+            "PREDICTED_RECENT": 16
+          },
+          "transition_counts": {
+            "TENTATIVE": 1,
+            "ACQUIRED": 1,
+            "COASTING": 16,
+            "TRACKING": 33,
+            "REACQUIRED": 4
+          },
+          "measured_count": 38,
+          "predicted_count": 16,
+          "lost_count": 0,
+          "end_ge_50_updates": 49,
+          "end_ge_50_measured": 34,
+          "end_ge_50_predicted": 15,
+          "end_ge_50_lost": 0,
+          "first_measured_frame": 25,
+          "range_min_m": 47.493,
+          "range_median_m": 47.854,
+          "range_max_m": 48.515,
+          "nearest_median_m": 47.552,
+          "span_median_m": 3.963,
+          "rms_median_m": 0.0539,
+          "holders_any_updates": 33,
+          "holders_both_updates": 1,
+          "window_histogram": {
+            "5": 59
+          },
+          "latency_ms": {
+            "p50": 16.295,
+            "p95": 101.043,
+            "p99": 198.197,
+            "max": 262.404
+          }
+        },
+        "invariant_passed": true
+      },
+      {
+        "session": 5,
+        "session_name": "20261116-141809-192900",
+        "elapsed_s": 4.142,
+        "bootstrap_frames": null,
+        "background_voxels": 126218,
+        "summary": {
+          "updates": 60,
+          "status_counts": {
+            "NO_TARGET": 1,
+            "TENTATIVE": 1,
+            "MEASURED_CURRENT": 48,
+            "PREDICTED_RECENT": 9,
+            "LOST": 1
+          },
+          "transition_counts": {
+            "TENTATIVE": 1,
+            "ACQUIRED": 1,
+            "TRACKING": 44,
+            "COASTING": 9,
+            "REACQUIRED": 3
+          },
+          "measured_count": 48,
+          "predicted_count": 9,
+          "lost_count": 1,
+          "end_ge_50_updates": 50,
+          "end_ge_50_measured": 40,
+          "end_ge_50_predicted": 9,
+          "end_ge_50_lost": 1,
+          "first_measured_frame": 10,
+          "range_min_m": 55.547,
+          "range_median_m": 55.891,
+          "range_max_m": 56.416,
+          "nearest_median_m": 55.6,
+          "span_median_m": 3.83,
+          "rms_median_m": 0.0573,
+          "holders_any_updates": 46,
+          "holders_both_updates": 0,
+          "window_histogram": {
+            "5": 60
+          },
+          "latency_ms": {
+            "p50": 16.847,
+            "p95": 55.674,
+            "p99": 149.545,
+            "max": 153.95
+          }
+        },
+        "invariant_passed": true
+      },
+      {
+        "session": 6,
+        "session_name": "20261116-141908-114600",
+        "elapsed_s": 4.054,
+        "bootstrap_frames": null,
+        "background_voxels": 126218,
+        "summary": {
+          "updates": 61,
+          "status_counts": {
+            "NO_TARGET": 2,
+            "TENTATIVE": 1,
+            "MEASURED_CURRENT": 27,
+            "PREDICTED_RECENT": 20,
+            "LOST": 11
+          },
+          "transition_counts": {
+            "TENTATIVE": 1,
+            "ACQUIRED": 1,
+            "COASTING": 20,
+            "TRACKING": 20,
+            "REACQUIRED": 6
+          },
+          "measured_count": 27,
+          "predicted_count": 20,
+          "lost_count": 11,
+          "end_ge_50_updates": 51,
+          "end_ge_50_measured": 23,
+          "end_ge_50_predicted": 17,
+          "end_ge_50_lost": 11,
+          "first_measured_frame": 15,
+          "range_min_m": 64.873,
+          "range_median_m": 65.055,
+          "range_max_m": 65.341,
+          "nearest_median_m": 64.832,
+          "span_median_m": 3.747,
+          "rms_median_m": 0.0694,
+          "holders_any_updates": 20,
+          "holders_both_updates": 0,
+          "window_histogram": {
+            "5": 61
+          },
+          "latency_ms": {
+            "p50": 16.614,
+            "p95": 31.599,
+            "p99": 75.809,
+            "max": 87.649
+          }
+        },
+        "invariant_passed": true
+      },
+      {
+        "session": 7,
+        "session_name": "20261116-141952-546200",
+        "elapsed_s": 4.368,
+        "bootstrap_frames": null,
+        "background_voxels": 126218,
+        "summary": {
+          "updates": 65,
+          "status_counts": {
+            "TENTATIVE": 3,
+            "NO_TARGET": 2,
+            "MEASURED_CURRENT": 27,
+            "PREDICTED_RECENT": 18,
+            "LOST": 15
+          },
+          "transition_counts": {
+            "TENTATIVE": 3,
+            "ACQUIRED": 1,
+            "COASTING": 18,
+            "REACQUIRED": 7,
+            "TRACKING": 19
+          },
+          "measured_count": 27,
+          "predicted_count": 18,
+          "lost_count": 15,
+          "end_ge_50_updates": 55,
+          "end_ge_50_measured": 25,
+          "end_ge_50_predicted": 16,
+          "end_ge_50_lost": 14,
+          "first_measured_frame": 25,
+          "range_min_m": 73.185,
+          "range_median_m": 73.446,
+          "range_max_m": 73.756,
+          "nearest_median_m": 73.28,
+          "span_median_m": 6.548,
+          "rms_median_m": 0.0763,
+          "holders_any_updates": 23,
+          "holders_both_updates": 0,
+          "window_histogram": {
+            "5": 65
+          },
+          "latency_ms": {
+            "p50": 16.019,
+            "p95": 83.553,
+            "p99": 116.086,
+            "max": 129.033
+          }
+        },
+        "invariant_passed": true
+      },
+      {
+        "session": 8,
+        "session_name": "20261116-142041-444200",
+        "elapsed_s": 4.462,
+        "bootstrap_frames": null,
+        "background_voxels": 126218,
+        "summary": {
+          "updates": 61,
+          "status_counts": {
+            "TENTATIVE": 3,
+            "MEASURED_CURRENT": 36,
+            "PREDICTED_RECENT": 17,
+            "LOST": 5
+          },
+          "transition_counts": {
+            "TENTATIVE": 3,
+            "ACQUIRED": 1,
+            "COASTING": 17,
+            "REACQUIRED": 4,
+            "TRACKING": 31
+          },
+          "measured_count": 36,
+          "predicted_count": 17,
+          "lost_count": 5,
+          "end_ge_50_updates": 51,
+          "end_ge_50_measured": 33,
+          "end_ge_50_predicted": 14,
+          "end_ge_50_lost": 4,
+          "first_measured_frame": 15,
+          "range_min_m": 81.754,
+          "range_median_m": 81.989,
+          "range_max_m": 82.419,
+          "nearest_median_m": 81.792,
+          "span_median_m": 3.653,
+          "rms_median_m": 0.0565,
+          "holders_any_updates": 33,
+          "holders_both_updates": 4,
+          "window_histogram": {
+            "5": 61
+          },
+          "latency_ms": {
+            "p50": 15.983,
+            "p95": 43.184,
+            "p99": 191.086,
+            "max": 194.844
+          }
+        },
+        "invariant_passed": true
+      },
+      {
+        "session": 9,
+        "session_name": "20261116-142124-303700跑动",
+        "elapsed_s": 5.545,
+        "bootstrap_frames": null,
+        "background_voxels": 126218,
+        "summary": {
+          "updates": 93,
+          "status_counts": {
+            "NO_TARGET": 4,
+            "TENTATIVE": 2,
+            "MEASURED_CURRENT": 41,
+            "PREDICTED_RECENT": 32,
+            "LOST": 14
+          },
+          "transition_counts": {
+            "TENTATIVE": 2,
+            "ACQUIRED": 1,
+            "COASTING": 32,
+            "TRACKING": 30,
+            "REACQUIRED": 10
+          },
+          "measured_count": 41,
+          "predicted_count": 32,
+          "lost_count": 14,
+          "end_ge_50_updates": 83,
+          "end_ge_50_measured": 38,
+          "end_ge_50_predicted": 31,
+          "end_ge_50_lost": 14,
+          "first_measured_frame": 30,
+          "range_min_m": 25.614,
+          "range_median_m": 63.61,
+          "range_max_m": 80.185,
+          "nearest_median_m": 63.248,
+          "span_median_m": 3.583,
+          "rms_median_m": 0.1032,
+          "holders_any_updates": 24,
+          "holders_both_updates": 1,
+          "window_histogram": {
+            "5": 93
+          },
+          "latency_ms": {
+            "p50": 16.669,
+            "p95": 102.558,
+            "p99": 120.014,
+            "max": 120.681
+          }
+        },
+        "invariant_passed": true
+      }
+    ]
+  },
+  "mode_a_f10": {
+    "sessions": [
+      {
+        "session": 1,
+        "session_name": "20261116-141154-803200",
+        "elapsed_s": 5.985,
+        "bootstrap_frames": null,
+        "background_voxels": 126218,
+        "summary": {
+          "updates": 60,
+          "status_counts": {
+            "NO_TARGET": 56,
+            "TENTATIVE": 4
+          },
+          "transition_counts": {
+            "TENTATIVE": 4
+          },
+          "measured_count": 0,
+          "predicted_count": 0,
+          "lost_count": 0,
+          "end_ge_50_updates": 60,
+          "end_ge_50_measured": 0,
+          "end_ge_50_predicted": 0,
+          "end_ge_50_lost": 0,
+          "first_measured_frame": null,
+          "range_min_m": null,
+          "range_median_m": null,
+          "range_max_m": null,
+          "nearest_median_m": null,
+          "span_median_m": null,
+          "rms_median_m": null,
+          "holders_any_updates": 0,
+          "holders_both_updates": 0,
+          "window_histogram": {
+            "10": 60
+          },
+          "latency_ms": {
+            "p50": 35.246,
+            "p95": 155.791,
+            "p99": 221.68,
+            "max": 299.236
+          }
+        },
+        "invariant_passed": true
+      },
+      {
+        "session": 2,
+        "session_name": "20261116-141532-867600",
+        "elapsed_s": 6.17,
+        "bootstrap_frames": null,
+        "background_voxels": 126218,
+        "summary": {
+          "updates": 59,
+          "status_counts": {
+            "NO_TARGET": 1,
+            "TENTATIVE": 1,
+            "MEASURED_CURRENT": 56,
+            "PREDICTED_RECENT": 1
+          },
+          "transition_counts": {
+            "TENTATIVE": 1,
+            "ACQUIRED": 1,
+            "TRACKING": 55,
+            "COASTING": 1
+          },
+          "measured_count": 56,
+          "predicted_count": 1,
+          "lost_count": 0,
+          "end_ge_50_updates": 49,
+          "end_ge_50_measured": 48,
+          "end_ge_50_predicted": 1,
+          "end_ge_50_lost": 0,
+          "first_measured_frame": 10,
+          "range_min_m": 30.858,
+          "range_median_m": 31.146,
+          "range_max_m": 31.287,
+          "nearest_median_m": 30.72,
+          "span_median_m": 7.057,
+          "rms_median_m": 0.0566,
+          "holders_any_updates": 56,
+          "holders_both_updates": 37,
+          "window_histogram": {
+            "10": 59
+          },
+          "latency_ms": {
+            "p50": 41.514,
+            "p95": 166.832,
+            "p99": 217.986,
+            "max": 221.537
+          }
+        },
+        "invariant_passed": true
+      },
+      {
+        "session": 3,
+        "session_name": "20261116-141626-005000",
+        "elapsed_s": 4.336,
+        "bootstrap_frames": null,
+        "background_voxels": 126218,
+        "summary": {
+          "updates": 63,
+          "status_counts": {
+            "NO_TARGET": 1,
+            "TENTATIVE": 1,
+            "MEASURED_CURRENT": 61
+          },
+          "transition_counts": {
+            "TENTATIVE": 1,
+            "ACQUIRED": 1,
+            "TRACKING": 60
+          },
+          "measured_count": 61,
+          "predicted_count": 0,
+          "lost_count": 0,
+          "end_ge_50_updates": 53,
+          "end_ge_50_measured": 53,
+          "end_ge_50_predicted": 0,
+          "end_ge_50_lost": 0,
+          "first_measured_frame": 10,
+          "range_min_m": 39.865,
+          "range_median_m": 40.231,
+          "range_max_m": 40.372,
+          "nearest_median_m": 39.936,
+          "span_median_m": 7.373,
+          "rms_median_m": 0.074,
+          "holders_any_updates": 61,
+          "holders_both_updates": 26,
+          "window_histogram": {
+            "10": 63
+          },
+          "latency_ms": {
+            "p50": 20.849,
+            "p95": 26.595,
+            "p99": 190.986,
+            "max": 268.005
+          }
+        },
+        "invariant_passed": true
+      },
+      {
+        "session": 4,
+        "session_name": "20261116-141715-133500",
+        "elapsed_s": 4.653,
+        "bootstrap_frames": null,
+        "background_voxels": 126218,
+        "summary": {
+          "updates": 59,
+          "status_counts": {
+            "NO_TARGET": 2,
+            "TENTATIVE": 1,
+            "MEASURED_CURRENT": 55,
+            "PREDICTED_RECENT": 1
+          },
+          "transition_counts": {
+            "TENTATIVE": 1,
+            "ACQUIRED": 1,
+            "TRACKING": 54,
+            "COASTING": 1
+          },
+          "measured_count": 55,
+          "predicted_count": 1,
+          "lost_count": 0,
+          "end_ge_50_updates": 49,
+          "end_ge_50_measured": 48,
+          "end_ge_50_predicted": 1,
+          "end_ge_50_lost": 0,
+          "first_measured_frame": 15,
+          "range_min_m": 47.454,
+          "range_median_m": 47.882,
+          "range_max_m": 48.452,
+          "nearest_median_m": 47.552,
+          "span_median_m": 7.44,
+          "rms_median_m": 0.0679,
+          "holders_any_updates": 53,
+          "holders_both_updates": 20,
+          "window_histogram": {
+            "10": 59
+          },
+          "latency_ms": {
+            "p50": 18.414,
+            "p95": 75.065,
+            "p99": 325.872,
+            "max": 340.351
+          }
+        },
+        "invariant_passed": true
+      },
+      {
+        "session": 5,
+        "session_name": "20261116-141809-192900",
+        "elapsed_s": 4.309,
+        "bootstrap_frames": null,
+        "background_voxels": 126218,
+        "summary": {
+          "updates": 60,
+          "status_counts": {
+            "NO_TARGET": 1,
+            "TENTATIVE": 1,
+            "MEASURED_CURRENT": 54,
+            "PREDICTED_RECENT": 4
+          },
+          "transition_counts": {
+            "TENTATIVE": 1,
+            "ACQUIRED": 1,
+            "TRACKING": 52,
+            "COASTING": 4,
+            "REACQUIRED": 1
+          },
+          "measured_count": 54,
+          "predicted_count": 4,
+          "lost_count": 0,
+          "end_ge_50_updates": 50,
+          "end_ge_50_measured": 46,
+          "end_ge_50_predicted": 4,
+          "end_ge_50_lost": 0,
+          "first_measured_frame": 10,
+          "range_min_m": 55.675,
+          "range_median_m": 55.931,
+          "range_max_m": 56.153,
+          "nearest_median_m": 55.568,
+          "span_median_m": 7.521,
+          "rms_median_m": 0.0839,
+          "holders_any_updates": 54,
+          "holders_both_updates": 11,
+          "window_histogram": {
+            "10": 60
+          },
+          "latency_ms": {
+            "p50": 18.993,
+            "p95": 38.105,
+            "p99": 221.581,
+            "max": 286.718
+          }
+        },
+        "invariant_passed": true
+      },
+      {
+        "session": 6,
+        "session_name": "20261116-141908-114600",
+        "elapsed_s": 4.529,
+        "bootstrap_frames": null,
+        "background_voxels": 126218,
+        "summary": {
+          "updates": 61,
+          "status_counts": {
+            "NO_TARGET": 2,
+            "TENTATIVE": 1,
+            "MEASURED_CURRENT": 44,
+            "PREDICTED_RECENT": 11,
+            "LOST": 3
+          },
+          "transition_counts": {
+            "TENTATIVE": 1,
+            "ACQUIRED": 1,
+            "TRACKING": 39,
+            "COASTING": 11,
+            "REACQUIRED": 4
+          },
+          "measured_count": 44,
+          "predicted_count": 11,
+          "lost_count": 3,
+          "end_ge_50_updates": 51,
+          "end_ge_50_measured": 38,
+          "end_ge_50_predicted": 10,
+          "end_ge_50_lost": 3,
+          "first_measured_frame": 15,
+          "range_min_m": 64.85,
+          "range_median_m": 64.994,
+          "range_max_m": 65.353,
+          "nearest_median_m": 64.8,
+          "span_median_m": 5.095,
+          "rms_median_m": 0.0565,
+          "holders_any_updates": 41,
+          "holders_both_updates": 8,
+          "window_histogram": {
+            "10": 61
+          },
+          "latency_ms": {
+            "p50": 17.845,
+            "p95": 99.495,
+            "p99": 179.764,
+            "max": 227.753
+          }
+        },
+        "invariant_passed": true
+      },
+      {
+        "session": 7,
+        "session_name": "20261116-141952-546200",
+        "elapsed_s": 4.483,
+        "bootstrap_frames": null,
+        "background_voxels": 126218,
+        "summary": {
+          "updates": 65,
+          "status_counts": {
+            "TENTATIVE": 2,
+            "MEASURED_CURRENT": 50,
+            "PREDICTED_RECENT": 11,
+            "LOST": 2
+          },
+          "transition_counts": {
+            "TENTATIVE": 2,
+            "ACQUIRED": 1,
+            "TRACKING": 46,
+            "COASTING": 11,
+            "REACQUIRED": 3
+          },
+          "measured_count": 50,
+          "predicted_count": 11,
+          "lost_count": 2,
+          "end_ge_50_updates": 55,
+          "end_ge_50_measured": 43,
+          "end_ge_50_predicted": 10,
+          "end_ge_50_lost": 2,
+          "first_measured_frame": 10,
+          "range_min_m": 73.147,
+          "range_median_m": 73.482,
+          "range_max_m": 73.755,
+          "nearest_median_m": 73.264,
+          "span_median_m": 6.797,
+          "rms_median_m": 0.0699,
+          "holders_any_updates": 47,
+          "holders_both_updates": 6,
+          "window_histogram": {
+            "10": 65
+          },
+          "latency_ms": {
+            "p50": 17.238,
+            "p95": 48.239,
+            "p99": 207.29,
+            "max": 221.4
+          }
+        },
+        "invariant_passed": true
+      },
+      {
+        "session": 8,
+        "session_name": "20261116-142041-444200",
+        "elapsed_s": 4.585,
+        "bootstrap_frames": null,
+        "background_voxels": 126218,
+        "summary": {
+          "updates": 61,
+          "status_counts": {
+            "TENTATIVE": 2,
+            "MEASURED_CURRENT": 52,
+            "PREDICTED_RECENT": 7
+          },
+          "transition_counts": {
+            "TENTATIVE": 2,
+            "ACQUIRED": 1,
+            "TRACKING": 51,
+            "COASTING": 7
+          },
+          "measured_count": 52,
+          "predicted_count": 7,
+          "lost_count": 0,
+          "end_ge_50_updates": 51,
+          "end_ge_50_measured": 44,
+          "end_ge_50_predicted": 7,
+          "end_ge_50_lost": 0,
+          "first_measured_frame": 10,
+          "range_min_m": 81.751,
+          "range_median_m": 82.027,
+          "range_max_m": 82.396,
+          "nearest_median_m": 81.792,
+          "span_median_m": 6.731,
+          "rms_median_m": 0.0652,
+          "holders_any_updates": 50,
+          "holders_both_updates": 14,
+          "window_histogram": {
+            "10": 61
+          },
+          "latency_ms": {
+            "p50": 17.914,
+            "p95": 47.16,
+            "p99": 160.576,
+            "max": 204.26
+          }
+        },
+        "invariant_passed": true
+      },
+      {
+        "session": 9,
+        "session_name": "20261116-142124-303700跑动",
+        "elapsed_s": 6.379,
+        "bootstrap_frames": null,
+        "background_voxels": 126218,
+        "summary": {
+          "updates": 93,
+          "status_counts": {
+            "NO_TARGET": 5,
+            "TENTATIVE": 5,
+            "MEASURED_CURRENT": 71,
+            "PREDICTED_RECENT": 10,
+            "LOST": 2
+          },
+          "transition_counts": {
+            "TENTATIVE": 5,
+            "ACQUIRED": 1,
+            "TRACKING": 69,
+            "COASTING": 10,
+            "REACQUIRED": 1
+          },
+          "measured_count": 71,
+          "predicted_count": 10,
+          "lost_count": 2,
+          "end_ge_50_updates": 83,
+          "end_ge_50_measured": 71,
+          "end_ge_50_predicted": 10,
+          "end_ge_50_lost": 2,
+          "first_measured_frame": 50,
+          "range_min_m": 30.302,
+          "range_median_m": 58.286,
+          "range_max_m": 78.992,
+          "nearest_median_m": 57.472,
+          "span_median_m": 3.406,
+          "rms_median_m": 0.1287,
+          "holders_any_updates": 58,
+          "holders_both_updates": 4,
+          "window_histogram": {
+            "10": 93
+          },
+          "latency_ms": {
+            "p50": 15.151,
+            "p95": 168.116,
+            "p99": 209.191,
+            "max": 243.134
+          }
+        },
+        "invariant_passed": true
+      }
+    ]
+  },
+  "mode_b_self_bootstrap": {
+    "sessions": [
+      {
+        "session": 1,
+        "session_name": "20261116-141154-803200",
+        "elapsed_s": 9.878,
+        "bootstrap_frames": 50,
+        "background_voxels": 49376,
+        "summary": {
+          "updates": 120,
+          "status_counts": {
+            "BOOTSTRAP": 10,
+            "NO_TARGET": 18,
+            "TENTATIVE": 10,
+            "MEASURED_CURRENT": 20,
+            "PREDICTED_RECENT": 26,
+            "LOST": 36
+          },
+          "transition_counts": {
+            "BOOTSTRAP": 10,
+            "TENTATIVE": 10,
+            "ACQUIRED": 1,
+            "COASTING": 26,
+            "REACQUIRED": 11,
+            "TRACKING": 8
+          },
+          "measured_count": 20,
+          "predicted_count": 26,
+          "lost_count": 36,
+          "end_ge_50_updates": 110,
+          "end_ge_50_measured": 20,
+          "end_ge_50_predicted": 26,
+          "end_ge_50_lost": 36,
+          "first_measured_frame": 190,
+          "range_min_m": 103.973,
+          "range_median_m": 112.068,
+          "range_max_m": 114.856,
+          "nearest_median_m": 106.728,
+          "span_median_m": 10.685,
+          "rms_median_m": 0.0623,
+          "holders_any_updates": 7,
+          "holders_both_updates": 0,
+          "window_histogram": {
+            "0": 10,
+            "5": 82,
+            "8": 28
+          },
+          "latency_ms": {
+            "p50": 47.957,
+            "p95": 220.327,
+            "p99": 275.205,
+            "max": 281.764
+          }
+        },
+        "invariant_passed": true
+      },
+      {
+        "session": 2,
+        "session_name": "20261116-141532-867600",
+        "elapsed_s": 3.126,
+        "bootstrap_frames": 50,
+        "background_voxels": 48874,
+        "summary": {
+          "updates": 59,
+          "status_counts": {
+            "BOOTSTRAP": 10,
+            "NO_TARGET": 7,
+            "TENTATIVE": 4,
+            "MEASURED_CURRENT": 5,
+            "PREDICTED_RECENT": 8,
+            "LOST": 25
+          },
+          "transition_counts": {
+            "BOOTSTRAP": 10,
+            "TENTATIVE": 4,
+            "ACQUIRED": 1,
+            "COASTING": 8,
+            "REACQUIRED": 3,
+            "TRACKING": 1
+          },
+          "measured_count": 5,
+          "predicted_count": 8,
+          "lost_count": 25,
+          "end_ge_50_updates": 49,
+          "end_ge_50_measured": 5,
+          "end_ge_50_predicted": 8,
+          "end_ge_50_lost": 25,
+          "first_measured_frame": 105,
+          "range_min_m": 31.961,
+          "range_median_m": 33.513,
+          "range_max_m": 43.717,
+          "nearest_median_m": 31.744,
+          "span_median_m": 3.122,
+          "rms_median_m": 0.1451,
+          "holders_any_updates": 0,
+          "holders_both_updates": 0,
+          "window_histogram": {
+            "0": 10,
+            "5": 49
+          },
+          "latency_ms": {
+            "p50": 13.943,
+            "p95": 169.762,
+            "p99": 206.131,
+            "max": 207.794
+          }
+        },
+        "invariant_passed": true
+      },
+      {
+        "session": 3,
+        "session_name": "20261116-141626-005000",
+        "elapsed_s": 9.043,
+        "bootstrap_frames": 50,
+        "background_voxels": 47817,
+        "summary": {
+          "updates": 63,
+          "status_counts": {
+            "BOOTSTRAP": 10,
+            "NO_TARGET": 38,
+            "TENTATIVE": 15
+          },
+          "transition_counts": {
+            "BOOTSTRAP": 10,
+            "TENTATIVE": 15
+          },
+          "measured_count": 0,
+          "predicted_count": 0,
+          "lost_count": 0,
+          "end_ge_50_updates": 53,
+          "end_ge_50_measured": 0,
+          "end_ge_50_predicted": 0,
+          "end_ge_50_lost": 0,
+          "first_measured_frame": null,
+          "range_min_m": null,
+          "range_median_m": null,
+          "range_max_m": null,
+          "nearest_median_m": null,
+          "span_median_m": null,
+          "rms_median_m": null,
+          "holders_any_updates": 0,
+          "holders_both_updates": 0,
+          "window_histogram": {
+            "0": 10,
+            "5": 53
+          },
+          "latency_ms": {
+            "p50": 138.122,
+            "p95": 264.823,
+            "p99": 302.728,
+            "max": 305.236
+          }
+        },
+        "invariant_passed": true
+      },
+      {
+        "session": 4,
+        "session_name": "20261116-141715-133500",
+        "elapsed_s": 7.442,
+        "bootstrap_frames": 50,
+        "background_voxels": 46092,
+        "summary": {
+          "updates": 59,
+          "status_counts": {
+            "BOOTSTRAP": 10,
+            "NO_TARGET": 28,
+            "TENTATIVE": 12,
+            "MEASURED_CURRENT": 2,
+            "PREDICTED_RECENT": 4,
+            "LOST": 3
+          },
+          "transition_counts": {
+            "BOOTSTRAP": 10,
+            "TENTATIVE": 12,
+            "ACQUIRED": 1,
+            "COASTING": 4,
+            "REACQUIRED": 1
+          },
+          "measured_count": 2,
+          "predicted_count": 4,
+          "lost_count": 3,
+          "end_ge_50_updates": 49,
+          "end_ge_50_measured": 2,
+          "end_ge_50_predicted": 4,
+          "end_ge_50_lost": 3,
+          "first_measured_frame": 250,
+          "range_min_m": 99.603,
+          "range_median_m": 105.056,
+          "range_max_m": 110.509,
+          "nearest_median_m": 101.296,
+          "span_median_m": 9.474,
+          "rms_median_m": 0.0988,
+          "holders_any_updates": 0,
+          "holders_both_updates": 0,
+          "window_histogram": {
+            "0": 10,
+            "5": 49
+          },
+          "latency_ms": {
+            "p50": 116.578,
+            "p95": 234.534,
+            "p99": 266.989,
+            "max": 287.997
+          }
+        },
+        "invariant_passed": true
+      },
+      {
+        "session": 5,
+        "session_name": "20261116-141809-192900",
+        "elapsed_s": 6.088,
+        "bootstrap_frames": 50,
+        "background_voxels": 48856,
+        "summary": {
+          "updates": 60,
+          "status_counts": {
+            "BOOTSTRAP": 10,
+            "NO_TARGET": 21,
+            "TENTATIVE": 11,
+            "MEASURED_CURRENT": 11,
+            "PREDICTED_RECENT": 6,
+            "LOST": 1
+          },
+          "transition_counts": {
+            "BOOTSTRAP": 10,
+            "TENTATIVE": 11,
+            "ACQUIRED": 1,
+            "TRACKING": 9,
+            "COASTING": 6,
+            "REACQUIRED": 1
+          },
+          "measured_count": 11,
+          "predicted_count": 6,
+          "lost_count": 1,
+          "end_ge_50_updates": 50,
+          "end_ge_50_measured": 11,
+          "end_ge_50_predicted": 6,
+          "end_ge_50_lost": 1,
+          "first_measured_frame": 210,
+          "range_min_m": 101.037,
+          "range_median_m": 101.941,
+          "range_max_m": 106.792,
+          "nearest_median_m": 101.056,
+          "span_median_m": 12.614,
+          "rms_median_m": 0.1722,
+          "holders_any_updates": 2,
+          "holders_both_updates": 0,
+          "window_histogram": {
+            "0": 10,
+            "5": 48,
+            "8": 2
+          },
+          "latency_ms": {
+            "p50": 103.181,
+            "p95": 189.888,
+            "p99": 197.937,
+            "max": 198.28
+          }
+        },
+        "invariant_passed": true
+      },
+      {
+        "session": 6,
+        "session_name": "20261116-141908-114600",
+        "elapsed_s": 7.637,
+        "bootstrap_frames": 50,
+        "background_voxels": 48028,
+        "summary": {
+          "updates": 61,
+          "status_counts": {
+            "BOOTSTRAP": 10,
+            "TENTATIVE": 13,
+            "NO_TARGET": 38
+          },
+          "transition_counts": {
+            "BOOTSTRAP": 10,
+            "TENTATIVE": 13
+          },
+          "measured_count": 0,
+          "predicted_count": 0,
+          "lost_count": 0,
+          "end_ge_50_updates": 51,
+          "end_ge_50_measured": 0,
+          "end_ge_50_predicted": 0,
+          "end_ge_50_lost": 0,
+          "first_measured_frame": null,
+          "range_min_m": null,
+          "range_median_m": null,
+          "range_max_m": null,
+          "nearest_median_m": null,
+          "span_median_m": null,
+          "rms_median_m": null,
+          "holders_any_updates": 0,
+          "holders_both_updates": 0,
+          "window_histogram": {
+            "0": 10,
+            "5": 51
+          },
+          "latency_ms": {
+            "p50": 110.947,
+            "p95": 226.919,
+            "p99": 260.338,
+            "max": 264.951
+          }
+        },
+        "invariant_passed": true
+      },
+      {
+        "session": 7,
+        "session_name": "20261116-141952-546200",
+        "elapsed_s": 10.868,
+        "bootstrap_frames": 50,
+        "background_voxels": 49533,
+        "summary": {
+          "updates": 65,
+          "status_counts": {
+            "BOOTSTRAP": 10,
+            "NO_TARGET": 45,
+            "TENTATIVE": 10
+          },
+          "transition_counts": {
+            "BOOTSTRAP": 10,
+            "TENTATIVE": 10
+          },
+          "measured_count": 0,
+          "predicted_count": 0,
+          "lost_count": 0,
+          "end_ge_50_updates": 55,
+          "end_ge_50_measured": 0,
+          "end_ge_50_predicted": 0,
+          "end_ge_50_lost": 0,
+          "first_measured_frame": null,
+          "range_min_m": null,
+          "range_median_m": null,
+          "range_max_m": null,
+          "nearest_median_m": null,
+          "span_median_m": null,
+          "rms_median_m": null,
+          "holders_any_updates": 0,
+          "holders_both_updates": 0,
+          "window_histogram": {
+            "0": 10,
+            "5": 55
+          },
+          "latency_ms": {
+            "p50": 147.54,
+            "p95": 338.215,
+            "p99": 367.05,
+            "max": 375.359
+          }
+        },
+        "invariant_passed": true
+      },
+      {
+        "session": 8,
+        "session_name": "20261116-142041-444200",
+        "elapsed_s": 3.622,
+        "bootstrap_frames": 50,
+        "background_voxels": 50034,
+        "summary": {
+          "updates": 61,
+          "status_counts": {
+            "BOOTSTRAP": 10,
+            "NO_TARGET": 4,
+            "TENTATIVE": 1,
+            "MEASURED_CURRENT": 14,
+            "PREDICTED_RECENT": 10,
+            "LOST": 22
+          },
+          "transition_counts": {
+            "BOOTSTRAP": 10,
+            "TENTATIVE": 1,
+            "ACQUIRED": 1,
+            "COASTING": 10,
+            "REACQUIRED": 3,
+            "TRACKING": 10
+          },
+          "measured_count": 14,
+          "predicted_count": 10,
+          "lost_count": 22,
+          "end_ge_50_updates": 51,
+          "end_ge_50_measured": 14,
+          "end_ge_50_predicted": 10,
+          "end_ge_50_lost": 22,
+          "first_measured_frame": 75,
+          "range_min_m": 102.698,
+          "range_median_m": 106.922,
+          "range_max_m": 113.933,
+          "nearest_median_m": 106.288,
+          "span_median_m": 6.91,
+          "rms_median_m": 0.1699,
+          "holders_any_updates": 0,
+          "holders_both_updates": 0,
+          "window_histogram": {
+            "0": 10,
+            "5": 44,
+            "8": 7
+          },
+          "latency_ms": {
+            "p50": 36.22,
+            "p95": 121.417,
+            "p99": 152.375,
+            "max": 163.491
+          }
+        },
+        "invariant_passed": true
+      },
+      {
+        "session": 9,
+        "session_name": "20261116-142124-303700跑动",
+        "elapsed_s": 5.38,
+        "bootstrap_frames": 50,
+        "background_voxels": 48766,
+        "summary": {
+          "updates": 93,
+          "status_counts": {
+            "BOOTSTRAP": 10,
+            "NO_TARGET": 14,
+            "TENTATIVE": 2,
+            "MEASURED_CURRENT": 30,
+            "PREDICTED_RECENT": 22,
+            "LOST": 15
+          },
+          "transition_counts": {
+            "BOOTSTRAP": 10,
+            "TENTATIVE": 2,
+            "ACQUIRED": 1,
+            "COASTING": 22,
+            "REACQUIRED": 6,
+            "TRACKING": 23
+          },
+          "measured_count": 30,
+          "predicted_count": 22,
+          "lost_count": 15,
+          "end_ge_50_updates": 83,
+          "end_ge_50_measured": 30,
+          "end_ge_50_predicted": 22,
+          "end_ge_50_lost": 15,
+          "first_measured_frame": 130,
+          "range_min_m": 25.023,
+          "range_median_m": 59.095,
+          "range_max_m": 72.668,
+          "nearest_median_m": 58.736,
+          "span_median_m": 3.739,
+          "rms_median_m": 0.121,
+          "holders_any_updates": 17,
+          "holders_both_updates": 1,
+          "window_histogram": {
+            "0": 10,
+            "5": 83
+          },
+          "latency_ms": {
+            "p50": 15.938,
+            "p95": 171.981,
+            "p99": 240.782,
+            "max": 244.167
+          }
+        },
+        "invariant_passed": true
+      }
+    ]
+  },
+  "mode_b_s1_bootstrap_sweep": [
+    {
+      "bootstrap_frames": 50,
+      "background_voxels": 49376,
+      "measured_count": 20,
+      "predicted_count": 26,
+      "lost_count": 36,
+      "range_min_m": 103.973,
+      "range_max_m": 114.856,
+      "invariant_passed": true
+    },
+    {
+      "bootstrap_frames": 100,
+      "background_voxels": 73257,
+      "measured_count": 15,
+      "predicted_count": 19,
+      "lost_count": 31,
+      "range_min_m": 107.702,
+      "range_max_m": 116.443,
+      "invariant_passed": true
+    },
+    {
+      "bootstrap_frames": 150,
+      "background_voxels": 90340,
+      "measured_count": 0,
+      "predicted_count": 0,
+      "lost_count": 0,
+      "range_min_m": null,
+      "range_max_m": null,
+      "invariant_passed": true
+    }
+  ]
+}

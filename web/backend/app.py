@@ -29,6 +29,7 @@ from .motion import ANALYSIS_VERSION, MotionConfig, analyze_capture
 from .demo_api import create_demo_router
 from .local_capture import LocalCaptureRuns
 from .wire_api import WireDetectionRuns, WireRuns
+from .wire_playground_api import create_wire_playground_router
 from .rope_demo import create_rope_demo_router
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -837,6 +838,7 @@ def create_app(data_dir=None):
     app.include_router(create_demo_router(store))
     app.include_router(wire_runs.router)
     app.include_router(wire_detection_runs.router)
+    app.include_router(create_wire_playground_router(ROOT.parent))
     app.include_router(create_rope_demo_router(ROOT.parent))
     app.include_router(local_capture_runs.router)
     if (dist / "capture.html").is_file():

@@ -1,0 +1,19 @@
+na70_wire_tracker:
+  ros__parameters:
+    # Input mode: "custom_msg" (double_wedge_driver/msg/CustomMsg on /livox_data)
+    # or "pointcloud2" (sensor_msgs/msg/PointCloud2).
+    input_mode: "custom_msg"
+    input_topic: "/livox_data"
+    frame_id: "lidar_frame"
+    status_topic: "/na70_wire/status_json"
+    marker_topic: "/na70_wire/markers"
+    # Optional path to custom wire_playground.yaml (empty = package default v5).
+    config_path: ""
+    # Override knobs (-1 / 0 keeps wire_playground.yaml defaults).
+    bootstrap_frames: 0
+    update_step_frames: 0
+    fixed_window_frames: 0
+    deskew_enabled: true
+    # Optional offline empty-field PCAP to pre-seed background before subscribing.
+    seed_bg_pcap: ""
+    seed_bg_frames: 300

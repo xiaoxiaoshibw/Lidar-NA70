@@ -1,0 +1,51 @@
+{
+  "chrome_path": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "web_url": "http://127.0.0.1:8771/wire/",
+  "live_url": "http://127.0.0.1:8799/",
+  "web_wire": {
+    "pageerrors": [],
+    "console_errors": [],
+    "http_errors": [],
+    "checks": {
+      "evidence_banner": "已移除固定方位扇区、固定高度带与固定线方向常量；同一后端 PlaygroundWireEngine 驱动离线对照与实时流，前端不单独重算识别。 证据包 20261125-opt-v5 · 配置 1554b0acba78。",
+      "s9_far": {
+        "frame": 135,
+        "status_bar": "状态与因果年龄（限龄 ≤10 帧）\n当前实测 (MEASURED_CURRENT)\n转换 TRACKING · 最后实测帧 135 · 年龄 0 帧 · 纯因果\n中心距 / 最近点距（明确区分）\n71.83 m / 71.45 m\n纯线身跨度 6.80 m · RMS 0.051 m · 垂度 0.027 m\n检测窗口与调窗策略\n帧 122–135 (14 帧)\n去畸变远慢扩窗 · 跨度 1.295 s · 处理 7.4 ms\n地面质量与持线人剥离\nGROUND_RELIABLE\n可靠上限 120 m · 持线人 2 · 框外点 0\n因果速度去畸变\n已激活 (14 帧)\nv⊥ 0.84 m/s · RMS 0.173→0.051 m"
+      },
+      "s9_med": {
+        "frame": 355,
+        "status_bar": "状态与因果年龄（限龄 ≤10 帧）\n当前实测 (MEASURED_CURRENT)\n转换 TRACKING · 最后实测帧 355 · 年龄 0 帧 · 纯因果\n中心距 / 最近点距（明确区分）\n46.22 m / 45.87 m\n纯线身跨度 3.06 m · RMS 0.080 m · 垂度 0.161 m\n检测窗口与调窗策略\n帧 346–355 (10 帧)\n去畸变中速 · 跨度 0.902 s · 处理 9.1 ms\n地面质量与持线人剥离\nGROUND_RELIABLE\n可靠上限 120 m · 持线人 1 · 框外点 8\n因果速度去畸变\n已激活 (10 帧)\nv⊥ 1.74 m/s · RMS 0.123→0.080 m"
+      },
+      "s1": {
+        "frame": 350,
+        "status_bar": "状态与因果年龄（限龄 ≤10 帧）\n无目标 (NO_TARGET)\n最后实测帧 — · 年龄 — 帧 · 纯因果\n中心距 / 最近点距（明确区分）\n— / —\n纯线身跨度 — · RMS —\n检测窗口与调窗策略\n帧 341–350 (10 帧)\n未锁定初捕 · 跨度 0.899 s · 处理 1.9 ms\n地面质量与持线人剥离\nGROUND_RELIABLE\n可靠上限 120 m · 持线人 0 · 框外点 0\n因果速度去畸变\n未激活\nv⊥ — · 未用: NOT_LOCKED"
+      },
+      "s2": {
+        "frame": 155,
+        "ground_leveled": true,
+        "recomputed": true,
+        "status_bar": "状态与因果年龄（限龄 ≤10 帧）\n当前实测 (MEASURED_CURRENT)\n转换 TRACKING · 最后实测帧 155 · 年龄 0 帧 · 纯因果\n中心距 / 最近点距（明确区分）\n31.27 m / 30.75 m\n纯线身跨度 8.18 m · RMS 0.118 m · 垂度 0.030 m\n检测窗口与调窗策略\n帧 151–155 (5 帧)\n静止近距 · 跨度 0.400 s · 处理 4.7 ms\n地面质量与持线人剥离\nGROUND_RELIABLE\n可靠上限 120 m · 持线人 1 · 框外点 0\n因果速度去畸变\n未激活\nv⊥ 0.05 m/s · 未用: SPEED_BELOW_MIN"
+      },
+      "s8": {
+        "frame": 145,
+        "status_bar": "状态与因果年龄（限龄 ≤10 帧）\n当前实测 (MEASURED_CURRENT)\n转换 TRACKING · 最后实测帧 145 · 年龄 0 帧 · 纯因果\n中心距 / 最近点距（明确区分）\n82.40 m / 82.13 m\n纯线身跨度 2.96 m · RMS 0.082 m · 垂度 0.110 m\n检测窗口与调窗策略\n帧 131–145 (15 帧)\n静止远距扩窗 · 跨度 1.395 s · 处理 3.5 ms\n地面质量与持线人剥离\nGROUND_RELIABLE\n可靠上限 120 m · 持线人 0 · 框外点 142\n因果速度去畸变\n未激活\nv⊥ 0.04 m/s · 未用: SPEED_BELOW_MIN"
+      }
+    }
+  },
+  "live_udp": {
+    "pageerrors": [],
+    "console_errors": [],
+    "http_errors": [],
+    "checks": {
+      "active_stream": {
+        "header": "追踪状态：MEASURED_CURRENT · TRACKING",
+        "stats": "显示 25,886 点 · 缓存 5 帧\n已收 182 帧 / 18,200 包 · 127.0.0.1:2368",
+        "track_stats": "背景：已就绪 · 地面 GROUND_RELIABLE\n中心距 / 最近距：67.91 m / 67.39 m\n纯线身跨度：7.72 m · 垂度 0.108 m · 持线人 1\n活跃目标：1 条 · 自运动 FIXED_RADAR_ASSUMED\n动态窗长：14/14 帧 · DESKEW_FAR_SLOW\n去畸变：已激活 (14 帧) · v⊥ 0.92 m/s\n最后实测帧 / 年龄：181 / 0 帧\n处理耗时 P50/P95：8.5 / 23.77 ms · E2E P50/P95：8.6 / 23.91 ms\n已处理 182 帧 · 队列丢弃 0"
+      },
+      "reset_bg": {
+        "header_after_reset": "追踪状态：BOOTSTRAP · BOOTSTRAP"
+      }
+    }
+  },
+  "all_passed": true
+}

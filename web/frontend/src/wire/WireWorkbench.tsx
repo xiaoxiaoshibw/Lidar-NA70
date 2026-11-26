@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { api, type Capture } from '../api';
 import { PageNav } from '../PageNav';
 import { WireDetectionPanel } from './WireDetectionPanel';
-import { RopeReplay } from './RopeReplay';
+import { PlaygroundWireReplay, RopeReplay } from './RopeReplay';
 
 type WireCapabilities = {
   schema_version: string;
@@ -479,6 +479,7 @@ export default function WireWorkbench() {
       </aside>
 
       <main className="wire-content">
+        <PlaygroundWireReplay />
         <RopeReplay />
         <section className="wire-card wire-mode-card">
           <div className="wire-section-head"><h2>处理阶段</h2><span>接口预留状态</span></div>

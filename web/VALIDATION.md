@@ -1,5 +1,60 @@
 # 首版实测记录
 
+## 2026-11-24：操场细线速度+距离因果自适应滑窗与双尺度未锁定回退（v3，REAL_PCAP_DIAGNOSTIC / DEVELOPMENT / NOT_EVALUATED）
+
+Windows 11（Python 3.12.10 / NumPy 2.5.3 / SciPy 1.17.1 / Node.js 22+ / Chrome `C:/Program Files/Google/Chrome/Application/chrome.exe`），在因果点级速度去畸变核心之上先开展全量固定帧数 vs 因果动态调窗对照实验（[20261124-window-frames-sweep-v1](../Plan/evidence/thin-wire/20261124-window-frames-sweep-v1/REPORT.md)），随后将验证最优的 v3 自适应滑窗机制正式合入 `packages/na70_core/na70_core/wire/` 及全栈链路，历史证据目录零覆盖：
+
+- **核心实现与配置**：
+  - 配置升级为 `packages/na70_core/na70_core/wire_playground.yaml`（`schema_version: na70-wire-playground-config-v3`，SHA-256 `19c31f205bdf912d…`，`config.py` 向后兼容 `v1`/`v2`）：`window` 新增 `init_frames=10`、`init_short_fallback_frames=5`、`static_mid_frames=10`、`static_mid_range_m=45.0`、`static_far_frames=15`、`static_far_range_m=62.0`、`max_frames=15`；`deskew` 新增 `adaptive_window_enabled=true`、`far_range_m=60.0`、`far_slow_max_speed_mps=1.20`、`far_slow_window_frames=14`、`fast_speed_mps=1.90`、`fast_window_frames=8`、`sprint_speed_mps=2.60`、`sprint_window_frames=6`、`far_min_window_frames=8`、`max_window_span_s=2.0`，全部参数经有限值与单调顺序校验；
+  - `deskew.py` 新增纯因果 `compute_deskew_target_window`、`tracking.py` 新增 `select_dynamic_window_with_reason`（保持 `select_dynamic_window_frames` 兼容）、`pipeline.py` 实现未锁定单步双尺度回退（`UNLOCKED_SHORT_FALLBACK`：仅当主初捕窗无候选时回退末尾 5 帧并原子更新源索引与 `measurement_time_s`）及 `window_policy_reason` 全量透传；
+  - WebUI `/wire/`（`wire_playground_api.py` 扩展证据目录发现优先级 `*-adaptive-window-v1` + `RopeReplay.tsx` 状态栏展示中文策略标签）与实时 UDP 界面（`tools/na70_live_web/server.py` + `index.html` 展示动态窗长与策略原因）同步接入。
+- **自动化测试与实测命令结果**：
+  - 定向细线/实时流 pytest（`Set-Location web; .\.venv\Scripts\python.exe -m pytest -k "wire or live_wire" -q`，含新增 v3 分档策略、高速收紧未来帧不变性与双尺度回退 **SYNTHETIC** 单测）：**138 passed / 2 skipped / 0 failed**；
+  - 全量后端回归（`Set-Location web; .\.venv\Scripts\python.exe -m pytest tests -q`）：**715 passed / 3 skipped / 2 failed**（仅缺本地 `1.pcap`/`2.pcap` 的既有环境失败，0 新增回归）；
+  - 前端构建（`web/frontend`: `npm run build`）：`tsc -b && vite build` 通过（0 error）；
+  - `radar_capture_data/20261116` 全 9 段 v3 消融与因果审计（`tools\run_playground_wire_tracker.py --mode adaptive-ab --overwrite`，落盘 `Plan/evidence/thin-wire/20261124-adaptive-window-v1/`）：因果审计 **4,127 次更新 0 违例**；Mode A 全部 6 组 S1 空场 **0/60 误锁**，S2–S8 静止段 0 次误触发去畸变且合计直接拟合 **`387/428`（90.4%，0 次 LOST，远距 S6–S8 达 `164/187` 较 v2 +33%）**；S9 跑动动态模式达 **`83/93` 直接拟合（仅 2 次预测、0 次 LOST，去畸变触发 77/83）**，RMS 中位 **0.0924 m**，0.5 s 法向预测均值/中位 **0.113 / 0.066 m**、斜距均值 **0.154 m**、沿轴中点偏移 **0.770 m**；Mode B 50 帧自建背景 S9 达 **`68/0/0`**；Windows 离线 CPU 全 9 段 P50/P95/P99 = **16.37 / 116.43 / 236.47 ms**；
+  - 1.0× S9 PCAP → UDP 2368 闭环压测（`WINDOWS_UDP_LOOPBACK_DIAGNOSTIC`，`udp-loopback-stress.json`）：463/463 帧、**0 丢帧**、采样 **0 次 LOST**（`MEASURED=160 / PRED=4`）、去畸变激活 146 次（最大 `v⊥=1.7965 m/s`）、动态策略实测触发 `DESKEW_FAR_SLOW: 79 / DESKEW_MEDIUM: 83 / UNLOCKED_SHORT_FALLBACK: 2`、P50/P95/P99 = **22.50 / 106.18 / 189.11 ms**（E2E P50/P95 = 32.0 / 100.0 ms）、RSS 76.15→119.88 MB（峰值 336.38 MB）；
+  - 真实 Chrome 浏览器端到端校验（`browser_verify.cjs` / `browser.log`）：WebUI `/wire/`（自动加载 `20261124-adaptive-window-v1`，S9 14f 远慢扩窗 + 10f 中速、S1 空场、S2 5f 配平复算、S8 15f 远距扩窗）与实时 UDP 页（`MEASURED_CURRENT · TRACKING` + `动态窗长：14/14 帧 · DESKEW_FAR_SLOW` + 重置背景）均 **0 `pageerror`、0 `console.error`、0 HTTP 错误**。
+- **未验收边界（保持 `NOT_EVALUATED`）**：W1 真实点级归属、独立测绘真值端点精度、未见场景泛化误报率、Jetson Orin Nano / ROS2 Humble 真机实时性能、移动载体自运动补偿。
+
+## 2026-11-24：操场细线因果点级速度去畸变（Point-Level Velocity De-skewing，REAL_PCAP_DIAGNOSTIC / DEVELOPMENT / NOT_EVALUATED）
+
+Windows 11（Python 3.12.10 / NumPy 2.5.3 / SciPy 1.17.1 / Node.js 22+ / Chrome `C:/Program Files/Google/Chrome/Application/chrome.exe`），基于无先验统一追踪核心 `packages/na70_core/na70_core/wire/` 完成因果点级速度去畸变设计、实现与消融验证，既有基线与历史证据目录零覆盖：
+
+- **核心实现与配置**：
+  - 配置升级为 `packages/na70_core/na70_core/wire_playground.yaml`（`schema_version: na70-wire-playground-config-v2`，SHA-256 `915df67e0025a0ee…`，`config.py` 向后兼容 `v1`），新增 `deskew` 节（`enabled=true`, `window_frames=10`, `min_speed_mps=0.35`, `max_speed_mps=3.5`, `axial_vel_weight=0.0` 等 18 项有限值严格校验参数）；
+  - `packages/na70_core/na70_core/wire/deskew.py`：仅从 `frame < current_frame` 已锁定跟踪器提取法向速度 `v_perp`（屏蔽沿轴孔径抖动），`compute_safe_frame_dts` 防御时间回退/跳变/NaN 而不修改缓存原始 `xyz` 与 `raw_point_indices`，`choose_deskew_or_raw_candidate` 执行双假设安全选择；
+  - `tracking.py` 与 `pipeline.py`：区分 `measurement_time_s`（未去畸变窗口中点 vs 去畸变 `t_latest`）并在切换与 `REACQUIRED` 时防止速度尖峰，背景邻接检查与地面高度门控严格在未平移原始坐标 `raw_xyz` 上执行，并补充急停/折返 5 帧回退、扩展窗跨帧唯一帧数新鲜度门禁及全量 `deskew_*` 可观测字段；
+  - WebUI `/wire/`（`web/backend/wire_playground_api.py` + `RopeReplay.tsx`）与实时 UDP 查看器（`tools/na70_live_web/server.py` + `index.html`）透传去畸变激活状态、窗长、`v⊥` 与 RMS 对比。
+- **自动化测试与实测命令结果**：
+  - 定向细线/配置/背景/无先验/因果跟踪/去畸变/API/实时流 pytest（`web\.venv\Scripts\python.exe -m pytest (Get-ChildItem web/tests/test_na70_core_wire*.py, web/tests/test_rope_*.py, web/tests/test_wire_*.py, web/tests/test_live_wire_stream.py) -q`，含 `test_na70_core_wire_deskew.py` 与 5 类新增 **SYNTHETIC** 夹具）：**119 passed / 2 skipped / 0 failed**；
+  - 全量后端回归（`Push-Location web; .\.venv\Scripts\python.exe -m pytest tests -q`）：**712 passed / 3 skipped / 2 failed**（仅缺本地 `1.pcap`/`2.pcap` 的既有环境失败，0 新增回归）；
+  - 前端构建（`web/frontend`: `npm run build`）：`tsc -b && vite build` 通过（0 error）；
+  - `radar_capture_data/20261116` 全 9 段定量消融与因果审计（`tools\run_playground_wire_tracker.py --mode deskew-ab --output Plan\evidence\thin-wire\20261124-velocity-deskew-v1`）：因果审计 **4,127 次更新 0 违例**；Mode A 全部组合 S1 空场 **0/60 误锁**，S2–S8 静止段 **0 次**误触发；S9 跑动动态模式直接拟合 **76/93**（预测 7、失锁 4，去畸变触发 69/76），RMS 中位 **0.0926 m**，0.5 s 法向预测均值/中位 **0.122 / 0.080 m**（对比基线动态 40/93、RMS 0.1029 m、0.212 m 与基线 10f 69/93、RMS 0.1371 m、0.349 m），斜距均值 **0.173 m**，滑行重锁法向 **0.118 m**（n=3），沿轴中点偏移均值 **0.832 m**；Windows CPU 全 9 段 P50/P95/P99 = **23.78 / 104.68 / 209.54 ms**；
+  - 1.0× S9 PCAP → UDP 2368 闭环压测（`WINDOWS_UDP_LOOPBACK_DIAGNOSTIC`，`udp-loopback-stress.json`）：463/463 帧、**0 丢帧**、采样去畸变激活 133 次（最大 `v⊥=1.795 m/s`）、RSS 76.12→120.97 MB（峰值 336.61 MB）、P50/P95/P99 = **32.64 / 105.46 / 161.76 ms**；
+  - 真实 Chrome 浏览器端到端校验（`browser_verify.cjs` / `browser.log`）：WebUI `/wire/`（S9 `已激活 (10 帧) · v⊥ 1.12 m/s · RMS 0.235→0.058 m`、S1 `NO_TARGET`、S2 配平与复算、S8）与实时 UDP 页（`MEASURED_CURRENT · TRACKING` + `去畸变：已激活 (10 帧) · v⊥ 1.15 m/s` + 重置背景）均 **0 `pageerror`、0 `console.error`、0 HTTP 错误**。
+- **未验收边界（保持 `NOT_EVALUATED`）**：W1 真实点级归属、独立测绘真值端点精度、未见场景泛化误报率、Jetson Orin Nano / ROS2 Humble 真机实时性能、移动载体自运动补偿。
+
+## 2026-11-24：操场细线无先验统一追踪系统 M0→M5（REAL_PCAP_DIAGNOSTIC / DEVELOPMENT / NOT_EVALUATED）
+
+Windows 11（Python 3.12.10 / NumPy 2.5.3 / SciPy 1.17.1 / Node.js 22+ / Chrome `C:/Program Files/Google/Chrome/Application/chrome.exe`），完整推进 `playground_thin_wire_tracking_goal_plan.md`（M0→M5），严格保留既有旧代码/旧证据目录不覆盖：
+
+- **核心交付（`packages/na70_core/na70_core/wire/` + `wire_playground.yaml`）**：
+  - M0：独立 YAML 阈值合同 `wire_playground.yaml`（`schema_version: na70-wire-playground-config-v1`，SHA-256 `9fa92c150d600142…`），拒绝非法/NaN/Inf 参数；
+  - M1：无先验在线体素背景 `OnlineVoxelBackground` / `OnlineStaticMap`（内存上限 + 任意方向 3D 走廊永久保护 + 水平 3×3 背景邻接防远墙泄漏）与无先验候选地面 `fit_candidate_ground`（`GROUND_RELIABLE / GROUND_DEGRADED_FAR / GROUND_UNKNOWN`）；
+  - M2：移除 `AZIMUTH_DEG` / `RANGE_M` / `HEIGHT_M` / 固定 `DIRECTION` 常量；分层球面角 `HoughLinesP` + 3D-CC PCA 融合提议、抗偏置分箱中位数脊线 + 固定种子 pyRANSAC-3D + 加权 SVD 精修、端部持线人团块 3D 剥离（区分 `measured_segment_m` / `extrapolated_endpoints_m` / `holder_candidates` / `outside_box_support_indices`）、竖向空旷外壳门禁；
+  - M3：严格因果阻尼 α-β 速度滤波跟踪器 `CausalVelocityWireTracker`（1-D 线孔径法向/轴向分解、硬 10 帧直接观测龄失效 `LOST`、`PREDICTED_RECENT` 不刷新实测龄）、5/8 帧动态滑窗调度、统一引擎 `PlaygroundWireEngine` 与离线对照运行器 `tools/run_playground_wire_tracker.py`；
+  - M4：WebUI `/wire/` 接入（`web/backend/wire_playground_api.py` + `CloudView.tsx` 虚线支持 + `RopeReplay.tsx` `PlaygroundWireReplay` + 修复 `WireDetectionPanel.tsx` 双 `/api/api` 路径问题）及 `127.0.0.1` 双线程实时 UDP 2368 查看器 `tools/na70_live_web/server.py` + `tools/replay_pcap_to_udp.py`；
+  - M5：一页 [操场细线泛化采集卡](../Plan/evidence/thin-wire/20261124-prior-free-ab-v1/操场细线泛化采集卡.md)、[A/B 与因果审计报告](../Plan/evidence/thin-wire/20261124-prior-free-ab-v1/REPORT.md)。
+- **自动化验证与实测命令结果**：
+  - 定向细线/配置/背景/无先验/因果跟踪/API/实时流测试（`pytest tests/test_na70_core_wire*.py tests/test_rope_*.py tests/test_wire_*.py tests/test_live_wire_stream.py -q`，含 7 类 **SYNTHETIC** 对抗正负例）：**109 passed / 2 skipped / 0 failed**；
+  - 后端全量回归（`web/.venv/Scripts/python.exe -m pytest tests -q`）：**702 passed / 3 skipped / 2 failed**（仅 `tests/test_decoder.py::test_real_captures_random_access[1.pcap|2.pcap]` 因本地缺少 `1.pcap`/`2.pcap` 导致的既有环境失败，0 新增回归）；
+  - 前端构建（`web/frontend`: `npm run build`）：`tsc -b && vite build` 通过（0 error）；
+  - 20261116 全 9 段离线 A/B 对照（`run_playground_wire_tracker.py --mode ab-compare`）：因果不变量审计 **2,384 次更新 0 违例**；Mode A S1 留出 **0/60 误锁**，S2–S8 31.2–82.0 m 全段锁定且 77%–100% 剥离持线人，S9 移动 5 帧/动态 41/93 直接拟合（+32 预测、14 失锁，移除旧历史补拟合）、10 帧 71/93（优于旧 10 帧固定先验 54/93）；Windows CPU 耗时 P50/P95/P99 = 16.74 / 73.06 / 139.81 ms；Mode B S1 150 帧（15 s）空场收敛至 0 误锁，S9 50 帧自建背景无需空场 PCAP 自动跟踪 72.7→25.0 m；
+  - 本机 UDP 2368 闭环压测（`WINDOWS_UDP_LOOPBACK_DIAGNOSTIC`，1.0× 实时回放第 9 段全片 463 帧 / 46,300 包 / 46.19 s，见 `udp-loopback-stress.json`）：接收 463/463 帧、处理 463/463 帧、队列丢帧 **0**，跟踪 80.19→25.61 m，P50/P95/P99 = **13.54 / 78.86 / 91.75 ms**，E2E P50/P95 = 16.0 / 78.0 ms，RSS 106.57→120.63 MB（峰值 150.24 MB）；
+  - 真实 Chrome 浏览器端到端验证（`browser_verify.cjs` / `browser.log`）：WebUI `/wire/`（S9/S1/S2+地面配平+后端复算/S8）与实时 UDP 页（实流叠加 + 点击重置背景）均为 **0 `pageerror`、0 `console.error`、0 HTTP 404**。
+- **未验收边界（保持 `NOT_EVALUATED`）**：W1 真实点级归属与 200 m 高压线身份、未见角度/场地独立泛化误报率与测绘端点误差、Jetson Orin Nano / ROS2 Humble 真机实时性能与长测稳定性、移动载体自运动补偿（依赖 IMU-雷达硬件同步与 `calibration_frozen.yaml`）。
+
 ## 2026-11-15：NA70 多方法离线对照（DIAGNOSTIC_ONLY）
 
 WSL2/Humble x86_64，同一固定位置往返录制：FAST-LIO2、GLIM CPU、Point-LIO ROS2 社区版有可渲染轨迹，按同一 56.603 秒原始回波统一重建；Voxel-SLAM ROS2 社区版仅收到 6 个不与录制时轴交叠的姿态，finish 超时，未生成可比地图。0.35 m 前端 FAST-LIO2 最大/末端估计位移 19.52/15.36 m，GLIM 16.18/9.87 m，Point-LIO 2.75/0.89 m，设备固定位置，因此不能作精度通过；原始溢出/零输出/超时试验全部保留。包时间、主机批次时间与安装旋转仍为近似/假设。相关 Python 测试 8 passed，SYNTHETIC C++ 输入字段检查通过；不替代现场准确度、回环或 Jetson 实时验收。详见[实跑与失败报告](../Plan/evidence/slam/20261115-slam-method-comparison/REPORT.md)。

@@ -1,0 +1,46 @@
+{
+  "chrome_path": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "web_url": "http://127.0.0.1:8768/wire/",
+  "live_url": "http://127.0.0.1:8796/",
+  "web_wire": {
+    "pageerrors": [],
+    "console_errors": [],
+    "http_errors": [],
+    "checks": {
+      "s9": {
+        "frame": 290,
+        "status_bar": "状态与因果年龄（限龄 ≤10 帧）\n当前实测 (MEASURED_CURRENT)\n转换 TRACKING · 最后实测帧 290 · 年龄 0 帧 · 纯因果\n中心距 / 最近点距（明确区分）\n56.19 m / 55.63 m\n纯线身跨度 7.40 m · RMS 0.058 m\n检测窗口与时间跨度\n帧 281–290 (10 帧)\n跨度 0.903 s · 处理 63.1 ms\n地面质量与持线人剥离\nGROUND_RELIABLE\n可靠上限 100 m · 持线人 1 · 框外点 1\n因果速度去畸变\n已激活 (10 帧)\nv⊥ 1.12 m/s · RMS 0.235→0.058 m"
+      },
+      "s1": {
+        "frame": 350,
+        "status_bar": "状态与因果年龄（限龄 ≤10 帧）\n无目标 (NO_TARGET)\n最后实测帧 — · 年龄 — 帧 · 纯因果\n中心距 / 最近点距（明确区分）\n— / —\n纯线身跨度 — · RMS —\n检测窗口与时间跨度\n帧 346–350 (5 帧)\n跨度 0.400 s · 处理 11.9 ms\n地面质量与持线人剥离\nGROUND_RELIABLE\n可靠上限 100 m · 持线人 0 · 框外点 0\n因果速度去畸变\n未激活\nv⊥ — · 未用: NOT_LOCKED"
+      },
+      "s2": {
+        "frame": 150,
+        "ground_leveled": true,
+        "recomputed": true,
+        "status_bar": "状态与因果年龄（限龄 ≤10 帧）\n当前实测 (MEASURED_CURRENT)\n转换 TRACKING · 最后实测帧 150 · 年龄 0 帧 · 纯因果\n中心距 / 最近点距（明确区分）\n31.24 m / 30.74 m\n纯线身跨度 7.98 m · RMS 0.075 m\n检测窗口与时间跨度\n帧 146–150 (5 帧)\n跨度 0.396 s · 处理 31.5 ms\n地面质量与持线人剥离\nGROUND_RELIABLE\n可靠上限 100 m · 持线人 1 · 框外点 0\n因果速度去畸变\n未激活\nv⊥ 0.04 m/s · 未用: SPEED_BELOW_MIN"
+      },
+      "s8": {
+        "frame": 120,
+        "status_bar": "状态与因果年龄（限龄 ≤10 帧）\n当前实测 (MEASURED_CURRENT)\n转换 TRACKING · 最后实测帧 120 · 年龄 0 帧 · 纯因果\n中心距 / 最近点距（明确区分）\n81.98 m / 81.76 m\n纯线身跨度 6.09 m · RMS 0.069 m\n检测窗口与时间跨度\n帧 113–120 (8 帧)\n跨度 0.703 s · 处理 25.7 ms\n地面质量与持线人剥离\nGROUND_RELIABLE\n可靠上限 100 m · 持线人 2 · 框外点 0\n因果速度去畸变\n未激活\nv⊥ 0.03 m/s · 未用: SPEED_BELOW_MIN"
+      }
+    }
+  },
+  "live_udp": {
+    "pageerrors": [],
+    "console_errors": [],
+    "http_errors": [],
+    "checks": {
+      "active_stream": {
+        "header": "追踪状态：MEASURED_CURRENT · TRACKING",
+        "stats": "显示 25,530 点 · 缓存 5 帧\n已收 696 帧 / 69,628 包 · 127.0.0.1:2368",
+        "track_stats": "背景：已就绪 · 地面 GROUND_RELIABLE\n中心距 / 最近距：57.99 m / 57.75 m\n纯线身跨度：4.55 m · 持线人 2\n去畸变：已激活 (10 帧) · v⊥ 1.15 m/s\n最后实测帧 / 年龄：696 / 0 帧\n处理耗时 P50/P95：42.55 / 198.05 ms · E2E P50：47 ms\n已处理 696 帧 · 队列丢弃 0"
+      },
+      "reset_bg": {
+        "header_after_reset": "追踪状态：已重置背景（重新学习）"
+      }
+    }
+  },
+  "all_passed": true
+}

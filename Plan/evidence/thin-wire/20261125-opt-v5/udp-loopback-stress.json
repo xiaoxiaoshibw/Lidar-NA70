@@ -1,0 +1,72 @@
+{
+  "label": "WINDOWS_UDP_LOOPBACK_DIAGNOSTIC",
+  "disclaimer": "Windows local loopback PCAP->UDP 2368 replay diagnostic; NOT Jetson Orin Nano hardware acceptance.",
+  "timestamp": "2026-11-25 01:58:14",
+  "update_step_frames": 5,
+  "target_update_hz": 2.0,
+  "udp_bind": "127.0.0.1:2368",
+  "http_bind": "127.0.0.1:65234",
+  "seed_background_pcap": "radar_capture_data\\20261116\\20261116-141154-803200\\raw\\lidar.pcap",
+  "replay_pcap": "radar_capture_data\\20261116\\20261116-142124-303700跑动\\raw\\lidar.pcap",
+  "replay_summary": {
+    "pcap": "d:\\Code\\radar\\radar_capture_data\\20261116\\20261116-142124-303700跑动\\raw\\lidar.pcap",
+    "target": "127.0.0.1:2368",
+    "rate": 1.0,
+    "packets_sent": 46300,
+    "frames_sent": 463,
+    "elapsed_s": 46.187,
+    "effective_fps": 10.02,
+    "label": "WINDOWS_UDP_LOOPBACK_DIAGNOSTIC"
+  },
+  "receiver_frames": 463,
+  "receiver_packets": 46300,
+  "tracker_frames_processed": 463,
+  "dropped_queue_frames": 0,
+  "config_schema_version": "na70-wire-playground-config-v5",
+  "config_sha256": "1554b0acba78f6673aa47671afc1c09ff11bb265083acb189febadbe455bf3dd",
+  "ground_status": "GROUND_RELIABLE",
+  "ego_motion_status": "FIXED_RADAR_ASSUMED",
+  "deskew_enabled": true,
+  "deskew_sampled_active_count": 150,
+  "deskew_sampled_vel_refined_count": 20,
+  "deskew_max_speed_perp_mps": 1.7833,
+  "sampled_window_policy_counts": {
+    "BOOTSTRAP": 1,
+    "UNLOCKED_INIT": 9,
+    "DESKEW_FAR_SLOW": 81,
+    "DESKEW_MEDIUM": 82
+  },
+  "latency_ms": {
+    "p50": 6.96,
+    "p95": 17.18,
+    "p99": 28.13,
+    "e2e_p50": 7.05,
+    "e2e_p95": 17.24
+  },
+  "sampled_status_counts": {
+    "BOOTSTRAP": 1,
+    "NO_TARGET": 5,
+    "TENTATIVE": 2,
+    "MEASURED_CURRENT": 160,
+    "PREDICTED_RECENT": 5
+  },
+  "observed_transitions": [
+    "ACQUIRED",
+    "COASTING",
+    "EXTERNAL_BG_SEEDED",
+    "TENTATIVE",
+    "TRACKING"
+  ],
+  "measured_range_span_m": [
+    30.36,
+    81.2
+  ],
+  "memory_rss_mb": {
+    "before": 77.16,
+    "peak": 161.67,
+    "after": 113.12,
+    "delta_mb": 35.96
+  },
+  "receiver_error": null,
+  "passed": true
+}

@@ -38,12 +38,12 @@ export function WireDetectionPanel() {
   async function refresh(captureId?: string) {
     const target = captureId ?? form.capture_id ?? undefined;
     const query = target ? `?capture_id=${encodeURIComponent(target)}` : '';
-    const list = await api<DetectRunSummary[]>(`/api/wire/detect/runs${query}`);
+    const list = await api<DetectRunSummary[]>(`/wire/detect/runs${query}`);
     setRuns(list);
   }
 
   useEffect(() => {
-    api<Array<{ id?: string; capture_id?: string }>>('/api/captures')
+    api<Array<{ id?: string; capture_id?: string }>>('/captures')
       .then(items => setCaptures(items.map(item => item.id ?? item.capture_id).filter(Boolean) as string[]))
       .catch(() => setCaptures([]));
     refresh().catch(() => setRuns([]));
@@ -54,7 +54,7 @@ export function WireDetectionPanel() {
 
   useEffect(() => {
     if (!detail?.run_id || detail.status !== 'ready') return;
-    api<{ stage_trace: StageRow[] }>(`/api/wire/detect/runs/${detail.run_id}/stage-trace`)
+    api<{ stage_trace: StageRow[] }>(`/wire/detect/runs/${detail.run_id}/stage-trace`)
       .then(row => setTrace(row.stage_trace))
       .catch(() => setTrace([]));
   }, [detail?.run_id, detail?.status]);
@@ -71,7 +71,7 @@ export function WireDetectionPanel() {
       if (form.mode === 'w3_manual_roi') {
         body.roi_m = form.roi_m.split(',').map(v => Number(v.trim()));
       }
-      await api<DetectRunSummary>('/api/wire/detect/runs', {
+      await api<DetectRunSummary>('/wire/detect/runs', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       });
@@ -86,7 +86,7 @@ export function WireDetectionPanel() {
 
   async function openDetail(runId: string) {
     try {
-      const row = await api<DetectRunDetail>(`/api/wire/detect/runs/${runId}`);
+      const row = await api<DetectRunDetail>(`/wire/detect/runs/${runId}`);
       setDetail(row);
       setTrace([]);
       setNotice(null);
