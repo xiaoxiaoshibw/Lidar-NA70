@@ -1,5 +1,6 @@
 import { CollectionWorkbench } from './CollectionWorkbench';
 import { TurntableWorkbench } from './TurntableWorkbench';
+import { StationMultiviewPanel, LoadedMultiviewCloud } from './StationMultiviewPanel';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Activity, ArrowUpRight, Box, Check, ChevronLeft, ChevronRight, CircleHelp, Download, FileBox, FolderOpen, Hand, Layers, LoaderCircle, Maximize, Pause, Play, Plus, Radio, RotateCcw, Ruler, Settings2, Trash2, Upload, X } from 'lucide-react';
@@ -116,6 +117,7 @@ function App() {
   const [bootstrapFrames, setBootstrapFrames] = useState(0);
   const [fixedSeconds, setFixedSeconds] = useState(10);
   const [fixedConfirmed, setFixedConfirmed] = useState(false);
+  const [multiviewCloud, setMultiviewCloud] = useState<LoadedMultiviewCloud | null>(null);
   const job = jobs.find(entry => entry.job_id === jobId) || jobs[0] || null;
   const activeJobId = job?.job_id || '';
   const activeMapContext = `${selected}:${activeJobId}`;
@@ -481,6 +483,15 @@ function App() {
             <button disabled={!ready || !fixedConfirmed || (!!job && JOB_ACTIVE.has(job.status))} onClick={() => void startFixedScene()}>生成固定视点地图</button>
           </div>
           <TurntableWorkbench captures={captures}/>
+          <StationMultiviewPanel
+            activeRunId={multiviewCloud?.runId ?? null}
+            onLoadCloud={loaded => {
+              setPlaying(false);
+              setMultiviewCloud(loaded);
+              setNotice(`已载入多朝向固定站位点云 ${loaded.runId}（显示 ${loaded.returnedPoints.toLocaleString()} / ${loaded.totalPoints.toLocaleString()} 点，REAL_PCAP_DIAGNOSTIC / 绝对精度 NOT_EVALUATED）。`);
+            }}
+            onClearCloud={() => setMultiviewCloud(null)}
+          />
           <p>静态环境 → 缓慢移动雷达 → 后端配准与体素融合</p>
           <CollectionWorkbench captureId={selected} ready={ready} initializationFrames={bootstrapFrames} onPending={setPreflightPending}/>
           <button disabled={!ready || preflightPending || (!!job && JOB_ACTIVE.has(job.status))} onClick={() => void startMapping()}>开始点云配准</button>
@@ -517,15 +528,15 @@ function App() {
           <div className="view-modes">{MODES.map(entry => <button key={entry.id} className={mode === entry.id ? 'active' : ''} title={entry.hint} disabled={(entry.id !== 'raw' && !jobReady) || (entry.id === 'odometry' && staticMapJob)} onClick={() => { setPlaying(false); if (entry.id !== 'map' && settings.color === 'support') setting('color', 'height'); setMode(entry.id); }}>{entry.label}</button>)}</div>
           <div className="view-actions"><button className="focus-button" title="聚焦主体（F）" onClick={() => view.current?.view('reset')}>聚焦主体</button><button title="查看全部点的范围（R）" onClick={() => view.current?.view('all')}>全景</button>{[['top', '俯视'], ['front', '正视'], ['side', '侧视']].map(([name, label]) => <button key={name} onClick={() => view.current?.view(name)}>{label}</button>)}<span className="separator"/><button title="复位视角" onClick={() => view.current?.view('reset')}><RotateCcw size={15}/></button><button title="全屏" onClick={() => { void (document.fullscreenElement ? document.exitFullscreen() : viewport.current?.requestFullscreen()); }}><Maximize size={15}/></button></div></div>
         <div className="viewport" ref={viewport}>
-          <CloudView ref={view} frames={displayFrames} settings={settings} capture={`${selected}:${mode}:${job?.job_id || ''}`} focusIndex={index} playbackActive={playing && settings.accumulation !== 0} map={mapCloud} mapBounds={mode === 'map' ? activeMapMeta : null} trajectory={trajectoryLines} markers={markers} activeTool={activeTool} measurement={measurement} onMeasure={setMeasurement} onChunkNeeded={requestChunks} onStats={(count, fps, camera) => setStats({ count, fps, ...camera })}/>
-          {selected && <div className="viewer-tools" aria-label="视图工具箱"><div className="toolbox-title">工具箱</div><div className="toolbox-buttons">
+          <CloudView ref={view} frames={multiviewCloud ? [] : displayFrames} settings={settings} capture={multiviewCloud ? `multiview:${multiviewCloud.runId}` : `${selected}:${mode}:${job?.job_id || ''}`} focusIndex={index} playbackActive={!multiviewCloud && playing && settings.accumulation !== 0} map={multiviewCloud ? multiviewCloud.cloud : mapCloud} mapBounds={multiviewCloud ? multiviewCloud.bounds : (mode === 'map' ? activeMapMeta : null)} trajectory={multiviewCloud ? undefined : trajectoryLines} markers={multiviewCloud ? undefined : markers} activeTool={activeTool} measurement={measurement} onMeasure={setMeasurement} onChunkNeeded={multiviewCloud ? undefined : requestChunks} onStats={(count, fps, camera) => setStats({ count, fps, ...camera })}/>
+          {(selected || multiviewCloud) && <div className="viewer-tools" aria-label="视图工具箱"><div className="toolbox-title">工具箱</div><div className="toolbox-buttons">
             <button className={activeTool === 'navigate' ? 'active' : ''} aria-pressed={activeTool === 'navigate'} title="浏览点云" onClick={() => setActiveTool('navigate')}><Hand size={15}/> 浏览</button>
             <button className={activeTool === 'range' ? 'active' : ''} aria-pressed={activeTool === 'range'} title="原点测距" onClick={() => setActiveTool('range')}><Ruler size={15}/> 原点测距</button>
             <button disabled={!measurement} title="清除测量" onClick={() => setMeasurement(null)}><Trash2 size={14}/><span className="sr-only">清除测量</span></button>
           </div>{activeTool === 'range' && !measurement && <p>点击点云，测量到当前坐标原点的距离</p>}
-          {measurement && <div className="measurement-card" role="status" aria-label="测距结果"><div><span>三维距离</span><strong>{measurement.distance.toFixed(2)} m</strong></div><dl><dt>XY 水平</dt><dd>{measurement.horizontal.toFixed(2)} m</dd><dt>高度 ΔZ</dt><dd>{measurement.vertical >= 0 ? '+' : ''}{measurement.vertical.toFixed(2)} m</dd><dt>坐标 XYZ</dt><dd>{measurement.point.map(value => value.toFixed(2)).join(' / ')} m</dd></dl><small>基准：{mode === 'raw' ? '雷达原点' : mode === 'odometry' ? '首帧原点' : fixedJob ? '固定雷达原点' : '全局地图原点'}</small></div>}
+          {measurement && <div className="measurement-card" role="status" aria-label="测距结果"><div><span>三维距离</span><strong>{measurement.distance.toFixed(2)} m</strong></div><dl><dt>XY 水平</dt><dd>{measurement.horizontal.toFixed(2)} m</dd><dt>高度 ΔZ</dt><dd>{measurement.vertical >= 0 ? '+' : ''}{measurement.vertical.toFixed(2)} m</dd><dt>坐标 XYZ</dt><dd>{measurement.point.map(value => value.toFixed(2)).join(' / ')} m</dd></dl><small>基准：{multiviewCloud ? '固定站位地面原点 (Z=Z_rel)' : mode === 'raw' ? '雷达原点' : mode === 'odometry' ? '首帧原点' : fixedJob ? '固定雷达原点' : '全局地图原点'}</small></div>}
           </div>}
-          {!selected && <div className="empty-state"><div className="empty-glyph"><Box size={45} strokeWidth={1}/></div><span className="eyebrow">MAP A STATIC SCENE</span><h1>先静止采集，再缓慢移动雷达</h1><p>导入 PCAP，运行无 IMU 点云配准，检查墙面是否变厚、墙角是否出现双层、回到起点后是否错位。</p><button className="primary" onClick={() => fileInput.current?.click()}><FolderOpen size={17}/> 打开 PCAP 文件 <ArrowUpRight size={16}/></button><small>RAW / ODOMETRY / MAP 三种视图 · 失败帧不隐藏</small></div>}
+          {!selected && !multiviewCloud && <div className="empty-state"><div className="empty-glyph"><Box size={45} strokeWidth={1}/></div><span className="eyebrow">MAP A STATIC SCENE</span><h1>先静止采集，再缓慢移动雷达</h1><p>导入 PCAP，运行无 IMU 点云配准，检查墙面是否变厚、墙角是否出现双层、回到起点后是否错位。</p><button className="primary" onClick={() => fileInput.current?.click()}><FolderOpen size={17}/> 打开 PCAP 文件 <ArrowUpRight size={16}/></button><small>RAW / ODOMETRY / MAP 三种视图 · 失败帧不隐藏</small></div>}
           {(busy || upload?.id === selected) && <div className="processing"><LoaderCircle className="spin" size={28}/><h3>{upload?.id === selected ? '正在上传文件' : '正在建立帧索引'}</h3><progress max={100} value={upload?.id === selected ? upload.percent : capture?.progress}/><span>{upload?.id === selected ? upload.percent : capture?.progress}%</span><button onClick={() => void remove(selected)}>取消导入</button></div>}
           {capture?.status === 'error' && <div className="processing"><FileBox size={30}/><h3>无法读取此文件</h3><p>{capture.error}</p><button onClick={() => void remove(selected)}>移除记录</button></div>}
           {ready && cloudProgress.done < cloudProgress.total && <span className="loading-frame"><LoaderCircle className="spin" size={14}/> 正在汇集点云 {cloudProgress.done} / {cloudProgress.total} 帧</span>}

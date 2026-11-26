@@ -1,0 +1,594 @@
+{
+  "schema": "na70-seven-heading-manifest-v1",
+  "status": "REAL_PCAP_DIAGNOSTIC",
+  "config_version": "na70-station-multiview-v1",
+  "config_sha256": "3adbfb924505e548d1e9f3b4fe5e0ad703fd1b3ba35d55f0f7df01dd4d155717",
+  "decoder_version": "ros2-na70-16mm-v1",
+  "command": [
+    "D:\\Code\\radar\\web\\.venv\\Scripts\\python.exe",
+    "tools\\build_na70_seven_heading_map.py",
+    "--input-root",
+    "radar_capture_data\\1125",
+    "--output",
+    "Plan\\evidence\\slam\\20261126-1125-seven-heading-v1",
+    "--overwrite"
+  ],
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "cpu_count": 20,
+    "packages": {
+      "numpy": "2.5.3",
+      "scipy": "1.17.1",
+      "open3d": "0.20.0",
+      "matplotlib": "3.11.2"
+    }
+  },
+  "elapsed_seconds": 315.674,
+  "peak_memory_mb": 2857.78,
+  "peak_memory_scope": "OS process high-water RSS for this offline run",
+  "input_root": "D:\\Code\\radar\\radar_capture_data\\1125",
+  "excluded_siblings_untouched": [
+    "20261125-165113-617800静止",
+    "20261125-165238-426300往远处走",
+    "20261125-165400-209800左右"
+  ],
+  "inputs": [
+    {
+      "index": 0,
+      "slug": "s0_far_left",
+      "label": "最左",
+      "session_id": "20261125-170235-609200最左",
+      "files": [
+        {
+          "path": "events.jsonl",
+          "bytes": 1096,
+          "sha256": "b702a12a95ae6627a5f4a22463d0aca0dcc2e630b91a94eee4acc9e43783618b",
+          "verified": true
+        },
+        {
+          "path": "imu_frames.jsonl",
+          "bytes": 3202136,
+          "sha256": "aa8fa50d06a7f00bbf7da59081109f3edb863bd2cf0a6be551033a7e9ec3c652",
+          "verified": true
+        },
+        {
+          "path": "imu_host_receive.csv",
+          "bytes": 1937325,
+          "sha256": "0d7785afa97d253b49eb084063fee6c5b736218f6b309561470fcab7a3d1d3dd",
+          "verified": true
+        },
+        {
+          "path": "operator.json",
+          "bytes": 765,
+          "sha256": "97593f7298ab09c367db4b70b011602b4c192ca39a85cc6368b8584ece16682c",
+          "verified": true
+        },
+        {
+          "path": "quality.json",
+          "bytes": 2974,
+          "sha256": "d9689929f75bcc9282fb84f10980a3d5609ae2fbd895355ec4e23423e4f781c2",
+          "verified": true
+        },
+        {
+          "path": "raw/imu.bin",
+          "bytes": 804068,
+          "sha256": "de23621e9c62f48da5e28e7218421363a3eb251977bc9377ebe3a318951a7709",
+          "verified": true
+        },
+        {
+          "path": "raw/imu_chunks.jsonl",
+          "bytes": 2539804,
+          "sha256": "e18dc0af625ec1968c69c7f7378704a873a69a86c5a81a90890e6cf003a55766",
+          "verified": true
+        },
+        {
+          "path": "raw/lidar-udp.log",
+          "bytes": 136,
+          "sha256": "91e14288d986ad8466c5c067243fa534807ad29c431c8fda4425e318b6c609a9",
+          "verified": true
+        },
+        {
+          "path": "raw/lidar.pcap",
+          "bytes": 88156360,
+          "sha256": "9ae4137510376660fb9b998b66716cbc47d721f7fd85cfcc6d2ea21020604728",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "slug": "s1_outer_left",
+      "label": "边边左",
+      "session_id": "20261125-170044-602100边边左",
+      "files": [
+        {
+          "path": "events.jsonl",
+          "bytes": 1096,
+          "sha256": "444fea5c8ee116277016df031ffa436007d5bbb829696990ac63495572507dd6",
+          "verified": true
+        },
+        {
+          "path": "imu_frames.jsonl",
+          "bytes": 3187795,
+          "sha256": "1a7219744da1aa479320d5f29f74411f73959a0c879f4a58ce88abe59607b8d8",
+          "verified": true
+        },
+        {
+          "path": "imu_host_receive.csv",
+          "bytes": 1923554,
+          "sha256": "510a00604a184190c2fc24251f02bf90b47acdbc05d87260b741f434cf719bd5",
+          "verified": true
+        },
+        {
+          "path": "operator.json",
+          "bytes": 766,
+          "sha256": "74e51d24f1e1373867f6da09b19480972aaa474151991d5744550f36cdab468b",
+          "verified": true
+        },
+        {
+          "path": "quality.json",
+          "bytes": 2970,
+          "sha256": "44e1b1ca3d781a7533406794496c05d8f6dd68682c44312c149c14580eaca277",
+          "verified": true
+        },
+        {
+          "path": "raw/imu.bin",
+          "bytes": 804000,
+          "sha256": "8cf87b53e329f830df9561178c9c33e7d92b6b9fcd0d9c55c79ccb87df3a1613",
+          "verified": true
+        },
+        {
+          "path": "raw/imu_chunks.jsonl",
+          "bytes": 2518022,
+          "sha256": "7377f1df881eaa3c57d10ba67e3a796c2396739110801af8be815c01bb2d623b",
+          "verified": true
+        },
+        {
+          "path": "raw/lidar-udp.log",
+          "bytes": 136,
+          "sha256": "a872e245b631cc011da78ac67adf517ac8d817472a72964db14eb3716077e064",
+          "verified": true
+        },
+        {
+          "path": "raw/lidar.pcap",
+          "bytes": 88118192,
+          "sha256": "ce64c1ec52313950a5aef4cf4f632e614c6776ce2c073ab4de039b5acff0d7b6",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "slug": "s2_mid_left",
+      "label": "偏左",
+      "session_id": "20261125-165908-088600偏左",
+      "files": [
+        {
+          "path": "events.jsonl",
+          "bytes": 1097,
+          "sha256": "7bef1aeb020d20321917ab20e7f26bddce2a5cdb365bfeeab5df490b3bede303",
+          "verified": true
+        },
+        {
+          "path": "imu_frames.jsonl",
+          "bytes": 3204290,
+          "sha256": "55b39fbab383b44f6e75002094a033f4d950fb3bf6e06fa0d697658931a2e108",
+          "verified": true
+        },
+        {
+          "path": "imu_host_receive.csv",
+          "bytes": 1940072,
+          "sha256": "5cbe5143047a3689532086f430c3a89ed5601919b7759ee43ae3a9fed0eee553",
+          "verified": true
+        },
+        {
+          "path": "operator.json",
+          "bytes": 766,
+          "sha256": "d56ce7df495afd7834ee4281799cf08411798fbf05acad6405d90a61cb858349",
+          "verified": true
+        },
+        {
+          "path": "quality.json",
+          "bytes": 2976,
+          "sha256": "34f154a0362765aaaeede75d62862c8601d90837d3f83ef8af8d4bb119428e3c",
+          "verified": true
+        },
+        {
+          "path": "raw/imu.bin",
+          "bytes": 804033,
+          "sha256": "218fb56545d712c2d0396a3bf13a7fe03083df313959a7e8f446eaadc1bc3854",
+          "verified": true
+        },
+        {
+          "path": "raw/imu_chunks.jsonl",
+          "bytes": 2482389,
+          "sha256": "558088c2f6214d633189871b1d42b8307ec3f56460d9980c9380bfc69c1b6fd2",
+          "verified": true
+        },
+        {
+          "path": "raw/lidar-udp.log",
+          "bytes": 136,
+          "sha256": "88f1671a687f29bbf6ae79ecd36443f5bac5ca1f71f243221622e19f7806c533",
+          "verified": true
+        },
+        {
+          "path": "raw/lidar.pcap",
+          "bytes": 88121128,
+          "sha256": "b9565fcec9172e6e19ea7f0a644500dfe90b1148c3a033039400c8aca9c2a04c",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "slug": "s3_center",
+      "label": "正中",
+      "session_id": "20261125-165758-312900正中",
+      "files": [
+        {
+          "path": "events.jsonl",
+          "bytes": 1096,
+          "sha256": "485fd845da92d12b4ff1ca910d3a82752c006bfdf8a6d75e2e88264cc7cd43b9",
+          "verified": true
+        },
+        {
+          "path": "imu_frames.jsonl",
+          "bytes": 3190882,
+          "sha256": "15826a686f76ae3e17d8f4de121f07fcc3cc44dbbff7d24756e9c53a262535fe",
+          "verified": true
+        },
+        {
+          "path": "imu_host_receive.csv",
+          "bytes": 1926515,
+          "sha256": "4af58932bccd2f531f163668bf7f59350c7f5fcb5a2ca9ba336fb5013ca6f8f4",
+          "verified": true
+        },
+        {
+          "path": "operator.json",
+          "bytes": 766,
+          "sha256": "2f902ef66c2ec2fd53d8280db24ae180fb69cfde761635b40044c1b26fc50310",
+          "verified": true
+        },
+        {
+          "path": "quality.json",
+          "bytes": 2974,
+          "sha256": "4a74ad2b8923d1d65473131dfefffe62ebeaef08e8d2f5586e9a2b2f4e3e168a",
+          "verified": true
+        },
+        {
+          "path": "raw/imu.bin",
+          "bytes": 804067,
+          "sha256": "b1fddcfa9994b0b97ee0eb57d83ae7578cc1712b5cfffd97b9b5e0d879c17c05",
+          "verified": true
+        },
+        {
+          "path": "raw/imu_chunks.jsonl",
+          "bytes": 2481915,
+          "sha256": "b9575cd0c81852e300fdb6846555a9668ea0a63be9afb5e00ca6339600f5c083",
+          "verified": true
+        },
+        {
+          "path": "raw/lidar-udp.log",
+          "bytes": 136,
+          "sha256": "96fbdc15f050dba2562df3fbf47a3783cd979df5fcec78922398d055e2a9db77",
+          "verified": true
+        },
+        {
+          "path": "raw/lidar.pcap",
+          "bytes": 88140212,
+          "sha256": "c337525fed3a7997d6ffef80f4e1dafa608a72a1535eadfc2606bbf9eb633551",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "slug": "s4_mid_right",
+      "label": "偏右",
+      "session_id": "20261125-170526-758200偏右",
+      "files": [
+        {
+          "path": "events.jsonl",
+          "bytes": 1097,
+          "sha256": "15f43560f5b2ecaafebb38128e50b31fe2021719778f7aebb239ed59258cbe0a",
+          "verified": true
+        },
+        {
+          "path": "imu_frames.jsonl",
+          "bytes": 3208490,
+          "sha256": "977ec22c7f6c9b218edadd7d4dbb0d62ebe5bd502d9897a19cd6603f652da805",
+          "verified": true
+        },
+        {
+          "path": "imu_host_receive.csv",
+          "bytes": 1944076,
+          "sha256": "e6bab70eef987e24c74aa493cc889e5bac0d0e05d5ccd2e2d5a1270abffcbd99",
+          "verified": true
+        },
+        {
+          "path": "operator.json",
+          "bytes": 766,
+          "sha256": "f916550f1e242a053a35533b644bbd5538391aa465ad2efdbd2911356060d01f",
+          "verified": true
+        },
+        {
+          "path": "quality.json",
+          "bytes": 2974,
+          "sha256": "c321851630c020a15d3949f1e4f034494016b069eee61cd5771882fdfd3b33bd",
+          "verified": true
+        },
+        {
+          "path": "raw/imu.bin",
+          "bytes": 804134,
+          "sha256": "c3dba9107663c219797b88b73cb08ed5e2f402deed387d1554e9352683158217",
+          "verified": true
+        },
+        {
+          "path": "raw/imu_chunks.jsonl",
+          "bytes": 2535079,
+          "sha256": "35d84445a71a8cc024c4b09405ce59335785f0413128da88cef5b3879e97cf3a",
+          "verified": true
+        },
+        {
+          "path": "raw/lidar-udp.log",
+          "bytes": 136,
+          "sha256": "649acb5ab2ce28389b876dee1c0b79aeb85fb082660b3b0e1f096df55fd47bfa",
+          "verified": true
+        },
+        {
+          "path": "raw/lidar.pcap",
+          "bytes": 88159296,
+          "sha256": "89f5ab6316a6cbf85978c412e96d036ce3493d7fc6fc5c5f07e83bdfa5b48205",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "slug": "s5_outer_right",
+      "label": "偏偏右",
+      "session_id": "20261125-170738-370200偏偏右",
+      "files": [
+        {
+          "path": "events.jsonl",
+          "bytes": 1095,
+          "sha256": "77e3c8efae5d8ab86bc0a97175fdc8f5f7174eeb4ec83d5fcd7046607b668ab8",
+          "verified": true
+        },
+        {
+          "path": "imu_frames.jsonl",
+          "bytes": 3207830,
+          "sha256": "0b1a6cd29fc268d0b67473b812b8d1a502f9c68072ed47bdca5ad7fb347a3ad8",
+          "verified": true
+        },
+        {
+          "path": "imu_host_receive.csv",
+          "bytes": 1943270,
+          "sha256": "702eb141cbc9b732f3d22aaef599f9f3d3beff2f0e53a4754b8b197ea406172e",
+          "verified": true
+        },
+        {
+          "path": "operator.json",
+          "bytes": 766,
+          "sha256": "d82a6ee71efe6ddfb713d04a870490f38163d0d0168638627eee9117c8bcd6ae",
+          "verified": true
+        },
+        {
+          "path": "quality.json",
+          "bytes": 2973,
+          "sha256": "c78a64c81d84ab06d5de03dbb379679549b676e5e094d242e36585acdc6ce1e9",
+          "verified": true
+        },
+        {
+          "path": "raw/imu.bin",
+          "bytes": 804402,
+          "sha256": "6acc43c3988d7f0b5eb045cb5a6d88283299e603e2608e3b2bb9141af621e2be",
+          "verified": true
+        },
+        {
+          "path": "raw/imu_chunks.jsonl",
+          "bytes": 2491841,
+          "sha256": "e920568116fcccddeac76bb462f8fd05d6385836ca9442a4106982e32521380f",
+          "verified": true
+        },
+        {
+          "path": "raw/lidar-udp.log",
+          "bytes": 136,
+          "sha256": "1f7ce7d1fb267c04cf5707eb85355605c080f46b269226b9dea2e78d32d12d8f",
+          "verified": true
+        },
+        {
+          "path": "raw/lidar.pcap",
+          "bytes": 88151956,
+          "sha256": "9249ff327dc577cc4669e7ff85b0ed33a7faa1af2075f51aaabc21426363f0c2",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "slug": "s6_far_right",
+      "label": "最右",
+      "session_id": "20261125-170907-992600最右",
+      "files": [
+        {
+          "path": "events.jsonl",
+          "bytes": 1099,
+          "sha256": "f0bd5fc584e59e0c5e258e475801bc2aa3e44ccf2d55143fbeb842dac8a64f89",
+          "verified": true
+        },
+        {
+          "path": "imu_frames.jsonl",
+          "bytes": 3221445,
+          "sha256": "6ba0f7e7ab4e1e8fdb7bcd5652681c4094d15729935689eda8f6b6c61716dcef",
+          "verified": true
+        },
+        {
+          "path": "imu_host_receive.csv",
+          "bytes": 1957628,
+          "sha256": "c86b98a0daf0ea4ec2a6cbb7b9deb198db966ed8edae2f1f99c4a0631ea364d8",
+          "verified": true
+        },
+        {
+          "path": "operator.json",
+          "bytes": 766,
+          "sha256": "af4a9874cfabbd4f5467105aeae68323a2cf679dc4583f187abad15c374bcaad",
+          "verified": true
+        },
+        {
+          "path": "quality.json",
+          "bytes": 2971,
+          "sha256": "77cf3837f2484fd7951a5d0e165e2315d0bea6e39cfa721cae95b1829af6edf1",
+          "verified": true
+        },
+        {
+          "path": "raw/imu.bin",
+          "bytes": 804000,
+          "sha256": "05f1738736258de870e6fe01e49da291a774daaddb23189a4b73d3d6aea9e3be",
+          "verified": true
+        },
+        {
+          "path": "raw/imu_chunks.jsonl",
+          "bytes": 2499773,
+          "sha256": "7a7c904c634498e49f1a51998dd10c1e44637a3882c566896aa02b1cad413c62",
+          "verified": true
+        },
+        {
+          "path": "raw/lidar-udp.log",
+          "bytes": 136,
+          "sha256": "2414878cec1bd5a916417f39252ab58c20012dfcf98e191b22f777a3041a06d8",
+          "verified": true
+        },
+        {
+          "path": "raw/lidar.pcap",
+          "bytes": 88112320,
+          "sha256": "51e3ce66e4e3a2eabcd84906c128849f9242dd4d0dc950370dc3bf9b1683e5d2",
+          "verified": true
+        }
+      ]
+    }
+  ],
+  "source_hashes": {
+    "tools/build_na70_seven_heading_map.py": "0a96975b43fd9d2c49714b9b72463e4e2c39e8db48dcfa769da5aeb7c99cbcb5",
+    "packages/na70_core/na70_core/station_multiview.py": "68c1e8910efa9d5a7b7a04588335afbdcec6f65a1b407c8b35db818203954df8",
+    "packages/na70_core/na70_core/station_multiview.yaml": "3adbfb924505e548d1e9f3b4fe5e0ad703fd1b3ba35d55f0f7df01dd4d155717",
+    "packages/na70_core/na70_core/map_quality.py": "851ae48948b388b24f8dec41bd66e3df391f73bc93eabd5aed8967d5df51be47"
+  },
+  "outputs": [
+    {
+      "path": "bev_height.png",
+      "bytes": 1009678,
+      "sha256": "916be4b5546f61c22ae8b695162b8873e4fafe7b637b060c6a41ace66be565b2"
+    },
+    {
+      "path": "bev_playground_closeup.png",
+      "bytes": 2234223,
+      "sha256": "2ed0025a26e3195139732b080a44ed70b7a96f92c93d3f74fef8861370793669"
+    },
+    {
+      "path": "bev_sessions.png",
+      "bytes": 1270007,
+      "sha256": "86425fe646fb537599764188fd9edc0606c90124ab3d6e5776a841ef177d54aa"
+    },
+    {
+      "path": "bev_structures.png",
+      "bytes": 2082653,
+      "sha256": "8dd507f0a3c66b9bf7a5b7a66f2737b72efd75691f4067fe0bc42208205d3083"
+    },
+    {
+      "path": "merged_playground.npz",
+      "bytes": 94411475,
+      "sha256": "917123eab69fed13f1355637f752c7ab694dbd0e6fcab289f8a5435e867bf635"
+    },
+    {
+      "path": "merged_playground.ply",
+      "bytes": 111293240,
+      "sha256": "465199a9fc1771f783049ef7ed9b6bea6423f23b61ddcab95214a308f571c651"
+    },
+    {
+      "path": "metrics.json",
+      "bytes": 184241,
+      "sha256": "426eea86658e147776bc3f43141946812242b2c0223f48d01cfad87484783b1e"
+    },
+    {
+      "path": "registration_diagnostics.png",
+      "bytes": 272090,
+      "sha256": "4839ca6d9322b9e828b96acc597e8a02b4eed23f1b7a0a9781fad95c9be1a64e"
+    },
+    {
+      "path": "sessions/s0_far_left.npz",
+      "bytes": 13941298,
+      "sha256": "3953c263e6376b6d3f88afee852c76a5472b16eebcfe1cae8b8c8d812857886a"
+    },
+    {
+      "path": "sessions/s1_outer_left.npz",
+      "bytes": 18266782,
+      "sha256": "fa488363db6ee51544d7f71a2d2b56b08b6e69d418bc87833508263063c7d99f"
+    },
+    {
+      "path": "sessions/s2_mid_left.npz",
+      "bytes": 20423131,
+      "sha256": "3b7fbf56b2eca9f9d1e3cf3c4afe3950193be2daccddfb1ed58f289d43f44bcc"
+    },
+    {
+      "path": "sessions/s3_center.npz",
+      "bytes": 19524278,
+      "sha256": "cb3907194fdb695bc320b9607760b6239b7272fd099dba936ca58e6ea807e280"
+    },
+    {
+      "path": "sessions/s4_mid_right.npz",
+      "bytes": 17892625,
+      "sha256": "dc81eab34b13f961fa7385be38fd2dc770e1986dd9ca4efa9649ee83c35889ed"
+    },
+    {
+      "path": "sessions/s5_outer_right.npz",
+      "bytes": 11340853,
+      "sha256": "cab892cf02ec9d5d783fb826911ae6085adbea3a579572a17d205721432c7793"
+    },
+    {
+      "path": "sessions/s6_far_right.npz",
+      "bytes": 5897594,
+      "sha256": "2faf92183d2ee1f02cf3a4663c67f1f6417ca78606f60affed63a6995fb6d719"
+    },
+    {
+      "path": "source/build_na70_seven_heading_map.py",
+      "bytes": 71344,
+      "sha256": "0a96975b43fd9d2c49714b9b72463e4e2c39e8db48dcfa769da5aeb7c99cbcb5"
+    },
+    {
+      "path": "source/map_quality.py",
+      "bytes": 8094,
+      "sha256": "851ae48948b388b24f8dec41bd66e3df391f73bc93eabd5aed8967d5df51be47"
+    },
+    {
+      "path": "source/station_multiview.py",
+      "bytes": 52340,
+      "sha256": "68c1e8910efa9d5a7b7a04588335afbdcec6f65a1b407c8b35db818203954df8"
+    },
+    {
+      "path": "source/station_multiview.yaml",
+      "bytes": 2715,
+      "sha256": "3adbfb924505e548d1e9f3b4fe5e0ad703fd1b3ba35d55f0f7df01dd4d155717"
+    },
+    {
+      "path": "viewer.html",
+      "bytes": 2652404,
+      "sha256": "777a1686b9dd2c6de706271ec57f272c7e71a3c8537579add712617eac732f86"
+    },
+    {
+      "path": "REPORT.md",
+      "bytes": 11483,
+      "sha256": "1fe04a76eaf653074b94e10228af8a19fd45fdb2ef4e1a5aab5d8cb9d748dc61"
+    }
+  ],
+  "claims": {
+    "data_kind": "REAL_PCAP_DIAGNOSTIC",
+    "absolute_accuracy": "NOT_EVALUATED",
+    "hardware_time_sync": "NOT_EVALUATED",
+    "frozen_extrinsic_calibration": "NOT_EVALUATED",
+    "jetson_realtime_performance": "NOT_EVALUATED",
+    "semantic_ground_truth_reviewed": "NOT_EVALUATED",
+    "complete_slam": false
+  }
+}

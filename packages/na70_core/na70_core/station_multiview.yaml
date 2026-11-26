@@ -1,0 +1,97 @@
+{
+  "config_version": "na70-station-multiview-v1",
+  "status": "REAL_PCAP_DIAGNOSTIC",
+  "range_min_m": 7.0,
+  "range_max_m": 320.0,
+  "static_voxel_m": 0.10,
+  "ground_ransac": {
+    "voxel_m": 0.40,
+    "max_horizontal_range_m": 160.0,
+    "threshold_m": 0.15,
+    "iterations": 400,
+    "seed": 42
+  },
+  "dynamic_filter": {
+    "voxel_m": 0.45,
+    "bin_frames": 20,
+    "max_bins": 30,
+    "human_z_min_m": 0.15,
+    "human_z_max_m": 2.50,
+    "max_range_m": 145.0,
+    "near_range_m": 45.0,
+    "mid_range_m": 105.0,
+    "near_min_bins": 12,
+    "near_min_span_s": 24.0,
+    "mid_min_bins": 4,
+    "mid_min_span_s": 12.0,
+    "far_min_bins": 3,
+    "far_min_span_s": 10.0,
+    "airborne_noise_z_min_m": 2.50,
+    "airborne_noise_max_range_m": 100.0,
+    "airborne_noise_voxel_m": 0.80,
+    "airborne_noise_max_points": 2
+  },
+  "registration": {
+    "eval_voxel_m": 0.20,
+    "coarse_yaw_span_deg": 3.5,
+    "coarse_yaw_step_deg": 0.25,
+    "coarse_hit_m": 0.80,
+    "gicp_k_nn": 20,
+    "gicp_reg_eps": 0.02,
+    "max_source_points": 20000,
+    "max_iterations_per_level": 15,
+    "max_step_deg": 2.0,
+    "convergence_rad": 1e-5,
+    "vertical_weight_cap": 4.0,
+    "overlap_eval_max_m": 2.0,
+    "schedule": [
+      {"voxel_m": 1.0, "correspondence_m": 3.0, "huber_m": 0.80},
+      {"voxel_m": 0.5, "correspondence_m": 1.5, "huber_m": 0.45},
+      {"voxel_m": 0.25, "correspondence_m": 0.75, "huber_m": 0.25}
+    ],
+    "se3_ablation": {
+      "translation_sigma_m": 0.03,
+      "translation_bound_m": 0.10
+    },
+    "graph": {
+      "max_hop": 2,
+      "include_3hop_min_overlap": 0.08,
+      "include_3hop_max_bidir_deg": 0.25,
+      "min_overlap_fraction": 0.12,
+      "max_bidir_deg": 0.80,
+      "imu_weak_prior_sigma_deg": 10.0,
+      "imu_weak_prior_weight": 0.01
+    }
+  },
+  "quality_gates": {
+    "consistency_threshold_m": 0.30,
+    "secondary_thresholds_m": [0.20, 0.50],
+    "plane_threshold_m": 0.15,
+    "max_adjacent_p50_m": 0.20,
+    "max_adjacent_p95_m": 0.80,
+    "min_within_0_30_m": 0.70,
+    "max_bidir_deg": 0.20,
+    "max_cycle_closure_deg": 0.20,
+    "max_gravity_residual_deg": 0.25,
+    "min_static_voxels": 120000
+  },
+  "modeling": {
+    "ground_z_min_m": -0.25,
+    "ground_z_max_m": 0.20,
+    "ground_grid_m": 2.0,
+    "track_intensity_threshold": 63.0,
+    "pitch_center_xy_m": [66.0, -7.0],
+    "pitch_yaw_deg": -17.0,
+    "infield_half_width_m": 32.0,
+    "infield_half_length_m": 54.0,
+    "playground_max_range_m": 138.0,
+    "near_stand_max_range_m": 32.0,
+    "goal_z_min_m": 0.20,
+    "goal_z_max_m": 3.00,
+    "fence_z_max_m": 5.00,
+    "facade_min_range_m": 135.0,
+    "facade_min_height_m": 12.0,
+    "viewer_max_points": 220000,
+    "viewer_voxel_m": 0.30
+  }
+}

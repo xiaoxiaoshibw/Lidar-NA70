@@ -31,6 +31,7 @@ from .local_capture import LocalCaptureRuns
 from .wire_api import WireDetectionRuns, WireRuns
 from .wire_playground_api import create_wire_playground_router
 from .rope_demo import create_rope_demo_router
+from .station_multiview_api import create_station_multiview_router
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -840,6 +841,7 @@ def create_app(data_dir=None):
     app.include_router(wire_detection_runs.router)
     app.include_router(create_wire_playground_router(ROOT.parent))
     app.include_router(create_rope_demo_router(ROOT.parent))
+    app.include_router(create_station_multiview_router(ROOT.parent))
     app.include_router(local_capture_runs.router)
     if (dist / "capture.html").is_file():
         @app.get("/capture/")

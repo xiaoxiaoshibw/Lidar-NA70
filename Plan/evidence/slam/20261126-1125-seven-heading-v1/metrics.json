@@ -1,0 +1,5300 @@
+{
+  "schema": "na70-seven-heading-playground-v1",
+  "status": "REAL_PCAP_DIAGNOSTIC",
+  "config_version": "na70-station-multiview-v1",
+  "anchor_session": "正中",
+  "anchor_index": 3,
+  "global_min_valid_range_m": 7.4879984855651855,
+  "imu_lidar_prior": {
+    "status": "CANDIDATE_FROM_GROUND_AND_IMU_NOT_FROZEN_CALIBRATION",
+    "usable_as_frozen_calibration": false,
+    "alpha_coarse_deg": -66.0,
+    "map_world_yaw_deg": 65.63320531124256,
+    "R_imu_lidar_euler_zyx_deg": [
+      18.783952333697727,
+      20.936542359947786,
+      -2.128070527968798
+    ],
+    "gravity_residuals_deg": [
+      0.09749606274139697,
+      0.06265405872483008,
+      0.06988527027289317,
+      0.08836346908090409,
+      0.0432822811944984,
+      0.059007332935304156,
+      0.22818708105849106
+    ],
+    "gravity_rms_deg": 0.10924914655529869,
+    "gravity_max_deg": 0.22818708105849106,
+    "R_imu_lidar": [
+      [
+        0.8842326786760281,
+        -0.33434073170368306,
+        0.32611170645234727
+      ],
+      [
+        0.3007410224843989,
+        0.9418139195844031,
+        0.15013786421852968
+      ],
+      [
+        -0.3573337478554949,
+        -0.034681637806037204,
+        0.9333326184392335
+      ]
+    ],
+    "R_map_world": [
+      [
+        0.4125765810400536,
+        -0.9109229192293387,
+        0.0
+      ],
+      [
+        0.9109229192293387,
+        0.4125765810400536,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "sessions": [
+    {
+      "index": 0,
+      "slug": "s0_far_left",
+      "label": "最左",
+      "session_id": "20261125-170235-609200最左",
+      "folder": "D:\\Code\\radar\\radar_capture_data\\1125\\20261125-170235-609200最左",
+      "verified_files": [
+        {
+          "path": "events.jsonl",
+          "bytes": 1096,
+          "sha256": "b702a12a95ae6627a5f4a22463d0aca0dcc2e630b91a94eee4acc9e43783618b",
+          "verified": true
+        },
+        {
+          "path": "imu_frames.jsonl",
+          "bytes": 3202136,
+          "sha256": "aa8fa50d06a7f00bbf7da59081109f3edb863bd2cf0a6be551033a7e9ec3c652",
+          "verified": true
+        },
+        {
+          "path": "imu_host_receive.csv",
+          "bytes": 1937325,
+          "sha256": "0d7785afa97d253b49eb084063fee6c5b736218f6b309561470fcab7a3d1d3dd",
+          "verified": true
+        },
+        {
+          "path": "operator.json",
+          "bytes": 765,
+          "sha256": "97593f7298ab09c367db4b70b011602b4c192ca39a85cc6368b8584ece16682c",
+          "verified": true
+        },
+        {
+          "path": "quality.json",
+          "bytes": 2974,
+          "sha256": "d9689929f75bcc9282fb84f10980a3d5609ae2fbd895355ec4e23423e4f781c2",
+          "verified": true
+        },
+        {
+          "path": "raw/imu.bin",
+          "bytes": 804068,
+          "sha256": "de23621e9c62f48da5e28e7218421363a3eb251977bc9377ebe3a318951a7709",
+          "verified": true
+        },
+        {
+          "path": "raw/imu_chunks.jsonl",
+          "bytes": 2539804,
+          "sha256": "e18dc0af625ec1968c69c7f7378704a873a69a86c5a81a90890e6cf003a55766",
+          "verified": true
+        },
+        {
+          "path": "raw/lidar-udp.log",
+          "bytes": 136,
+          "sha256": "91e14288d986ad8466c5c067243fa534807ad29c431c8fda4425e318b6c609a9",
+          "verified": true
+        },
+        {
+          "path": "raw/lidar.pcap",
+          "bytes": 88156360,
+          "sha256": "9ae4137510376660fb9b998b66716cbc47d721f7fd85cfcc6d2ea21020604728",
+          "verified": true
+        }
+      ],
+      "imu": {
+        "samples": 12001,
+        "span_s": 59.99830484390259,
+        "segments": [
+          0
+        ],
+        "time_level": "host_receive_only",
+        "roll_med_deg": -5.779812,
+        "roll_ptp_deg": 0.07815900000000031,
+        "pitch_med_deg": 4.367861,
+        "pitch_ptp_deg": 0.07038000000000011,
+        "yaw_med_deg": -20.597324,
+        "yaw_ptp_deg": 0.168018,
+        "attitude_spread_p95_deg": 0.10427220390059509,
+        "quaternion_mean_wxyz": [
+          0.9823134779600626,
+          0.02846083603128408,
+          -0.05635860651974027,
+          -0.17627796033979692
+        ],
+        "gravity_check_world": [
+          -0.00063,
+          -0.00037,
+          1.0
+        ]
+      },
+      "packet_timing": {
+        "valid_packets": 60052,
+        "invalid_packets": 0,
+        "frames_total": 601,
+        "frames_used": 601,
+        "pcap_duration_s": 60.0421040058136,
+        "packet_gap_max_s": 0.03900599479675293,
+        "packet_backwards": 0,
+        "lio_sample_audit": {
+          "time_quality": "PACKET_APPROXIMATION",
+          "point_time_mode": "packet",
+          "packets_interpolated": 0,
+          "packets_collapsed": 0,
+          "packets_fallback": 0,
+          "frames": 20,
+          "points": 400000,
+          "session_span_s": 1.9890339374542236,
+          "max_packet_gap_s": 0.03046584129333496,
+          "gaps_over_limit": 0,
+          "points_per_packet": 200,
+          "limitations": [
+            "逐点时间由包时间复制，属于 PACKET_APPROXIMATION，不是实测逐点时间",
+            "包内采样时序仍未核实；不能用本包宣称逐点去畸变",
+            "主机接收时间与设备采样时间必须由 manifest 的时间等级区分",
+            "源引用只保证帧/包/点索引，不保证硬件时钟"
+          ]
+        }
+      },
+      "raw_total_rays": 12010400,
+      "raw_nonzero_rays": 4368906,
+      "min_valid_range_m": 7.4879984855651855,
+      "dynamic_filter": {
+        "raw_points": 4351431,
+        "static_points": 4245764,
+        "dynamic_removed_points": 105667,
+        "dynamic_removed_fraction": 0.024283276007364015,
+        "airborne_noise_removed_points": 311,
+        "zones": {
+          "near_track": {
+            "voxels_total": 5870,
+            "voxels_static": 810,
+            "voxels_dynamic_removed": 5060,
+            "points_dynamic_removed": 58703
+          },
+          "mid_field_goals": {
+            "voxels_total": 12205,
+            "voxels_static": 2200,
+            "voxels_dynamic_removed": 10005,
+            "points_dynamic_removed": 38804
+          },
+          "far_track_fence": {
+            "voxels_total": 7875,
+            "voxels_static": 3640,
+            "voxels_dynamic_removed": 4235,
+            "points_dynamic_removed": 7849
+          }
+        }
+      },
+      "ground_plane_lidar": {
+        "normal": [
+          -0.24201576868373958,
+          0.0048723573933108465,
+          0.9702600825767543
+        ],
+        "centroid": [
+          62.92635547069945,
+          -48.864836530746835,
+          13.615868384112758
+        ],
+        "d": 2.256323654527614,
+        "tilt_deg": 14.008439213334599,
+        "inlier_ratio": 0.257,
+        "residual_rms_m": 0.08072136860200793,
+        "residual_p95_m": 0.13886716416882366
+      },
+      "coverage": {
+        "points": 923151,
+        "range_min_m": 7.4879993115527235,
+        "range_p05_m": 18.447999736728498,
+        "range_p50_m": 111.82398777956692,
+        "range_p95_m": 216.41598911556775,
+        "range_max_m": 319.9679376758257,
+        "azimuth_p01_deg": -55.8988091822293,
+        "azimuth_p99_deg": 7.132953704479814,
+        "azimuth_span_deg": 63.03176288670912,
+        "elevation_p01_deg": 6.264590878081737,
+        "elevation_p99_deg": 43.1061886322767,
+        "angular_bins_1deg": 2004
+      },
+      "static_voxels": 923151,
+      "gravity_residual_deg": 0.09749606274139697,
+      "opt_corr_3d_deg": 0.568750665822694,
+      "opt_dyaw_deg": -0.5639889955013582,
+      "opt_dpitch_deg": 0.045556063842429134,
+      "opt_droll_deg": 0.05738196254539788,
+      "transform_4x4": [
+        [
+          0.4220452527523432,
+          -0.8999952006206342,
+          0.10902496727371759,
+          0.0
+        ],
+        [
+          0.8733731649469775,
+          0.43588570804182647,
+          0.21730845421974448,
+          0.0
+        ],
+        [
+          -0.24309899090640008,
+          0.0035054792396943786,
+          0.9699951506247798,
+          2.2328491369106707
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "index": 1,
+      "slug": "s1_outer_left",
+      "label": "边边左",
+      "session_id": "20261125-170044-602100边边左",
+      "folder": "D:\\Code\\radar\\radar_capture_data\\1125\\20261125-170044-602100边边左",
+      "verified_files": [
+        {
+          "path": "events.jsonl",
+          "bytes": 1096,
+          "sha256": "444fea5c8ee116277016df031ffa436007d5bbb829696990ac63495572507dd6",
+          "verified": true
+        },
+        {
+          "path": "imu_frames.jsonl",
+          "bytes": 3187795,
+          "sha256": "1a7219744da1aa479320d5f29f74411f73959a0c879f4a58ce88abe59607b8d8",
+          "verified": true
+        },
+        {
+          "path": "imu_host_receive.csv",
+          "bytes": 1923554,
+          "sha256": "510a00604a184190c2fc24251f02bf90b47acdbc05d87260b741f434cf719bd5",
+          "verified": true
+        },
+        {
+          "path": "operator.json",
+          "bytes": 766,
+          "sha256": "74e51d24f1e1373867f6da09b19480972aaa474151991d5744550f36cdab468b",
+          "verified": true
+        },
+        {
+          "path": "quality.json",
+          "bytes": 2970,
+          "sha256": "44e1b1ca3d781a7533406794496c05d8f6dd68682c44312c149c14580eaca277",
+          "verified": true
+        },
+        {
+          "path": "raw/imu.bin",
+          "bytes": 804000,
+          "sha256": "8cf87b53e329f830df9561178c9c33e7d92b6b9fcd0d9c55c79ccb87df3a1613",
+          "verified": true
+        },
+        {
+          "path": "raw/imu_chunks.jsonl",
+          "bytes": 2518022,
+          "sha256": "7377f1df881eaa3c57d10ba67e3a796c2396739110801af8be815c01bb2d623b",
+          "verified": true
+        },
+        {
+          "path": "raw/lidar-udp.log",
+          "bytes": 136,
+          "sha256": "a872e245b631cc011da78ac67adf517ac8d817472a72964db14eb3716077e064",
+          "verified": true
+        },
+        {
+          "path": "raw/lidar.pcap",
+          "bytes": 88118192,
+          "sha256": "ce64c1ec52313950a5aef4cf4f632e614c6776ce2c073ab4de039b5acff0d7b6",
+          "verified": true
+        }
+      ],
+      "imu": {
+        "samples": 12000,
+        "span_s": 59.99321484565735,
+        "segments": [
+          0
+        ],
+        "time_level": "host_receive_only",
+        "roll_med_deg": 0.1048615,
+        "roll_ptp_deg": 0.07344500000000001,
+        "pitch_med_deg": 3.7093235,
+        "pitch_ptp_deg": 0.07846600000000015,
+        "yaw_med_deg": -43.527694,
+        "yaw_ptp_deg": 0.050463999999998066,
+        "attitude_spread_p95_deg": 0.0374331555875636,
+        "quaternion_mean_wxyz": [
+          0.9282250640919402,
+          0.03041483642940922,
+          -0.011128498354054129,
+          -0.370606698051815
+        ],
+        "gravity_check_world": [
+          0.00241,
+          0.00077,
+          1.0
+        ]
+      },
+      "packet_timing": {
+        "valid_packets": 60026,
+        "invalid_packets": 0,
+        "frames_total": 601,
+        "frames_used": 601,
+        "pcap_duration_s": 60.022173166275024,
+        "packet_gap_max_s": 0.02339005470275879,
+        "packet_backwards": 0,
+        "lio_sample_audit": {
+          "time_quality": "PACKET_APPROXIMATION",
+          "point_time_mode": "packet",
+          "packets_interpolated": 0,
+          "packets_collapsed": 0,
+          "packets_fallback": 0,
+          "frames": 20,
+          "points": 400000,
+          "session_span_s": 1.9950790405273438,
+          "max_packet_gap_s": 0.014052867889404297,
+          "gaps_over_limit": 0,
+          "points_per_packet": 200,
+          "limitations": [
+            "逐点时间由包时间复制，属于 PACKET_APPROXIMATION，不是实测逐点时间",
+            "包内采样时序仍未核实；不能用本包宣称逐点去畸变",
+            "主机接收时间与设备采样时间必须由 manifest 的时间等级区分",
+            "源引用只保证帧/包/点索引，不保证硬件时钟"
+          ]
+        }
+      },
+      "raw_total_rays": 12005200,
+      "raw_nonzero_rays": 3681917,
+      "min_valid_range_m": 7.487998962402344,
+      "dynamic_filter": {
+        "raw_points": 3676951,
+        "static_points": 3516142,
+        "dynamic_removed_points": 160809,
+        "dynamic_removed_fraction": 0.04373433314721899,
+        "airborne_noise_removed_points": 104,
+        "zones": {
+          "near_track": {
+            "voxels_total": 6655,
+            "voxels_static": 496,
+            "voxels_dynamic_removed": 6159,
+            "points_dynamic_removed": 112062
+          },
+          "mid_field_goals": {
+            "voxels_total": 10281,
+            "voxels_static": 2633,
+            "voxels_dynamic_removed": 7648,
+            "points_dynamic_removed": 30451
+          },
+          "far_track_fence": {
+            "voxels_total": 17036,
+            "voxels_static": 7838,
+            "voxels_dynamic_removed": 9198,
+            "points_dynamic_removed": 18192
+          }
+        }
+      },
+      "ground_plane_lidar": {
+        "normal": [
+          -0.3388981315719209,
+          0.025880013526708996,
+          0.9404670548812004
+        ],
+        "centroid": [
+          68.58230837849155,
+          -37.10954400140408,
+          23.361022270468883
+        ],
+        "d": 2.2325398553644145,
+        "tilt_deg": 19.869859332845184,
+        "inlier_ratio": 0.3772625,
+        "residual_rms_m": 0.06969599135342332,
+        "residual_p95_m": 0.13029735831153685
+      },
+      "coverage": {
+        "points": 1209281,
+        "range_min_m": 7.487998774332199,
+        "range_p05_m": 42.991999751849995,
+        "range_p50_m": 122.23999299821108,
+        "range_p95_m": 204.38398681783747,
+        "range_max_m": 319.92000281364017,
+        "azimuth_p01_deg": -56.694434070470294,
+        "azimuth_p99_deg": 14.49345239723873,
+        "azimuth_span_deg": 71.18788646770902,
+        "elevation_p01_deg": 10.531538714576762,
+        "elevation_p99_deg": 40.20748424433696,
+        "angular_bins_1deg": 1221
+      },
+      "static_voxels": 1209281,
+      "gravity_residual_deg": 0.06265405872483008,
+      "opt_corr_3d_deg": 0.3901523117459231,
+      "opt_dyaw_deg": -0.38977148834443026,
+      "opt_dpitch_deg": -0.012764190706198502,
+      "opt_droll_deg": 0.011623213349609557,
+      "transform_4x4": [
+        [
+          0.7014922882875174,
+          -0.6591706492468122,
+          0.27092918750972095,
+          0.0
+        ],
+        [
+          0.6268586881294415,
+          0.7515539638435229,
+          0.20546246505803348,
+          0.0
+        ],
+        [
+          -0.33905273128199037,
+          0.025703980287565136,
+          0.940416158308436,
+          2.2328491369106707
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "index": 2,
+      "slug": "s2_mid_left",
+      "label": "偏左",
+      "session_id": "20261125-165908-088600偏左",
+      "folder": "D:\\Code\\radar\\radar_capture_data\\1125\\20261125-165908-088600偏左",
+      "verified_files": [
+        {
+          "path": "events.jsonl",
+          "bytes": 1097,
+          "sha256": "7bef1aeb020d20321917ab20e7f26bddce2a5cdb365bfeeab5df490b3bede303",
+          "verified": true
+        },
+        {
+          "path": "imu_frames.jsonl",
+          "bytes": 3204290,
+          "sha256": "55b39fbab383b44f6e75002094a033f4d950fb3bf6e06fa0d697658931a2e108",
+          "verified": true
+        },
+        {
+          "path": "imu_host_receive.csv",
+          "bytes": 1940072,
+          "sha256": "5cbe5143047a3689532086f430c3a89ed5601919b7759ee43ae3a9fed0eee553",
+          "verified": true
+        },
+        {
+          "path": "operator.json",
+          "bytes": 766,
+          "sha256": "d56ce7df495afd7834ee4281799cf08411798fbf05acad6405d90a61cb858349",
+          "verified": true
+        },
+        {
+          "path": "quality.json",
+          "bytes": 2976,
+          "sha256": "34f154a0362765aaaeede75d62862c8601d90837d3f83ef8af8d4bb119428e3c",
+          "verified": true
+        },
+        {
+          "path": "raw/imu.bin",
+          "bytes": 804033,
+          "sha256": "218fb56545d712c2d0396a3bf13a7fe03083df313959a7e8f446eaadc1bc3854",
+          "verified": true
+        },
+        {
+          "path": "raw/imu_chunks.jsonl",
+          "bytes": 2482389,
+          "sha256": "558088c2f6214d633189871b1d42b8307ec3f56460d9980c9380bfc69c1b6fd2",
+          "verified": true
+        },
+        {
+          "path": "raw/lidar-udp.log",
+          "bytes": 136,
+          "sha256": "88f1671a687f29bbf6ae79ecd36443f5bac5ca1f71f243221622e19f7806c533",
+          "verified": true
+        },
+        {
+          "path": "raw/lidar.pcap",
+          "bytes": 88121128,
+          "sha256": "b9565fcec9172e6e19ea7f0a644500dfe90b1148c3a033039400c8aca9c2a04c",
+          "verified": true
+        }
+      ],
+      "imu": {
+        "samples": 12000,
+        "span_s": 59.99058198928833,
+        "segments": [
+          0
+        ],
+        "time_level": "host_receive_only",
+        "roll_med_deg": 0.625194,
+        "roll_ptp_deg": 0.25212300000000004,
+        "pitch_med_deg": 2.377172,
+        "pitch_ptp_deg": 0.24330300000000005,
+        "yaw_med_deg": -61.685958,
+        "yaw_ptp_deg": 0.3812159999999878,
+        "attitude_spread_p95_deg": 0.07547421132425779,
+        "quaternion_mean_wxyz": [
+          0.8583194778250501,
+          0.020599131586504837,
+          -0.005991852773098523,
+          -0.5126669947093925
+        ],
+        "gravity_check_world": [
+          0.00144,
+          0.00442,
+          0.99999
+        ]
+      },
+      "packet_timing": {
+        "valid_packets": 60028,
+        "invalid_packets": 0,
+        "frames_total": 601,
+        "frames_used": 601,
+        "pcap_duration_s": 60.025923013687134,
+        "packet_gap_max_s": 0.029659032821655273,
+        "packet_backwards": 0,
+        "lio_sample_audit": {
+          "time_quality": "PACKET_APPROXIMATION",
+          "point_time_mode": "packet",
+          "packets_interpolated": 0,
+          "packets_collapsed": 0,
+          "packets_fallback": 0,
+          "frames": 20,
+          "points": 400000,
+          "session_span_s": 1.997926950454712,
+          "max_packet_gap_s": 0.014448165893554688,
+          "gaps_over_limit": 0,
+          "points_per_packet": 200,
+          "limitations": [
+            "逐点时间由包时间复制，属于 PACKET_APPROXIMATION，不是实测逐点时间",
+            "包内采样时序仍未核实；不能用本包宣称逐点去畸变",
+            "主机接收时间与设备采样时间必须由 manifest 的时间等级区分",
+            "源引用只保证帧/包/点索引，不保证硬件时钟"
+          ]
+        }
+      },
+      "raw_total_rays": 12005600,
+      "raw_nonzero_rays": 3096227,
+      "min_valid_range_m": 7.487998962402344,
+      "dynamic_filter": {
+        "raw_points": 3094893,
+        "static_points": 2978790,
+        "dynamic_removed_points": 116103,
+        "dynamic_removed_fraction": 0.03751438256508383,
+        "airborne_noise_removed_points": 27,
+        "zones": {
+          "near_track": {
+            "voxels_total": 4427,
+            "voxels_static": 203,
+            "voxels_dynamic_removed": 4224,
+            "points_dynamic_removed": 78950
+          },
+          "mid_field_goals": {
+            "voxels_total": 7152,
+            "voxels_static": 2086,
+            "voxels_dynamic_removed": 5066,
+            "points_dynamic_removed": 13252
+          },
+          "far_track_fence": {
+            "voxels_total": 18889,
+            "voxels_static": 8402,
+            "voxels_dynamic_removed": 10487,
+            "points_dynamic_removed": 23874
+          }
+        }
+      },
+      "ground_plane_lidar": {
+        "normal": [
+          -0.35409840669281395,
+          0.006843165029823774,
+          0.9351831315148844
+        ],
+        "centroid": [
+          69.24617780234304,
+          -30.655000415853262,
+          24.022388577633986
+        ],
+        "d": 2.264405879712831,
+        "tilt_deg": 20.742248720508442,
+        "inlier_ratio": 0.39625,
+        "residual_rms_m": 0.06861949288049406,
+        "residual_p95_m": 0.12908178140374993
+      },
+      "coverage": {
+        "points": 1360854,
+        "range_min_m": 7.487998993204695,
+        "range_p05_m": 42.73599890472769,
+        "range_p50_m": 124.3679903051032,
+        "range_p95_m": 203.69598384014444,
+        "range_max_m": 308.8640062827551,
+        "azimuth_p01_deg": -57.04973357918636,
+        "azimuth_p99_deg": 14.821746477229565,
+        "azimuth_span_deg": 71.87148005641592,
+        "elevation_p01_deg": 10.293963720647314,
+        "elevation_p99_deg": 25.028105484939267,
+        "angular_bins_1deg": 865
+      },
+      "static_voxels": 1360854,
+      "gravity_residual_deg": 0.06988527027289317,
+      "opt_corr_3d_deg": 0.16606124000491831,
+      "opt_dyaw_deg": -0.16534796091117918,
+      "opt_dpitch_deg": -0.01458847947708969,
+      "opt_droll_deg": 0.004875339796993254,
+      "transform_4x4": [
+        [
+          0.8579683229658331,
+          -0.3957093746980414,
+          0.3275735758013465,
+          0.0
+        ],
+        [
+          0.37225704405359084,
+          0.9183516580030681,
+          0.1343686175991161,
+          0.0
+        ],
+        [
+          -0.35399865810434694,
+          0.006657553537123166,
+          0.9352222340391726,
+          2.2328491369106707
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "index": 3,
+      "slug": "s3_center",
+      "label": "正中",
+      "session_id": "20261125-165758-312900正中",
+      "folder": "D:\\Code\\radar\\radar_capture_data\\1125\\20261125-165758-312900正中",
+      "verified_files": [
+        {
+          "path": "events.jsonl",
+          "bytes": 1096,
+          "sha256": "485fd845da92d12b4ff1ca910d3a82752c006bfdf8a6d75e2e88264cc7cd43b9",
+          "verified": true
+        },
+        {
+          "path": "imu_frames.jsonl",
+          "bytes": 3190882,
+          "sha256": "15826a686f76ae3e17d8f4de121f07fcc3cc44dbbff7d24756e9c53a262535fe",
+          "verified": true
+        },
+        {
+          "path": "imu_host_receive.csv",
+          "bytes": 1926515,
+          "sha256": "4af58932bccd2f531f163668bf7f59350c7f5fcb5a2ca9ba336fb5013ca6f8f4",
+          "verified": true
+        },
+        {
+          "path": "operator.json",
+          "bytes": 766,
+          "sha256": "2f902ef66c2ec2fd53d8280db24ae180fb69cfde761635b40044c1b26fc50310",
+          "verified": true
+        },
+        {
+          "path": "quality.json",
+          "bytes": 2974,
+          "sha256": "4a74ad2b8923d1d65473131dfefffe62ebeaef08e8d2f5586e9a2b2f4e3e168a",
+          "verified": true
+        },
+        {
+          "path": "raw/imu.bin",
+          "bytes": 804067,
+          "sha256": "b1fddcfa9994b0b97ee0eb57d83ae7578cc1712b5cfffd97b9b5e0d879c17c05",
+          "verified": true
+        },
+        {
+          "path": "raw/imu_chunks.jsonl",
+          "bytes": 2481915,
+          "sha256": "b9575cd0c81852e300fdb6846555a9668ea0a63be9afb5e00ca6339600f5c083",
+          "verified": true
+        },
+        {
+          "path": "raw/lidar-udp.log",
+          "bytes": 136,
+          "sha256": "96fbdc15f050dba2562df3fbf47a3783cd979df5fcec78922398d055e2a9db77",
+          "verified": true
+        },
+        {
+          "path": "raw/lidar.pcap",
+          "bytes": 88140212,
+          "sha256": "c337525fed3a7997d6ffef80f4e1dafa608a72a1535eadfc2606bbf9eb633551",
+          "verified": true
+        }
+      ],
+      "imu": {
+        "samples": 12001,
+        "span_s": 59.9976589679718,
+        "segments": [
+          0
+        ],
+        "time_level": "host_receive_only",
+        "roll_med_deg": 1.562117,
+        "roll_ptp_deg": 0.09096399999999982,
+        "pitch_med_deg": 1.118344,
+        "pitch_ptp_deg": 0.12268100000000004,
+        "yaw_med_deg": -85.0894,
+        "yaw_ptp_deg": 0.08491200000000276,
+        "attitude_spread_p95_deg": 0.045137600264583244,
+        "quaternion_mean_wxyz": [
+          0.7365506896825808,
+          0.01640418361563769,
+          0.0034517360519633884,
+          -0.676174585300458
+        ],
+        "gravity_check_world": [
+          0.00069,
+          -0.00108,
+          1.0
+        ]
+      },
+      "packet_timing": {
+        "valid_packets": 60041,
+        "invalid_packets": 0,
+        "frames_total": 601,
+        "frames_used": 601,
+        "pcap_duration_s": 60.03758096694946,
+        "packet_gap_max_s": 0.020106792449951172,
+        "packet_backwards": 0,
+        "lio_sample_audit": {
+          "time_quality": "PACKET_APPROXIMATION",
+          "point_time_mode": "packet",
+          "packets_interpolated": 0,
+          "packets_collapsed": 0,
+          "packets_fallback": 0,
+          "frames": 20,
+          "points": 400000,
+          "session_span_s": 1.9944219589233398,
+          "max_packet_gap_s": 0.01689600944519043,
+          "gaps_over_limit": 0,
+          "points_per_packet": 200,
+          "limitations": [
+            "逐点时间由包时间复制，属于 PACKET_APPROXIMATION，不是实测逐点时间",
+            "包内采样时序仍未核实；不能用本包宣称逐点去畸变",
+            "主机接收时间与设备采样时间必须由 manifest 的时间等级区分",
+            "源引用只保证帧/包/点索引，不保证硬件时钟"
+          ]
+        }
+      },
+      "raw_total_rays": 12008200,
+      "raw_nonzero_rays": 2902785,
+      "min_valid_range_m": 7.487998962402344,
+      "dynamic_filter": {
+        "raw_points": 2883401,
+        "static_points": 2754061,
+        "dynamic_removed_points": 129340,
+        "dynamic_removed_fraction": 0.04485675076064689,
+        "airborne_noise_removed_points": 15,
+        "zones": {
+          "near_track": {
+            "voxels_total": 3940,
+            "voxels_static": 10,
+            "voxels_dynamic_removed": 3930,
+            "points_dynamic_removed": 92287
+          },
+          "mid_field_goals": {
+            "voxels_total": 5890,
+            "voxels_static": 708,
+            "voxels_dynamic_removed": 5182,
+            "points_dynamic_removed": 18326
+          },
+          "far_track_fence": {
+            "voxels_total": 17737,
+            "voxels_static": 8348,
+            "voxels_dynamic_removed": 9389,
+            "points_dynamic_removed": 18712
+          }
+        }
+      },
+      "ground_plane_lidar": {
+        "normal": [
+          -0.37467052203402246,
+          -0.00852284787160248,
+          0.9271188494378217
+        ],
+        "centroid": [
+          70.23250084484017,
+          -23.707789302308313,
+          25.78222023040784
+        ],
+        "d": 2.2088075177273643,
+        "tilt_deg": 22.009940348419615,
+        "inlier_ratio": 0.43515,
+        "residual_rms_m": 0.06107616114010975,
+        "residual_p95_m": 0.11408545232607849
+      },
+      "coverage": {
+        "points": 1308210,
+        "range_min_m": 7.48799916616416,
+        "range_p05_m": 41.631999482687895,
+        "range_p50_m": 122.17599547650406,
+        "range_p95_m": 288.3039721201743,
+        "range_max_m": 320.0000050800972,
+        "azimuth_p01_deg": -53.15877890647929,
+        "azimuth_p99_deg": 14.849468313255654,
+        "azimuth_span_deg": 68.00824721973494,
+        "elevation_p01_deg": 11.943009536588741,
+        "elevation_p99_deg": 27.352322632505754,
+        "angular_bins_1deg": 805
+      },
+      "static_voxels": 1308210,
+      "gravity_residual_deg": 0.08836346908090409,
+      "opt_corr_3d_deg": 0.0,
+      "opt_dyaw_deg": 0.0,
+      "opt_dpitch_deg": 0.0,
+      "opt_droll_deg": 0.0,
+      "transform_4x4": [
+        [
+          0.9270226622673635,
+          -0.0016593071670492222,
+          0.3750016404530186,
+          0.0
+        ],
+        [
+          -0.0016539124858972632,
+          0.9999623944024523,
+          0.008513187088431715,
+          0.0
+        ],
+        [
+          -0.3750016642845983,
+          -0.008512137254475284,
+          0.926985056677367,
+          2.2328491369106707
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "index": 4,
+      "slug": "s4_mid_right",
+      "label": "偏右",
+      "session_id": "20261125-170526-758200偏右",
+      "folder": "D:\\Code\\radar\\radar_capture_data\\1125\\20261125-170526-758200偏右",
+      "verified_files": [
+        {
+          "path": "events.jsonl",
+          "bytes": 1097,
+          "sha256": "15f43560f5b2ecaafebb38128e50b31fe2021719778f7aebb239ed59258cbe0a",
+          "verified": true
+        },
+        {
+          "path": "imu_frames.jsonl",
+          "bytes": 3208490,
+          "sha256": "977ec22c7f6c9b218edadd7d4dbb0d62ebe5bd502d9897a19cd6603f652da805",
+          "verified": true
+        },
+        {
+          "path": "imu_host_receive.csv",
+          "bytes": 1944076,
+          "sha256": "e6bab70eef987e24c74aa493cc889e5bac0d0e05d5ccd2e2d5a1270abffcbd99",
+          "verified": true
+        },
+        {
+          "path": "operator.json",
+          "bytes": 766,
+          "sha256": "f916550f1e242a053a35533b644bbd5538391aa465ad2efdbd2911356060d01f",
+          "verified": true
+        },
+        {
+          "path": "quality.json",
+          "bytes": 2974,
+          "sha256": "c321851630c020a15d3949f1e4f034494016b069eee61cd5771882fdfd3b33bd",
+          "verified": true
+        },
+        {
+          "path": "raw/imu.bin",
+          "bytes": 804134,
+          "sha256": "c3dba9107663c219797b88b73cb08ed5e2f402deed387d1554e9352683158217",
+          "verified": true
+        },
+        {
+          "path": "raw/imu_chunks.jsonl",
+          "bytes": 2535079,
+          "sha256": "35d84445a71a8cc024c4b09405ce59335785f0413128da88cef5b3879e97cf3a",
+          "verified": true
+        },
+        {
+          "path": "raw/lidar-udp.log",
+          "bytes": 136,
+          "sha256": "649acb5ab2ce28389b876dee1c0b79aeb85fb082660b3b0e1f096df55fd47bfa",
+          "verified": true
+        },
+        {
+          "path": "raw/lidar.pcap",
+          "bytes": 88159296,
+          "sha256": "89f5ab6316a6cbf85978c412e96d036ce3493d7fc6fc5c5f07e83bdfa5b48205",
+          "verified": true
+        }
+      ],
+      "imu": {
+        "samples": 12002,
+        "span_s": 60.00373196601868,
+        "segments": [
+          0
+        ],
+        "time_level": "host_receive_only",
+        "roll_med_deg": 1.100374,
+        "roll_ptp_deg": 0.1089119999999999,
+        "pitch_med_deg": 1.6306645,
+        "pitch_ptp_deg": 0.09271999999999991,
+        "yaw_med_deg": -108.600928,
+        "yaw_ptp_deg": 0.2604400000000169,
+        "attitude_spread_p95_deg": 0.12016539340019279,
+        "quaternion_mean_wxyz": [
+          0.5833910301592353,
+          0.016101159709301482,
+          -0.005952922913245657,
+          -0.8120099884204327
+        ],
+        "gravity_check_world": [
+          -0.00012,
+          0.00133,
+          1.0
+        ]
+      },
+      "packet_timing": {
+        "valid_packets": 60054,
+        "invalid_packets": 0,
+        "frames_total": 601,
+        "frames_used": 601,
+        "pcap_duration_s": 60.04257297515869,
+        "packet_gap_max_s": 0.05067110061645508,
+        "packet_backwards": 0,
+        "lio_sample_audit": {
+          "time_quality": "PACKET_APPROXIMATION",
+          "point_time_mode": "packet",
+          "packets_interpolated": 0,
+          "packets_collapsed": 0,
+          "packets_fallback": 0,
+          "frames": 20,
+          "points": 400000,
+          "session_span_s": 1.9876790046691895,
+          "max_packet_gap_s": 0.022489070892333984,
+          "gaps_over_limit": 0,
+          "points_per_packet": 200,
+          "limitations": [
+            "逐点时间由包时间复制，属于 PACKET_APPROXIMATION，不是实测逐点时间",
+            "包内采样时序仍未核实；不能用本包宣称逐点去畸变",
+            "主机接收时间与设备采样时间必须由 manifest 的时间等级区分",
+            "源引用只保证帧/包/点索引，不保证硬件时钟"
+          ]
+        }
+      },
+      "raw_total_rays": 12010800,
+      "raw_nonzero_rays": 2905781,
+      "min_valid_range_m": 7.487998962402344,
+      "dynamic_filter": {
+        "raw_points": 2859081,
+        "static_points": 2680457,
+        "dynamic_removed_points": 178624,
+        "dynamic_removed_fraction": 0.06247601939224527,
+        "airborne_noise_removed_points": 14,
+        "zones": {
+          "near_track": {
+            "voxels_total": 4979,
+            "voxels_static": 122,
+            "voxels_dynamic_removed": 4857,
+            "points_dynamic_removed": 145558
+          },
+          "mid_field_goals": {
+            "voxels_total": 6029,
+            "voxels_static": 871,
+            "voxels_dynamic_removed": 5158,
+            "points_dynamic_removed": 16270
+          },
+          "far_track_fence": {
+            "voxels_total": 15762,
+            "voxels_static": 8719,
+            "voxels_dynamic_removed": 7043,
+            "points_dynamic_removed": 16782
+          }
+        }
+      },
+      "ground_plane_lidar": {
+        "normal": [
+          -0.36487045425583464,
+          -0.001654237365900984,
+          0.9310568270035281
+        ],
+        "centroid": [
+          72.64882933099797,
+          -15.723526189081284,
+          26.02348392868465
+        ],
+        "d": 2.2520585403916913,
+        "tilt_deg": 21.399841222245144,
+        "inlier_ratio": 0.3745875,
+        "residual_rms_m": 0.06706177936945472,
+        "residual_p95_m": 0.12383368576778458
+      },
+      "coverage": {
+        "points": 1199902,
+        "range_min_m": 7.487999260546642,
+        "range_p05_m": 42.12799473291015,
+        "range_p50_m": 122.75199326099775,
+        "range_p95_m": 301.2799982973758,
+        "range_max_m": 320.0000021309884,
+        "azimuth_p01_deg": -56.96907455291853,
+        "azimuth_p99_deg": 15.138456105549114,
+        "azimuth_span_deg": 72.10753065846764,
+        "elevation_p01_deg": 11.903635077423916,
+        "elevation_p99_deg": 27.554175858770087,
+        "angular_bins_1deg": 828
+      },
+      "static_voxels": 1199902,
+      "gravity_residual_deg": 0.0432822811944984,
+      "opt_corr_3d_deg": 0.0992158840329313,
+      "opt_dyaw_deg": -0.09720746229373468,
+      "opt_dpitch_deg": -0.010497297160272407,
+      "opt_droll_deg": 0.016870335483951022,
+      "transform_4x4": [
+        [
+          0.8534726372794028,
+          0.3990615129521022,
+          0.3351631935277517,
+          0.0
+        ],
+        [
+          -0.37230447821603274,
+          0.9169216234430838,
+          -0.14368059006973796,
+          0.0
+        ],
+        [
+          -0.36465577318291476,
+          -0.002155305750888721,
+          0.9311399044942125,
+          2.2328491369106707
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "index": 5,
+      "slug": "s5_outer_right",
+      "label": "偏偏右",
+      "session_id": "20261125-170738-370200偏偏右",
+      "folder": "D:\\Code\\radar\\radar_capture_data\\1125\\20261125-170738-370200偏偏右",
+      "verified_files": [
+        {
+          "path": "events.jsonl",
+          "bytes": 1095,
+          "sha256": "77e3c8efae5d8ab86bc0a97175fdc8f5f7174eeb4ec83d5fcd7046607b668ab8",
+          "verified": true
+        },
+        {
+          "path": "imu_frames.jsonl",
+          "bytes": 3207830,
+          "sha256": "0b1a6cd29fc268d0b67473b812b8d1a502f9c68072ed47bdca5ad7fb347a3ad8",
+          "verified": true
+        },
+        {
+          "path": "imu_host_receive.csv",
+          "bytes": 1943270,
+          "sha256": "702eb141cbc9b732f3d22aaef599f9f3d3beff2f0e53a4754b8b197ea406172e",
+          "verified": true
+        },
+        {
+          "path": "operator.json",
+          "bytes": 766,
+          "sha256": "d82a6ee71efe6ddfb713d04a870490f38163d0d0168638627eee9117c8bcd6ae",
+          "verified": true
+        },
+        {
+          "path": "quality.json",
+          "bytes": 2973,
+          "sha256": "c78a64c81d84ab06d5de03dbb379679549b676e5e094d242e36585acdc6ce1e9",
+          "verified": true
+        },
+        {
+          "path": "raw/imu.bin",
+          "bytes": 804402,
+          "sha256": "6acc43c3988d7f0b5eb045cb5a6d88283299e603e2608e3b2bb9141af621e2be",
+          "verified": true
+        },
+        {
+          "path": "raw/imu_chunks.jsonl",
+          "bytes": 2491841,
+          "sha256": "e920568116fcccddeac76bb462f8fd05d6385836ca9442a4106982e32521380f",
+          "verified": true
+        },
+        {
+          "path": "raw/lidar-udp.log",
+          "bytes": 136,
+          "sha256": "1f7ce7d1fb267c04cf5707eb85355605c080f46b269226b9dea2e78d32d12d8f",
+          "verified": true
+        },
+        {
+          "path": "raw/lidar.pcap",
+          "bytes": 88151956,
+          "sha256": "9249ff327dc577cc4669e7ff85b0ed33a7faa1af2075f51aaabc21426363f0c2",
+          "verified": true
+        }
+      ],
+      "imu": {
+        "samples": 12006,
+        "span_s": 60.019187927246094,
+        "segments": [
+          0
+        ],
+        "time_level": "host_receive_only",
+        "roll_med_deg": 1.8142200000000002,
+        "roll_ptp_deg": 0.11953799999999992,
+        "pitch_med_deg": 0.3034755,
+        "pitch_ptp_deg": 0.08485800000000004,
+        "yaw_med_deg": -128.2946,
+        "yaw_ptp_deg": 0.31459200000000465,
+        "attitude_spread_p95_deg": 0.15742815183517891,
+        "quaternion_mean_wxyz": [
+          0.43593134264995076,
+          0.015392571134328329,
+          0.00452021351280058,
+          -0.8998369301818435
+        ],
+        "gravity_check_world": [
+          -0.00174,
+          0.00074,
+          1.0
+        ]
+      },
+      "packet_timing": {
+        "valid_packets": 60049,
+        "invalid_packets": 0,
+        "frames_total": 601,
+        "frames_used": 601,
+        "pcap_duration_s": 60.04557490348816,
+        "packet_gap_max_s": 0.03324103355407715,
+        "packet_backwards": 0,
+        "lio_sample_audit": {
+          "time_quality": "PACKET_APPROXIMATION",
+          "point_time_mode": "packet",
+          "packets_interpolated": 0,
+          "packets_collapsed": 0,
+          "packets_fallback": 0,
+          "frames": 20,
+          "points": 400000,
+          "session_span_s": 1.9910659790039062,
+          "max_packet_gap_s": 0.012384891510009766,
+          "gaps_over_limit": 0,
+          "points_per_packet": 200,
+          "limitations": [
+            "逐点时间由包时间复制，属于 PACKET_APPROXIMATION，不是实测逐点时间",
+            "包内采样时序仍未核实；不能用本包宣称逐点去畸变",
+            "主机接收时间与设备采样时间必须由 manifest 的时间等级区分",
+            "源引用只保证帧/包/点索引，不保证硬件时钟"
+          ]
+        }
+      },
+      "raw_total_rays": 12009800,
+      "raw_nonzero_rays": 2279999,
+      "min_valid_range_m": 7.4879984855651855,
+      "dynamic_filter": {
+        "raw_points": 2263300,
+        "static_points": 2161765,
+        "dynamic_removed_points": 101535,
+        "dynamic_removed_fraction": 0.04486148544161181,
+        "airborne_noise_removed_points": 19,
+        "zones": {
+          "near_track": {
+            "voxels_total": 3820,
+            "voxels_static": 143,
+            "voxels_dynamic_removed": 3677,
+            "points_dynamic_removed": 74327
+          },
+          "mid_field_goals": {
+            "voxels_total": 6312,
+            "voxels_static": 1442,
+            "voxels_dynamic_removed": 4870,
+            "points_dynamic_removed": 17657
+          },
+          "far_track_fence": {
+            "voxels_total": 8674,
+            "voxels_static": 4218,
+            "voxels_dynamic_removed": 4456,
+            "points_dynamic_removed": 9532
+          }
+        }
+      },
+      "ground_plane_lidar": {
+        "normal": [
+          -0.382613637741586,
+          -0.019350032877002432,
+          0.9237057867317974
+        ],
+        "centroid": [
+          71.9253516106866,
+          -4.8965841782418345,
+          27.22433507004897
+        ],
+        "d": 2.27759551664381,
+        "tilt_deg": 22.525999166831618,
+        "inlier_ratio": 0.32301454744814045,
+        "residual_rms_m": 0.06654143693976731,
+        "residual_p95_m": 0.12205973165711592
+      },
+      "coverage": {
+        "points": 757106,
+        "range_min_m": 7.487999318360902,
+        "range_p05_m": 41.99999633483454,
+        "range_p50_m": 124.2239940953286,
+        "range_p95_m": 297.0239834612669,
+        "range_max_m": 320.00000055713053,
+        "azimuth_p01_deg": -45.87447175289126,
+        "azimuth_p99_deg": 15.35165218946382,
+        "azimuth_span_deg": 61.22612394235508,
+        "elevation_p01_deg": 15.970936759317963,
+        "elevation_p99_deg": 30.027327737429584,
+        "angular_bins_1deg": 625
+      },
+      "static_voxels": 757106,
+      "gravity_residual_deg": 0.059007332935304156,
+      "opt_corr_3d_deg": 0.6528938409179103,
+      "opt_dyaw_deg": -0.6523948988411506,
+      "opt_dpitch_deg": -0.010611427723930448,
+      "opt_droll_deg": -0.02314888954871157,
+      "transform_4x4": [
+        [
+          0.6624253568462769,
+          0.6912088281667781,
+          0.28883040434031687,
+          0.0
+        ],
+        [
+          -0.644394119792786,
+          0.722379550098504,
+          -0.2508465745749021,
+          0.0
+        ],
+        [
+          -0.38203254440369566,
+          -0.019953482497827236,
+          0.9239334356719889,
+          2.2328491369106707
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "index": 6,
+      "slug": "s6_far_right",
+      "label": "最右",
+      "session_id": "20261125-170907-992600最右",
+      "folder": "D:\\Code\\radar\\radar_capture_data\\1125\\20261125-170907-992600最右",
+      "verified_files": [
+        {
+          "path": "events.jsonl",
+          "bytes": 1099,
+          "sha256": "f0bd5fc584e59e0c5e258e475801bc2aa3e44ccf2d55143fbeb842dac8a64f89",
+          "verified": true
+        },
+        {
+          "path": "imu_frames.jsonl",
+          "bytes": 3221445,
+          "sha256": "6ba0f7e7ab4e1e8fdb7bcd5652681c4094d15729935689eda8f6b6c61716dcef",
+          "verified": true
+        },
+        {
+          "path": "imu_host_receive.csv",
+          "bytes": 1957628,
+          "sha256": "c86b98a0daf0ea4ec2a6cbb7b9deb198db966ed8edae2f1f99c4a0631ea364d8",
+          "verified": true
+        },
+        {
+          "path": "operator.json",
+          "bytes": 766,
+          "sha256": "af4a9874cfabbd4f5467105aeae68323a2cf679dc4583f187abad15c374bcaad",
+          "verified": true
+        },
+        {
+          "path": "quality.json",
+          "bytes": 2971,
+          "sha256": "77cf3837f2484fd7951a5d0e165e2315d0bea6e39cfa721cae95b1829af6edf1",
+          "verified": true
+        },
+        {
+          "path": "raw/imu.bin",
+          "bytes": 804000,
+          "sha256": "05f1738736258de870e6fe01e49da291a774daaddb23189a4b73d3d6aea9e3be",
+          "verified": true
+        },
+        {
+          "path": "raw/imu_chunks.jsonl",
+          "bytes": 2499773,
+          "sha256": "7a7c904c634498e49f1a51998dd10c1e44637a3882c566896aa02b1cad413c62",
+          "verified": true
+        },
+        {
+          "path": "raw/lidar-udp.log",
+          "bytes": 136,
+          "sha256": "2414878cec1bd5a916417f39252ab58c20012dfcf98e191b22f777a3041a06d8",
+          "verified": true
+        },
+        {
+          "path": "raw/lidar.pcap",
+          "bytes": 88112320,
+          "sha256": "51e3ce66e4e3a2eabcd84906c128849f9242dd4d0dc950370dc3bf9b1683e5d2",
+          "verified": true
+        }
+      ],
+      "imu": {
+        "samples": 12000,
+        "span_s": 59.99106693267822,
+        "segments": [
+          0
+        ],
+        "time_level": "host_receive_only",
+        "roll_med_deg": 1.485609,
+        "roll_ptp_deg": 0.08772699999999989,
+        "pitch_med_deg": -1.2380645000000001,
+        "pitch_ptp_deg": 0.22747200000000012,
+        "yaw_med_deg": -151.271072,
+        "yaw_ptp_deg": 0.20033599999999296,
+        "attitude_spread_p95_deg": 0.1095675005531025,
+        "quaternion_mean_wxyz": [
+          0.24811742776195772,
+          0.009854272881038338,
+          0.013740223634952146,
+          -0.9685823876166842
+        ],
+        "gravity_check_world": [
+          -0.00077,
+          8e-05,
+          1.0
+        ]
+      },
+      "packet_timing": {
+        "valid_packets": 60022,
+        "invalid_packets": 0,
+        "frames_total": 601,
+        "frames_used": 601,
+        "pcap_duration_s": 60.01297688484192,
+        "packet_gap_max_s": 0.024621963500976562,
+        "packet_backwards": 0,
+        "lio_sample_audit": {
+          "time_quality": "PACKET_APPROXIMATION",
+          "point_time_mode": "packet",
+          "packets_interpolated": 0,
+          "packets_collapsed": 0,
+          "packets_fallback": 0,
+          "frames": 20,
+          "points": 400000,
+          "session_span_s": 1.9870378971099854,
+          "max_packet_gap_s": 0.011919021606445312,
+          "gaps_over_limit": 0,
+          "points_per_packet": 200,
+          "limitations": [
+            "逐点时间由包时间复制，属于 PACKET_APPROXIMATION，不是实测逐点时间",
+            "包内采样时序仍未核实；不能用本包宣称逐点去畸变",
+            "主机接收时间与设备采样时间必须由 manifest 的时间等级区分",
+            "源引用只保证帧/包/点索引，不保证硬件时钟"
+          ]
+        }
+      },
+      "raw_total_rays": 12004400,
+      "raw_nonzero_rays": 826444,
+      "min_valid_range_m": 7.4879984855651855,
+      "dynamic_filter": {
+        "raw_points": 826384,
+        "static_points": 781927,
+        "dynamic_removed_points": 44457,
+        "dynamic_removed_fraction": 0.05379702414373947,
+        "airborne_noise_removed_points": 83,
+        "zones": {
+          "near_track": {
+            "voxels_total": 2963,
+            "voxels_static": 660,
+            "voxels_dynamic_removed": 2303,
+            "points_dynamic_removed": 23383
+          },
+          "mid_field_goals": {
+            "voxels_total": 3311,
+            "voxels_static": 870,
+            "voxels_dynamic_removed": 2441,
+            "points_dynamic_removed": 12495
+          },
+          "far_track_fence": {
+            "voxels_total": 5929,
+            "voxels_static": 2605,
+            "voxels_dynamic_removed": 3324,
+            "points_dynamic_removed": 8496
+          }
+        }
+      },
+      "ground_plane_lidar": {
+        "normal": [
+          -0.38943388516713057,
+          -0.04391258621721368,
+          0.9200070292423586
+        ],
+        "centroid": [
+          52.85482793226912,
+          -9.240423086018636,
+          19.252120214309624
+        ],
+        "d": 2.465604191071656,
+        "tilt_deg": 23.072890416913175,
+        "inlier_ratio": 0.11174549898761424,
+        "residual_rms_m": 0.06801367599165542,
+        "residual_p95_m": 0.13101654862560025
+      },
+      "coverage": {
+        "points": 398767,
+        "range_min_m": 7.487998894995157,
+        "range_p05_m": 42.67199947617012,
+        "range_p50_m": 128.0959857273517,
+        "range_p95_m": 253.72799041903033,
+        "range_max_m": 313.05597990972717,
+        "azimuth_p01_deg": -57.26533731540166,
+        "azimuth_p99_deg": 7.682544540207581,
+        "azimuth_span_deg": 64.94788185560924,
+        "elevation_p01_deg": 7.574248395104749,
+        "elevation_p99_deg": 31.519769341575582,
+        "angular_bins_1deg": 515
+      },
+      "static_voxels": 398767,
+      "gravity_residual_deg": 0.22818708105849106,
+      "opt_corr_3d_deg": 0.1261302200511559,
+      "opt_dyaw_deg": -0.0555665876411677,
+      "opt_dpitch_deg": 0.11074253933305753,
+      "opt_droll_deg": -0.02366049563574206,
+      "transform_4x4": [
+        [
+          0.3570289624259622,
+          0.9129644012252826,
+          0.19755080886800078,
+          0.0
+        ],
+        [
+          -0.850772701804132,
+          0.40513933088037724,
+          -0.3347356157308288,
+          0.0
+        ],
+        [
+          -0.3856373035041316,
+          -0.048560525832827266,
+          0.921371665223595,
+          2.2328491369106707
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  ],
+  "all_pairs": [
+    {
+      "i": 0,
+      "j": 1,
+      "hop": 1,
+      "pair_label": "最左↔边边左",
+      "accepted_in_graph": true,
+      "weight": 5.075621813931547,
+      "coarse_yaw_deg": -0.25,
+      "sym_dyaw_deg": -0.17752617703994036,
+      "sym_dpitch_deg": 0.058648699420748844,
+      "sym_droll_deg": 0.04587162319543073,
+      "sym_angle_deg": 0.1925298687867442,
+      "fwd_dyaw_deg": -0.15900665363654223,
+      "bwd_dyaw_deg": 0.21074447597743737,
+      "bidir_deg": 0.05610779795467954,
+      "overlap_before": {
+        "valid": true,
+        "overlap_points_a": 346181,
+        "overlap_points_b": 335944,
+        "overlap_fraction_a": 0.9243176708693122,
+        "overlap_fraction_b": 0.6787967937669601,
+        "p50_m": 0.1486658175783391,
+        "p90_m": 0.40667597061937355,
+        "p95_m": 0.5909219403488937,
+        "rmse_m": 0.3027382356378097,
+        "within_0.30m": 0.8284258750229063,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 346181,
+            "p50_m": 0.1516921672661666,
+            "p95_m": 0.5933808234740658,
+            "max_m": 1.9993880057139712,
+            "within_threshold": 283435,
+            "within_fraction": 0.8187479959905367,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 335944,
+            "p50_m": 0.14587954543919113,
+            "p95_m": 0.5867283725170698,
+            "max_m": 1.999848142222335,
+            "within_threshold": 281655,
+            "within_fraction": 0.8383986616817088,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.6709444749862562,
+        "within_0.50m": 0.9323877588418545
+      },
+      "overlap_pairwise": {
+        "valid": true,
+        "overlap_points_a": 346262,
+        "overlap_points_b": 336890,
+        "overlap_fraction_a": 0.9245339442388513,
+        "overlap_fraction_b": 0.6807082485537804,
+        "p50_m": 0.1325654777779876,
+        "p90_m": 0.28737747406756664,
+        "p95_m": 0.4052296261469124,
+        "rmse_m": 0.2596669495509547,
+        "within_0.30m": 0.909026102536478,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 346262,
+            "p50_m": 0.1347787587008135,
+            "p95_m": 0.36810616492814274,
+            "max_m": 1.9995357630641697,
+            "within_threshold": 317037,
+            "within_fraction": 0.9155985929729511,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 336890,
+            "p50_m": 0.13050156272482247,
+            "p95_m": 0.47294728902878225,
+            "max_m": 1.9996649792727443,
+            "within_threshold": 303966,
+            "within_fraction": 0.9022707708747663,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.77685346745673,
+        "within_0.50m": 0.9644310490198374
+      },
+      "se3_near_zero_ablation": {
+        "translation_m": [
+          0.00015414368352335945,
+          0.00010203384128263503,
+          0.00012271945725333364
+        ],
+        "translation_norm_m": 0.00022188115090199153,
+        "dyaw_deg": -0.15906100293266567,
+        "dpitch_deg": 0.05826218487249579,
+        "droll_deg": 0.04943642112594354,
+        "p50_m": 0.1331330026195791,
+        "p95_m": 0.4050142085880553
+      }
+    },
+    {
+      "i": 1,
+      "j": 2,
+      "hop": 1,
+      "pair_label": "边边左↔偏左",
+      "accepted_in_graph": true,
+      "weight": 4.968020171634425,
+      "coarse_yaw_deg": -0.25,
+      "sym_dyaw_deg": -0.2247066148995825,
+      "sym_dpitch_deg": 0.0022000787118806224,
+      "sym_droll_deg": 0.010389128997516076,
+      "sym_angle_deg": 0.2249576107253728,
+      "fwd_dyaw_deg": -0.2006892368205379,
+      "bwd_dyaw_deg": 0.24192143781369174,
+      "bidir_deg": 0.04216866341992598,
+      "overlap_before": {
+        "valid": true,
+        "overlap_points_a": 410810,
+        "overlap_points_b": 454086,
+        "overlap_fraction_a": 0.8300684365471772,
+        "overlap_fraction_b": 0.802859335273504,
+        "p50_m": 0.15227333048736635,
+        "p90_m": 0.5003208233642435,
+        "p95_m": 0.7233692179288747,
+        "rmse_m": 0.3432137159640831,
+        "within_0.30m": 0.7790959837945834,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 410810,
+            "p50_m": 0.1454895023819044,
+            "p95_m": 0.6391296500711747,
+            "max_m": 1.9997591089845812,
+            "within_threshold": 331898,
+            "within_fraction": 0.8079111998247365,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 454086,
+            "p50_m": 0.1600083310261881,
+            "p95_m": 0.7855428016838192,
+            "max_m": 1.9999042655749364,
+            "within_threshold": 341939,
+            "within_fraction": 0.753026959650815,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.6321129939322184,
+        "within_0.50m": 0.8999001035962705
+      },
+      "overlap_pairwise": {
+        "valid": true,
+        "overlap_points_a": 411892,
+        "overlap_points_b": 455435,
+        "overlap_fraction_a": 0.8322546882166693,
+        "overlap_fraction_b": 0.8052444721050379,
+        "p50_m": 0.1307620104769987,
+        "p90_m": 0.3132854791519466,
+        "p95_m": 0.46520605667603054,
+        "rmse_m": 0.27325868281612853,
+        "within_0.30m": 0.8914769170105393,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 411892,
+            "p50_m": 0.12730727646997042,
+            "p95_m": 0.42329861094460647,
+            "max_m": 1.999775515764547,
+            "within_threshold": 374210,
+            "within_fraction": 0.908514853408175,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 455435,
+            "p50_m": 0.1342058148537735,
+            "p95_m": 0.49118495996588296,
+            "max_m": 1.9998242974081692,
+            "within_threshold": 398992,
+            "within_fraction": 0.876067935051105,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.7641858261071084,
+        "within_0.50m": 0.9552902192598639
+      },
+      "se3_near_zero_ablation": {
+        "translation_m": [
+          -2.7997647794586266e-05,
+          -5.566708196362107e-06,
+          8.010639989976033e-06
+        ],
+        "translation_norm_m": 2.964838739665531e-05,
+        "dyaw_deg": -0.20068058073046868,
+        "dpitch_deg": 0.0028089250935483846,
+        "droll_deg": 0.015254581901326003,
+        "p50_m": 0.12894123456117956,
+        "p95_m": 0.47232997921222314
+      }
+    },
+    {
+      "i": 2,
+      "j": 3,
+      "hop": 1,
+      "pair_label": "偏左↔正中",
+      "accepted_in_graph": true,
+      "weight": 4.720867308430162,
+      "coarse_yaw_deg": 0.0,
+      "sym_dyaw_deg": -0.16272257915613647,
+      "sym_dpitch_deg": -0.01477028026815601,
+      "sym_droll_deg": 0.004575821464773627,
+      "sym_angle_deg": 0.16345502433421105,
+      "fwd_dyaw_deg": -0.13996471571306007,
+      "bwd_dyaw_deg": 0.18436403212123262,
+      "bidir_deg": 0.04825376240968378,
+      "overlap_before": {
+        "valid": true,
+        "overlap_points_a": 447354,
+        "overlap_points_b": 400995,
+        "overlap_fraction_a": 0.790956636126071,
+        "overlap_fraction_b": 0.7241287773447799,
+        "p50_m": 0.139117346041455,
+        "p90_m": 0.39333934211819405,
+        "p95_m": 0.565830289445659,
+        "rmse_m": 0.2939336742751938,
+        "within_0.30m": 0.8400493193249476,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 447354,
+            "p50_m": 0.1442906718047267,
+            "p95_m": 0.5972205618610037,
+            "max_m": 1.9997671344596717,
+            "within_threshold": 369084,
+            "within_fraction": 0.8250378894566719,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 400995,
+            "p50_m": 0.13395331667383434,
+            "p95_m": 0.5268110607055094,
+            "max_m": 1.9995797278178404,
+            "within_threshold": 343571,
+            "within_fraction": 0.856796219404232,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.6966354648853244,
+        "within_0.50m": 0.9364106045978718
+      },
+      "overlap_pairwise": {
+        "valid": true,
+        "overlap_points_a": 448311,
+        "overlap_points_b": 402074,
+        "overlap_fraction_a": 0.7926486864950688,
+        "overlap_fraction_b": 0.7260772678515319,
+        "p50_m": 0.1270365736293439,
+        "p90_m": 0.3137907180493532,
+        "p95_m": 0.44927665833730573,
+        "rmse_m": 0.2653986500477782,
+        "within_0.30m": 0.8909423378822533,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 448311,
+            "p50_m": 0.13088917845922066,
+            "p95_m": 0.5048389230842893,
+            "max_m": 1.9999737822527464,
+            "within_threshold": 389648,
+            "within_fraction": 0.869146641505562,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 402074,
+            "p50_m": 0.12297659547148503,
+            "p95_m": 0.3814913639779407,
+            "max_m": 1.9992831343176256,
+            "within_threshold": 367996,
+            "within_fraction": 0.9152444574879252,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.770335789083768,
+        "within_0.50m": 0.9589762284141888
+      },
+      "se3_near_zero_ablation": {
+        "translation_m": [
+          -5.639151190927127e-05,
+          7.158852968536603e-06,
+          3.3367465809539955e-05
+        ],
+        "translation_norm_m": 6.591387991758205e-05,
+        "dyaw_deg": -0.13996442849590662,
+        "dpitch_deg": -0.017866069708378087,
+        "droll_deg": 0.01272082391341231,
+        "p50_m": 0.12767160959007823,
+        "p95_m": 0.44887791554715123
+      }
+    },
+    {
+      "i": 3,
+      "j": 4,
+      "hop": 1,
+      "pair_label": "正中↔偏右",
+      "accepted_in_graph": true,
+      "weight": 4.879456277216545,
+      "coarse_yaw_deg": 0.0,
+      "sym_dyaw_deg": 0.09459510343642889,
+      "sym_dpitch_deg": 0.011443656853336209,
+      "sym_droll_deg": -0.016577944108844403,
+      "sym_angle_deg": 0.09671779685203671,
+      "fwd_dyaw_deg": 0.09731822664266716,
+      "bwd_dyaw_deg": -0.08103182499934367,
+      "bidir_deg": 0.01915178680845497,
+      "overlap_before": {
+        "valid": true,
+        "overlap_points_a": 395519,
+        "overlap_points_b": 416440,
+        "overlap_fraction_a": 0.714240052585768,
+        "overlap_fraction_b": 0.8297931694097955,
+        "p50_m": 0.1356269245576623,
+        "p90_m": 0.36429716391066486,
+        "p95_m": 0.5616644020993448,
+        "rmse_m": 0.29112565530387086,
+        "within_0.30m": 0.8609116962802309,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 395519,
+            "p50_m": 0.13394594748278196,
+            "p95_m": 0.5496442613676715,
+            "max_m": 1.9995382207001078,
+            "within_threshold": 340085,
+            "within_fraction": 0.8598449126337799,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 416440,
+            "p50_m": 0.13726862458150596,
+            "p95_m": 0.5753096559658082,
+            "max_m": 1.9993473278946134,
+            "within_threshold": 358940,
+            "within_fraction": 0.8619248871386034,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.7204612548170536,
+        "within_0.50m": 0.9397506524344209
+      },
+      "overlap_pairwise": {
+        "valid": true,
+        "overlap_points_a": 394913,
+        "overlap_points_b": 416442,
+        "overlap_fraction_a": 0.7131457196412899,
+        "overlap_fraction_b": 0.829797154584944,
+        "p50_m": 0.1296049289636217,
+        "p90_m": 0.30848143050298676,
+        "p95_m": 0.46751362330752005,
+        "rmse_m": 0.27293396550503135,
+        "within_0.30m": 0.8946663297816615,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 394913,
+            "p50_m": 0.12793192267006662,
+            "p95_m": 0.4061762397044175,
+            "max_m": 1.9995392902410587,
+            "within_threshold": 357372,
+            "within_fraction": 0.9049385560870369,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 416442,
+            "p50_m": 0.13128144384118817,
+            "p95_m": 0.5507710964710039,
+            "max_m": 1.9991857344076567,
+            "within_threshold": 368520,
+            "within_fraction": 0.8849251516417652,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.7685908141319151,
+        "within_0.50m": 0.9546228223157558
+      },
+      "se3_near_zero_ablation": {
+        "translation_m": [
+          -0.00016926394968313937,
+          0.00011526790273959036,
+          0.000124710427575006
+        ],
+        "translation_norm_m": 0.00023977002483684405,
+        "dyaw_deg": 0.09725363586114406,
+        "dpitch_deg": 0.008957086082562194,
+        "droll_deg": -0.008541316671315325,
+        "p50_m": 0.12952580779630093,
+        "p95_m": 0.4675525568838111
+      }
+    },
+    {
+      "i": 4,
+      "j": 5,
+      "hop": 1,
+      "pair_label": "偏右↔偏偏右",
+      "accepted_in_graph": true,
+      "weight": 4.558050147390557,
+      "coarse_yaw_deg": 0.5,
+      "sym_dyaw_deg": 0.5533956272285835,
+      "sym_dpitch_deg": 0.0009959848169676943,
+      "sym_droll_deg": 0.03903512596565417,
+      "sym_angle_deg": 0.5547711833891363,
+      "fwd_dyaw_deg": 0.5358719453870767,
+      "bwd_dyaw_deg": -0.559350350670123,
+      "bidir_deg": 0.024240660595559797,
+      "overlap_before": {
+        "valid": true,
+        "overlap_points_a": 363645,
+        "overlap_points_b": 308277,
+        "overlap_fraction_a": 0.7245945084286455,
+        "overlap_fraction_b": 0.9171580557059639,
+        "p50_m": 0.3552440250770272,
+        "p90_m": 1.2791961556927067,
+        "p95_m": 1.4912310946896548,
+        "rmse_m": 0.7155318888741697,
+        "within_0.30m": 0.4549084566363358,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 363645,
+            "p50_m": 0.35408356322830353,
+            "p95_m": 1.5152242492752144,
+            "max_m": 1.9999965360741117,
+            "within_threshold": 165283,
+            "within_fraction": 0.45451745521043874,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 308277,
+            "p50_m": 0.3566170931645165,
+            "p95_m": 1.4627158206826987,
+            "max_m": 1.9999933627118838,
+            "within_threshold": 140380,
+            "within_fraction": 0.455369683758438,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.3427570462047678,
+        "within_0.50m": 0.5954456023169356
+      },
+      "overlap_pairwise": {
+        "valid": true,
+        "overlap_points_a": 380140,
+        "overlap_points_b": 322025,
+        "overlap_fraction_a": 0.7574622404654685,
+        "overlap_fraction_b": 0.9580598711182249,
+        "p50_m": 0.14306178492630214,
+        "p90_m": 0.3852571638484584,
+        "p95_m": 0.5777069139877598,
+        "rmse_m": 0.3080216544008024,
+        "within_0.30m": 0.8412039905150499,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 380140,
+            "p50_m": 0.14793109153324446,
+            "p95_m": 0.6728002004615876,
+            "max_m": 1.9999246964774704,
+            "within_threshold": 317190,
+            "within_fraction": 0.834403114641974,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 322025,
+            "p50_m": 0.13727634028044106,
+            "p95_m": 0.5057345898512811,
+            "max_m": 1.999205952187991,
+            "within_threshold": 273474,
+            "within_fraction": 0.8492322024687524,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.6932786453326497,
+        "within_0.50m": 0.9371857042148213
+      },
+      "se3_near_zero_ablation": {
+        "translation_m": [
+          0.00019174937859754975,
+          -6.717398687389872e-05,
+          0.00032322139195002436
+        ],
+        "translation_norm_m": 0.0003817751130170646,
+        "dyaw_deg": 0.5355993483143864,
+        "dpitch_deg": 0.0028980134987789397,
+        "droll_deg": 0.03940901613236805,
+        "p50_m": 0.14392068436947347,
+        "p95_m": 0.5851684423335638
+      }
+    },
+    {
+      "i": 5,
+      "j": 6,
+      "hop": 1,
+      "pair_label": "偏偏右↔最右",
+      "accepted_in_graph": true,
+      "weight": 0.7242984317479513,
+      "coarse_yaw_deg": -0.25,
+      "sym_dyaw_deg": -0.5887297447495446,
+      "sym_dpitch_deg": -0.1226364987321269,
+      "sym_droll_deg": 0.0028347736231215262,
+      "sym_angle_deg": 0.6013707297094951,
+      "fwd_dyaw_deg": -0.33034053583835876,
+      "bwd_dyaw_deg": 0.6360927169625603,
+      "bidir_deg": 0.3059837748846654,
+      "overlap_before": {
+        "valid": true,
+        "overlap_points_a": 162050,
+        "overlap_points_b": 185339,
+        "overlap_fraction_a": 0.4821166124204902,
+        "overlap_fraction_b": 0.8408104196816208,
+        "p50_m": 0.22449593530293058,
+        "p90_m": 0.9307124715380324,
+        "p95_m": 1.2782723248573378,
+        "rmse_m": 0.5401617259209189,
+        "within_0.30m": 0.6123020590749851,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 162050,
+            "p50_m": 0.18476617773467807,
+            "p95_m": 0.6600684868532273,
+            "max_m": 1.999843161054429,
+            "within_threshold": 121509,
+            "within_fraction": 0.7498241283554459,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 185339,
+            "p50_m": 0.3079396344712831,
+            "p95_m": 1.5148758440423737,
+            "max_m": 1.999886870084704,
+            "within_threshold": 91198,
+            "within_fraction": 0.4920604945532241,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.45190550074987984,
+        "within_0.50m": 0.7680179856011561
+      },
+      "overlap_pairwise": {
+        "valid": true,
+        "overlap_points_a": 162269,
+        "overlap_points_b": 197717,
+        "overlap_fraction_a": 0.4827681615603858,
+        "overlap_fraction_b": 0.8969645554804495,
+        "p50_m": 0.21926178500065763,
+        "p90_m": 0.8110648791334204,
+        "p95_m": 1.166957351108664,
+        "rmse_m": 0.5000736159910671,
+        "within_0.30m": 0.6281327607184723,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 162269,
+            "p50_m": 0.17745104657639416,
+            "p95_m": 0.5869909254938288,
+            "max_m": 1.9919803720393048,
+            "within_threshold": 125762,
+            "within_fraction": 0.7750217231880396,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 197717,
+            "p50_m": 0.2936439715160054,
+            "p95_m": 1.419031016969537,
+            "max_m": 1.9998209208011988,
+            "within_threshold": 100357,
+            "within_fraction": 0.5075790144499461,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.46097070441628285,
+        "within_0.50m": 0.7932614046101792
+      },
+      "se3_near_zero_ablation": {
+        "translation_m": [
+          -1.8730754288172868e-06,
+          -3.095930876158847e-05,
+          -3.612734297793936e-05
+        ],
+        "translation_norm_m": 4.7614830895458104e-05,
+        "dyaw_deg": -0.3305867641939925,
+        "dpitch_deg": -0.13867961623861125,
+        "droll_deg": 0.01660248257520571,
+        "p50_m": 0.21258030317261364,
+        "p95_m": 1.1456838638570037
+      }
+    },
+    {
+      "i": 0,
+      "j": 2,
+      "hop": 2,
+      "pair_label": "最左↔偏左",
+      "accepted_in_graph": true,
+      "weight": 2.8014393933172275,
+      "coarse_yaw_deg": -0.25,
+      "sym_dyaw_deg": -0.3863170734754271,
+      "sym_dpitch_deg": 0.0572721540423273,
+      "sym_droll_deg": 0.04361583015807454,
+      "sym_angle_deg": 0.3929887330725683,
+      "fwd_dyaw_deg": -0.3640365299236501,
+      "bwd_dyaw_deg": 0.41453306468807294,
+      "bidir_deg": 0.05936704467480763,
+      "overlap_before": {
+        "valid": true,
+        "overlap_points_a": 183221,
+        "overlap_points_b": 166502,
+        "overlap_fraction_a": 0.4892076918558391,
+        "overlap_fraction_b": 0.29438847496225157,
+        "p50_m": 0.18339161792107622,
+        "p90_m": 0.6706429635728887,
+        "p95_m": 0.9426028475831161,
+        "rmse_m": 0.43499309856523954,
+        "within_0.30m": 0.6901290449870326,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 183221,
+            "p50_m": 0.19174602360926485,
+            "p95_m": 0.9747167539079789,
+            "max_m": 1.999978487320833,
+            "within_threshold": 122231,
+            "within_fraction": 0.6671233101009164,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 166502,
+            "p50_m": 0.17571513854842474,
+            "p95_m": 0.8923708666765435,
+            "max_m": 1.9995674136370334,
+            "within_threshold": 119123,
+            "within_fraction": 0.715444859521207,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.5395841851979996,
+        "within_0.50m": 0.8353697068823039
+      },
+      "overlap_pairwise": {
+        "valid": true,
+        "overlap_points_a": 186801,
+        "overlap_points_b": 169457,
+        "overlap_fraction_a": 0.49876644078114735,
+        "overlap_fraction_b": 0.29961314459693134,
+        "p50_m": 0.1275554236346947,
+        "p90_m": 0.29583463626519774,
+        "p95_m": 0.5149109019530671,
+        "rmse_m": 0.31876668208604686,
+        "within_0.30m": 0.9022000909453262,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 186801,
+            "p50_m": 0.13113967968825663,
+            "p95_m": 0.5320652211112354,
+            "max_m": 1.9999620927718789,
+            "within_threshold": 166970,
+            "within_fraction": 0.8938388980787041,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 169457,
+            "p50_m": 0.12377007089650223,
+            "p95_m": 0.4941382420355005,
+            "max_m": 1.9995463342227144,
+            "within_threshold": 154446,
+            "within_fraction": 0.9114170556542368,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.794887413054584,
+        "within_0.50m": 0.9486860645936372
+      },
+      "se3_near_zero_ablation": null
+    },
+    {
+      "i": 1,
+      "j": 3,
+      "hop": 2,
+      "pair_label": "边边左↔正中",
+      "accepted_in_graph": true,
+      "weight": 2.9353365430347393,
+      "coarse_yaw_deg": -0.25,
+      "sym_dyaw_deg": -0.39784356581616886,
+      "sym_dpitch_deg": -0.01394109640545956,
+      "sym_droll_deg": 0.008287921142550782,
+      "sym_angle_deg": 0.3981730067653697,
+      "fwd_dyaw_deg": -0.38164010849100377,
+      "bwd_dyaw_deg": 0.40795146903349677,
+      "bidir_deg": 0.027390358091945555,
+      "overlap_before": {
+        "valid": true,
+        "overlap_points_a": 207043,
+        "overlap_points_b": 212749,
+        "overlap_fraction_a": 0.41834390425753315,
+        "overlap_fraction_b": 0.3841885141992408,
+        "p50_m": 0.2099107773965645,
+        "p90_m": 0.8348774458489508,
+        "p95_m": 1.1616175677727012,
+        "rmse_m": 0.5008350204567047,
+        "within_0.30m": 0.6266365247551168,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 207043,
+            "p50_m": 0.20256501402067598,
+            "p95_m": 1.0611576113843282,
+            "max_m": 1.9999694413534514,
+            "within_threshold": 133609,
+            "within_fraction": 0.6453200542882397,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 212749,
+            "p50_m": 0.21776675657061487,
+            "p95_m": 1.264788537292079,
+            "max_m": 1.9996206535112284,
+            "within_threshold": 129448,
+            "within_fraction": 0.6084540937912751,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.4819077066737813,
+        "within_0.50m": 0.7798004726150093
+      },
+      "overlap_pairwise": {
+        "valid": true,
+        "overlap_points_a": 210451,
+        "overlap_points_b": 216040,
+        "overlap_fraction_a": 0.4252299908468391,
+        "overlap_fraction_b": 0.3901315005363315,
+        "p50_m": 0.12249750253137334,
+        "p90_m": 0.28880004348113913,
+        "p95_m": 0.46566659764545587,
+        "rmse_m": 0.3022041802441701,
+        "within_0.30m": 0.9064739935895482,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 210451,
+            "p50_m": 0.12133283747593124,
+            "p95_m": 0.4633696720351856,
+            "max_m": 1.9996205092092518,
+            "within_threshold": 192124,
+            "within_fraction": 0.9129155955543096,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 216040,
+            "p50_m": 0.12365326905401139,
+            "p95_m": 0.4670028708009875,
+            "max_m": 1.9998447987536112,
+            "within_threshold": 194479,
+            "within_fraction": 0.9001990372153305,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.8000825339807874,
+        "within_0.50m": 0.9538231756355937
+      },
+      "se3_near_zero_ablation": null
+    },
+    {
+      "i": 2,
+      "j": 4,
+      "hop": 2,
+      "pair_label": "偏左↔偏右",
+      "accepted_in_graph": true,
+      "weight": 1.7817909281118873,
+      "coarse_yaw_deg": 0.0,
+      "sym_dyaw_deg": -0.058440482199143114,
+      "sym_dpitch_deg": -0.006759097664792164,
+      "sym_droll_deg": -0.0029170256318055117,
+      "sym_angle_deg": 0.058902499948888895,
+      "fwd_dyaw_deg": -0.03791257726200546,
+      "bwd_dyaw_deg": 0.08527384647536836,
+      "bidir_deg": 0.04774556850485947,
+      "overlap_before": {
+        "valid": true,
+        "overlap_points_a": 158934,
+        "overlap_points_b": 153639,
+        "overlap_fraction_a": 0.2810076628487975,
+        "overlap_fraction_b": 0.3061391623161838,
+        "p50_m": 0.12362246408568262,
+        "p90_m": 0.2948340435160806,
+        "p95_m": 0.5052597049449526,
+        "rmse_m": 0.31270936689640794,
+        "within_0.30m": 0.903072242324193,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 158934,
+            "p50_m": 0.12513933758848056,
+            "p95_m": 0.4992733297645568,
+            "max_m": 1.999617392255837,
+            "within_threshold": 143181,
+            "within_fraction": 0.9008833855562687,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 153639,
+            "p50_m": 0.12214304382839165,
+            "p95_m": 0.5114791440484602,
+            "max_m": 1.9996776323792482,
+            "within_threshold": 139095,
+            "within_fraction": 0.9053365356452463,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.789521167855189,
+        "within_0.50m": 0.9494294132890557
+      },
+      "overlap_pairwise": {
+        "valid": true,
+        "overlap_points_a": 159339,
+        "overlap_points_b": 154007,
+        "overlap_fraction_a": 0.2817237343215709,
+        "overlap_fraction_b": 0.30687243454349816,
+        "p50_m": 0.11993645065549115,
+        "p90_m": 0.2797588142857812,
+        "p95_m": 0.4804772301069349,
+        "rmse_m": 0.3096410340572845,
+        "within_0.30m": 0.9108876449675438,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 159339,
+            "p50_m": 0.12173380452557608,
+            "p95_m": 0.5162060031191926,
+            "max_m": 1.999722402016569,
+            "within_threshold": 144359,
+            "within_fraction": 0.9059866071708746,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 154007,
+            "p50_m": 0.11810457427806256,
+            "p95_m": 0.4439644821652716,
+            "max_m": 1.9998436630889576,
+            "within_threshold": 141064,
+            "within_fraction": 0.9159583655288396,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.809316219131567,
+        "within_0.50m": 0.9517625883208977
+      },
+      "se3_near_zero_ablation": null
+    },
+    {
+      "i": 3,
+      "j": 5,
+      "hop": 2,
+      "pair_label": "正中↔偏偏右",
+      "accepted_in_graph": true,
+      "weight": 2.4533603899455114,
+      "coarse_yaw_deg": 0.75,
+      "sym_dyaw_deg": 0.6596506401806607,
+      "sym_dpitch_deg": 0.0063912757837119175,
+      "sym_droll_deg": 0.027124166747091793,
+      "sym_angle_deg": 0.6602374811063126,
+      "fwd_dyaw_deg": 0.665664711631203,
+      "bwd_dyaw_deg": -0.65373493477613,
+      "bidir_deg": 0.015438238860720743,
+      "overlap_before": {
+        "valid": true,
+        "overlap_points_a": 176184,
+        "overlap_points_b": 159326,
+        "overlap_fraction_a": 0.31815834239258023,
+        "overlap_fraction_b": 0.4740124121598705,
+        "p50_m": 0.3194131374299976,
+        "p90_m": 1.3658201289639522,
+        "p95_m": 1.585483453900541,
+        "rmse_m": 0.750602336494589,
+        "within_0.30m": 0.48531191320675987,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 176184,
+            "p50_m": 0.34329726997411814,
+            "p95_m": 1.5839054914876867,
+            "max_m": 1.9999369699703462,
+            "within_threshold": 82487,
+            "within_fraction": 0.46818666848294965,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 159326,
+            "p50_m": 0.29466746833872276,
+            "p95_m": 1.5875316424124928,
+            "max_m": 1.9999304061185679,
+            "within_threshold": 80340,
+            "within_fraction": 0.5042491495424476,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.38197073112574886,
+        "within_0.50m": 0.6055467795296713
+      },
+      "overlap_pairwise": {
+        "valid": true,
+        "overlap_points_a": 189433,
+        "overlap_points_b": 172954,
+        "overlap_fraction_a": 0.3420837832859604,
+        "overlap_fraction_b": 0.5145572143447915,
+        "p50_m": 0.1264231182988543,
+        "p90_m": 0.27804767706747185,
+        "p95_m": 0.4311929454291222,
+        "rmse_m": 0.28924457427706135,
+        "within_0.30m": 0.9132667562578127,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 189433,
+            "p50_m": 0.13020586737304105,
+            "p95_m": 0.6601108354479724,
+            "max_m": 1.9998775754944687,
+            "within_threshold": 169014,
+            "within_fraction": 0.8922099106280321,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 172954,
+            "p50_m": 0.12257406299498888,
+            "p95_m": 0.33361766320719194,
+            "max_m": 1.999790328191722,
+            "within_threshold": 161942,
+            "within_fraction": 0.9363298911849394,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.7985634142505111,
+        "within_0.50m": 0.9575288296765613
+      },
+      "se3_near_zero_ablation": null
+    },
+    {
+      "i": 4,
+      "j": 6,
+      "hop": 2,
+      "pair_label": "偏右↔最右",
+      "accepted_in_graph": true,
+      "weight": 0.26476103870967166,
+      "coarse_yaw_deg": -0.25,
+      "sym_dyaw_deg": -0.10008622763665333,
+      "sym_dpitch_deg": -0.11484081070267285,
+      "sym_droll_deg": 0.03306594074916109,
+      "sym_angle_deg": 0.15586014213313956,
+      "fwd_dyaw_deg": -0.2644628690300991,
+      "bwd_dyaw_deg": 0.03968751691148041,
+      "bidir_deg": 0.22733980221891406,
+      "overlap_before": {
+        "valid": true,
+        "overlap_points_a": 83652,
+        "overlap_points_b": 150238,
+        "overlap_fraction_a": 0.1666839357589766,
+        "overlap_fraction_b": 0.6815709366734867,
+        "p50_m": 0.24702082440684753,
+        "p90_m": 1.005286869710085,
+        "p95_m": 1.3580256362637184,
+        "rmse_m": 0.5768814205155766,
+        "within_0.30m": 0.5718329129077772,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 83652,
+            "p50_m": 0.16655690543941754,
+            "p95_m": 0.5295823287188278,
+            "max_m": 1.9984174966507422,
+            "within_threshold": 68346,
+            "within_fraction": 0.8170276861282456,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 150238,
+            "p50_m": 0.3645463249936421,
+            "p95_m": 1.5271702522180135,
+            "max_m": 1.999829538772277,
+            "within_threshold": 65400,
+            "within_fraction": 0.43530930922935607,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.4174783017657873,
+        "within_0.50m": 0.731779896532558
+      },
+      "overlap_pairwise": {
+        "valid": true,
+        "overlap_points_a": 83654,
+        "overlap_points_b": 151091,
+        "overlap_fraction_a": 0.16668792093412504,
+        "overlap_fraction_b": 0.6854406634335772,
+        "p50_m": 0.2502699432216731,
+        "p90_m": 1.022674412563248,
+        "p95_m": 1.373031998423146,
+        "rmse_m": 0.5830940228209068,
+        "within_0.30m": 0.5667298558009756,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 83654,
+            "p50_m": 0.16813499085267403,
+            "p95_m": 0.5302128565029002,
+            "max_m": 1.9991793076837592,
+            "within_threshold": 67773,
+            "within_fraction": 0.8101585100533149,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 151091,
+            "p50_m": 0.36774199705116134,
+            "p95_m": 1.544499614102632,
+            "max_m": 1.9999487487051455,
+            "within_threshold": 65264,
+            "within_fraction": 0.43195160532394383,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.4120854544292743,
+        "within_0.50m": 0.7289356535815459
+      },
+      "se3_near_zero_ablation": null
+    },
+    {
+      "i": 0,
+      "j": 3,
+      "hop": 3,
+      "pair_label": "最左↔正中",
+      "accepted_in_graph": true,
+      "weight": 0.486574579104266,
+      "coarse_yaw_deg": -0.5,
+      "sym_dyaw_deg": -0.6216273598964688,
+      "sym_dpitch_deg": 0.10081270549373005,
+      "sym_droll_deg": 0.3330157829190776,
+      "sym_angle_deg": 0.712633364106613,
+      "fwd_dyaw_deg": -0.6183714577046538,
+      "bwd_dyaw_deg": 0.6340879596535239,
+      "bidir_deg": 0.09303422112652351,
+      "overlap_before": {
+        "valid": true,
+        "overlap_points_a": 34161,
+        "overlap_points_b": 32853,
+        "overlap_fraction_a": 0.0912112910719149,
+        "overlap_fraction_b": 0.059326931064247815,
+        "p50_m": 0.2256361153105811,
+        "p90_m": 1.1259788647183582,
+        "p95_m": 1.4912255187901482,
+        "rmse_m": 0.6203128169158941,
+        "within_0.30m": 0.5834900170113707,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 34161,
+            "p50_m": 0.24207652665651422,
+            "p95_m": 1.497548888220824,
+            "max_m": 1.9992748233590047,
+            "within_threshold": 19208,
+            "within_fraction": 0.5622786218202043,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 32853,
+            "p50_m": 0.2109007993926947,
+            "p95_m": 1.484715081375203,
+            "max_m": 1.999205209350578,
+            "within_threshold": 19894,
+            "within_fraction": 0.605545916659057,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.4614856597128958,
+        "within_0.50m": 0.7136270033127406
+      },
+      "overlap_pairwise": {
+        "valid": true,
+        "overlap_points_a": 37487,
+        "overlap_points_b": 35402,
+        "overlap_fraction_a": 0.10009184943101414,
+        "overlap_fraction_b": 0.06392999158483248,
+        "p50_m": 0.12696181647836202,
+        "p90_m": 0.7584558944664902,
+        "p95_m": 1.3601354711760072,
+        "rmse_m": 0.4798726744483894,
+        "within_0.30m": 0.8325398894209003,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 37487,
+            "p50_m": 0.12959163091490328,
+            "p95_m": 1.3674512861691657,
+            "max_m": 1.9997700774750125,
+            "within_threshold": 30804,
+            "within_fraction": 0.8217248646197348,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 35402,
+            "p50_m": 0.12419493332161172,
+            "p95_m": 1.3459689119524978,
+            "max_m": 1.9998768680998995,
+            "within_threshold": 29879,
+            "within_fraction": 0.8439918648663918,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.7467381909478796,
+        "within_0.50m": 0.8760443962737862
+      },
+      "se3_near_zero_ablation": null
+    },
+    {
+      "i": 1,
+      "j": 4,
+      "hop": 3,
+      "pair_label": "边边左↔偏右",
+      "accepted_in_graph": true,
+      "weight": 0.5279752031518002,
+      "coarse_yaw_deg": -0.25,
+      "sym_dyaw_deg": -0.3273634546477073,
+      "sym_dpitch_deg": 0.03246241935263653,
+      "sym_droll_deg": -0.2153610196119576,
+      "sym_angle_deg": 0.39314238416799463,
+      "fwd_dyaw_deg": -0.32665705228794817,
+      "bwd_dyaw_deg": 0.3299712201371174,
+      "bidir_deg": 0.03306887675557493,
+      "overlap_before": {
+        "valid": true,
+        "overlap_points_a": 38550,
+        "overlap_points_b": 38748,
+        "overlap_fraction_a": 0.07789279284558234,
+        "overlap_fraction_b": 0.07720878332602718,
+        "p50_m": 0.21881344451838447,
+        "p90_m": 1.0333485830528162,
+        "p95_m": 1.366460697206263,
+        "rmse_m": 0.6061734294897106,
+        "within_0.30m": 0.5730419933245362,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 38550,
+            "p50_m": 0.21253360120567438,
+            "p95_m": 1.3795351014791704,
+            "max_m": 1.9997236607729643,
+            "within_threshold": 22336,
+            "within_fraction": 0.5794033722438392,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 38748,
+            "p50_m": 0.22584726110344383,
+            "p95_m": 1.3559498717690972,
+            "max_m": 1.9994519261951664,
+            "within_threshold": 21959,
+            "within_fraction": 0.5667131206771963,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.47470827188284304,
+        "within_0.50m": 0.6817511449196616
+      },
+      "overlap_pairwise": {
+        "valid": true,
+        "overlap_points_a": 40144,
+        "overlap_points_b": 40258,
+        "overlap_fraction_a": 0.08111357395572133,
+        "overlap_fraction_b": 0.08021759056310525,
+        "p50_m": 0.1258800055948549,
+        "p90_m": 0.6959806261220447,
+        "p95_m": 1.3338748794238215,
+        "rmse_m": 0.4692709500412433,
+        "within_0.30m": 0.84587448073431,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 40144,
+            "p50_m": 0.1265063808139869,
+            "p95_m": 1.3609579021677654,
+            "max_m": 1.9997140872213437,
+            "within_threshold": 33773,
+            "within_fraction": 0.8412963332004783,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 40258,
+            "p50_m": 0.12516288668999714,
+            "p95_m": 1.3016776462095885,
+            "max_m": 1.999770167968379,
+            "within_threshold": 34237,
+            "within_fraction": 0.8504396641661285,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.7542225317778165,
+        "within_0.50m": 0.8817442352180294
+      },
+      "se3_near_zero_ablation": null
+    },
+    {
+      "i": 2,
+      "j": 5,
+      "hop": 3,
+      "pair_label": "偏左↔偏偏右",
+      "accepted_in_graph": false,
+      "weight": 0.0,
+      "coarse_yaw_deg": 0.5,
+      "sym_dyaw_deg": 0.40187260052237955,
+      "sym_dpitch_deg": 0.2054389015383275,
+      "sym_droll_deg": -0.35326992479404545,
+      "sym_angle_deg": 0.5735979379898979,
+      "fwd_dyaw_deg": 0.4093139053439595,
+      "bwd_dyaw_deg": -0.3914457016208771,
+      "bidir_deg": 0.1395055607841269,
+      "overlap_before": {
+        "valid": true,
+        "overlap_points_a": 30557,
+        "overlap_points_b": 29580,
+        "overlap_fraction_a": 0.05402715060132323,
+        "overlap_fraction_b": 0.08800376053932799,
+        "p50_m": 0.3000304396294546,
+        "p90_m": 1.2981759862932365,
+        "p95_m": 1.5780981804923304,
+        "rmse_m": 0.7289692841725982,
+        "within_0.30m": 0.49994179955767665,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 30557,
+            "p50_m": 0.31673343437429574,
+            "p95_m": 1.589121399801179,
+            "max_m": 1.9996509411302437,
+            "within_threshold": 14909,
+            "within_fraction": 0.48790784435644863,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 29580,
+            "p50_m": 0.2851649475412723,
+            "p95_m": 1.564782689625908,
+            "max_m": 1.9998402286724042,
+            "within_threshold": 15156,
+            "within_fraction": 0.5123732251521298,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.3942664249962585,
+        "within_0.50m": 0.6208490613100088
+      },
+      "overlap_pairwise": {
+        "valid": true,
+        "overlap_points_a": 28446,
+        "overlap_points_b": 27538,
+        "overlap_fraction_a": 0.05029473855434894,
+        "overlap_fraction_b": 0.08192858545409107,
+        "p50_m": 0.1297045699006713,
+        "p90_m": 1.1548656147651106,
+        "p95_m": 1.5708493516384539,
+        "rmse_m": 0.5775092862272708,
+        "within_0.30m": 0.7734531294655616,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 28446,
+            "p50_m": 0.1316922336650123,
+            "p95_m": 1.5897749085784152,
+            "max_m": 1.999936217279792,
+            "within_threshold": 21473,
+            "within_fraction": 0.7548688743584335,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 27538,
+            "p50_m": 0.12805683285981223,
+            "p95_m": 1.5503700465174286,
+            "max_m": 1.9988142309311991,
+            "within_threshold": 21828,
+            "within_fraction": 0.7926501561478684,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.7073628179479852,
+        "within_0.50m": 0.8125
+      },
+      "se3_near_zero_ablation": null
+    }
+  ],
+  "adjacent_pairs": [
+    {
+      "i": 0,
+      "j": 1,
+      "hop": 1,
+      "pair_label": "最左↔边边左",
+      "accepted_in_graph": true,
+      "weight": 5.075621813931547,
+      "coarse_yaw_deg": -0.25,
+      "sym_dyaw_deg": -0.17752617703994036,
+      "sym_dpitch_deg": 0.058648699420748844,
+      "sym_droll_deg": 0.04587162319543073,
+      "sym_angle_deg": 0.1925298687867442,
+      "fwd_dyaw_deg": -0.15900665363654223,
+      "bwd_dyaw_deg": 0.21074447597743737,
+      "bidir_deg": 0.05610779795467954,
+      "overlap_before": {
+        "valid": true,
+        "overlap_points_a": 346181,
+        "overlap_points_b": 335944,
+        "overlap_fraction_a": 0.9243176708693122,
+        "overlap_fraction_b": 0.6787967937669601,
+        "p50_m": 0.1486658175783391,
+        "p90_m": 0.40667597061937355,
+        "p95_m": 0.5909219403488937,
+        "rmse_m": 0.3027382356378097,
+        "within_0.30m": 0.8284258750229063,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 346181,
+            "p50_m": 0.1516921672661666,
+            "p95_m": 0.5933808234740658,
+            "max_m": 1.9993880057139712,
+            "within_threshold": 283435,
+            "within_fraction": 0.8187479959905367,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 335944,
+            "p50_m": 0.14587954543919113,
+            "p95_m": 0.5867283725170698,
+            "max_m": 1.999848142222335,
+            "within_threshold": 281655,
+            "within_fraction": 0.8383986616817088,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.6709444749862562,
+        "within_0.50m": 0.9323877588418545
+      },
+      "overlap_pairwise": {
+        "valid": true,
+        "overlap_points_a": 346262,
+        "overlap_points_b": 336890,
+        "overlap_fraction_a": 0.9245339442388513,
+        "overlap_fraction_b": 0.6807082485537804,
+        "p50_m": 0.1325654777779876,
+        "p90_m": 0.28737747406756664,
+        "p95_m": 0.4052296261469124,
+        "rmse_m": 0.2596669495509547,
+        "within_0.30m": 0.909026102536478,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 346262,
+            "p50_m": 0.1347787587008135,
+            "p95_m": 0.36810616492814274,
+            "max_m": 1.9995357630641697,
+            "within_threshold": 317037,
+            "within_fraction": 0.9155985929729511,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 336890,
+            "p50_m": 0.13050156272482247,
+            "p95_m": 0.47294728902878225,
+            "max_m": 1.9996649792727443,
+            "within_threshold": 303966,
+            "within_fraction": 0.9022707708747663,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.77685346745673,
+        "within_0.50m": 0.9644310490198374
+      },
+      "se3_near_zero_ablation": {
+        "translation_m": [
+          0.00015414368352335945,
+          0.00010203384128263503,
+          0.00012271945725333364
+        ],
+        "translation_norm_m": 0.00022188115090199153,
+        "dyaw_deg": -0.15906100293266567,
+        "dpitch_deg": 0.05826218487249579,
+        "droll_deg": 0.04943642112594354,
+        "p50_m": 0.1331330026195791,
+        "p95_m": 0.4050142085880553
+      },
+      "overlap_after": {
+        "valid": true,
+        "overlap_points_a": 346266,
+        "overlap_points_b": 336873,
+        "overlap_fraction_a": 0.9245446244052482,
+        "overlap_fraction_b": 0.6806738989434464,
+        "p50_m": 0.13266926398467532,
+        "p90_m": 0.2873091996771216,
+        "p95_m": 0.40501641192359544,
+        "rmse_m": 0.25972216354279914,
+        "within_0.30m": 0.9090551117708109,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 346266,
+            "p50_m": 0.1348386835742003,
+            "p95_m": 0.36708855234380355,
+            "max_m": 1.9998648713067166,
+            "within_threshold": 317155,
+            "within_fraction": 0.9159287946260967,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 336873,
+            "p50_m": 0.13065721782472342,
+            "p95_m": 0.4735493955219082,
+            "max_m": 1.999893525235908,
+            "within_threshold": 303856,
+            "within_fraction": 0.9019897706257254,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.776429101544488,
+        "within_0.50m": 0.964521129667608
+      },
+      "double_layer_before": {
+        "status": "EVALUATED",
+        "overlap_points": 36742,
+        "planar_points": 24395,
+        "ground_layer": {
+          "count": 10236,
+          "status": "EVALUATED",
+          "abs_normal_p50_m": 0.09584729486011083,
+          "abs_normal_p95_m": 0.392169940841361,
+          "signed_thickness_p95_p05_m": 0.5361994214885707,
+          "gt_0_30m_fraction": 0.0810863618601016,
+          "gt_0_50m_fraction": 0.031164517389605316
+        },
+        "vertical_layer": {
+          "count": 12714,
+          "status": "EVALUATED",
+          "abs_normal_p50_m": 0.17730484216117465,
+          "abs_normal_p95_m": 0.7138033200029713,
+          "signed_thickness_p95_p05_m": 1.0638137233727358,
+          "gt_0_30m_fraction": 0.28433223218499293,
+          "gt_0_50m_fraction": 0.11601384300770803
+        }
+      },
+      "double_layer_after": {
+        "status": "EVALUATED",
+        "overlap_points": 36752,
+        "planar_points": 24392,
+        "ground_layer": {
+          "count": 10152,
+          "status": "EVALUATED",
+          "abs_normal_p50_m": 0.08650416797343466,
+          "abs_normal_p95_m": 0.35053499045773595,
+          "signed_thickness_p95_p05_m": 0.48609933772937786,
+          "gt_0_30m_fraction": 0.06678486997635934,
+          "gt_0_50m_fraction": 0.024724192277383768
+        },
+        "vertical_layer": {
+          "count": 12771,
+          "status": "EVALUATED",
+          "abs_normal_p50_m": 0.14761631601363168,
+          "abs_normal_p95_m": 0.4721875265697599,
+          "signed_thickness_p95_p05_m": 0.765394949692495,
+          "gt_0_30m_fraction": 0.1835408347036254,
+          "gt_0_50m_fraction": 0.041030459635110796
+        }
+      }
+    },
+    {
+      "i": 1,
+      "j": 2,
+      "hop": 1,
+      "pair_label": "边边左↔偏左",
+      "accepted_in_graph": true,
+      "weight": 4.968020171634425,
+      "coarse_yaw_deg": -0.25,
+      "sym_dyaw_deg": -0.2247066148995825,
+      "sym_dpitch_deg": 0.0022000787118806224,
+      "sym_droll_deg": 0.010389128997516076,
+      "sym_angle_deg": 0.2249576107253728,
+      "fwd_dyaw_deg": -0.2006892368205379,
+      "bwd_dyaw_deg": 0.24192143781369174,
+      "bidir_deg": 0.04216866341992598,
+      "overlap_before": {
+        "valid": true,
+        "overlap_points_a": 410810,
+        "overlap_points_b": 454086,
+        "overlap_fraction_a": 0.8300684365471772,
+        "overlap_fraction_b": 0.802859335273504,
+        "p50_m": 0.15227333048736635,
+        "p90_m": 0.5003208233642435,
+        "p95_m": 0.7233692179288747,
+        "rmse_m": 0.3432137159640831,
+        "within_0.30m": 0.7790959837945834,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 410810,
+            "p50_m": 0.1454895023819044,
+            "p95_m": 0.6391296500711747,
+            "max_m": 1.9997591089845812,
+            "within_threshold": 331898,
+            "within_fraction": 0.8079111998247365,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 454086,
+            "p50_m": 0.1600083310261881,
+            "p95_m": 0.7855428016838192,
+            "max_m": 1.9999042655749364,
+            "within_threshold": 341939,
+            "within_fraction": 0.753026959650815,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.6321129939322184,
+        "within_0.50m": 0.8999001035962705
+      },
+      "overlap_pairwise": {
+        "valid": true,
+        "overlap_points_a": 411892,
+        "overlap_points_b": 455435,
+        "overlap_fraction_a": 0.8322546882166693,
+        "overlap_fraction_b": 0.8052444721050379,
+        "p50_m": 0.1307620104769987,
+        "p90_m": 0.3132854791519466,
+        "p95_m": 0.46520605667603054,
+        "rmse_m": 0.27325868281612853,
+        "within_0.30m": 0.8914769170105393,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 411892,
+            "p50_m": 0.12730727646997042,
+            "p95_m": 0.42329861094460647,
+            "max_m": 1.999775515764547,
+            "within_threshold": 374210,
+            "within_fraction": 0.908514853408175,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 455435,
+            "p50_m": 0.1342058148537735,
+            "p95_m": 0.49118495996588296,
+            "max_m": 1.9998242974081692,
+            "within_threshold": 398992,
+            "within_fraction": 0.876067935051105,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.7641858261071084,
+        "within_0.50m": 0.9552902192598639
+      },
+      "se3_near_zero_ablation": {
+        "translation_m": [
+          -2.7997647794586266e-05,
+          -5.566708196362107e-06,
+          8.010639989976033e-06
+        ],
+        "translation_norm_m": 2.964838739665531e-05,
+        "dyaw_deg": -0.20068058073046868,
+        "dpitch_deg": 0.0028089250935483846,
+        "droll_deg": 0.015254581901326003,
+        "p50_m": 0.12894123456117956,
+        "p95_m": 0.47232997921222314
+      },
+      "overlap_after": {
+        "valid": true,
+        "overlap_points_a": 411892,
+        "overlap_points_b": 455431,
+        "overlap_fraction_a": 0.8322546882166693,
+        "overlap_fraction_b": 0.8052373997941957,
+        "p50_m": 0.1307302286504971,
+        "p90_m": 0.313366370667116,
+        "p95_m": 0.4651541088925412,
+        "rmse_m": 0.27321281728348046,
+        "within_0.30m": 0.8913887905659137,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 411892,
+            "p50_m": 0.12726041323570764,
+            "p95_m": 0.4232195232820252,
+            "max_m": 1.999961912091203,
+            "within_threshold": 374182,
+            "within_fraction": 0.9084468744233926,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 455431,
+            "p50_m": 0.13417931793904567,
+            "p95_m": 0.49128919704071394,
+            "max_m": 1.9997871120926032,
+            "within_threshold": 398940,
+            "within_fraction": 0.8759614518994095,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.764240081261537,
+        "within_0.50m": 0.9552646476572165
+      },
+      "double_layer_before": {
+        "status": "EVALUATED",
+        "overlap_points": 32770,
+        "planar_points": 23741,
+        "ground_layer": {
+          "count": 12733,
+          "status": "EVALUATED",
+          "abs_normal_p50_m": 0.06816987250252936,
+          "abs_normal_p95_m": 0.4432683150662844,
+          "signed_thickness_p95_p05_m": 0.5561722017793894,
+          "gt_0_30m_fraction": 0.08481897431869945,
+          "gt_0_50m_fraction": 0.04288070368334249
+        },
+        "vertical_layer": {
+          "count": 9893,
+          "status": "EVALUATED",
+          "abs_normal_p50_m": 0.17722557037224898,
+          "abs_normal_p95_m": 0.7145185754060657,
+          "signed_thickness_p95_p05_m": 1.043862698096867,
+          "gt_0_30m_fraction": 0.2756494491054281,
+          "gt_0_50m_fraction": 0.10633781461639544
+        }
+      },
+      "double_layer_after": {
+        "status": "EVALUATED",
+        "overlap_points": 32921,
+        "planar_points": 23989,
+        "ground_layer": {
+          "count": 12786,
+          "status": "EVALUATED",
+          "abs_normal_p50_m": 0.06846798217973954,
+          "abs_normal_p95_m": 0.4104068801212493,
+          "signed_thickness_p95_p05_m": 0.5436835781956855,
+          "gt_0_30m_fraction": 0.0777412795244799,
+          "gt_0_50m_fraction": 0.03887063976223995
+        },
+        "vertical_layer": {
+          "count": 9993,
+          "status": "EVALUATED",
+          "abs_normal_p50_m": 0.1308726675280455,
+          "abs_normal_p95_m": 0.5383922410738408,
+          "signed_thickness_p95_p05_m": 0.7654187939648432,
+          "gt_0_30m_fraction": 0.16441509056339437,
+          "gt_0_50m_fraction": 0.05814069848894226
+        }
+      }
+    },
+    {
+      "i": 2,
+      "j": 3,
+      "hop": 1,
+      "pair_label": "偏左↔正中",
+      "accepted_in_graph": true,
+      "weight": 4.720867308430162,
+      "coarse_yaw_deg": 0.0,
+      "sym_dyaw_deg": -0.16272257915613647,
+      "sym_dpitch_deg": -0.01477028026815601,
+      "sym_droll_deg": 0.004575821464773627,
+      "sym_angle_deg": 0.16345502433421105,
+      "fwd_dyaw_deg": -0.13996471571306007,
+      "bwd_dyaw_deg": 0.18436403212123262,
+      "bidir_deg": 0.04825376240968378,
+      "overlap_before": {
+        "valid": true,
+        "overlap_points_a": 447354,
+        "overlap_points_b": 400995,
+        "overlap_fraction_a": 0.790956636126071,
+        "overlap_fraction_b": 0.7241287773447799,
+        "p50_m": 0.139117346041455,
+        "p90_m": 0.39333934211819405,
+        "p95_m": 0.565830289445659,
+        "rmse_m": 0.2939336742751938,
+        "within_0.30m": 0.8400493193249476,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 447354,
+            "p50_m": 0.1442906718047267,
+            "p95_m": 0.5972205618610037,
+            "max_m": 1.9997671344596717,
+            "within_threshold": 369084,
+            "within_fraction": 0.8250378894566719,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 400995,
+            "p50_m": 0.13395331667383434,
+            "p95_m": 0.5268110607055094,
+            "max_m": 1.9995797278178404,
+            "within_threshold": 343571,
+            "within_fraction": 0.856796219404232,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.6966354648853244,
+        "within_0.50m": 0.9364106045978718
+      },
+      "overlap_pairwise": {
+        "valid": true,
+        "overlap_points_a": 448311,
+        "overlap_points_b": 402074,
+        "overlap_fraction_a": 0.7926486864950688,
+        "overlap_fraction_b": 0.7260772678515319,
+        "p50_m": 0.1270365736293439,
+        "p90_m": 0.3137907180493532,
+        "p95_m": 0.44927665833730573,
+        "rmse_m": 0.2653986500477782,
+        "within_0.30m": 0.8909423378822533,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 448311,
+            "p50_m": 0.13088917845922066,
+            "p95_m": 0.5048389230842893,
+            "max_m": 1.9999737822527464,
+            "within_threshold": 389648,
+            "within_fraction": 0.869146641505562,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 402074,
+            "p50_m": 0.12297659547148503,
+            "p95_m": 0.3814913639779407,
+            "max_m": 1.9992831343176256,
+            "within_threshold": 367996,
+            "within_fraction": 0.9152444574879252,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.770335789083768,
+        "within_0.50m": 0.9589762284141888
+      },
+      "se3_near_zero_ablation": {
+        "translation_m": [
+          -5.639151190927127e-05,
+          7.158852968536603e-06,
+          3.3367465809539955e-05
+        ],
+        "translation_norm_m": 6.591387991758205e-05,
+        "dyaw_deg": -0.13996442849590662,
+        "dpitch_deg": -0.017866069708378087,
+        "droll_deg": 0.01272082391341231,
+        "p50_m": 0.12767160959007823,
+        "p95_m": 0.44887791554715123
+      },
+      "overlap_after": {
+        "valid": true,
+        "overlap_points_a": 448325,
+        "overlap_points_b": 402095,
+        "overlap_fraction_a": 0.7926734395830165,
+        "overlap_fraction_b": 0.7261151902803009,
+        "p50_m": 0.1270680148871446,
+        "p90_m": 0.3138999665210305,
+        "p95_m": 0.44916053481608054,
+        "rmse_m": 0.26547876003568155,
+        "within_0.30m": 0.8908950871334165,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 448325,
+            "p50_m": 0.13091814221915568,
+            "p95_m": 0.5056316120423888,
+            "max_m": 1.9992030511980563,
+            "within_threshold": 389510,
+            "within_fraction": 0.8688116879495902,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 402095,
+            "p50_m": 0.12291837253015593,
+            "p95_m": 0.3805145313280832,
+            "max_m": 1.9999383477529034,
+            "within_threshold": 368125,
+            "within_fraction": 0.9155174772130964,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.770392276757367,
+        "within_0.50m": 0.9589320571011971
+      },
+      "double_layer_before": {
+        "status": "EVALUATED",
+        "overlap_points": 31363,
+        "planar_points": 23410,
+        "ground_layer": {
+          "count": 12858,
+          "status": "EVALUATED",
+          "abs_normal_p50_m": 0.06190313717538302,
+          "abs_normal_p95_m": 0.6034820621769855,
+          "signed_thickness_p95_p05_m": 0.6816006446031614,
+          "gt_0_30m_fraction": 0.11207030642401618,
+          "gt_0_50m_fraction": 0.06455125213874631
+        },
+        "vertical_layer": {
+          "count": 9513,
+          "status": "EVALUATED",
+          "abs_normal_p50_m": 0.15463156829160757,
+          "abs_normal_p95_m": 0.5813349999530606,
+          "signed_thickness_p95_p05_m": 0.9036694728144852,
+          "gt_0_30m_fraction": 0.23073688636602543,
+          "gt_0_50m_fraction": 0.07747293177756753
+        }
+      },
+      "double_layer_after": {
+        "status": "EVALUATED",
+        "overlap_points": 31427,
+        "planar_points": 23512,
+        "ground_layer": {
+          "count": 12822,
+          "status": "EVALUATED",
+          "abs_normal_p50_m": 0.06080582933304761,
+          "abs_normal_p95_m": 0.4751954411896895,
+          "signed_thickness_p95_p05_m": 0.6570703963078744,
+          "gt_0_30m_fraction": 0.10801746997348308,
+          "gt_0_50m_fraction": 0.04617064420527219
+        },
+        "vertical_layer": {
+          "count": 9659,
+          "status": "EVALUATED",
+          "abs_normal_p50_m": 0.1291563949329072,
+          "abs_normal_p95_m": 0.5190797278098463,
+          "signed_thickness_p95_p05_m": 0.7788888507633276,
+          "gt_0_30m_fraction": 0.1777616730510405,
+          "gt_0_50m_fraction": 0.05518169582772544
+        }
+      }
+    },
+    {
+      "i": 3,
+      "j": 4,
+      "hop": 1,
+      "pair_label": "正中↔偏右",
+      "accepted_in_graph": true,
+      "weight": 4.879456277216545,
+      "coarse_yaw_deg": 0.0,
+      "sym_dyaw_deg": 0.09459510343642889,
+      "sym_dpitch_deg": 0.011443656853336209,
+      "sym_droll_deg": -0.016577944108844403,
+      "sym_angle_deg": 0.09671779685203671,
+      "fwd_dyaw_deg": 0.09731822664266716,
+      "bwd_dyaw_deg": -0.08103182499934367,
+      "bidir_deg": 0.01915178680845497,
+      "overlap_before": {
+        "valid": true,
+        "overlap_points_a": 395519,
+        "overlap_points_b": 416440,
+        "overlap_fraction_a": 0.714240052585768,
+        "overlap_fraction_b": 0.8297931694097955,
+        "p50_m": 0.1356269245576623,
+        "p90_m": 0.36429716391066486,
+        "p95_m": 0.5616644020993448,
+        "rmse_m": 0.29112565530387086,
+        "within_0.30m": 0.8609116962802309,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 395519,
+            "p50_m": 0.13394594748278196,
+            "p95_m": 0.5496442613676715,
+            "max_m": 1.9995382207001078,
+            "within_threshold": 340085,
+            "within_fraction": 0.8598449126337799,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 416440,
+            "p50_m": 0.13726862458150596,
+            "p95_m": 0.5753096559658082,
+            "max_m": 1.9993473278946134,
+            "within_threshold": 358940,
+            "within_fraction": 0.8619248871386034,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.7204612548170536,
+        "within_0.50m": 0.9397506524344209
+      },
+      "overlap_pairwise": {
+        "valid": true,
+        "overlap_points_a": 394913,
+        "overlap_points_b": 416442,
+        "overlap_fraction_a": 0.7131457196412899,
+        "overlap_fraction_b": 0.829797154584944,
+        "p50_m": 0.1296049289636217,
+        "p90_m": 0.30848143050298676,
+        "p95_m": 0.46751362330752005,
+        "rmse_m": 0.27293396550503135,
+        "within_0.30m": 0.8946663297816615,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 394913,
+            "p50_m": 0.12793192267006662,
+            "p95_m": 0.4061762397044175,
+            "max_m": 1.9995392902410587,
+            "within_threshold": 357372,
+            "within_fraction": 0.9049385560870369,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 416442,
+            "p50_m": 0.13128144384118817,
+            "p95_m": 0.5507710964710039,
+            "max_m": 1.9991857344076567,
+            "within_threshold": 368520,
+            "within_fraction": 0.8849251516417652,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.7685908141319151,
+        "within_0.50m": 0.9546228223157558
+      },
+      "se3_near_zero_ablation": {
+        "translation_m": [
+          -0.00016926394968313937,
+          0.00011526790273959036,
+          0.000124710427575006
+        ],
+        "translation_norm_m": 0.00023977002483684405,
+        "dyaw_deg": 0.09725363586114406,
+        "dpitch_deg": 0.008957086082562194,
+        "droll_deg": -0.008541316671315325,
+        "p50_m": 0.12952580779630093,
+        "p95_m": 0.4675525568838111
+      },
+      "overlap_after": {
+        "valid": true,
+        "overlap_points_a": 394897,
+        "overlap_points_b": 416437,
+        "overlap_fraction_a": 0.7131168263622278,
+        "overlap_fraction_b": 0.8297871916470729,
+        "p50_m": 0.12952255760394804,
+        "p90_m": 0.30828578273396606,
+        "p95_m": 0.4676264705299063,
+        "rmse_m": 0.2728192157544376,
+        "within_0.30m": 0.8947856246625927,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 394897,
+            "p50_m": 0.1278485229720454,
+            "p95_m": 0.40578697468167213,
+            "max_m": 1.9999482701431963,
+            "within_threshold": 357512,
+            "within_fraction": 0.9053297442117818,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 416437,
+            "p50_m": 0.1312282571557875,
+            "p95_m": 0.5504934257023483,
+            "max_m": 1.9999803266275247,
+            "within_threshold": 368458,
+            "within_fraction": 0.8847868945362684,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.7686920553064459,
+        "within_0.50m": 0.9546253454187794
+      },
+      "double_layer_before": {
+        "status": "EVALUATED",
+        "overlap_points": 28361,
+        "planar_points": 21163,
+        "ground_layer": {
+          "count": 9764,
+          "status": "EVALUATED",
+          "abs_normal_p50_m": 0.03896471848913555,
+          "abs_normal_p95_m": 0.3828513971791935,
+          "signed_thickness_p95_p05_m": 0.47002008708984366,
+          "gt_0_30m_fraction": 0.07220401474805407,
+          "gt_0_50m_fraction": 0.030827529700942238
+        },
+        "vertical_layer": {
+          "count": 10519,
+          "status": "EVALUATED",
+          "abs_normal_p50_m": 0.1440440902473327,
+          "abs_normal_p95_m": 0.6271805012411092,
+          "signed_thickness_p95_p05_m": 0.902507248993509,
+          "gt_0_30m_fraction": 0.21285293278828785,
+          "gt_0_50m_fraction": 0.0814716227778306
+        }
+      },
+      "double_layer_after": {
+        "status": "EVALUATED",
+        "overlap_points": 28312,
+        "planar_points": 21135,
+        "ground_layer": {
+          "count": 9726,
+          "status": "EVALUATED",
+          "abs_normal_p50_m": 0.03827978751852004,
+          "abs_normal_p95_m": 0.3606908519239991,
+          "signed_thickness_p95_p05_m": 0.44616005039541173,
+          "gt_0_30m_fraction": 0.06878470080197409,
+          "gt_0_50m_fraction": 0.028069093152375078
+        },
+        "vertical_layer": {
+          "count": 10455,
+          "status": "EVALUATED",
+          "abs_normal_p50_m": 0.13214480426390163,
+          "abs_normal_p95_m": 0.4850673551315483,
+          "signed_thickness_p95_p05_m": 0.7619654591019058,
+          "gt_0_30m_fraction": 0.17130559540889526,
+          "gt_0_50m_fraction": 0.04552845528455285
+        }
+      }
+    },
+    {
+      "i": 4,
+      "j": 5,
+      "hop": 1,
+      "pair_label": "偏右↔偏偏右",
+      "accepted_in_graph": true,
+      "weight": 4.558050147390557,
+      "coarse_yaw_deg": 0.5,
+      "sym_dyaw_deg": 0.5533956272285835,
+      "sym_dpitch_deg": 0.0009959848169676943,
+      "sym_droll_deg": 0.03903512596565417,
+      "sym_angle_deg": 0.5547711833891363,
+      "fwd_dyaw_deg": 0.5358719453870767,
+      "bwd_dyaw_deg": -0.559350350670123,
+      "bidir_deg": 0.024240660595559797,
+      "overlap_before": {
+        "valid": true,
+        "overlap_points_a": 363645,
+        "overlap_points_b": 308277,
+        "overlap_fraction_a": 0.7245945084286455,
+        "overlap_fraction_b": 0.9171580557059639,
+        "p50_m": 0.3552440250770272,
+        "p90_m": 1.2791961556927067,
+        "p95_m": 1.4912310946896548,
+        "rmse_m": 0.7155318888741697,
+        "within_0.30m": 0.4549084566363358,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 363645,
+            "p50_m": 0.35408356322830353,
+            "p95_m": 1.5152242492752144,
+            "max_m": 1.9999965360741117,
+            "within_threshold": 165283,
+            "within_fraction": 0.45451745521043874,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 308277,
+            "p50_m": 0.3566170931645165,
+            "p95_m": 1.4627158206826987,
+            "max_m": 1.9999933627118838,
+            "within_threshold": 140380,
+            "within_fraction": 0.455369683758438,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.3427570462047678,
+        "within_0.50m": 0.5954456023169356
+      },
+      "overlap_pairwise": {
+        "valid": true,
+        "overlap_points_a": 380140,
+        "overlap_points_b": 322025,
+        "overlap_fraction_a": 0.7574622404654685,
+        "overlap_fraction_b": 0.9580598711182249,
+        "p50_m": 0.14306178492630214,
+        "p90_m": 0.3852571638484584,
+        "p95_m": 0.5777069139877598,
+        "rmse_m": 0.3080216544008024,
+        "within_0.30m": 0.8412039905150499,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 380140,
+            "p50_m": 0.14793109153324446,
+            "p95_m": 0.6728002004615876,
+            "max_m": 1.9999246964774704,
+            "within_threshold": 317190,
+            "within_fraction": 0.834403114641974,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 322025,
+            "p50_m": 0.13727634028044106,
+            "p95_m": 0.5057345898512811,
+            "max_m": 1.999205952187991,
+            "within_threshold": 273474,
+            "within_fraction": 0.8492322024687524,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.6932786453326497,
+        "within_0.50m": 0.9371857042148213
+      },
+      "se3_near_zero_ablation": {
+        "translation_m": [
+          0.00019174937859754975,
+          -6.717398687389872e-05,
+          0.00032322139195002436
+        ],
+        "translation_norm_m": 0.0003817751130170646,
+        "dyaw_deg": 0.5355993483143864,
+        "dpitch_deg": 0.0028980134987789397,
+        "droll_deg": 0.03940901613236805,
+        "p50_m": 0.14392068436947347,
+        "p95_m": 0.5851684423335638
+      },
+      "overlap_after": {
+        "valid": true,
+        "overlap_points_a": 380147,
+        "overlap_points_b": 322022,
+        "overlap_fraction_a": 0.757476188578488,
+        "overlap_fraction_b": 0.9580509457875415,
+        "p50_m": 0.1430049904668888,
+        "p90_m": 0.3847350852226467,
+        "p95_m": 0.5778692277861462,
+        "rmse_m": 0.30804791614701904,
+        "within_0.30m": 0.840904397659253,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 380147,
+            "p50_m": 0.147874988338631,
+            "p95_m": 0.6729561497148242,
+            "max_m": 1.999867095790919,
+            "within_threshold": 317045,
+            "within_fraction": 0.8340063186083279,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 322022,
+            "p50_m": 0.13722928134578055,
+            "p95_m": 0.5055565684129022,
+            "max_m": 1.9991925101763868,
+            "within_threshold": 273412,
+            "within_fraction": 0.8490475806000832,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.6929998333734472,
+        "within_0.50m": 0.9373427194877586
+      },
+      "double_layer_before": {
+        "status": "EVALUATED",
+        "overlap_points": 28310,
+        "planar_points": 19948,
+        "ground_layer": {
+          "count": 9631,
+          "status": "EVALUATED",
+          "abs_normal_p50_m": 0.07685044575722284,
+          "abs_normal_p95_m": 1.0352436718355789,
+          "signed_thickness_p95_p05_m": 1.3545197854174806,
+          "gt_0_30m_fraction": 0.2161769286678434,
+          "gt_0_50m_fraction": 0.14131450524348457
+        },
+        "vertical_layer": {
+          "count": 9301,
+          "status": "EVALUATED",
+          "abs_normal_p50_m": 0.5526803266709474,
+          "abs_normal_p95_m": 1.4688570711407978,
+          "signed_thickness_p95_p05_m": 2.3594918021457505,
+          "gt_0_30m_fraction": 0.6780991291259004,
+          "gt_0_50m_fraction": 0.5282227717449737
+        }
+      },
+      "double_layer_after": {
+        "status": "EVALUATED",
+        "overlap_points": 29998,
+        "planar_points": 21690,
+        "ground_layer": {
+          "count": 9783,
+          "status": "EVALUATED",
+          "abs_normal_p50_m": 0.06330918552550478,
+          "abs_normal_p95_m": 0.8025450172011992,
+          "signed_thickness_p95_p05_m": 1.0129787995048645,
+          "gt_0_30m_fraction": 0.15751814371869569,
+          "gt_0_50m_fraction": 0.08852090360830012
+        },
+        "vertical_layer": {
+          "count": 10714,
+          "status": "EVALUATED",
+          "abs_normal_p50_m": 0.13263433071501518,
+          "abs_normal_p95_m": 0.4857612883853909,
+          "signed_thickness_p95_p05_m": 0.7383680814378664,
+          "gt_0_30m_fraction": 0.16464439051708046,
+          "gt_0_50m_fraction": 0.046481239499719995
+        }
+      }
+    },
+    {
+      "i": 5,
+      "j": 6,
+      "hop": 1,
+      "pair_label": "偏偏右↔最右",
+      "accepted_in_graph": true,
+      "weight": 0.7242984317479513,
+      "coarse_yaw_deg": -0.25,
+      "sym_dyaw_deg": -0.5887297447495446,
+      "sym_dpitch_deg": -0.1226364987321269,
+      "sym_droll_deg": 0.0028347736231215262,
+      "sym_angle_deg": 0.6013707297094951,
+      "fwd_dyaw_deg": -0.33034053583835876,
+      "bwd_dyaw_deg": 0.6360927169625603,
+      "bidir_deg": 0.3059837748846654,
+      "overlap_before": {
+        "valid": true,
+        "overlap_points_a": 162050,
+        "overlap_points_b": 185339,
+        "overlap_fraction_a": 0.4821166124204902,
+        "overlap_fraction_b": 0.8408104196816208,
+        "p50_m": 0.22449593530293058,
+        "p90_m": 0.9307124715380324,
+        "p95_m": 1.2782723248573378,
+        "rmse_m": 0.5401617259209189,
+        "within_0.30m": 0.6123020590749851,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 162050,
+            "p50_m": 0.18476617773467807,
+            "p95_m": 0.6600684868532273,
+            "max_m": 1.999843161054429,
+            "within_threshold": 121509,
+            "within_fraction": 0.7498241283554459,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 185339,
+            "p50_m": 0.3079396344712831,
+            "p95_m": 1.5148758440423737,
+            "max_m": 1.999886870084704,
+            "within_threshold": 91198,
+            "within_fraction": 0.4920604945532241,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.45190550074987984,
+        "within_0.50m": 0.7680179856011561
+      },
+      "overlap_pairwise": {
+        "valid": true,
+        "overlap_points_a": 162269,
+        "overlap_points_b": 197717,
+        "overlap_fraction_a": 0.4827681615603858,
+        "overlap_fraction_b": 0.8969645554804495,
+        "p50_m": 0.21926178500065763,
+        "p90_m": 0.8110648791334204,
+        "p95_m": 1.166957351108664,
+        "rmse_m": 0.5000736159910671,
+        "within_0.30m": 0.6281327607184723,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 162269,
+            "p50_m": 0.17745104657639416,
+            "p95_m": 0.5869909254938288,
+            "max_m": 1.9919803720393048,
+            "within_threshold": 125762,
+            "within_fraction": 0.7750217231880396,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 197717,
+            "p50_m": 0.2936439715160054,
+            "p95_m": 1.419031016969537,
+            "max_m": 1.9998209208011988,
+            "within_threshold": 100357,
+            "within_fraction": 0.5075790144499461,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.46097070441628285,
+        "within_0.50m": 0.7932614046101792
+      },
+      "se3_near_zero_ablation": {
+        "translation_m": [
+          -1.8730754288172868e-06,
+          -3.095930876158847e-05,
+          -3.612734297793936e-05
+        ],
+        "translation_norm_m": 4.7614830895458104e-05,
+        "dyaw_deg": -0.3305867641939925,
+        "dpitch_deg": -0.13867961623861125,
+        "droll_deg": 0.01660248257520571,
+        "p50_m": 0.21258030317261364,
+        "p95_m": 1.1456838638570037
+      },
+      "overlap_after": {
+        "valid": true,
+        "overlap_points_a": 162271,
+        "overlap_points_b": 197751,
+        "overlap_fraction_a": 0.48277411178084145,
+        "overlap_fraction_b": 0.8971188001578739,
+        "p50_m": 0.21936667982136254,
+        "p90_m": 0.8110386650043886,
+        "p95_m": 1.1663760936027288,
+        "rmse_m": 0.5002462549436901,
+        "within_0.30m": 0.6276477548594253,
+        "map_quality_consistency": {
+          "schema": "na70-map-consistency-v1",
+          "status": "EVALUATED",
+          "kind": "REFERENCE_CONSISTENCY",
+          "forward": {
+            "points": 162271,
+            "p50_m": 0.17746649477456172,
+            "p95_m": 0.586546507922618,
+            "max_m": 1.9989700522221485,
+            "within_threshold": 125700,
+            "within_fraction": 0.774630094101842,
+            "threshold_m": 0.3
+          },
+          "backward": {
+            "points": 197751,
+            "p50_m": 0.2935341609078479,
+            "p95_m": 1.4185186891826889,
+            "max_m": 1.999914287856737,
+            "within_threshold": 100267,
+            "within_fraction": 0.5070366268691435,
+            "threshold_m": 0.3
+          },
+          "limitations": [
+            "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+            "平面残差依赖参考平面的来源与不确定度",
+            "控制点距离只覆盖采样到的位置，不外推整图精度",
+            "未做点云配准；比较前两侧必须已在同一坐标系"
+          ],
+          "claims": {
+            "absolute_accuracy_validated": false
+          }
+        },
+        "within_0.20m": 0.46039686463605,
+        "within_0.50m": 0.7928793240413086
+      },
+      "double_layer_before": {
+        "status": "EVALUATED",
+        "overlap_points": 19162,
+        "planar_points": 12646,
+        "ground_layer": {
+          "count": 6670,
+          "status": "EVALUATED",
+          "abs_normal_p50_m": 0.10952850227040206,
+          "abs_normal_p95_m": 0.6347092671016099,
+          "signed_thickness_p95_p05_m": 0.9786283228751033,
+          "gt_0_30m_fraction": 0.21229385307346327,
+          "gt_0_50m_fraction": 0.09535232383808095
+        },
+        "vertical_layer": {
+          "count": 4866,
+          "status": "EVALUATED",
+          "abs_normal_p50_m": 0.13966456061433838,
+          "abs_normal_p95_m": 0.5181546190535172,
+          "signed_thickness_p95_p05_m": 0.8149389326807259,
+          "gt_0_30m_fraction": 0.1915330867242088,
+          "gt_0_50m_fraction": 0.05651459103986847
+        }
+      },
+      "double_layer_after": {
+        "status": "EVALUATED",
+        "overlap_points": 19230,
+        "planar_points": 12538,
+        "ground_layer": {
+          "count": 6777,
+          "status": "EVALUATED",
+          "abs_normal_p50_m": 0.09732021697015274,
+          "abs_normal_p95_m": 0.5914733601328778,
+          "signed_thickness_p95_p05_m": 0.8929016774926051,
+          "gt_0_30m_fraction": 0.18813634351482958,
+          "gt_0_50m_fraction": 0.07673011657075401
+        },
+        "vertical_layer": {
+          "count": 4471,
+          "status": "EVALUATED",
+          "abs_normal_p50_m": 0.14121324277512834,
+          "abs_normal_p95_m": 0.5272647979524387,
+          "signed_thickness_p95_p05_m": 0.813076521231857,
+          "gt_0_30m_fraction": 0.19615298590919258,
+          "gt_0_50m_fraction": 0.05748154775218072
+        }
+      }
+    }
+  ],
+  "cycle_closures": [
+    {
+      "kind": "3-cycle",
+      "nodes": [
+        0,
+        1,
+        2
+      ],
+      "closure_deg": 0.020642925746369823,
+      "dyaw_deg": -0.015917729773933048,
+      "dpitch_deg": 0.003523510229122957,
+      "droll_deg": 0.012662099082634553
+    },
+    {
+      "kind": "3-cycle",
+      "nodes": [
+        1,
+        2,
+        3
+      ],
+      "closure_deg": 0.012481325690273794,
+      "dyaw_deg": 0.010416179045236642,
+      "dpitch_deg": 0.0013421558246240052,
+      "droll_deg": 0.006744402917850378
+    },
+    {
+      "kind": "3-cycle",
+      "nodes": [
+        2,
+        3,
+        4
+      ],
+      "closure_deg": 0.013724444299082974,
+      "dyaw_deg": -0.009683784157444806,
+      "dpitch_deg": 0.003394644519379373,
+      "droll_deg": -0.009114072584239854
+    },
+    {
+      "kind": "3-cycle",
+      "nodes": [
+        3,
+        4,
+        5
+      ],
+      "closure_deg": 0.01390422846417394,
+      "dyaw_deg": -0.011651615600589006,
+      "dpitch_deg": 0.0059298066764594875,
+      "droll_deg": -0.0047339752835671494
+    },
+    {
+      "kind": "3-cycle",
+      "nodes": [
+        4,
+        5,
+        6
+      ],
+      "closure_deg": 0.06557153053725215,
+      "dyaw_deg": 0.0647686779265551,
+      "dpitch_deg": -0.006834662747801527,
+      "droll_deg": 0.0076074047149984995
+    },
+    {
+      "kind": "4-cycle",
+      "nodes": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "closure_deg": 0.2833207926853094,
+      "dyaw_deg": 0.057159554155306914,
+      "dpitch_deg": -0.051713313843207015,
+      "droll_deg": -0.2726596195931123
+    },
+    {
+      "kind": "4-cycle",
+      "nodes": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "closure_deg": 0.21909615746144304,
+      "dyaw_deg": 0.03440988223720504,
+      "dpitch_deg": -0.034903633827472094,
+      "droll_deg": 0.21353301693061888
+    },
+    {
+      "kind": "4-cycle",
+      "nodes": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "closure_deg": 0.4411527469224272,
+      "dyaw_deg": 0.08204034662397848,
+      "dpitch_deg": -0.20509343591604767,
+      "droll_deg": 0.38171966022715553
+    }
+  ],
+  "global_graph": {
+    "accepted": true,
+    "connected": true,
+    "active_edges": 13,
+    "solver_success": true,
+    "cost": 6.183909506463081e-06,
+    "edge_residuals_deg": [
+      {
+        "i": 0,
+        "j": 1,
+        "hop": 1,
+        "weight": 5.075621813931547,
+        "residual_before_deg": 0.1925298687867442,
+        "residual_after_deg": 0.0033204423918170387
+      },
+      {
+        "i": 1,
+        "j": 2,
+        "hop": 1,
+        "weight": 4.968020171634425,
+        "residual_before_deg": 0.2249576107253728,
+        "residual_after_deg": 0.00373014986087513
+      },
+      {
+        "i": 2,
+        "j": 3,
+        "hop": 1,
+        "weight": 4.720867308430162,
+        "residual_before_deg": 0.16345502433421105,
+        "residual_after_deg": 0.0026485825447821972
+      },
+      {
+        "i": 3,
+        "j": 4,
+        "hop": 1,
+        "weight": 4.879456277216545,
+        "residual_before_deg": 0.09671779685203671,
+        "residual_after_deg": 0.0027796032608243338
+      },
+      {
+        "i": 4,
+        "j": 5,
+        "hop": 1,
+        "weight": 4.558050147390557,
+        "residual_before_deg": 0.5547711833891363,
+        "residual_after_deg": 0.002369440762891336
+      },
+      {
+        "i": 5,
+        "j": 6,
+        "hop": 1,
+        "weight": 0.7242984317479513,
+        "residual_before_deg": 0.6013707297094951,
+        "residual_after_deg": 0.008377915618751555
+      },
+      {
+        "i": 0,
+        "j": 2,
+        "hop": 2,
+        "weight": 2.8014393933172275,
+        "residual_before_deg": 0.3929887330725683,
+        "residual_after_deg": 0.015412301949997332
+      },
+      {
+        "i": 1,
+        "j": 3,
+        "hop": 2,
+        "weight": 2.9353365430347393,
+        "residual_before_deg": 0.3981730067653697,
+        "residual_after_deg": 0.008813640788917337
+      },
+      {
+        "i": 2,
+        "j": 4,
+        "hop": 2,
+        "weight": 1.7817909281118873,
+        "residual_before_deg": 0.058902499948888895,
+        "residual_after_deg": 0.013554733507271443
+      },
+      {
+        "i": 3,
+        "j": 5,
+        "hop": 2,
+        "weight": 2.4533603899455114,
+        "residual_before_deg": 0.6602374811063126,
+        "residual_after_deg": 0.00911556063057822
+      },
+      {
+        "i": 4,
+        "j": 6,
+        "hop": 2,
+        "weight": 0.26476103870967166,
+        "residual_before_deg": 0.15586014213313956,
+        "residual_after_deg": 0.059240822827059045
+      },
+      {
+        "i": 0,
+        "j": 3,
+        "hop": 3,
+        "weight": 0.486574579104266,
+        "residual_before_deg": 0.712633364106613,
+        "residual_after_deg": 0.2870366758380876
+      },
+      {
+        "i": 1,
+        "j": 4,
+        "hop": 3,
+        "weight": 0.5279752031518002,
+        "residual_before_deg": 0.39314238416799463,
+        "residual_after_deg": 0.21574232266237964
+      }
+    ]
+  },
+  "global_ground": {
+    "normal": [
+      0.0004076891346238123,
+      -0.0013290892449280267,
+      0.9999990336552075
+    ],
+    "tilt_deg": 0.07965329035399063,
+    "inlier_ratio": 0.2869875,
+    "residual_rms_m": 0.07163181980313572,
+    "residual_p95_m": 0.132262902066463,
+    "tripod_height_m": 2.2328491369106707
+  },
+  "merged": {
+    "voxel_m": 0.1,
+    "points": 4838821,
+    "bounds_min_m": [
+      -76.29463195800781,
+      -307.3262939453125,
+      -4.353071212768555
+    ],
+    "bounds_max_m": [
+      307.8202819824219,
+      263.600341796875,
+      56.78156280517578
+    ],
+    "total_raw_in_range_points": 19955441,
+    "total_dynamic_removed_points": 836535,
+    "total_dynamic_removed_fraction": 0.041920145989256766,
+    "dynamic_sample_voxels": 186704
+  },
+  "modeling": {
+    "semantics_status": "GEOMETRIC_AND_INTENSITY_CANDIDATES_NOT_SURVEYED_TRUTH",
+    "class_counts": {
+      "ground_infield_candidate": {
+        "class_id": 0,
+        "points": 525306,
+        "fraction": 0.108560742379187
+      },
+      "ground_track_apron_candidate": {
+        "class_id": 1,
+        "points": 600912,
+        "fraction": 0.12418562290276908
+      },
+      "low_field_goal_candidate": {
+        "class_id": 2,
+        "points": 21241,
+        "fraction": 0.004389705674171456
+      },
+      "perimeter_fence_candidate": {
+        "class_id": 3,
+        "points": 912907,
+        "fraction": 0.188663106157471
+      },
+      "stand_canopy_candidate": {
+        "class_id": 4,
+        "points": 1065798,
+        "fraction": 0.22025985255499222
+      },
+      "far_facade_tall_candidate": {
+        "class_id": 5,
+        "points": 1712657,
+        "fraction": 0.35394097033140925
+      }
+    },
+    "ground_dem": {
+      "status": "EVALUATED",
+      "grid_size_m": 2.0,
+      "covered_cells": 4327,
+      "covered_area_m2": 17308.0,
+      "cell_mean_z_p05_m": -0.08705383421783902,
+      "cell_mean_z_p50_m": 0.00021904774863893786,
+      "cell_mean_z_p95_m": 0.12831313828529226,
+      "cell_mean_z_std_m": 0.06567126595561454
+    },
+    "goal_candidates": [
+      {
+        "voxel_count": 293,
+        "centroid_m": [
+          82.592,
+          -52.389,
+          1.04
+        ],
+        "bounds_min_m": [
+          81.054,
+          -55.041,
+          0.201
+        ],
+        "bounds_max_m": [
+          84.1,
+          -49.608,
+          2.101
+        ],
+        "extent_m": [
+          3.046,
+          5.433,
+          1.9
+        ],
+        "horizontal_span_m": 5.433,
+        "top_height_m": 2.101,
+        "label": "UNREVIEWED_GOAL_FRAME_CANDIDATE"
+      },
+      {
+        "voxel_count": 173,
+        "centroid_m": [
+          101.044,
+          -0.489,
+          1.31
+        ],
+        "bounds_min_m": [
+          99.977,
+          -3.257,
+          0.201
+        ],
+        "bounds_max_m": [
+          102.277,
+          2.553,
+          2.002
+        ],
+        "extent_m": [
+          2.3,
+          5.81,
+          1.801
+        ],
+        "horizontal_span_m": 5.81,
+        "top_height_m": 2.002,
+        "label": "UNREVIEWED_GOAL_FRAME_CANDIDATE"
+      },
+      {
+        "voxel_count": 117,
+        "centroid_m": [
+          80.536,
+          -65.957,
+          0.862
+        ],
+        "bounds_min_m": [
+          79.225,
+          -67.913,
+          0.2
+        ],
+        "bounds_max_m": [
+          81.647,
+          -62.145,
+          1.567
+        ],
+        "extent_m": [
+          2.422,
+          5.769,
+          1.367
+        ],
+        "horizontal_span_m": 5.769,
+        "top_height_m": 1.567,
+        "label": "UNREVIEWED_GOAL_FRAME_CANDIDATE"
+      },
+      {
+        "voxel_count": 76,
+        "centroid_m": [
+          110.383,
+          33.066,
+          0.699
+        ],
+        "bounds_min_m": [
+          109.346,
+          28.662,
+          0.202
+        ],
+        "bounds_max_m": [
+          112.117,
+          36.116,
+          1.309
+        ],
+        "extent_m": [
+          2.772,
+          7.454,
+          1.108
+        ],
+        "horizontal_span_m": 7.454,
+        "top_height_m": 1.309,
+        "label": "UNREVIEWED_GOAL_FRAME_CANDIDATE"
+      }
+    ],
+    "facade_plane_candidates": [
+      {
+        "name": "vertical_facade_candidate_1",
+        "point": [
+          202.76931095945423,
+          -202.7387859163613,
+          31.19242753037091
+        ],
+        "normal": [
+          0.9374225465073422,
+          -0.34819300328174285,
+          -0.0007757353479228132
+        ],
+        "bounds": {
+          "minimum": [
+            200.3157196044922,
+            -208.394775390625,
+            15.985647201538086
+          ],
+          "maximum": [
+            205.29669189453125,
+            -197.36732482910156,
+            45.4750862121582
+          ]
+        },
+        "fit_inlier_ratio": 0.4591961023142509,
+        "range_median_m": 286.69859786629286
+      },
+      {
+        "name": "vertical_facade_candidate_2",
+        "point": [
+          147.26508710389325,
+          -95.33851588639797,
+          14.953473148127852
+        ],
+        "normal": [
+          0.9383778021154762,
+          -0.345603323716748,
+          0.0023330522636913474
+        ],
+        "bounds": {
+          "minimum": [
+            144.4879150390625,
+            -101.56723022460938,
+            2.5198354721069336
+          ],
+          "maximum": [
+            150.0034637451172,
+            -89.54507446289062,
+            21.01726722717285
+          ]
+        },
+        "fit_inlier_ratio": 0.4719211822660099,
+        "range_median_m": 175.34825999988664
+      },
+      {
+        "name": "vertical_facade_candidate_3",
+        "point": [
+          171.98498405042545,
+          71.78188548716464,
+          12.92598874809206
+        ],
+        "normal": [
+          0.35473218076312574,
+          0.9261738560904301,
+          -0.1279338431597368
+        ],
+        "bounds": {
+          "minimum": [
+            164.5170135498047,
+            68.2618179321289,
+            10.103754043579102
+          ],
+          "maximum": [
+            180.1973114013672,
+            75.09939575195312,
+            14.636017799377441
+          ]
+        },
+        "fit_inlier_ratio": 0.46113074204946997,
+        "range_median_m": 186.0274971553416
+      },
+      {
+        "name": "vertical_facade_candidate_4",
+        "point": [
+          150.7011188489819,
+          -62.17194632275611,
+          15.276069582857158
+        ],
+        "normal": [
+          0.9393953383562219,
+          -0.34283430945539367,
+          -0.0010171208593113114
+        ],
+        "bounds": {
+          "minimum": [
+            149.50015258789062,
+            -64.76009368896484,
+            2.509133815765381
+          ],
+          "maximum": [
+            152.05764770507812,
+            -59.515045166015625,
+            21.04601287841797
+          ]
+        },
+        "fit_inlier_ratio": 0.5,
+        "range_median_m": 163.0187007225818
+      }
+    ]
+  },
+  "map_quality": {
+    "ply_roundtrip_points": 4838821,
+    "plane_evaluation": {
+      "schema": "na70-map-planes-v1",
+      "status": "EVALUATED",
+      "kind": "PLANE_RESIDUALS",
+      "planes": [
+        {
+          "index": 0,
+          "name": "global_playground_ground",
+          "status": "EVALUATED",
+          "selected_points": 1101376,
+          "points": 1101376,
+          "p50_m": 0.0575560387223959,
+          "p95_m": 0.15948614850640297,
+          "max_m": 0.24998998641967773,
+          "within_threshold": 1030648,
+          "within_fraction": 0.9357821488755883,
+          "threshold_m": 0.15,
+          "mean_signed_m": -0.004772187356095453
+        },
+        {
+          "index": 1,
+          "name": "vertical_facade_candidate_1",
+          "status": "EVALUATED",
+          "selected_points": 51555,
+          "points": 51555,
+          "p50_m": 0.11451084596476419,
+          "p95_m": 0.38012862196572683,
+          "max_m": 3.7481358769286186,
+          "within_threshold": 30828,
+          "within_fraction": 0.5979633401221995,
+          "threshold_m": 0.15,
+          "mean_signed_m": 0.10825736303314525
+        },
+        {
+          "index": 2,
+          "name": "vertical_facade_candidate_2",
+          "status": "EVALUATED",
+          "selected_points": 19955,
+          "points": 19955,
+          "p50_m": 0.14031375784300495,
+          "p95_m": 3.057609599802189,
+          "max_m": 4.706925699240613,
+          "within_threshold": 10288,
+          "within_fraction": 0.5155600100225507,
+          "threshold_m": 0.15,
+          "mean_signed_m": 0.4189477174626085
+        },
+        {
+          "index": 3,
+          "name": "vertical_facade_candidate_3",
+          "status": "EVALUATED",
+          "selected_points": 10389,
+          "points": 10389,
+          "p50_m": 0.13415725946477236,
+          "p95_m": 0.4408465736794994,
+          "max_m": 5.4236075353052176,
+          "within_threshold": 5663,
+          "within_fraction": 0.5450957743767446,
+          "threshold_m": 0.15,
+          "mean_signed_m": 0.06322744343960764
+        },
+        {
+          "index": 4,
+          "name": "vertical_facade_candidate_4",
+          "status": "EVALUATED",
+          "selected_points": 6421,
+          "points": 6421,
+          "p50_m": 0.03374700008372458,
+          "p95_m": 0.156488998457537,
+          "max_m": 1.9622013698137846,
+          "within_threshold": 6091,
+          "within_fraction": 0.9486061361158697,
+          "threshold_m": 0.15,
+          "mean_signed_m": -0.006362946702096927
+        }
+      ],
+      "note": "无 bounds 时平面残差会包含场景中所有点；应给每个平面独立 ROI。",
+      "limitations": [
+        "地图间一致性不等于绝对准确度；两次重建可能共享同一系统误差",
+        "平面残差依赖参考平面的来源与不确定度",
+        "控制点距离只覆盖采样到的位置，不外推整图精度",
+        "未做点云配准；比较前两侧必须已在同一坐标系"
+      ],
+      "claims": {
+        "absolute_accuracy_validated": false
+      }
+    }
+  },
+  "quality_gates": {
+    "thresholds": {
+      "consistency_threshold_m": 0.3,
+      "secondary_thresholds_m": [
+        0.2,
+        0.5
+      ],
+      "plane_threshold_m": 0.15,
+      "max_adjacent_p50_m": 0.2,
+      "max_adjacent_p95_m": 0.8,
+      "min_within_0_30_m": 0.7,
+      "max_bidir_deg": 0.2,
+      "max_cycle_closure_deg": 0.2,
+      "max_gravity_residual_deg": 0.25,
+      "min_static_voxels": 120000
+    },
+    "sessions": [
+      {
+        "index": 0,
+        "label": "最左",
+        "session_id": "20261125-170235-609200最左",
+        "status": "PASS",
+        "reasons": [
+          "all_internal_consistency_gates_passed"
+        ],
+        "notes": [],
+        "best_adjacent_p50_m": 0.1327,
+        "worst_adjacent_p50_m": 0.1327,
+        "best_adjacent_p95_m": 0.405,
+        "worst_adjacent_p95_m": 0.405,
+        "max_within_0_30m": 0.9091,
+        "min_within_0_30m": 0.9091,
+        "min_bidir_deg": 0.0561,
+        "max_bidir_deg": 0.0561,
+        "min_incident_3cycle_deg": 0.0206,
+        "max_incident_3cycle_deg": 0.0206,
+        "gravity_residual_deg": 0.0975,
+        "static_voxels": 923151
+      },
+      {
+        "index": 1,
+        "label": "边边左",
+        "session_id": "20261125-170044-602100边边左",
+        "status": "PASS",
+        "reasons": [
+          "all_internal_consistency_gates_passed"
+        ],
+        "notes": [],
+        "best_adjacent_p50_m": 0.1307,
+        "worst_adjacent_p50_m": 0.1327,
+        "best_adjacent_p95_m": 0.405,
+        "worst_adjacent_p95_m": 0.4652,
+        "max_within_0_30m": 0.9091,
+        "min_within_0_30m": 0.8914,
+        "min_bidir_deg": 0.0422,
+        "max_bidir_deg": 0.0561,
+        "min_incident_3cycle_deg": 0.0125,
+        "max_incident_3cycle_deg": 0.0206,
+        "gravity_residual_deg": 0.0627,
+        "static_voxels": 1209281
+      },
+      {
+        "index": 2,
+        "label": "偏左",
+        "session_id": "20261125-165908-088600偏左",
+        "status": "PASS",
+        "reasons": [
+          "all_internal_consistency_gates_passed"
+        ],
+        "notes": [],
+        "best_adjacent_p50_m": 0.1271,
+        "worst_adjacent_p50_m": 0.1307,
+        "best_adjacent_p95_m": 0.4492,
+        "worst_adjacent_p95_m": 0.4652,
+        "max_within_0_30m": 0.8914,
+        "min_within_0_30m": 0.8909,
+        "min_bidir_deg": 0.0422,
+        "max_bidir_deg": 0.0483,
+        "min_incident_3cycle_deg": 0.0125,
+        "max_incident_3cycle_deg": 0.0206,
+        "gravity_residual_deg": 0.0699,
+        "static_voxels": 1360854
+      },
+      {
+        "index": 3,
+        "label": "正中",
+        "session_id": "20261125-165758-312900正中",
+        "status": "PASS",
+        "reasons": [
+          "all_internal_consistency_gates_passed"
+        ],
+        "notes": [],
+        "best_adjacent_p50_m": 0.1271,
+        "worst_adjacent_p50_m": 0.1295,
+        "best_adjacent_p95_m": 0.4492,
+        "worst_adjacent_p95_m": 0.4676,
+        "max_within_0_30m": 0.8948,
+        "min_within_0_30m": 0.8909,
+        "min_bidir_deg": 0.0192,
+        "max_bidir_deg": 0.0483,
+        "min_incident_3cycle_deg": 0.0125,
+        "max_incident_3cycle_deg": 0.0139,
+        "gravity_residual_deg": 0.0884,
+        "static_voxels": 1308210
+      },
+      {
+        "index": 4,
+        "label": "偏右",
+        "session_id": "20261125-170526-758200偏右",
+        "status": "PASS",
+        "reasons": [
+          "all_internal_consistency_gates_passed"
+        ],
+        "notes": [],
+        "best_adjacent_p50_m": 0.1295,
+        "worst_adjacent_p50_m": 0.143,
+        "best_adjacent_p95_m": 0.4676,
+        "worst_adjacent_p95_m": 0.5779,
+        "max_within_0_30m": 0.8948,
+        "min_within_0_30m": 0.8409,
+        "min_bidir_deg": 0.0192,
+        "max_bidir_deg": 0.0242,
+        "min_incident_3cycle_deg": 0.0137,
+        "max_incident_3cycle_deg": 0.0656,
+        "gravity_residual_deg": 0.0433,
+        "static_voxels": 1199902
+      },
+      {
+        "index": 5,
+        "label": "偏偏右",
+        "session_id": "20261125-170738-370200偏偏右",
+        "status": "PASS",
+        "reasons": [
+          "all_internal_consistency_gates_passed"
+        ],
+        "notes": [
+          "boundary_edge_degraded_via_neighbor:偏偏右↔最右"
+        ],
+        "best_adjacent_p50_m": 0.143,
+        "worst_adjacent_p50_m": 0.2194,
+        "best_adjacent_p95_m": 0.5779,
+        "worst_adjacent_p95_m": 1.1664,
+        "max_within_0_30m": 0.8409,
+        "min_within_0_30m": 0.6276,
+        "min_bidir_deg": 0.0242,
+        "max_bidir_deg": 0.306,
+        "min_incident_3cycle_deg": 0.0139,
+        "max_incident_3cycle_deg": 0.0656,
+        "gravity_residual_deg": 0.059,
+        "static_voxels": 757106
+      },
+      {
+        "index": 6,
+        "label": "最右",
+        "session_id": "20261125-170907-992600最右",
+        "status": "DEGRADED",
+        "reasons": [
+          "edge_偏偏右↔最右:p50_0.219m_gt_0.20m+p95_1.166m_gt_0.80m+within_0_30m_0.628_lt_0.70+bidir_0.306deg_gt_0.20deg"
+        ],
+        "notes": [],
+        "best_adjacent_p50_m": 0.2194,
+        "worst_adjacent_p50_m": 0.2194,
+        "best_adjacent_p95_m": 1.1664,
+        "worst_adjacent_p95_m": 1.1664,
+        "max_within_0_30m": 0.6276,
+        "min_within_0_30m": 0.6276,
+        "min_bidir_deg": 0.306,
+        "max_bidir_deg": 0.306,
+        "min_incident_3cycle_deg": 0.0656,
+        "max_incident_3cycle_deg": 0.0656,
+        "gravity_residual_deg": 0.2282,
+        "static_voxels": 398767
+      }
+    ],
+    "edges": [
+      {
+        "i": 0,
+        "j": 1,
+        "pair_label": "最左↔边边左",
+        "status": "PASS",
+        "reasons": [
+          "all_edge_gates_passed"
+        ],
+        "p50_m": 0.1327,
+        "p95_m": 0.405,
+        "within_0_30m": 0.9091,
+        "bidir_deg": 0.0561
+      },
+      {
+        "i": 1,
+        "j": 2,
+        "pair_label": "边边左↔偏左",
+        "status": "PASS",
+        "reasons": [
+          "all_edge_gates_passed"
+        ],
+        "p50_m": 0.1307,
+        "p95_m": 0.4652,
+        "within_0_30m": 0.8914,
+        "bidir_deg": 0.0422
+      },
+      {
+        "i": 2,
+        "j": 3,
+        "pair_label": "偏左↔正中",
+        "status": "PASS",
+        "reasons": [
+          "all_edge_gates_passed"
+        ],
+        "p50_m": 0.1271,
+        "p95_m": 0.4492,
+        "within_0_30m": 0.8909,
+        "bidir_deg": 0.0483
+      },
+      {
+        "i": 3,
+        "j": 4,
+        "pair_label": "正中↔偏右",
+        "status": "PASS",
+        "reasons": [
+          "all_edge_gates_passed"
+        ],
+        "p50_m": 0.1295,
+        "p95_m": 0.4676,
+        "within_0_30m": 0.8948,
+        "bidir_deg": 0.0192
+      },
+      {
+        "i": 4,
+        "j": 5,
+        "pair_label": "偏右↔偏偏右",
+        "status": "PASS",
+        "reasons": [
+          "all_edge_gates_passed"
+        ],
+        "p50_m": 0.143,
+        "p95_m": 0.5779,
+        "within_0_30m": 0.8409,
+        "bidir_deg": 0.0242
+      },
+      {
+        "i": 5,
+        "j": 6,
+        "pair_label": "偏偏右↔最右",
+        "status": "DEGRADED",
+        "reasons": [
+          "p50_0.219m_gt_0.20m",
+          "p95_1.166m_gt_0.80m",
+          "within_0_30m_0.628_lt_0.70",
+          "bidir_0.306deg_gt_0.20deg"
+        ],
+        "p50_m": 0.2194,
+        "p95_m": 1.1664,
+        "within_0_30m": 0.6276,
+        "bidir_deg": 0.306
+      }
+    ],
+    "pass_count": 6,
+    "degraded_count": 1
+  },
+  "viewer": {
+    "path": "viewer.html",
+    "preview_points": 220000,
+    "full_points": 4838821,
+    "bytes": 2652404
+  },
+  "figures": [
+    "bev_height.png",
+    "bev_playground_closeup.png",
+    "bev_sessions.png",
+    "bev_structures.png",
+    "registration_diagnostics.png"
+  ],
+  "claims": {
+    "data_kind": "REAL_PCAP_DIAGNOSTIC",
+    "absolute_accuracy": "NOT_EVALUATED",
+    "hardware_time_sync": "NOT_EVALUATED",
+    "frozen_extrinsic_calibration": "NOT_EVALUATED",
+    "jetson_realtime_performance": "NOT_EVALUATED",
+    "semantic_ground_truth_reviewed": "NOT_EVALUATED",
+    "complete_slam": false
+  },
+  "limitations": [
+    "IMU 时间为主机接收时间（时间等级 C），并非硬件时间同步",
+    "IMU-LiDAR 安装旋转矩阵 R_IL 由 7 段静止地面法向与 IMU 重力对齐联合估计，为候选外参而非独立冻结标定",
+    "固定站位原点平移假设为零（附 <=0.10 m 近零平移约束消融对照），未实测三脚架转轴偏心杆臂",
+    "配准残差、环路一致性与 map_quality 指标反映多朝向内部几何自洽性，绝对精度为 NOT_EVALUATED",
+    "跑道/草坪/球门/护栏/看台/远处立面为几何与强度候选分区，未经独立测绘真值语义审核"
+  ]
+}
