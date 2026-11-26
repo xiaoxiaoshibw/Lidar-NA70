@@ -22,7 +22,8 @@ SCHEMA_VERSION_PLAYGROUND_CONFIG_V3 = "na70-wire-playground-config-v3"
 SCHEMA_VERSION_PLAYGROUND_CONFIG_V4 = "na70-wire-playground-config-v4"
 SCHEMA_VERSION_PLAYGROUND_CONFIG_V5 = "na70-wire-playground-config-v5"
 SCHEMA_VERSION_PLAYGROUND_CONFIG_V6 = "na70-wire-playground-config-v6"
-SCHEMA_VERSION_PLAYGROUND_CONFIG = "na70-wire-playground-config-v7"
+SCHEMA_VERSION_PLAYGROUND_CONFIG_V7 = "na70-wire-playground-config-v7"
+SCHEMA_VERSION_PLAYGROUND_CONFIG = "na70-wire-playground-config-v8"
 SUPPORTED_PLAYGROUND_CONFIG_SCHEMAS = (
     SCHEMA_VERSION_PLAYGROUND_CONFIG_V1,
     SCHEMA_VERSION_PLAYGROUND_CONFIG_V2,
@@ -30,6 +31,7 @@ SUPPORTED_PLAYGROUND_CONFIG_SCHEMAS = (
     SCHEMA_VERSION_PLAYGROUND_CONFIG_V4,
     SCHEMA_VERSION_PLAYGROUND_CONFIG_V5,
     SCHEMA_VERSION_PLAYGROUND_CONFIG_V6,
+    SCHEMA_VERSION_PLAYGROUND_CONFIG_V7,
     SCHEMA_VERSION_PLAYGROUND_CONFIG,
 )
 
@@ -216,6 +218,15 @@ class PlaygroundBackgroundConfig:
     unlocked_static_learn_enabled: bool = True
     unlocked_static_min_hits: int = 18
     unlocked_static_min_span_frames: int = 22
+    moving_static_learn_enabled: bool = True
+    include_online_static_in_adjacency: bool = True
+    self_bootstrap_carve_enabled: bool = True
+    carve_angle_bin_deg: float = 0.30
+    carve_margin_m: float = 2.0
+    carve_min_passes: int = 5
+    carve_max_range_m: float = 85.0
+    carve_min_ground_height_m: float = 0.40
+    carve_rebuild_batch: int = 4
     corridor_protect_radius_m: float = 1.6
     corridor_protect_end_pad_m: float = 3.5
     corridor_protect_history: int = 16
@@ -253,6 +264,10 @@ class PlaygroundWindowConfig:
     update_step_frames: int = 5
     init_frames: int = 10
     init_short_fallback_frames: int = 5
+    relock_far_frames: int = 15
+    relock_far_max_range_m: float = 95.0
+    tentative_far_frames: int = 15
+    static_far_short_fallback_frames: int = 10
     moving_frames: int = 5
     static_near_frames: int = 5
     static_mid_frames: int = 10
@@ -318,6 +333,7 @@ class PlaygroundHolderConfig:
     holder_exclusion_radius_m: float = 0.65
     adaptive_exclusion_enabled: bool = True
     min_holder_exclusion_radius_m: float = 0.44
+    dedup_holder_distance_m: float = 1.0
     body_radius_m: float = 0.38
     body_max_gap_m: float = 3.2
     allow_extrapolation: bool = False
@@ -334,6 +350,9 @@ class PlaygroundSupportConfig:
     acquire_short_wire_clean_max_rms_m: float = 0.11
     acquire_short_wire_clean_min_linearity: float = 0.94
     acquire_short_wire_clean_min_coverage: float = 0.65
+    far_acquire_range_m: float = 60.0
+    far_acquire_short_wire_max_vspread_m: float = 0.42
+    far_acquire_max_body_vertical_spread_m: float = 0.50
     min_occupied_bins: int = 4
     tracking_min_occupied_bins: int = 3
     min_unique_frames: int = 2
@@ -353,6 +372,8 @@ class PlaygroundSupportConfig:
     shell_outer_vert_m: float = 1.15
     shell_horiz_radius_m: float = 0.65
     max_vertical_shell_ratio: float = 0.30
+    tracking_shell_end_pad_m: float = 0.70
+    tracking_shell_min_points: int = 4
     max_bg_adjacent_ratio: float = 0.45
     motion_smear_reject_enabled: bool = True
     motion_smear_min_dt_span_s: float = 0.35
@@ -371,8 +392,11 @@ class PlaygroundTrackingConfig:
     alpha_pos: float = 0.65
     beta_vel: float = 0.25
     max_speed_mps: float = 3.5
+    max_vertical_speed_mps: float = 0.45
     velocity_decay_per_miss: float = 0.15
     velocity_decay_grace_misses: int = 1
+    far_coast_range_m: float = 60.0
+    far_velocity_decay_grace_misses: int = 2
     local_corridor_radial_min_m: float = 0.90
     local_corridor_radial_per_m: float = 0.03
     local_corridor_vertical_m: float = 0.65
@@ -381,6 +405,7 @@ class PlaygroundTrackingConfig:
     max_assoc_center_jump_m: float = 3.5
     max_assoc_angle_deg: float = 22.0
     tracking_min_span_ratio: float = 0.32
+    relock_corridor_search_enabled: bool = True
     relock_memory_frames: int = 100
     relock_gate_min_m: float = 3.0
     relock_gate_per_m: float = 0.06
@@ -423,6 +448,16 @@ class PlaygroundDeskewConfig:
     far_range_m: float = 60.0
     far_slow_max_speed_mps: float = 1.20
     far_slow_window_frames: int = 14
+    far_medium_max_speed_mps: float = 1.65
+    far_medium_window_frames: int = 14
+    far_medium_min_radial_speed_mps: float = -0.25
+    receding_window_enabled: bool = True
+    receding_min_radial_speed_mps: float = 0.40
+    receding_min_range_m: float = 42.0
+    receding_window_frames: int = 12
+    sparse_expand_fallback_enabled: bool = True
+    sparse_expand_window_frames: int = 14
+    sparse_expand_min_range_m: float = 40.0
     fast_speed_mps: float = 1.90
     fast_window_frames: int = 8
     sprint_speed_mps: float = 2.60
@@ -544,6 +579,15 @@ def validate_playground_wire_config_dict(payload: dict) -> PlaygroundWireConfig:
     _validate_bool(bg.unlocked_static_learn_enabled, "background.unlocked_static_learn_enabled")
     _validate_int(bg.unlocked_static_min_hits, "background.unlocked_static_min_hits", 1)
     _validate_int(bg.unlocked_static_min_span_frames, "background.unlocked_static_min_span_frames", 0)
+    _validate_bool(bg.moving_static_learn_enabled, "background.moving_static_learn_enabled")
+    _validate_bool(bg.include_online_static_in_adjacency, "background.include_online_static_in_adjacency")
+    _validate_bool(bg.self_bootstrap_carve_enabled, "background.self_bootstrap_carve_enabled")
+    _validate_positive(bg.carve_angle_bin_deg, "background.carve_angle_bin_deg")
+    _validate_positive(bg.carve_margin_m, "background.carve_margin_m")
+    _validate_int(bg.carve_min_passes, "background.carve_min_passes", 1)
+    _validate_positive(bg.carve_max_range_m, "background.carve_max_range_m")
+    _validate_nonnegative(bg.carve_min_ground_height_m, "background.carve_min_ground_height_m")
+    _validate_int(bg.carve_rebuild_batch, "background.carve_rebuild_batch", 1)
     _validate_positive(bg.corridor_protect_radius_m, "background.corridor_protect_radius_m")
     _validate_nonnegative(bg.corridor_protect_end_pad_m, "background.corridor_protect_end_pad_m")
     _validate_int(bg.corridor_protect_history, "background.corridor_protect_history", 1)
@@ -584,6 +628,30 @@ def validate_playground_wire_config_dict(payload: dict) -> PlaygroundWireConfig:
     _validate_int(win.init_short_fallback_frames, "window.init_short_fallback_frames", 0)
     if win.init_short_fallback_frames > win.max_buffered_frames:
         raise ValueError("window.init_short_fallback_frames must be <= window.max_buffered_frames")
+    _validate_int(win.relock_far_frames, "window.relock_far_frames", 1)
+    _validate_positive(win.relock_far_max_range_m, "window.relock_far_max_range_m")
+    _validate_int(win.tentative_far_frames, "window.tentative_far_frames", 0)
+    _validate_int(win.static_far_short_fallback_frames, "window.static_far_short_fallback_frames", 0)
+    win_override = payload.get("window") or {}
+    if "relock_far_frames" in win_override and win.relock_far_frames > win.max_buffered_frames:
+        raise ValueError("window.relock_far_frames must be <= window.max_buffered_frames")
+    if "tentative_far_frames" in win_override and win.tentative_far_frames > win.max_buffered_frames:
+        raise ValueError("window.tentative_far_frames must be <= window.max_buffered_frames")
+    if "static_far_short_fallback_frames" in win_override and win.static_far_short_fallback_frames > win.max_buffered_frames:
+        raise ValueError("window.static_far_short_fallback_frames must be <= window.max_buffered_frames")
+    if (
+        win.relock_far_frames > win.max_buffered_frames
+        or win.tentative_far_frames > win.max_buffered_frames
+        or win.static_far_short_fallback_frames > win.max_buffered_frames
+    ):
+        win = PlaygroundWindowConfig(
+            **{
+                **asdict(win),
+                "relock_far_frames": min(win.relock_far_frames, win.max_buffered_frames),
+                "tentative_far_frames": min(win.tentative_far_frames, win.max_buffered_frames),
+                "static_far_short_fallback_frames": min(win.static_far_short_fallback_frames, win.max_buffered_frames),
+            }
+        )
     _validate_int(win.moving_frames, "window.moving_frames", 1)
     _validate_int(win.static_near_frames, "window.static_near_frames", 1)
     _validate_int(win.static_mid_frames, "window.static_mid_frames", 1)
@@ -647,6 +715,7 @@ def validate_playground_wire_config_dict(payload: dict) -> PlaygroundWireConfig:
     _validate_positive(hld.holder_exclusion_radius_m, "holder_separation.holder_exclusion_radius_m")
     _validate_bool(hld.adaptive_exclusion_enabled, "holder_separation.adaptive_exclusion_enabled")
     _validate_positive(hld.min_holder_exclusion_radius_m, "holder_separation.min_holder_exclusion_radius_m")
+    _validate_nonnegative(hld.dedup_holder_distance_m, "holder_separation.dedup_holder_distance_m")
     hld_override = payload.get("holder_separation") or {}
     if "min_holder_exclusion_radius_m" in hld_override and hld.min_holder_exclusion_radius_m > hld.holder_exclusion_radius_m:
         raise ValueError("holder_separation.min_holder_exclusion_radius_m must be <= holder_exclusion_radius_m")
@@ -677,6 +746,9 @@ def validate_playground_wire_config_dict(payload: dict) -> PlaygroundWireConfig:
     _validate_positive(sup.acquire_short_wire_clean_max_rms_m, "support.acquire_short_wire_clean_max_rms_m")
     _validate_fraction(sup.acquire_short_wire_clean_min_linearity, "support.acquire_short_wire_clean_min_linearity", allow_zero=False)
     _validate_fraction(sup.acquire_short_wire_clean_min_coverage, "support.acquire_short_wire_clean_min_coverage", allow_zero=False)
+    _validate_positive(sup.far_acquire_range_m, "support.far_acquire_range_m")
+    _validate_positive(sup.far_acquire_short_wire_max_vspread_m, "support.far_acquire_short_wire_max_vspread_m")
+    _validate_positive(sup.far_acquire_max_body_vertical_spread_m, "support.far_acquire_max_body_vertical_spread_m")
     _validate_int(sup.min_occupied_bins, "support.min_occupied_bins", 2)
     _validate_int(sup.tracking_min_occupied_bins, "support.tracking_min_occupied_bins", 2)
     _validate_int(sup.min_unique_frames, "support.min_unique_frames", 1)
@@ -698,6 +770,8 @@ def validate_playground_wire_config_dict(payload: dict) -> PlaygroundWireConfig:
         raise ValueError("support.shell_outer_vert_m must be > support.shell_inner_vert_m")
     _validate_positive(sup.shell_horiz_radius_m, "support.shell_horiz_radius_m")
     _validate_nonnegative(sup.max_vertical_shell_ratio, "support.max_vertical_shell_ratio")
+    _validate_nonnegative(sup.tracking_shell_end_pad_m, "support.tracking_shell_end_pad_m")
+    _validate_int(sup.tracking_shell_min_points, "support.tracking_shell_min_points", 1)
     _validate_fraction(sup.max_bg_adjacent_ratio, "support.max_bg_adjacent_ratio", allow_zero=True)
     _validate_bool(sup.motion_smear_reject_enabled, "support.motion_smear_reject_enabled")
     _validate_nonnegative(sup.motion_smear_min_dt_span_s, "support.motion_smear_min_dt_span_s")
@@ -716,8 +790,11 @@ def validate_playground_wire_config_dict(payload: dict) -> PlaygroundWireConfig:
     _validate_fraction(trk.alpha_pos, "tracking.alpha_pos", allow_zero=False)
     _validate_fraction(trk.beta_vel, "tracking.beta_vel", allow_zero=True)
     _validate_positive(trk.max_speed_mps, "tracking.max_speed_mps")
+    _validate_nonnegative(trk.max_vertical_speed_mps, "tracking.max_vertical_speed_mps")
     _validate_fraction(trk.velocity_decay_per_miss, "tracking.velocity_decay_per_miss", allow_zero=True)
     _validate_int(trk.velocity_decay_grace_misses, "tracking.velocity_decay_grace_misses", 0)
+    _validate_positive(trk.far_coast_range_m, "tracking.far_coast_range_m")
+    _validate_int(trk.far_velocity_decay_grace_misses, "tracking.far_velocity_decay_grace_misses", 0)
     _validate_positive(trk.local_corridor_radial_min_m, "tracking.local_corridor_radial_min_m")
     _validate_nonnegative(trk.local_corridor_radial_per_m, "tracking.local_corridor_radial_per_m")
     _validate_positive(trk.local_corridor_vertical_m, "tracking.local_corridor_vertical_m")
@@ -728,6 +805,7 @@ def validate_playground_wire_config_dict(payload: dict) -> PlaygroundWireConfig:
     if trk.max_assoc_angle_deg > 90.0:
         raise ValueError("tracking.max_assoc_angle_deg must be <= 90")
     _validate_fraction(trk.tracking_min_span_ratio, "tracking.tracking_min_span_ratio", allow_zero=False)
+    _validate_bool(trk.relock_corridor_search_enabled, "tracking.relock_corridor_search_enabled")
     _validate_int(trk.relock_memory_frames, "tracking.relock_memory_frames", 0)
     _validate_positive(trk.relock_gate_min_m, "tracking.relock_gate_min_m")
     _validate_nonnegative(trk.relock_gate_per_m, "tracking.relock_gate_per_m")
@@ -772,6 +850,26 @@ def validate_playground_wire_config_dict(payload: dict) -> PlaygroundWireConfig:
     _validate_int(dsk.far_slow_window_frames, "deskew.far_slow_window_frames", 2)
     if dsk.far_slow_window_frames > win.max_buffered_frames:
         raise ValueError("deskew.far_slow_window_frames must be <= window.max_buffered_frames")
+    _validate_positive(dsk.far_medium_max_speed_mps, "deskew.far_medium_max_speed_mps")
+    _validate_int(dsk.far_medium_window_frames, "deskew.far_medium_window_frames", 2)
+    if (
+        isinstance(dsk.far_medium_min_radial_speed_mps, bool)
+        or not isinstance(dsk.far_medium_min_radial_speed_mps, (int, float))
+        or not math.isfinite(dsk.far_medium_min_radial_speed_mps)
+    ):
+        raise ValueError("deskew.far_medium_min_radial_speed_mps must be a finite number")
+    _validate_bool(dsk.receding_window_enabled, "deskew.receding_window_enabled")
+    _validate_nonnegative(dsk.receding_min_radial_speed_mps, "deskew.receding_min_radial_speed_mps")
+    _validate_positive(dsk.receding_min_range_m, "deskew.receding_min_range_m")
+    _validate_int(dsk.receding_window_frames, "deskew.receding_window_frames", 2)
+    _validate_bool(dsk.sparse_expand_fallback_enabled, "deskew.sparse_expand_fallback_enabled")
+    _validate_int(dsk.sparse_expand_window_frames, "deskew.sparse_expand_window_frames", 2)
+    _validate_positive(dsk.sparse_expand_min_range_m, "deskew.sparse_expand_min_range_m")
+    dsk_override = payload.get("deskew") or {}
+    for w_field in ("far_medium_window_frames", "receding_window_frames", "sparse_expand_window_frames"):
+        w_val = getattr(dsk, w_field)
+        if w_field in dsk_override and w_val > win.max_buffered_frames:
+            raise ValueError(f"deskew.{w_field} must be <= window.max_buffered_frames")
     _validate_positive(dsk.fast_speed_mps, "deskew.fast_speed_mps")
     _validate_int(dsk.fast_window_frames, "deskew.fast_window_frames", 2)
     if dsk.fast_window_frames > win.max_buffered_frames:
@@ -794,6 +892,19 @@ def validate_playground_wire_config_dict(payload: dict) -> PlaygroundWireConfig:
             raise ValueError("deskew.fast_speed_mps must be < deskew.sprint_speed_mps")
         if dsk.far_slow_max_speed_mps > dsk.fast_speed_mps:
             raise ValueError("deskew.far_slow_max_speed_mps must be <= deskew.fast_speed_mps")
+        if "far_medium_max_speed_mps" in dsk_override and dsk.far_medium_max_speed_mps > dsk.fast_speed_mps:
+            raise ValueError("deskew.far_medium_max_speed_mps must be <= deskew.fast_speed_mps")
+    clamped_dsk_updates = {}
+    if dsk.far_medium_window_frames > win.max_buffered_frames:
+        clamped_dsk_updates["far_medium_window_frames"] = win.max_buffered_frames
+    if dsk.receding_window_frames > win.max_buffered_frames:
+        clamped_dsk_updates["receding_window_frames"] = win.max_buffered_frames
+    if dsk.sparse_expand_window_frames > win.max_buffered_frames:
+        clamped_dsk_updates["sparse_expand_window_frames"] = win.max_buffered_frames
+    if dsk.adaptive_window_enabled and dsk.far_medium_max_speed_mps > dsk.fast_speed_mps:
+        clamped_dsk_updates["far_medium_max_speed_mps"] = dsk.fast_speed_mps
+    if clamped_dsk_updates:
+        dsk = PlaygroundDeskewConfig(**{**asdict(dsk), **clamped_dsk_updates})
     _validate_fraction(dsk.axial_vel_weight, "deskew.axial_vel_weight", allow_zero=True, allow_one=True)
     if dsk.axial_vel_weight > 0.25:
         raise ValueError("deskew.axial_vel_weight must be <= 0.25 to prevent un-damped axial aperture jitter")

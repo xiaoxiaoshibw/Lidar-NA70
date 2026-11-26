@@ -496,13 +496,34 @@ def select_dynamic_window_with_reason(
     deskew_active: bool = False,
     deskew_target_frames: int | None = None,
     deskew_policy_reason: str | None = None,
+    relock_range_m: float | None = None,
+    tentative_range_m: float | None = None,
 ) -> tuple[int, str]:
     """Choose causal sliding-window size and human-readable policy reason."""
     if fixed_window_frames is not None:
         return max(1, int(fixed_window_frames)), "FIXED_OVERRIDE"
+    far_max_r = float(getattr(cfg, "relock_far_max_range_m", 95.0))
     if not is_locked:
-        chosen = cfg.init_frames
-        reason = "UNLOCKED_INIT"
+        if (
+            relock_range_m is not None
+            and np.isfinite(relock_range_m)
+            and cfg.static_far_range_m <= float(relock_range_m) <= far_max_r
+            and int(getattr(cfg, "relock_far_frames", cfg.init_frames)) > cfg.init_frames
+        ):
+            chosen = int(getattr(cfg, "relock_far_frames", cfg.init_frames))
+            reason = "RELOCK_FAR"
+        elif (
+            relock_range_m is None
+            and tentative_range_m is not None
+            and np.isfinite(tentative_range_m)
+            and cfg.static_far_range_m <= float(tentative_range_m) <= far_max_r
+            and int(getattr(cfg, "tentative_far_frames", 0)) > cfg.init_frames
+        ):
+            chosen = int(getattr(cfg, "tentative_far_frames", cfg.init_frames))
+            reason = "TENTATIVE_FAR"
+        else:
+            chosen = cfg.init_frames
+            reason = "UNLOCKED_INIT"
     elif deskew_active:
         chosen = int(deskew_target_frames) if deskew_target_frames is not None else cfg.max_frames
         reason = deskew_policy_reason or "DESKEW_ACTIVE"
@@ -858,10 +879,17 @@ class CausalVelocityWireTracker:
         if dt < 0.0:
             decay = 1.0
         else:
+            far_grace = int(getattr(self.cfg, "far_velocity_decay_grace_misses", self.cfg.velocity_decay_grace_misses))
+            far_rng = float(getattr(self.cfg, "far_coast_range_m", 60.0))
+            grace = (
+                max(int(self.cfg.velocity_decay_grace_misses), far_grace)
+                if (math.isfinite(float(track.center_range_m)) and float(track.center_range_m) >= far_rng)
+                else int(self.cfg.velocity_decay_grace_misses)
+            )
             decay = (
                 1.0
-                if track.miss_count <= self.cfg.velocity_decay_grace_misses
-                else max(0.0, 1.0 - self.cfg.velocity_decay_per_miss * (track.miss_count - self.cfg.velocity_decay_grace_misses))
+                if track.miss_count <= grace
+                else max(0.0, 1.0 - self.cfg.velocity_decay_per_miss * (track.miss_count - grace))
             )
         return track.filtered_center_m + track.velocity_mps * (dt * decay)
 
@@ -1483,6 +1511,7 @@ class CausalVelocityWireTracker:
         time_s: float,
         *,
         is_reacquire: bool = False,
+        up_vector: np.ndarray | None = None,
     ) -> PlaygroundTrackState:
         c_meas_raw = np.asarray(cand["center_m"], dtype=np.float64)
         d_meas = _canonical_unit(cand["direction"])
@@ -1729,6 +1758,16 @@ class CausalVelocityWireTracker:
         else:
             c_filt = c_meas.copy()
             v_new = prev.velocity_mps.copy()
+
+        max_v_up = float(getattr(self.cfg, "max_vertical_speed_mps", 0.0))
+        if up_vector is not None and max_v_up > 0.0:
+            up_arr = np.asarray(up_vector, dtype=np.float64)
+            up_norm = float(np.linalg.norm(up_arr))
+            if up_arr.shape == (3,) and math.isfinite(up_norm) and up_norm > 1e-9:
+                up_u = up_arr / up_norm
+                v_up = float(v_new @ up_u)
+                if math.isfinite(v_up) and abs(v_up) > max_v_up:
+                    v_new = v_new + (float(np.clip(v_up, -max_v_up, max_v_up)) - v_up) * up_u
 
         hits = prev.direct_hits + 1
         t_conf = self._compute_track_confidence(
@@ -1977,7 +2016,9 @@ class CausalVelocityWireTracker:
             if i in matched_active:
                 j = matched_active[i]
                 used_cands.add(j)
-                updated = self._apply_direct_measurement(trk, cand_list[j], frame_index, time_s)
+                updated = self._apply_direct_measurement(
+                    trk, cand_list[j], frame_index, time_s, up_vector=up_vector
+                )
                 next_active.append(updated)
                 fc_seg, fc_frame = self._forecast_for_track(updated, frame_index, time_s, forecast_step_frames)
                 active_records[updated.track_id] = self._build_record(
@@ -2049,7 +2090,7 @@ class CausalVelocityWireTracker:
                 cj = rem_idx[int(ci)]
                 used_cands.add(cj)
                 revived = self._apply_direct_measurement(
-                    trk, cand_list[cj], frame_index, time_s, is_reacquire=True
+                    trk, cand_list[cj], frame_index, time_s, is_reacquire=True, up_vector=up_vector
                 )
                 revived.confirmed = True
                 self.active_tracks.append(revived)
@@ -2107,7 +2148,9 @@ class CausalVelocityWireTracker:
             if ti in matched_tent:
                 cj = matched_tent[ti]
                 used_cands.add(cj)
-                promoted = self._apply_direct_measurement(trk, cand_list[cj], frame_index, time_s)
+                promoted = self._apply_direct_measurement(
+                    trk, cand_list[cj], frame_index, time_s, up_vector=up_vector
+                )
                 if promoted.confirmed and len(self.active_tracks) < self.cfg.max_tracks:
                     self.active_tracks.append(promoted)
                     active_records[promoted.track_id] = self._build_record(
@@ -2154,7 +2197,9 @@ class CausalVelocityWireTracker:
                 # inside any lost track's relock envelope; allow spawning far-away wires.
                 if not self.active_tracks and self.lost_tracks and _is_near_lost_relock(cand):
                     continue
-                new_trk = self._apply_direct_measurement(None, cand, frame_index, time_s)
+                new_trk = self._apply_direct_measurement(
+                    None, cand, frame_index, time_s, up_vector=up_vector
+                )
                 if new_trk.confirmed and len(self.active_tracks) < self.cfg.max_tracks:
                     self.active_tracks.append(new_trk)
                     active_records[new_trk.track_id] = self._build_record(
@@ -2201,7 +2246,7 @@ class CausalVelocityWireTracker:
                 return rec
             self._primary_track_id = primary_active.track_id
             primary_row = dict(candidate_row)
-            if switched and primary_row["status"] == PLAYGROUND_STATUS_MEASURED and primary_row.get("transition") == "TRACKING":
+            if (switched or prev_primary_id is None) and primary_row["status"] == PLAYGROUND_STATUS_MEASURED and primary_row.get("transition") == "TRACKING":
                 primary_row["transition"] = "ACQUIRED"
             primary_row["active_track_count"] = len(self.active_tracks)
             primary_row["tracks"] = multi_tracks_out

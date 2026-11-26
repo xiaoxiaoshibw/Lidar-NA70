@@ -269,7 +269,7 @@ def separate_holders_and_body(
     excluded_global = np.zeros(len(xyz), dtype=bool)
 
     if cfg.enabled and len(near_xyz) > 0:
-        end_best_raw: list[tuple[int, np.ndarray, np.ndarray, float, float]] = []
+        end_best_raw: list[tuple[int, float, np.ndarray, np.ndarray, float, float]] = []
         for end_i, end_pt in enumerate((p_lo, p_hi)):
             dist_to_end = np.linalg.norm(near_xyz - end_pt[None, :], axis=1)
             end_sel = dist_to_end <= cfg.endpoint_region_m
@@ -310,8 +310,18 @@ def separate_holders_and_body(
                     best_raw = (dist_end, torso_center, torso_xyz, v_span, density_ratio)
 
             if best_raw is not None:
-                _, torso_center, torso_xyz, v_span, density_ratio = best_raw
-                end_best_raw.append((end_i, torso_center, torso_xyz, v_span, density_ratio))
+                dist_end, torso_center, torso_xyz, v_span, density_ratio = best_raw
+                end_best_raw.append((end_i, dist_end, torso_center, torso_xyz, v_span, density_ratio))
+
+        # Deduplicate when overlapping endpoint spheres on a short/partial core
+        # pick the exact same physical holder at both ends (keep the closer endpoint).
+        dedup_dist = float(getattr(cfg, "dedup_holder_distance_m", 0.0))
+        if len(end_best_raw) >= 2 and dedup_dist > 0.0:
+            if float(np.linalg.norm(end_best_raw[1][2] - end_best_raw[0][2])) < dedup_dist:
+                if end_best_raw[0][1] <= end_best_raw[1][1]:
+                    end_best_raw = [end_best_raw[0]]
+                else:
+                    end_best_raw = [end_best_raw[1]]
 
         # Only tighten holder exclusion adaptively for short ropes (two holders
         # <= 5.5 m apart, or a single detected holder on a <= 4.5 m contiguous core);
@@ -320,13 +330,13 @@ def separate_holders_and_body(
         use_adaptive_excl = False
         if getattr(cfg, "adaptive_exclusion_enabled", False):
             if len(end_best_raw) >= 2:
-                holder_spacing_m = float(np.linalg.norm(end_best_raw[1][1] - end_best_raw[0][1]))
+                holder_spacing_m = float(np.linalg.norm(end_best_raw[1][2] - end_best_raw[0][2]))
                 if holder_spacing_m <= 5.5:
                     use_adaptive_excl = True
             elif len(end_best_raw) == 1 and raw_span <= 3.5:
                 use_adaptive_excl = True
 
-        for end_i, torso_center, torso_xyz, v_span, density_ratio in end_best_raw:
+        for end_i, _, torso_center, torso_xyz, v_span, density_ratio in end_best_raw:
             excl_rad = float(cfg.holder_exclusion_radius_m)
             if use_adaptive_excl and len(torso_xyz) >= 4:
                 t_rel = torso_xyz - torso_center[None, :]

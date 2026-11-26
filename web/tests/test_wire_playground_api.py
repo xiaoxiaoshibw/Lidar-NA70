@@ -114,7 +114,7 @@ def test_playground_api_missing_evidence_and_synthetic_bundle(tmp_path: Path):
     assert s2_f10["result"]["status"] == "MEASURED_CURRENT"
     assert s2_f10["result"]["nearest_distance_m"] == 29.8
 
-    # Newer bundles take discovery precedence in version order up through short-axial-v7
+    # Newer bundles take discovery precedence in version order up through modeb-far-v8
     for name in ("20261124-velocity-deskew-v1", "20261124-adaptive-window-v1"):
         d = tmp_path / "Plan/evidence/thin-wire" / name
         d.mkdir(parents=True)
@@ -125,6 +125,10 @@ def test_playground_api_missing_evidence_and_synthetic_bundle(tmp_path: Path):
         d.mkdir(parents=True)
         (d / "manifest.json").write_text("{}", encoding="utf-8")
     assert wire_playground_api._find_latest_evidence_dir(tmp_path).name == "20261126-short-axial-v7"
+    d_v8 = tmp_path / "Plan/evidence/thin-wire/20261127-modeb-far-v8"
+    d_v8.mkdir(parents=True)
+    (d_v8 / "manifest.json").write_text("{}", encoding="utf-8")
+    assert wire_playground_api._find_latest_evidence_dir(tmp_path).name == "20261127-modeb-far-v8"
 
 
 def test_playground_api_real_evidence_and_on_demand_engine_run():

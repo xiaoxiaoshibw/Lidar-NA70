@@ -24,6 +24,7 @@ from .config import (FitConfig, PlaygroundBackgroundConfig, PlaygroundDeskewConf
                      SCHEMA_VERSION_PLAYGROUND_CONFIG_V4,
                      SCHEMA_VERSION_PLAYGROUND_CONFIG_V5,
                      SCHEMA_VERSION_PLAYGROUND_CONFIG_V6,
+                     SCHEMA_VERSION_PLAYGROUND_CONFIG_V7,
                      ValidationConfig, WireConfig,
                      load_playground_wire_config, load_wire_config,
                      playground_config_sha256, validate_playground_wire_config_dict,

@@ -24,6 +24,7 @@ from na70_core.wire import (
     PlaygroundWireEngine,
     SCHEMA_VERSION_PLAYGROUND_CONFIG,
     SCHEMA_VERSION_PLAYGROUND_CONFIG_V6,
+    SCHEMA_VERSION_PLAYGROUND_CONFIG_V7,
     evaluate_motion_smear,
     load_playground_wire_config,
     validate_playground_wire_config_dict,
@@ -86,8 +87,10 @@ def _make_held_wire_frame(
 
 def test_v7_config_schema_and_v6_backward_compatibility():
     cfg = load_playground_wire_config()
-    assert cfg.schema_version == "na70-wire-playground-config-v7"
     assert cfg.schema_version == SCHEMA_VERSION_PLAYGROUND_CONFIG
+    d_v7 = cfg.to_dict()
+    d_v7["schema_version"] = SCHEMA_VERSION_PLAYGROUND_CONFIG_V7
+    assert validate_playground_wire_config_dict(d_v7).schema_version == SCHEMA_VERSION_PLAYGROUND_CONFIG_V7
     assert cfg.proposal.pca_balance_voxel_m == pytest.approx(0.25)
     assert cfg.holder_separation.adaptive_exclusion_enabled is True
     assert cfg.support.acquire_short_wire_min_span_m == pytest.approx(1.85)

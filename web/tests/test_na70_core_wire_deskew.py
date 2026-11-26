@@ -352,7 +352,9 @@ def test_speed_and_range_adaptive_window_tiers_and_policy_reasons():
 
     # Deskew target window tiers
     assert compute_deskew_target_window(dcfg, 0.8, 72.0) == (14, "DESKEW_FAR_SLOW")
-    assert compute_deskew_target_window(dcfg, 1.5, 72.0) == (10, "DESKEW_MEDIUM")
+    assert compute_deskew_target_window(dcfg, 1.5, 72.0) == (14, "DESKEW_FAR_MEDIUM")
+    assert compute_deskew_target_window(dcfg, 1.75, 72.0) == (10, "DESKEW_MEDIUM")
+    assert compute_deskew_target_window(dcfg, 1.5, 72.0, radial_speed_mps=-1.0) == (10, "DESKEW_MEDIUM")
     assert compute_deskew_target_window(dcfg, 1.5, 40.0) == (10, "DESKEW_MEDIUM")
     assert compute_deskew_target_window(dcfg, 2.2, 40.0) == (8, "DESKEW_FAST")
     assert compute_deskew_target_window(dcfg, 2.9, 40.0) == (6, "DESKEW_SPRINT")

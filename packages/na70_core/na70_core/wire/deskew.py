@@ -40,15 +40,14 @@ def compute_deskew_target_window(
     cfg: PlaygroundDeskewConfig,
     speed_perp_mps: float,
     range_m: float | None = None,
+    *,
+    radial_speed_mps: float | None = None,
 ) -> tuple[int, str]:
-    """Select causal deskew window size from prior perpendicular speed and range."""
+    """Select causal deskew window size from prior perpendicular speed, range, & radial motion."""
     if not cfg.adaptive_window_enabled:
         return int(cfg.window_frames), "DESKEW_FIXED_TARGET"
-    is_far = (
-        range_m is not None
-        and math.isfinite(float(range_m))
-        and float(range_m) >= cfg.far_range_m
-    )
+    rng_val = float(range_m) if (range_m is not None and math.isfinite(float(range_m))) else None
+    is_far = rng_val is not None and rng_val >= cfg.far_range_m
     spd = abs(float(speed_perp_mps)) if math.isfinite(float(speed_perp_mps)) else 0.0
     if spd >= cfg.sprint_speed_mps:
         if is_far:
@@ -60,6 +59,26 @@ def compute_deskew_target_window(
         return int(cfg.fast_window_frames), "DESKEW_FAST"
     if is_far and spd < cfg.far_slow_max_speed_mps:
         return int(cfg.far_slow_window_frames), "DESKEW_FAR_SLOW"
+    far_med_spd = float(getattr(cfg, "far_medium_max_speed_mps", cfg.far_slow_max_speed_mps))
+    far_med_w = int(getattr(cfg, "far_medium_window_frames", cfg.window_frames))
+    far_med_min_rad = float(getattr(cfg, "far_medium_min_radial_speed_mps", -0.25))
+    rad_ok_for_far_med = (
+        radial_speed_mps is None
+        or (math.isfinite(float(radial_speed_mps)) and float(radial_speed_mps) >= far_med_min_rad)
+    )
+    if is_far and far_med_w > cfg.window_frames and spd <= far_med_spd and rad_ok_for_far_med:
+        return int(far_med_w), "DESKEW_FAR_MEDIUM"
+    if (
+        getattr(cfg, "receding_window_enabled", False)
+        and rng_val is not None
+        and rng_val >= float(getattr(cfg, "receding_min_range_m", 42.0))
+        and radial_speed_mps is not None
+        and math.isfinite(float(radial_speed_mps))
+        and float(radial_speed_mps) >= float(getattr(cfg, "receding_min_radial_speed_mps", 0.40))
+    ):
+        rec_w = int(getattr(cfg, "receding_window_frames", cfg.window_frames))
+        if rec_w > cfg.window_frames:
+            return int(rec_w), "DESKEW_RECEDING_MID"
     return int(cfg.window_frames), "DESKEW_MEDIUM"
 
 
@@ -88,13 +107,22 @@ def evaluate_deskew_eligibility(
     v_axial = float(v @ d_u) * d_u
     v_perp = v - v_axial
     decay = 1.0
-    if tracking_cfg is not None and track.miss_count > tracking_cfg.velocity_decay_grace_misses:
-        decay = max(
-            0.0,
-            1.0 - tracking_cfg.velocity_decay_per_miss * (track.miss_count - tracking_cfg.velocity_decay_grace_misses),
+    if tracking_cfg is not None:
+        trk_rng_val = getattr(track, "center_range_m", None)
+        far_grace = int(getattr(tracking_cfg, "far_velocity_decay_grace_misses", tracking_cfg.velocity_decay_grace_misses))
+        far_rng = float(getattr(tracking_cfg, "far_coast_range_m", 60.0))
+        grace = (
+            max(int(tracking_cfg.velocity_decay_grace_misses), far_grace)
+            if (trk_rng_val is not None and math.isfinite(float(trk_rng_val)) and float(trk_rng_val) >= far_rng)
+            else int(tracking_cfg.velocity_decay_grace_misses)
         )
-        v_perp = v_perp * decay
-        v_axial = v_axial * decay
+        if track.miss_count > grace:
+            decay = max(
+                0.0,
+                1.0 - tracking_cfg.velocity_decay_per_miss * (track.miss_count - grace),
+            )
+            v_perp = v_perp * decay
+            v_axial = v_axial * decay
 
     speed_perp = float(np.linalg.norm(v_perp))
     # Strictly causal holder-anchored axial velocity (eliminates 1-D wire aperture
@@ -136,8 +164,17 @@ def evaluate_deskew_eligibility(
         shift_norm = float(cfg.max_speed_mps)
 
     track_range = getattr(track, "center_range_m", None)
+    radial_speed = None
+    fc = getattr(track, "filtered_center_m", None)
+    if fc is not None:
+        fc_arr = np.asarray(fc, dtype=np.float64)
+        fc_norm = float(np.linalg.norm(fc_arr))
+        if fc_arr.shape == (3,) and math.isfinite(fc_norm) and fc_norm > 1e-6:
+            radial_speed = float(v_shift @ (fc_arr / fc_norm))
     eff_speed = shift_norm if holder_axial_active else speed_perp
-    target_w, policy_reason = compute_deskew_target_window(cfg, eff_speed, track_range)
+    target_w, policy_reason = compute_deskew_target_window(
+        cfg, eff_speed, track_range, radial_speed_mps=radial_speed
+    )
     return DeskewEligibility(
         eligible=True,
         reason=None,

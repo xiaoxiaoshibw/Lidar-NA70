@@ -392,6 +392,8 @@ def _vertical_shell_clutter_ratio(
     up_vector: np.ndarray,
     holder_indices: set[int],
     cfg: PlaygroundWireConfig,
+    *,
+    is_acquisition: bool = True,
 ) -> tuple[float, int, int]:
     """Measure raw foreground clutter strictly above/below the mid-wire body.
 
@@ -402,7 +404,13 @@ def _vertical_shell_clutter_ratio(
     b_along = (body_xyz - body_center[None, :]) @ body_dir
     s_lo, s_hi = float(b_along.min()), float(b_along.max())
     span = s_hi - s_lo
-    pad = min(0.5, span * 0.15)
+    center_r = float(np.linalg.norm(body_center))
+    in_track_shell_range = center_r <= float(getattr(cfg.window, "relock_far_max_range_m", 95.0))
+    if is_acquisition or not in_track_shell_range:
+        pad = min(0.5, span * 0.15)
+    else:
+        end_pad_cfg = float(getattr(cfg.support, "tracking_shell_end_pad_m", 0.5))
+        pad = min(end_pad_cfg, span * 0.22)
     if s_hi - s_lo <= 2.0 * pad + 0.1:
         pad = 0.0
     rel = all_fg_xyz - body_center[None, :]
@@ -430,6 +438,10 @@ def _vertical_shell_clutter_ratio(
         & (vert_abs > cfg.support.shell_inner_vert_m)
         & (vert_abs <= cfg.support.shell_outer_vert_m)
     ).sum())
+    if not is_acquisition and in_track_shell_range:
+        min_sh = int(getattr(cfg.support, "tracking_shell_min_points", 1))
+        if shell_cnt < min_sh and inner_cnt < 6:
+            return 0.0, shell_cnt, inner_cnt
     ratio = float(shell_cnt / max(inner_cnt, 1))
     return ratio, shell_cnt, inner_cnt
 
@@ -553,7 +565,8 @@ def _refine_and_validate_candidate(
     # preserving horizontally running thin wires.
     holder_idx_set = {i for h in sep.holder_candidates for i in h.source_indices}
     shell_ratio, shell_cnt, inner_cnt = _vertical_shell_clutter_ratio(
-        fg_xyz, body_xyz, body_center, polished_dir, up_vector, holder_idx_set, cfg
+        fg_xyz, body_xyz, body_center, polished_dir, up_vector, holder_idx_set, cfg,
+        is_acquisition=is_acquisition,
     )
     if shell_ratio > cfg.support.max_vertical_shell_ratio:
         return None
@@ -632,11 +645,19 @@ def _refine_and_validate_candidate(
         if pts_per_frame < cfg.refine.acquire_min_density_per_frame:
             return None
         # Reject vertically thick multi-pedestrian / near-track clutter during
-        # initial acquisition while keeping fuller headroom during active tracking.
-        if support.max_bin_vertical_spread_m > min(
-            cfg.support.max_body_vertical_spread_m,
-            cfg.support.acquire_max_body_vertical_spread_m,
-        ):
+        # initial acquisition while accounting for far-range beam divergence (>= 60 m).
+        far_acq = (
+            support.center_range_m is not None
+            and float(getattr(cfg.support, "far_acquire_range_m", 60.0))
+            <= float(support.center_range_m)
+            <= float(getattr(cfg.window, "relock_far_max_range_m", 95.0))
+        )
+        acq_vsp_cfg = (
+            float(getattr(cfg.support, "far_acquire_max_body_vertical_spread_m", cfg.support.acquire_max_body_vertical_spread_m))
+            if far_acq
+            else cfg.support.acquire_max_body_vertical_spread_m
+        )
+        if support.max_bin_vertical_spread_m > min(cfg.support.max_body_vertical_spread_m, acq_vsp_cfg):
             return None
         if support.span_m < cfg.support.acquire_min_span_m:
             # Gated short-wire acquisition (e.g. ~2.25 m bare rope between two holders
@@ -650,11 +671,16 @@ def _refine_and_validate_candidate(
                     for h in sep.holder_candidates
                 )
                 holder_span_m = h_s[-1] - h_s[0]
+            short_vsp_limit = (
+                float(getattr(cfg.support, "far_acquire_short_wire_max_vspread_m", cfg.support.acquire_short_wire_max_vspread_m))
+                if (far_acq and shell_ratio <= 0.15 and bg_adj <= 0.15)
+                else cfg.support.acquire_short_wire_max_vspread_m
+            )
             dual_holder_short = (
                 len(sep.holder_candidates) >= 2
                 and holder_span_m >= cfg.support.acquire_short_wire_min_holder_span_m
                 and support.rms_orthogonal_m <= cfg.support.acquire_short_wire_max_rms_m
-                and support.max_bin_vertical_spread_m <= cfg.support.acquire_short_wire_max_vspread_m
+                and support.max_bin_vertical_spread_m <= short_vsp_limit
                 and shell_ratio <= 0.18
                 and bg_adj <= 0.25
             )
@@ -915,7 +941,7 @@ class PlaygroundWireEngine:
         for frame_pts in frames_xyz:
             self.background.observe_bootstrap(frame_pts, auto_finalize=False)
             self._collect_ground_sample(frame_pts)
-        voxels = self.background.finalize_bootstrap()
+        voxels = self.background.finalize_bootstrap(is_external=True)
         self._finalize_ground()
         return {
             "bootstrap_frames": self.background.bootstrap_frames_observed,
@@ -1101,6 +1127,19 @@ class PlaygroundWireEngine:
             if (self.cfg.deskew.enabled and elig.speed_perp_mps is not None)
             else speed_now
         )
+        relock_spec_peek = None if is_locked_now else self.tracker.relock_corridor_spec(frame_index, time_s)
+        tent_peek_range = None
+        if not is_locked_now and relock_spec_peek is None and self.tracker.tentative_tracks:
+            far_min_t = float(self.cfg.window.static_far_range_m)
+            far_max_t = float(getattr(self.cfg.window, "relock_far_max_range_m", 95.0))
+            in_band = [
+                float(t.center_range_m)
+                for t in self.tracker.tentative_tracks
+                if (frame_index - t.last_direct_frame) <= self.cfg.tracking.max_direct_age_frames
+                and far_min_t <= float(t.center_range_m) <= far_max_t
+            ]
+            if in_band:
+                tent_peek_range = max(in_band)
         win_req, window_policy_reason = select_dynamic_window_with_reason(
             self.cfg.window,
             is_locked=is_locked_now,
@@ -1110,6 +1149,8 @@ class PlaygroundWireEngine:
             deskew_active=elig.eligible,
             deskew_target_frames=elig.target_window_frames,
             deskew_policy_reason=elig.window_policy_reason,
+            relock_range_m=relock_spec_peek["pred_range_m"] if relock_spec_peek is not None else None,
+            tentative_range_m=tent_peek_range,
         )
         min_frame = frame_index - win_req + 1
         win_slices = [item for item in self._buffer if min_frame <= item.frame_index <= frame_index]
@@ -1373,6 +1414,71 @@ class PlaygroundWireEngine:
                     else:
                         search_mode, prop_meta = mode_raw, meta_raw
 
+                    # Causal sparse-expand fallback: when a medium/receding deskewed window
+                    # hits a Risley scan petal gap (`BOTH_FAILED`) at mid/far range, retry a
+                    # longer already-buffered causal window before giving up to COASTING/LOST.
+                    exp_w = int(getattr(self.cfg.deskew, "sparse_expand_window_frames", 14))
+                    if (
+                        chosen is None
+                        and self.fixed_window_frames is None
+                        and getattr(self.cfg.deskew, "sparse_expand_fallback_enabled", False)
+                        and win_actual < exp_w
+                        and active_range is not None
+                        and float(active_range) >= float(getattr(self.cfg.deskew, "sparse_expand_min_range_m", 40.0))
+                        and (elig.speed_perp_mps is None or float(elig.speed_perp_mps) <= self.cfg.deskew.fast_speed_mps)
+                    ):
+                        exp_min = frame_index - exp_w + 1
+                        exp_slices = [item for item in self._buffer if exp_min <= item.frame_index <= frame_index]
+                        if len(exp_slices) > win_actual:
+                            (
+                                e_xyz, e_f_refs, e_p_refs, e_dts, e_t_lat, e_mid_t,
+                                _, e_start_f, e_end_f, e_span_s, e_dropped,
+                            ) = _assemble_slices(exp_slices)
+                            if len(e_xyz) >= self.cfg.refine.min_inlier_points:
+                                e_pt_times = e_t_lat - e_dts
+                                e_shifted = deskew_window_points(e_xyz, e_dts, v_prior_shift)
+                                cand_ed, mode_ed, meta_ed = _search_active_hypothesis(
+                                    e_shifted, e_xyz, e_f_refs, e_pt_times,
+                                    e_t_lat, self.cfg.deskew.corridor_pad_m, len(exp_slices), True,
+                                    allow_prior_free_fallback=True,
+                                )
+                                cand_er, mode_er, meta_er = _search_active_hypothesis(
+                                    e_xyz, e_xyz, e_f_refs, e_pt_times,
+                                    e_mid_t, 0.0, len(exp_slices), False,
+                                    allow_prior_free_fallback=(cand_ed is None),
+                                )
+                                chosen_e, use_ed, fb_e, cmp_e = choose_deskew_or_raw_candidate(
+                                    cand_ed, cand_er, self.cfg.deskew,
+                                )
+                                if chosen_e is not None:
+                                    # Freshness invariant: expanded fallback MUST include body support
+                                    # from the current update interval so total occlusion never recycles
+                                    # stale pre-occlusion frames to suppress LOST expiry.
+                                    body_idx_e = chosen_e.get("body_support_fg_indices")
+                                    fresh_cut = int(frame_index) - int(self.cfg.window.update_step_frames)
+                                    has_fresh = (
+                                        body_idx_e is not None
+                                        and len(body_idx_e) > 0
+                                        and int(e_f_refs[body_idx_e].max()) >= fresh_cut
+                                    )
+                                    if not has_fresh:
+                                        chosen_e = None
+                                if chosen_e is not None:
+                                    chosen = chosen_e
+                                    use_deskew = use_ed
+                                    fallback_reason = fb_e
+                                    rms_compare = cmp_e
+                                    window_policy_reason = "DESKEW_SPARSE_EXPAND"
+                                    search_mode, prop_meta = (mode_ed, meta_ed) if use_ed else (mode_er, meta_er)
+                                    used_frame_refs = e_f_refs
+                                    used_pt_refs = e_p_refs
+                                    used_fg_count = len(e_xyz)
+                                    w_start_f = e_start_f
+                                    w_end_f = e_end_f
+                                    win_actual = len(exp_slices)
+                                    w_span_s = e_span_s
+                                    online_dropped = e_dropped
+
                     # Safety fallback on abrupt stop/reversal: retry un-deskewed trailing short window.
                     if chosen is None and self.fixed_window_frames is None and win_actual > self.cfg.window.moving_frames:
                         short_min = frame_index - self.cfg.window.moving_frames + 1
@@ -1450,45 +1556,53 @@ class PlaygroundWireEngine:
                         raw_fg_xyz=win_xyz,
                     )
                 _stamp_measurement_time(candidates, win_point_times, False)
-                # Causal static-to-moving onset fallback: when a locked static/far wire
-                # (using a long 10-15f static window before velocity exceeds deskew min)
-                # begins moving (axially or perpendicularly) and smears out the long
-                # window, retry a trailing short window so velocity/holder-axial estimators
-                # lock onto the new motion immediately without dropping to COASTING/LOST.
+                # Causal static-to-moving onset / far-range mid fallback: when a locked
+                # static/far wire fails on a long 15f window, try an intermediate 10f
+                # window at far range before falling back to 5-6f so sparse far wires
+                # are not starved while sudden onset motion still breaks turnaround loops.
                 short_static_n = max(
                     int(self.cfg.window.moving_frames),
                     6 if (active_range is not None and active_range >= self.cfg.window.static_far_range_m) else int(self.cfg.window.moving_frames),
                 )
-                if (
-                    not candidates
-                    and self.fixed_window_frames is None
-                    and win_actual > short_static_n
-                ):
-                    short_min = frame_index - short_static_n + 1
-                    short_slices = [s for s in win_slices if s.frame_index >= short_min]
-                    if short_slices and len(short_slices) < win_actual:
-                        (
-                            s_xyz, s_f_refs, s_p_refs, s_dts, s_t_lat, s_mid_t,
-                            _, s_start_f, s_end_f, s_span_s, s_dropped,
-                        ) = _assemble_slices(short_slices)
-                        s_pt_times = s_t_lat - s_dts
-                        cand_short, mode_s, meta_s = _search_active_hypothesis(
-                            s_xyz, s_xyz, s_f_refs, s_pt_times,
-                            s_mid_t, 0.0, len(short_slices), False,
-                        )
-                        if cand_short is not None:
-                            candidates = [cand_short]
-                            search_mode = f"{mode_s}_short_fallback"
-                            prop_meta = meta_s
-                            window_policy_reason = "STATIC_SHORT_FALLBACK"
-                            used_frame_refs = s_f_refs
-                            used_pt_refs = s_p_refs
-                            used_fg_count = len(s_xyz)
-                            w_start_f = s_start_f
-                            w_end_f = s_end_f
-                            win_actual = len(short_slices)
-                            w_span_s = s_span_s
-                            online_dropped = s_dropped
+                if not candidates and self.fixed_window_frames is None and win_actual > short_static_n:
+                    fb_trials: list[tuple[int, str]] = []
+                    mid_far_n = int(getattr(self.cfg.window, "static_far_short_fallback_frames", 0))
+                    far_max_r = float(getattr(self.cfg.window, "relock_far_max_range_m", 95.0))
+                    if (
+                        active_range is not None
+                        and self.cfg.window.static_far_range_m <= active_range <= far_max_r
+                        and mid_far_n > short_static_n
+                        and win_actual > mid_far_n
+                    ):
+                        fb_trials.append((mid_far_n, "STATIC_FAR_MID_FALLBACK"))
+                    fb_trials.append((short_static_n, "STATIC_SHORT_FALLBACK"))
+                    for fb_n, fb_reason in fb_trials:
+                        short_min = frame_index - fb_n + 1
+                        short_slices = [s for s in win_slices if s.frame_index >= short_min]
+                        if short_slices and len(short_slices) < win_actual:
+                            (
+                                s_xyz, s_f_refs, s_p_refs, s_dts, s_t_lat, s_mid_t,
+                                _, s_start_f, s_end_f, s_span_s, s_dropped,
+                            ) = _assemble_slices(short_slices)
+                            s_pt_times = s_t_lat - s_dts
+                            cand_short, mode_s, meta_s = _search_active_hypothesis(
+                                s_xyz, s_xyz, s_f_refs, s_pt_times,
+                                s_mid_t, 0.0, len(short_slices), False,
+                            )
+                            if cand_short is not None:
+                                candidates = [cand_short]
+                                search_mode = f"{mode_s}_short_fallback"
+                                prop_meta = meta_s
+                                window_policy_reason = fb_reason
+                                used_frame_refs = s_f_refs
+                                used_pt_refs = s_p_refs
+                                used_fg_count = len(s_xyz)
+                                w_start_f = s_start_f
+                                w_end_f = s_end_f
+                                win_actual = len(short_slices)
+                                w_span_s = s_span_s
+                                online_dropped = s_dropped
+                                break
             # Also search local corridors of any secondary active tracks (multi-wire support).
             if len(self.tracker.active_tracks) > 1 and active_track is not None:
                 for sec_trk in self.tracker.active_tracks:
@@ -1530,19 +1644,74 @@ class PlaygroundWireEngine:
         else:
             relock_spec = self.tracker.relock_corridor_spec(frame_index, time_s)
             rad_relock = 0.0
+            far_max_r_rl = float(getattr(self.cfg.window, "relock_far_max_range_m", 95.0))
+
+            def _try_relock_corridor(
+                c_xyz: np.ndarray,
+                c_f_refs: np.ndarray,
+                c_pt_times: np.ndarray,
+                c_win_actual: int,
+            ) -> list[dict]:
+                if (
+                    relock_spec is None
+                    or not getattr(self.cfg.tracking, "relock_corridor_search_enabled", False)
+                    or float(relock_spec["pred_range_m"]) > far_max_r_rl
+                    or len(c_xyz) < self.cfg.refine.min_inlier_points
+                ):
+                    return []
+                gate_lat_r = min(max(float(relock_spec["gate_m"]), 2.0), 5.0)
+                half_len_r = max(5.0, float(relock_spec["prev_span_m"]) * 0.5 + 3.0)
+                r_idx = _extract_orientation_free_corridor(
+                    c_xyz,
+                    relock_spec["center_m"],
+                    relock_spec["direction"],
+                    up,
+                    gate_lat_r,
+                    1.2,
+                    half_len_r,
+                )
+                if r_idx.size < self.cfg.refine.min_inlier_points:
+                    return []
+                r_cand = _refine_and_validate_candidate(
+                    c_xyz,
+                    r_idx,
+                    self.cfg,
+                    init_direction=relock_spec["direction"],
+                    init_point=relock_spec["center_m"],
+                    up_vector=up,
+                    is_acquisition=False,
+                    window_frames_actual=c_win_actual,
+                    proposal_kind="relock_corridor",
+                    fg_frame_ids=c_f_refs,
+                    fg_point_times=c_pt_times,
+                    background=self.background,
+                    raw_fg_xyz=c_xyz,
+                    ground_model=self.ground_model,
+                )
+                if r_cand is not None:
+                    ok_rl, _ = self.tracker._matches_relock(r_cand, relock_spec)
+                    if ok_rl:
+                        return [r_cand]
+                return []
+
             if relock_spec is not None:
                 search_mode = "controlled_relock"
                 rad_relock = relock_spec["gate_m"] + self.cfg.tracking.relock_max_jump_m + max(6.0, relock_spec["prev_span_m"])
-                near_mask = np.linalg.norm(win_xyz - relock_spec["center_m"][None, :], axis=1) <= rad_relock if len(win_xyz) else None
-                candidates, prop_meta = detect_playground_foreground_candidates(
-                    win_xyz, self.cfg, ground_model=self.ground_model,
-                    is_acquisition=False, window_frames_actual=win_actual,
-                    search_subset_mask=near_mask,
-                    fg_frame_ids=win_frame_refs,
-                    fg_point_times=win_point_times,
-                    background=self.background,
-                    raw_fg_xyz=win_xyz,
-                )
+                rl_cands = _try_relock_corridor(win_xyz, win_frame_refs, win_point_times, win_actual)
+                if rl_cands:
+                    candidates = rl_cands
+                    search_mode = "controlled_relock_corridor"
+                if not candidates:
+                    near_mask = np.linalg.norm(win_xyz - relock_spec["center_m"][None, :], axis=1) <= rad_relock if len(win_xyz) else None
+                    candidates, prop_meta = detect_playground_foreground_candidates(
+                        win_xyz, self.cfg, ground_model=self.ground_model,
+                        is_acquisition=False, window_frames_actual=win_actual,
+                        search_subset_mask=near_mask,
+                        fg_frame_ids=win_frame_refs,
+                        fg_point_times=win_point_times,
+                        background=self.background,
+                        raw_fg_xyz=win_xyz,
+                    )
             else:
                 search_mode = "prior_free_full_fov"
                 candidates, prop_meta = detect_playground_foreground_candidates(
@@ -1580,16 +1749,21 @@ class PlaygroundWireEngine:
                     else:
                         s_pt_times = s_t_lat - s_dts
                         if relock_spec is not None:
-                            near_s = np.linalg.norm(s_xyz - relock_spec["center_m"][None, :], axis=1) <= rad_relock if len(s_xyz) else None
-                            s_cands, s_meta = detect_playground_foreground_candidates(
-                                s_xyz, self.cfg, ground_model=self.ground_model,
-                                is_acquisition=False, window_frames_actual=len(short_slices),
-                                search_subset_mask=near_s,
-                                fg_frame_ids=s_f_refs,
-                                fg_point_times=s_pt_times,
-                                background=self.background,
-                                raw_fg_xyz=s_xyz,
-                            )
+                            s_cands = _try_relock_corridor(s_xyz, s_f_refs, s_pt_times, len(short_slices))
+                            s_meta = {}
+                            if s_cands:
+                                search_mode = "controlled_relock_corridor"
+                            else:
+                                near_s = np.linalg.norm(s_xyz - relock_spec["center_m"][None, :], axis=1) <= rad_relock if len(s_xyz) else None
+                                s_cands, s_meta = detect_playground_foreground_candidates(
+                                    s_xyz, self.cfg, ground_model=self.ground_model,
+                                    is_acquisition=False, window_frames_actual=len(short_slices),
+                                    search_subset_mask=near_s,
+                                    fg_frame_ids=s_f_refs,
+                                    fg_point_times=s_pt_times,
+                                    background=self.background,
+                                    raw_fg_xyz=s_xyz,
+                                )
                         else:
                             s_cands, s_meta = detect_playground_foreground_candidates(
                                 s_xyz, self.cfg, ground_model=self.ground_model,
@@ -1729,6 +1903,7 @@ class PlaygroundWireEngine:
             "ground_reliable_max_range_m": self.ground_model.reliable_max_range_m,
             "foreground_points": int(used_fg_count),
             "background_voxels": int(self.background.background_voxel_count),
+            "background_carved_voxels": int(self.background.carved_voxel_count),
             "online_static_cells": int(len(self.background.static_map.static_cells)),
             "online_protected_cells": int(len(self.background.static_map.protected_cells)),
             "online_static_dropped": int(online_dropped),

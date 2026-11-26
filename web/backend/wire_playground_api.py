@@ -165,7 +165,9 @@ def _find_latest_evidence_dir(project_root: Path) -> Path | None:
     for p in parent.iterdir():
         if not p.is_dir() or not (p / "manifest.json").is_file():
             continue
-        if p.name.endswith("-short-axial-v7"):
+        if p.name.endswith("-modeb-far-v8"):
+            candidates.append((p.name[:8], 7, p))
+        elif p.name.endswith("-short-axial-v7"):
             candidates.append((p.name[:8], 6, p))
         elif p.name.endswith("-length-lock-v6"):
             candidates.append((p.name[:8], 5, p))

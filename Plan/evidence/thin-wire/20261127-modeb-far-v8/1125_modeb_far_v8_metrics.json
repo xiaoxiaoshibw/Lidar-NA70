@@ -1,0 +1,1344 @@
+{
+  "schema_version": "na70-wire-1125-v8-diagnostic-v1",
+  "classification": "REAL_PCAP_DIAGNOSTIC / DEVELOPMENT / NOT_EVALUATED",
+  "identity_status": "NOT_EVALUATED",
+  "created_at": "2026-11-26T23:22:21",
+  "config_schema_version": "na70-wire-playground-config-v8",
+  "config_sha256": "dcc4604ecf5dca8dae27b39312b3322edfc0c977eb032f6aef6ece77d9e73bba",
+  "background_note": "CROSS_SESSION_STATIC_BG_DIAGNOSTIC extracts persistent static voxels present in >= 62% of 10 s chunks across the 3 stationary-tripod 1125 rope sessions (no empty-field PCAP exists in 1125). Mode B 50f / 30f use zero external background.",
+  "inputs": [
+    {
+      "session": 1,
+      "session_name": "20261125-165113-617800静止",
+      "label": "静止",
+      "pcap_path": "radar_capture_data/1125/20261125-165113-617800静止/raw/lidar.pcap",
+      "sha256": "53212fbd00dd3a9e8dd82c4e1fc6c7ada61bccfc69831d29684bb0aa1682d862",
+      "complete_frames": 600,
+      "total_frames": 601
+    },
+    {
+      "session": 2,
+      "session_name": "20261125-165238-426300往远处走",
+      "label": "往远处走",
+      "pcap_path": "radar_capture_data/1125/20261125-165238-426300往远处走/raw/lidar.pcap",
+      "sha256": "ed707f931de851d60435eba45f1aadd5ef31d0c7dff166a8b2d53b16ce6b1c91",
+      "complete_frames": 529,
+      "total_frames": 530
+    },
+    {
+      "session": 3,
+      "session_name": "20261125-165400-209800左右",
+      "label": "左右",
+      "pcap_path": "radar_capture_data/1125/20261125-165400-209800左右/raw/lidar.pcap",
+      "sha256": "f8ef1509ba9c8136ab67578fcaf2c9db3a19d279829178e15489aa9bf61be9fe",
+      "complete_frames": 550,
+      "total_frames": 551
+    }
+  ],
+  "causal_audit_summary": {
+    "all_passed": true,
+    "total_checked_rows": 3192,
+    "total_violations": 0
+  },
+  "ablation_results": {
+    "v7_equiv": {
+      "静止_clean_bg": {
+        "updates": 120,
+        "rope_measured": 105,
+        "rope_predicted": 12,
+        "rope_continuity_pct": 97.5,
+        "near_track_fp": 0,
+        "far_track_fp": 0,
+        "coasting_fp": 0,
+        "total_fp": 0,
+        "lost_count": 0,
+        "acquired_count": 1,
+        "reacquired_count": 1,
+        "deskew_modes": {},
+        "window_policy_reasons": {
+          "UNLOCKED_INIT": 2,
+          "STATIC_NEAR": 103
+        },
+        "max_carved_voxels": 0,
+        "rope_range_min_m": 35.93,
+        "rope_range_max_m": 36.18,
+        "rope_span_median_m": 2.752,
+        "rope_rms_median_m": 0.0714,
+        "latency_ms": {
+          "p50": 4.486,
+          "p95": 9.627,
+          "p99": 36.377,
+          "max": 43.171
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 120,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 595
+        }
+      },
+      "往远处走_clean_bg": {
+        "updates": 106,
+        "rope_measured": 73,
+        "rope_predicted": 17,
+        "rope_continuity_pct": 84.9,
+        "near_track_fp": 0,
+        "far_track_fp": 0,
+        "coasting_fp": 0,
+        "total_fp": 0,
+        "lost_count": 12,
+        "acquired_count": 1,
+        "reacquired_count": 5,
+        "deskew_modes": {
+          "PERP": 28
+        },
+        "window_policy_reasons": {
+          "UNLOCKED_INIT": 5,
+          "STATIC_NEAR": 6,
+          "DESKEW_MEDIUM": 33,
+          "DESKEW_SHORT_FALLBACK": 13,
+          "DESKEW_FAR_SLOW": 8,
+          "DESKEW_FAST": 2,
+          "UNLOCKED_SHORT_FALLBACK": 1,
+          "STATIC_FAR": 3,
+          "STATIC_SHORT_FALLBACK": 2
+        },
+        "max_carved_voxels": 0,
+        "rope_range_min_m": 36.01,
+        "rope_range_max_m": 74.81,
+        "rope_span_median_m": 2.493,
+        "rope_rms_median_m": 0.1063,
+        "latency_ms": {
+          "p50": 7.26,
+          "p95": 30.102,
+          "p99": 43.624,
+          "max": 45.712
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 106,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 525
+        }
+      },
+      "左右_clean_bg": {
+        "updates": 110,
+        "rope_measured": 92,
+        "rope_predicted": 14,
+        "rope_continuity_pct": 96.4,
+        "near_track_fp": 0,
+        "far_track_fp": 0,
+        "coasting_fp": 0,
+        "total_fp": 0,
+        "lost_count": 2,
+        "acquired_count": 1,
+        "reacquired_count": 4,
+        "deskew_modes": {
+          "HOLDER_AXIAL_3D": 33,
+          "PERP": 2
+        },
+        "window_policy_reasons": {
+          "UNLOCKED_INIT": 3,
+          "DESKEW_FAR_SLOW": 41,
+          "STATIC_FAR": 27,
+          "STATIC_SHORT_FALLBACK": 11,
+          "UNLOCKED_SHORT_FALLBACK": 2,
+          "DESKEW_SHORT_FALLBACK": 2,
+          "DESKEW_MEDIUM": 6
+        },
+        "max_carved_voxels": 0,
+        "rope_range_min_m": 74.2,
+        "rope_range_max_m": 77.64,
+        "rope_span_median_m": 3.682,
+        "rope_rms_median_m": 0.1177,
+        "latency_ms": {
+          "p50": 6.667,
+          "p95": 14.575,
+          "p99": 31.9,
+          "max": 35.613
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 110,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 545
+        }
+      },
+      "往远处走_mode_b_50f": {
+        "updates": 96,
+        "rope_measured": 53,
+        "rope_predicted": 20,
+        "rope_continuity_pct": 76.0,
+        "near_track_fp": 0,
+        "far_track_fp": 0,
+        "coasting_fp": 0,
+        "total_fp": 0,
+        "lost_count": 14,
+        "acquired_count": 1,
+        "reacquired_count": 5,
+        "deskew_modes": {
+          "PERP": 18
+        },
+        "window_policy_reasons": {
+          "UNLOCKED_SHORT_FALLBACK": 2,
+          "DESKEW_MEDIUM": 17,
+          "DESKEW_SHORT_FALLBACK": 11,
+          "UNLOCKED_INIT": 4,
+          "DESKEW_FAR_SLOW": 7,
+          "STATIC_FAR": 8,
+          "STATIC_SHORT_FALLBACK": 4
+        },
+        "max_carved_voxels": 0,
+        "rope_range_min_m": 38.72,
+        "rope_range_max_m": 74.81,
+        "rope_span_median_m": 2.558,
+        "rope_rms_median_m": 0.109,
+        "latency_ms": {
+          "p50": 6.954,
+          "p95": 35.181,
+          "p99": 47.09,
+          "max": 56.689
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 106,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 525
+        }
+      },
+      "左右_mode_b_50f": {
+        "updates": 100,
+        "rope_measured": 47,
+        "rope_predicted": 8,
+        "rope_continuity_pct": 55.0,
+        "near_track_fp": 0,
+        "far_track_fp": 0,
+        "coasting_fp": 0,
+        "total_fp": 0,
+        "lost_count": 13,
+        "acquired_count": 1,
+        "reacquired_count": 3,
+        "deskew_modes": {
+          "HOLDER_AXIAL_3D": 19
+        },
+        "window_policy_reasons": {
+          "UNLOCKED_INIT": 3,
+          "STATIC_SHORT_FALLBACK": 6,
+          "DESKEW_FAR_SLOW": 22,
+          "DESKEW_MEDIUM": 6,
+          "STATIC_FAR": 5,
+          "DESKEW_SHORT_FALLBACK": 4,
+          "UNLOCKED_SHORT_FALLBACK": 1
+        },
+        "max_carved_voxels": 0,
+        "rope_range_min_m": 74.27,
+        "rope_range_max_m": 77.59,
+        "rope_span_median_m": 2.885,
+        "rope_rms_median_m": 0.1221,
+        "latency_ms": {
+          "p50": 9.213,
+          "p95": 60.563,
+          "p99": 69.038,
+          "max": 70.309
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 110,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 545
+        }
+      }
+    },
+    "+P1_modeb": {
+      "静止_clean_bg": {
+        "updates": 120,
+        "rope_measured": 105,
+        "rope_predicted": 12,
+        "rope_continuity_pct": 97.5,
+        "near_track_fp": 0,
+        "far_track_fp": 0,
+        "coasting_fp": 0,
+        "total_fp": 0,
+        "lost_count": 0,
+        "acquired_count": 1,
+        "reacquired_count": 1,
+        "deskew_modes": {},
+        "window_policy_reasons": {
+          "UNLOCKED_INIT": 2,
+          "STATIC_NEAR": 103
+        },
+        "max_carved_voxels": 0,
+        "rope_range_min_m": 35.93,
+        "rope_range_max_m": 36.18,
+        "rope_span_median_m": 2.752,
+        "rope_rms_median_m": 0.0714,
+        "latency_ms": {
+          "p50": 4.476,
+          "p95": 9.029,
+          "p99": 36.007,
+          "max": 44.228
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 120,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 595
+        }
+      },
+      "往远处走_clean_bg": {
+        "updates": 106,
+        "rope_measured": 73,
+        "rope_predicted": 17,
+        "rope_continuity_pct": 84.9,
+        "near_track_fp": 0,
+        "far_track_fp": 0,
+        "coasting_fp": 0,
+        "total_fp": 0,
+        "lost_count": 12,
+        "acquired_count": 1,
+        "reacquired_count": 5,
+        "deskew_modes": {
+          "PERP": 28
+        },
+        "window_policy_reasons": {
+          "UNLOCKED_INIT": 5,
+          "STATIC_NEAR": 6,
+          "DESKEW_MEDIUM": 33,
+          "DESKEW_SHORT_FALLBACK": 13,
+          "DESKEW_FAR_SLOW": 8,
+          "DESKEW_FAST": 2,
+          "UNLOCKED_SHORT_FALLBACK": 1,
+          "STATIC_FAR": 3,
+          "STATIC_SHORT_FALLBACK": 2
+        },
+        "max_carved_voxels": 0,
+        "rope_range_min_m": 36.01,
+        "rope_range_max_m": 74.81,
+        "rope_span_median_m": 2.493,
+        "rope_rms_median_m": 0.1063,
+        "latency_ms": {
+          "p50": 7.405,
+          "p95": 29.86,
+          "p99": 43.736,
+          "max": 45.865
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 106,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 525
+        }
+      },
+      "左右_clean_bg": {
+        "updates": 110,
+        "rope_measured": 92,
+        "rope_predicted": 14,
+        "rope_continuity_pct": 96.4,
+        "near_track_fp": 0,
+        "far_track_fp": 0,
+        "coasting_fp": 0,
+        "total_fp": 0,
+        "lost_count": 2,
+        "acquired_count": 1,
+        "reacquired_count": 4,
+        "deskew_modes": {
+          "HOLDER_AXIAL_3D": 33,
+          "PERP": 2
+        },
+        "window_policy_reasons": {
+          "UNLOCKED_INIT": 3,
+          "DESKEW_FAR_SLOW": 41,
+          "STATIC_FAR": 27,
+          "STATIC_SHORT_FALLBACK": 11,
+          "UNLOCKED_SHORT_FALLBACK": 2,
+          "DESKEW_SHORT_FALLBACK": 2,
+          "DESKEW_MEDIUM": 6
+        },
+        "max_carved_voxels": 0,
+        "rope_range_min_m": 74.2,
+        "rope_range_max_m": 77.64,
+        "rope_span_median_m": 3.682,
+        "rope_rms_median_m": 0.1177,
+        "latency_ms": {
+          "p50": 7.179,
+          "p95": 15.393,
+          "p99": 37.017,
+          "max": 49.766
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 110,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 545
+        }
+      },
+      "往远处走_mode_b_50f": {
+        "updates": 96,
+        "rope_measured": 53,
+        "rope_predicted": 20,
+        "rope_continuity_pct": 76.0,
+        "near_track_fp": 0,
+        "far_track_fp": 0,
+        "coasting_fp": 0,
+        "total_fp": 0,
+        "lost_count": 14,
+        "acquired_count": 1,
+        "reacquired_count": 5,
+        "deskew_modes": {
+          "PERP": 18
+        },
+        "window_policy_reasons": {
+          "UNLOCKED_SHORT_FALLBACK": 2,
+          "DESKEW_MEDIUM": 17,
+          "DESKEW_SHORT_FALLBACK": 11,
+          "UNLOCKED_INIT": 4,
+          "DESKEW_FAR_SLOW": 7,
+          "STATIC_FAR": 8,
+          "STATIC_SHORT_FALLBACK": 4
+        },
+        "max_carved_voxels": 637,
+        "rope_range_min_m": 38.72,
+        "rope_range_max_m": 74.81,
+        "rope_span_median_m": 2.558,
+        "rope_rms_median_m": 0.109,
+        "latency_ms": {
+          "p50": 8.829,
+          "p95": 48.47,
+          "p99": 62.489,
+          "max": 63.837
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 106,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 525
+        }
+      },
+      "左右_mode_b_50f": {
+        "updates": 100,
+        "rope_measured": 62,
+        "rope_predicted": 6,
+        "rope_continuity_pct": 68.0,
+        "near_track_fp": 0,
+        "far_track_fp": 0,
+        "coasting_fp": 0,
+        "total_fp": 0,
+        "lost_count": 0,
+        "acquired_count": 1,
+        "reacquired_count": 1,
+        "deskew_modes": {
+          "HOLDER_AXIAL_3D": 20,
+          "PERP": 2
+        },
+        "window_policy_reasons": {
+          "UNLOCKED_INIT": 2,
+          "STATIC_SHORT_FALLBACK": 6,
+          "DESKEW_FAR_SLOW": 23,
+          "DESKEW_MEDIUM": 6,
+          "STATIC_FAR": 21,
+          "DESKEW_SHORT_FALLBACK": 4
+        },
+        "max_carved_voxels": 1240,
+        "rope_range_min_m": 74.11,
+        "rope_range_max_m": 77.59,
+        "rope_span_median_m": 2.885,
+        "rope_rms_median_m": 0.1183,
+        "latency_ms": {
+          "p50": 9.659,
+          "p95": 71.136,
+          "p99": 100.094,
+          "max": 106.177
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 110,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 545
+        }
+      }
+    },
+    "+P2_far_relock": {
+      "静止_clean_bg": {
+        "updates": 120,
+        "rope_measured": 105,
+        "rope_predicted": 12,
+        "rope_continuity_pct": 97.5,
+        "near_track_fp": 0,
+        "far_track_fp": 0,
+        "coasting_fp": 0,
+        "total_fp": 0,
+        "lost_count": 0,
+        "acquired_count": 1,
+        "reacquired_count": 1,
+        "deskew_modes": {},
+        "window_policy_reasons": {
+          "UNLOCKED_INIT": 2,
+          "STATIC_NEAR": 103
+        },
+        "max_carved_voxels": 0,
+        "rope_range_min_m": 35.93,
+        "rope_range_max_m": 36.18,
+        "rope_span_median_m": 2.752,
+        "rope_rms_median_m": 0.0714,
+        "latency_ms": {
+          "p50": 4.194,
+          "p95": 8.224,
+          "p99": 41.691,
+          "max": 52.377
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 120,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 595
+        }
+      },
+      "往远处走_clean_bg": {
+        "updates": 106,
+        "rope_measured": 85,
+        "rope_predicted": 14,
+        "rope_continuity_pct": 93.4,
+        "near_track_fp": 0,
+        "far_track_fp": 0,
+        "coasting_fp": 0,
+        "total_fp": 0,
+        "lost_count": 3,
+        "acquired_count": 1,
+        "reacquired_count": 3,
+        "deskew_modes": {
+          "PERP": 26
+        },
+        "window_policy_reasons": {
+          "UNLOCKED_INIT": 4,
+          "STATIC_NEAR": 6,
+          "DESKEW_MEDIUM": 35,
+          "DESKEW_SHORT_FALLBACK": 11,
+          "DESKEW_FAR_SLOW": 13,
+          "STATIC_FAR": 7,
+          "STATIC_SHORT_FALLBACK": 9
+        },
+        "max_carved_voxels": 0,
+        "rope_range_min_m": 36.01,
+        "rope_range_max_m": 74.81,
+        "rope_span_median_m": 2.493,
+        "rope_rms_median_m": 0.1155,
+        "latency_ms": {
+          "p50": 7.246,
+          "p95": 20.861,
+          "p99": 29.214,
+          "max": 37.351
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 106,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 525
+        }
+      },
+      "左右_clean_bg": {
+        "updates": 110,
+        "rope_measured": 99,
+        "rope_predicted": 9,
+        "rope_continuity_pct": 98.2,
+        "near_track_fp": 0,
+        "far_track_fp": 0,
+        "coasting_fp": 0,
+        "total_fp": 0,
+        "lost_count": 0,
+        "acquired_count": 1,
+        "reacquired_count": 1,
+        "deskew_modes": {
+          "PERP": 1,
+          "HOLDER_AXIAL_3D": 37
+        },
+        "window_policy_reasons": {
+          "TENTATIVE_FAR": 1,
+          "STATIC_FAR": 32,
+          "STATIC_SHORT_FALLBACK": 13,
+          "UNLOCKED_SHORT_FALLBACK": 1,
+          "DESKEW_FAR_SLOW": 41,
+          "DESKEW_SHORT_FALLBACK": 7,
+          "DESKEW_MEDIUM": 4
+        },
+        "max_carved_voxels": 0,
+        "rope_range_min_m": 74.22,
+        "rope_range_max_m": 77.65,
+        "rope_span_median_m": 3.695,
+        "rope_rms_median_m": 0.1192,
+        "latency_ms": {
+          "p50": 6.031,
+          "p95": 14.715,
+          "p99": 23.009,
+          "max": 45.66
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 110,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 545
+        }
+      },
+      "往远处走_mode_b_50f": {
+        "updates": 96,
+        "rope_measured": 60,
+        "rope_predicted": 17,
+        "rope_continuity_pct": 80.2,
+        "near_track_fp": 0,
+        "far_track_fp": 0,
+        "coasting_fp": 0,
+        "total_fp": 0,
+        "lost_count": 10,
+        "acquired_count": 1,
+        "reacquired_count": 5,
+        "deskew_modes": {
+          "PERP": 21
+        },
+        "window_policy_reasons": {
+          "UNLOCKED_SHORT_FALLBACK": 2,
+          "DESKEW_MEDIUM": 23,
+          "UNLOCKED_INIT": 4,
+          "DESKEW_SHORT_FALLBACK": 11,
+          "DESKEW_FAR_SLOW": 5,
+          "STATIC_FAR": 10,
+          "STATIC_SHORT_FALLBACK": 5
+        },
+        "max_carved_voxels": 0,
+        "rope_range_min_m": 38.72,
+        "rope_range_max_m": 74.81,
+        "rope_span_median_m": 2.542,
+        "rope_rms_median_m": 0.1085,
+        "latency_ms": {
+          "p50": 7.28,
+          "p95": 28.209,
+          "p99": 40.526,
+          "max": 49.088
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 106,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 525
+        }
+      },
+      "左右_mode_b_50f": {
+        "updates": 100,
+        "rope_measured": 52,
+        "rope_predicted": 13,
+        "rope_continuity_pct": 65.0,
+        "near_track_fp": 0,
+        "far_track_fp": 0,
+        "coasting_fp": 0,
+        "total_fp": 0,
+        "lost_count": 6,
+        "acquired_count": 1,
+        "reacquired_count": 5,
+        "deskew_modes": {
+          "HOLDER_AXIAL_3D": 27
+        },
+        "window_policy_reasons": {
+          "TENTATIVE_FAR": 1,
+          "DESKEW_FAR_SLOW": 34,
+          "STATIC_FAR": 5,
+          "DESKEW_SHORT_FALLBACK": 5,
+          "UNLOCKED_SHORT_FALLBACK": 5,
+          "STATIC_SHORT_FALLBACK": 2
+        },
+        "max_carved_voxels": 0,
+        "rope_range_min_m": 74.25,
+        "rope_range_max_m": 77.5,
+        "rope_span_median_m": 3.076,
+        "rope_rms_median_m": 0.1226,
+        "latency_ms": {
+          "p50": 9.433,
+          "p95": 51.972,
+          "p99": 69.018,
+          "max": 78.571
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 110,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 545
+        }
+      }
+    },
+    "+P3_s2_deskew": {
+      "静止_clean_bg": {
+        "updates": 120,
+        "rope_measured": 105,
+        "rope_predicted": 12,
+        "rope_continuity_pct": 97.5,
+        "near_track_fp": 0,
+        "far_track_fp": 0,
+        "coasting_fp": 0,
+        "total_fp": 0,
+        "lost_count": 0,
+        "acquired_count": 1,
+        "reacquired_count": 1,
+        "deskew_modes": {},
+        "window_policy_reasons": {
+          "UNLOCKED_INIT": 2,
+          "STATIC_NEAR": 103
+        },
+        "max_carved_voxels": 0,
+        "rope_range_min_m": 35.93,
+        "rope_range_max_m": 36.18,
+        "rope_span_median_m": 2.752,
+        "rope_rms_median_m": 0.0714,
+        "latency_ms": {
+          "p50": 4.819,
+          "p95": 11.164,
+          "p99": 42.516,
+          "max": 56.041
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 120,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 595
+        }
+      },
+      "往远处走_clean_bg": {
+        "updates": 106,
+        "rope_measured": 75,
+        "rope_predicted": 16,
+        "rope_continuity_pct": 85.8,
+        "near_track_fp": 0,
+        "far_track_fp": 0,
+        "coasting_fp": 0,
+        "total_fp": 0,
+        "lost_count": 11,
+        "acquired_count": 1,
+        "reacquired_count": 3,
+        "deskew_modes": {
+          "PERP": 29
+        },
+        "window_policy_reasons": {
+          "UNLOCKED_INIT": 4,
+          "STATIC_NEAR": 6,
+          "DESKEW_MEDIUM": 10,
+          "DESKEW_SHORT_FALLBACK": 13,
+          "DESKEW_SPARSE_EXPAND": 1,
+          "DESKEW_RECEDING_MID": 16,
+          "DESKEW_FAR_SLOW": 4,
+          "DESKEW_FAST": 2,
+          "DESKEW_FAR_MEDIUM": 6,
+          "STATIC_SHORT_FALLBACK": 3,
+          "STATIC_FAR": 6,
+          "STATIC_FAR_MID_FALLBACK": 4
+        },
+        "max_carved_voxels": 0,
+        "rope_range_min_m": 36.01,
+        "rope_range_max_m": 74.81,
+        "rope_span_median_m": 2.494,
+        "rope_rms_median_m": 0.1017,
+        "latency_ms": {
+          "p50": 8.035,
+          "p95": 28.064,
+          "p99": 37.026,
+          "max": 38.682
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 106,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 525
+        }
+      },
+      "左右_clean_bg": {
+        "updates": 110,
+        "rope_measured": 91,
+        "rope_predicted": 15,
+        "rope_continuity_pct": 96.4,
+        "near_track_fp": 0,
+        "far_track_fp": 0,
+        "coasting_fp": 0,
+        "total_fp": 0,
+        "lost_count": 2,
+        "acquired_count": 1,
+        "reacquired_count": 4,
+        "deskew_modes": {
+          "HOLDER_AXIAL_3D": 35
+        },
+        "window_policy_reasons": {
+          "UNLOCKED_INIT": 2,
+          "DESKEW_FAR_SLOW": 33,
+          "STATIC_FAR": 32,
+          "STATIC_FAR_MID_FALLBACK": 6,
+          "UNLOCKED_SHORT_FALLBACK": 3,
+          "DESKEW_FAR_MEDIUM": 8,
+          "DESKEW_SHORT_FALLBACK": 5,
+          "DESKEW_MEDIUM": 1,
+          "STATIC_SHORT_FALLBACK": 1
+        },
+        "max_carved_voxels": 0,
+        "rope_range_min_m": 74.24,
+        "rope_range_max_m": 77.56,
+        "rope_span_median_m": 3.707,
+        "rope_rms_median_m": 0.1166,
+        "latency_ms": {
+          "p50": 6.712,
+          "p95": 16.818,
+          "p99": 38.004,
+          "max": 41.864
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 110,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 545
+        }
+      },
+      "往远处走_mode_b_50f": {
+        "updates": 96,
+        "rope_measured": 59,
+        "rope_predicted": 17,
+        "rope_continuity_pct": 79.2,
+        "near_track_fp": 0,
+        "far_track_fp": 0,
+        "coasting_fp": 0,
+        "total_fp": 0,
+        "lost_count": 11,
+        "acquired_count": 1,
+        "reacquired_count": 3,
+        "deskew_modes": {
+          "PERP": 25
+        },
+        "window_policy_reasons": {
+          "UNLOCKED_SHORT_FALLBACK": 1,
+          "DESKEW_MEDIUM": 8,
+          "DESKEW_RECEDING_MID": 15,
+          "DESKEW_SHORT_FALLBACK": 11,
+          "UNLOCKED_INIT": 3,
+          "DESKEW_FAR_SLOW": 7,
+          "DESKEW_FAR_MEDIUM": 4,
+          "DESKEW_SPRINT_FAR": 1,
+          "DESKEW_FAST": 3,
+          "STATIC_FAR": 4,
+          "STATIC_FAR_MID_FALLBACK": 1,
+          "STATIC_SHORT_FALLBACK": 1
+        },
+        "max_carved_voxels": 0,
+        "rope_range_min_m": 38.72,
+        "rope_range_max_m": 74.79,
+        "rope_span_median_m": 2.559,
+        "rope_rms_median_m": 0.109,
+        "latency_ms": {
+          "p50": 7.841,
+          "p95": 35.664,
+          "p99": 43.312,
+          "max": 49.426
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 106,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 525
+        }
+      },
+      "左右_mode_b_50f": {
+        "updates": 100,
+        "rope_measured": 45,
+        "rope_predicted": 10,
+        "rope_continuity_pct": 55.0,
+        "near_track_fp": 0,
+        "far_track_fp": 0,
+        "coasting_fp": 0,
+        "total_fp": 0,
+        "lost_count": 13,
+        "acquired_count": 1,
+        "reacquired_count": 3,
+        "deskew_modes": {
+          "HOLDER_AXIAL_3D": 21
+        },
+        "window_policy_reasons": {
+          "UNLOCKED_INIT": 3,
+          "STATIC_FAR_MID_FALLBACK": 2,
+          "DESKEW_FAR_SLOW": 29,
+          "DESKEW_SHORT_FALLBACK": 5,
+          "STATIC_FAR": 2,
+          "DESKEW_FAR_MEDIUM": 1,
+          "DESKEW_MEDIUM": 1,
+          "UNLOCKED_SHORT_FALLBACK": 1,
+          "STATIC_SHORT_FALLBACK": 1
+        },
+        "max_carved_voxels": 0,
+        "rope_range_min_m": 74.21,
+        "rope_range_max_m": 77.53,
+        "rope_span_median_m": 3.046,
+        "rope_rms_median_m": 0.1232,
+        "latency_ms": {
+          "p50": 10.675,
+          "p95": 54.601,
+          "p99": 73.155,
+          "max": 79.909
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 110,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 545
+        }
+      }
+    },
+    "v8": {
+      "静止_clean_bg": {
+        "updates": 120,
+        "rope_measured": 105,
+        "rope_predicted": 12,
+        "rope_continuity_pct": 97.5,
+        "near_track_fp": 0,
+        "far_track_fp": 0,
+        "coasting_fp": 0,
+        "total_fp": 0,
+        "lost_count": 0,
+        "acquired_count": 1,
+        "reacquired_count": 1,
+        "deskew_modes": {},
+        "window_policy_reasons": {
+          "UNLOCKED_INIT": 2,
+          "STATIC_NEAR": 103
+        },
+        "max_carved_voxels": 0,
+        "rope_range_min_m": 35.93,
+        "rope_range_max_m": 36.18,
+        "rope_span_median_m": 2.752,
+        "rope_rms_median_m": 0.0714,
+        "latency_ms": {
+          "p50": 4.361,
+          "p95": 8.372,
+          "p99": 32.939,
+          "max": 44.216
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 120,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 595
+        }
+      },
+      "往远处走_clean_bg": {
+        "updates": 106,
+        "rope_measured": 89,
+        "rope_predicted": 13,
+        "rope_continuity_pct": 96.2,
+        "near_track_fp": 0,
+        "far_track_fp": 0,
+        "coasting_fp": 0,
+        "total_fp": 0,
+        "lost_count": 0,
+        "acquired_count": 1,
+        "reacquired_count": 3,
+        "deskew_modes": {
+          "PERP": 38
+        },
+        "window_policy_reasons": {
+          "UNLOCKED_INIT": 3,
+          "STATIC_NEAR": 6,
+          "DESKEW_MEDIUM": 12,
+          "DESKEW_SHORT_FALLBACK": 8,
+          "DESKEW_SPARSE_EXPAND": 2,
+          "DESKEW_RECEDING_MID": 18,
+          "UNLOCKED_SHORT_FALLBACK": 1,
+          "DESKEW_FAST": 1,
+          "DESKEW_FAR_MEDIUM": 12,
+          "DESKEW_FAR_SLOW": 9,
+          "STATIC_FAR": 7,
+          "STATIC_FAR_MID_FALLBACK": 6,
+          "STATIC_SHORT_FALLBACK": 4
+        },
+        "max_carved_voxels": 0,
+        "rope_range_min_m": 36.01,
+        "rope_range_max_m": 74.81,
+        "rope_span_median_m": 2.488,
+        "rope_rms_median_m": 0.1141,
+        "latency_ms": {
+          "p50": 8.36,
+          "p95": 25.787,
+          "p99": 36.708,
+          "max": 51.362
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 106,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 525
+        }
+      },
+      "左右_clean_bg": {
+        "updates": 110,
+        "rope_measured": 98,
+        "rope_predicted": 10,
+        "rope_continuity_pct": 98.2,
+        "near_track_fp": 0,
+        "far_track_fp": 0,
+        "coasting_fp": 0,
+        "total_fp": 0,
+        "lost_count": 0,
+        "acquired_count": 1,
+        "reacquired_count": 1,
+        "deskew_modes": {
+          "PERP": 1,
+          "HOLDER_AXIAL_3D": 41
+        },
+        "window_policy_reasons": {
+          "TENTATIVE_FAR": 1,
+          "STATIC_FAR": 34,
+          "STATIC_FAR_MID_FALLBACK": 7,
+          "UNLOCKED_SHORT_FALLBACK": 1,
+          "STATIC_SHORT_FALLBACK": 4,
+          "DESKEW_FAR_SLOW": 38,
+          "DESKEW_SHORT_FALLBACK": 7,
+          "DESKEW_FAR_MEDIUM": 5,
+          "DESKEW_MEDIUM": 1
+        },
+        "max_carved_voxels": 0,
+        "rope_range_min_m": 74.1,
+        "rope_range_max_m": 77.64,
+        "rope_span_median_m": 3.695,
+        "rope_rms_median_m": 0.1249,
+        "latency_ms": {
+          "p50": 6.125,
+          "p95": 15.014,
+          "p99": 22.857,
+          "max": 45.231
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 110,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 545
+        }
+      },
+      "往远处走_mode_b_50f": {
+        "updates": 96,
+        "rope_measured": 66,
+        "rope_predicted": 13,
+        "rope_continuity_pct": 82.3,
+        "near_track_fp": 0,
+        "far_track_fp": 0,
+        "coasting_fp": 0,
+        "total_fp": 0,
+        "lost_count": 8,
+        "acquired_count": 1,
+        "reacquired_count": 3,
+        "deskew_modes": {
+          "PERP": 23
+        },
+        "window_policy_reasons": {
+          "UNLOCKED_SHORT_FALLBACK": 1,
+          "DESKEW_MEDIUM": 8,
+          "DESKEW_RECEDING_MID": 14,
+          "DESKEW_SHORT_FALLBACK": 12,
+          "UNLOCKED_INIT": 2,
+          "DESKEW_FAR_SLOW": 7,
+          "DESKEW_FAR_MEDIUM": 9,
+          "STATIC_FAR": 8,
+          "STATIC_FAR_MID_FALLBACK": 3,
+          "RELOCK_FAR": 1,
+          "STATIC_SHORT_FALLBACK": 1
+        },
+        "max_carved_voxels": 637,
+        "rope_range_min_m": 38.72,
+        "rope_range_max_m": 74.81,
+        "rope_span_median_m": 2.542,
+        "rope_rms_median_m": 0.1138,
+        "latency_ms": {
+          "p50": 8.201,
+          "p95": 51.754,
+          "p99": 67.969,
+          "max": 69.985
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 106,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 525
+        }
+      },
+      "左右_mode_b_50f": {
+        "updates": 100,
+        "rope_measured": 67,
+        "rope_predicted": 4,
+        "rope_continuity_pct": 71.0,
+        "near_track_fp": 0,
+        "far_track_fp": 0,
+        "coasting_fp": 0,
+        "total_fp": 0,
+        "lost_count": 0,
+        "acquired_count": 1,
+        "reacquired_count": 1,
+        "deskew_modes": {
+          "HOLDER_AXIAL_3D": 29
+        },
+        "window_policy_reasons": {
+          "TENTATIVE_FAR": 1,
+          "DESKEW_FAR_SLOW": 37,
+          "STATIC_FAR": 18,
+          "DESKEW_SHORT_FALLBACK": 5,
+          "STATIC_SHORT_FALLBACK": 2,
+          "RELOCK_FAR": 1,
+          "STATIC_FAR_MID_FALLBACK": 3
+        },
+        "max_carved_voxels": 1240,
+        "rope_range_min_m": 74.23,
+        "rope_range_max_m": 77.5,
+        "rope_span_median_m": 3.067,
+        "rope_rms_median_m": 0.1223,
+        "latency_ms": {
+          "p50": 8.694,
+          "p95": 70.968,
+          "p99": 83.779,
+          "max": 89.403
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 110,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 545
+        }
+      }
+    }
+  },
+  "mode_b_30f_sensitivity": {
+    "v7_equiv": {
+      "往远处走_mode_b_30f": {
+        "updates": 100,
+        "rope_measured": 49,
+        "rope_predicted": 22,
+        "rope_continuity_pct": 71.0,
+        "near_track_fp": 0,
+        "far_track_fp": 0,
+        "coasting_fp": 0,
+        "total_fp": 0,
+        "lost_count": 16,
+        "acquired_count": 1,
+        "reacquired_count": 6,
+        "deskew_modes": {
+          "PERP": 16
+        },
+        "window_policy_reasons": {
+          "UNLOCKED_SHORT_FALLBACK": 3,
+          "DESKEW_MEDIUM": 14,
+          "UNLOCKED_INIT": 4,
+          "DESKEW_FAR_SLOW": 11,
+          "DESKEW_SHORT_FALLBACK": 5,
+          "STATIC_FAR": 8,
+          "STATIC_SHORT_FALLBACK": 4
+        },
+        "max_carved_voxels": 0,
+        "rope_range_min_m": 38.69,
+        "rope_range_max_m": 74.81,
+        "rope_span_median_m": 2.378,
+        "rope_rms_median_m": 0.1155,
+        "latency_ms": {
+          "p50": 8.272,
+          "p95": 42.853,
+          "p99": 50.231,
+          "max": 60.492
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 106,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 525
+        }
+      },
+      "左右_mode_b_30f": {
+        "updates": 104,
+        "rope_measured": 45,
+        "rope_predicted": 13,
+        "rope_continuity_pct": 55.8,
+        "near_track_fp": 0,
+        "far_track_fp": 0,
+        "coasting_fp": 0,
+        "total_fp": 0,
+        "lost_count": 10,
+        "acquired_count": 1,
+        "reacquired_count": 5,
+        "deskew_modes": {
+          "HOLDER_AXIAL_3D": 21
+        },
+        "window_policy_reasons": {
+          "UNLOCKED_INIT": 3,
+          "STATIC_SHORT_FALLBACK": 3,
+          "DESKEW_FAR_SLOW": 25,
+          "DESKEW_MEDIUM": 6,
+          "STATIC_FAR": 3,
+          "DESKEW_SHORT_FALLBACK": 2,
+          "UNLOCKED_SHORT_FALLBACK": 3
+        },
+        "max_carved_voxels": 0,
+        "rope_range_min_m": 74.2,
+        "rope_range_max_m": 77.56,
+        "rope_span_median_m": 2.921,
+        "rope_rms_median_m": 0.1203,
+        "latency_ms": {
+          "p50": 11.145,
+          "p95": 64.275,
+          "p99": 79.514,
+          "max": 84.054
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 110,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 545
+        }
+      }
+    },
+    "v8": {
+      "往远处走_mode_b_30f": {
+        "updates": 100,
+        "rope_measured": 65,
+        "rope_predicted": 21,
+        "rope_continuity_pct": 86.0,
+        "near_track_fp": 0,
+        "far_track_fp": 0,
+        "coasting_fp": 0,
+        "total_fp": 0,
+        "lost_count": 3,
+        "acquired_count": 1,
+        "reacquired_count": 6,
+        "deskew_modes": {
+          "PERP": 27
+        },
+        "window_policy_reasons": {
+          "UNLOCKED_INIT": 3,
+          "DESKEW_MEDIUM": 7,
+          "DESKEW_RECEDING_MID": 15,
+          "DESKEW_SPARSE_EXPAND": 2,
+          "DESKEW_FAST": 2,
+          "UNLOCKED_SHORT_FALLBACK": 2,
+          "DESKEW_FAR_SLOW": 8,
+          "DESKEW_SHORT_FALLBACK": 5,
+          "DESKEW_FAR_MEDIUM": 7,
+          "RELOCK_FAR": 2,
+          "STATIC_FAR": 8,
+          "STATIC_FAR_MID_FALLBACK": 3,
+          "STATIC_SHORT_FALLBACK": 1
+        },
+        "max_carved_voxels": 345,
+        "rope_range_min_m": 37.65,
+        "rope_range_max_m": 74.81,
+        "rope_span_median_m": 2.712,
+        "rope_rms_median_m": 0.1157,
+        "latency_ms": {
+          "p50": 10.018,
+          "p95": 50.832,
+          "p99": 57.268,
+          "max": 57.504
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 106,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 525
+        }
+      },
+      "左右_mode_b_30f": {
+        "updates": 104,
+        "rope_measured": 63,
+        "rope_predicted": 2,
+        "rope_continuity_pct": 62.5,
+        "near_track_fp": 0,
+        "far_track_fp": 0,
+        "coasting_fp": 0,
+        "total_fp": 0,
+        "lost_count": 0,
+        "acquired_count": 1,
+        "reacquired_count": 1,
+        "deskew_modes": {
+          "HOLDER_AXIAL_3D": 23
+        },
+        "window_policy_reasons": {
+          "UNLOCKED_SHORT_FALLBACK": 1,
+          "STATIC_FAR_MID_FALLBACK": 5,
+          "DESKEW_FAR_SLOW": 23,
+          "DESKEW_SHORT_FALLBACK": 7,
+          "DESKEW_FAR_MEDIUM": 7,
+          "STATIC_FAR": 16,
+          "DESKEW_MEDIUM": 1,
+          "STATIC_SHORT_FALLBACK": 2,
+          "RELOCK_FAR": 1
+        },
+        "max_carved_voxels": 777,
+        "rope_range_min_m": 74.2,
+        "rope_range_max_m": 77.64,
+        "rope_span_median_m": 4.651,
+        "rope_rms_median_m": 0.1244,
+        "latency_ms": {
+          "p50": 11.143,
+          "p95": 87.234,
+          "p99": 101.239,
+          "max": 106.993
+        },
+        "invariant_audit": {
+          "passed": true,
+          "checked_rows": 110,
+          "violation_count": 0,
+          "violations": [],
+          "first_frame": 0,
+          "last_frame": 545
+        }
+      }
+    }
+  },
+  "elapsed_s": 66.08
+}
