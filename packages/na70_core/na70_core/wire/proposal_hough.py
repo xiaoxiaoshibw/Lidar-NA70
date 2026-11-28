@@ -143,7 +143,7 @@ def _principal_axis_and_verticality(
     up_vector: np.ndarray,
     *,
     balance_voxel_m: float = 0.0,
-) -> tuple[np.ndarray, np.ndarray, float] | None:
+) -> tuple[np.ndarray, np.ndarray, float, float] | None:
     if len(xyz) < 3 or not np.isfinite(xyz).all():
         return None
     pts = xyz
@@ -161,10 +161,13 @@ def _principal_axis_and_verticality(
                 pts = np.add.reduceat(xyz[order], starts, axis=0) / counts[:, None]
     centroid = pts.mean(axis=0)
     centered = pts - centroid
-    if float(np.linalg.norm(centered)) < 1e-6:
+    cov = centered.T @ centered
+    tr = float(cov[0, 0] + cov[1, 1] + cov[2, 2])
+    if tr < 1e-12:
         return None
-    _, _, vh = np.linalg.svd(centered, full_matrices=False)
-    direction = vh[0]
+    evals, evecs = np.linalg.eigh(cov)
+    linearity = float(evals[-1] / tr)
+    direction = evecs[:, -1]
     norm = float(np.linalg.norm(direction))
     if norm < 1e-9:
         return None
@@ -172,7 +175,7 @@ def _principal_axis_and_verticality(
     if direction[0] < 0 or (abs(direction[0]) < 1e-6 and direction[1] < 0):
         direction = -direction
     vertical_cos = abs(float(direction @ up_vector))
-    return centroid, direction, vertical_cos
+    return centroid, direction, vertical_cos, linearity
 
 
 def _expand_axis_corridor(
@@ -186,15 +189,33 @@ def _expand_axis_corridor(
     seed_along = (seed_xyz - centroid) @ direction
     lo = min(float(seed_along.min()) - 2.0, -half_len_m)
     hi = max(float(seed_along.max()) + 2.0, half_len_m)
-    diff = all_xyz - centroid
+    p_lo = centroid + lo * direction
+    p_hi = centroid + hi * direction
+    pad = radius_m + 0.05
+    xlo = min(p_lo[0], p_hi[0]) - pad
+    xhi = max(p_lo[0], p_hi[0]) + pad
+    ylo = min(p_lo[1], p_hi[1]) - pad
+    yhi = max(p_lo[1], p_hi[1]) + pad
+    zlo = min(p_lo[2], p_hi[2]) - pad
+    zhi = max(p_lo[2], p_hi[2]) + pad
+    in_box = (
+        (all_xyz[:, 0] >= xlo) & (all_xyz[:, 0] <= xhi)
+        & (all_xyz[:, 1] >= ylo) & (all_xyz[:, 1] <= yhi)
+        & (all_xyz[:, 2] >= zlo) & (all_xyz[:, 2] <= zhi)
+    )
+    if not in_box.any():
+        return np.empty((0,), dtype=np.int64)
+    box_idx = np.flatnonzero(in_box)
+    diff = all_xyz[box_idx] - centroid[None, :]
     along = diff @ direction
     within = (along >= lo) & (along <= hi)
     if not within.any():
         return np.empty((0,), dtype=np.int64)
-    idx = np.flatnonzero(within)
-    perp = diff[idx] - along[idx, None] * direction[None, :]
-    ortho = np.linalg.norm(perp, axis=1)
-    return idx[ortho <= radius_m]
+    sub_pos = np.flatnonzero(within)
+    sub = diff[sub_pos]
+    al_sub = along[sub_pos]
+    ortho_sq = np.einsum("ij,ij->i", sub, sub) - al_sub * al_sub
+    return box_idx[sub_pos[ortho_sq <= (radius_m * radius_m)]]
 
 
 def propose_hough_foreground(
@@ -266,45 +287,103 @@ def propose_hough_foreground(
         if segments is None:
             continue
 
-        # Sort deterministically by 2D pixel length descending.
-        seg_list = []
-        for item in segments:
-            x1, y1, x2, y2 = (int(v) for v in item[0])
-            length_px = float(np.hypot(x2 - x1, y2 - y1))
-            if length_px > 0.0:
-                seg_list.append((length_px, x1, y1, x2, y2))
-        seg_list.sort(key=lambda s: (-s[0], s[1], s[2], s[3], s[4]))
+        # Sort deterministically by 2D pixel length descending (vectorized).
+        seg_arr = segments.reshape(-1, 4)
+        dx_s = (seg_arr[:, 2] - seg_arr[:, 0]).astype(np.float64)
+        dy_s = (seg_arr[:, 3] - seg_arr[:, 1]).astype(np.float64)
+        len_s = np.hypot(dx_s, dy_s)
+        valid_s = np.flatnonzero(len_s > 0.0)
+        if valid_s.size == 0:
+            continue
+        ord_s = valid_s[np.lexsort((seg_arr[valid_s, 3], seg_arr[valid_s, 2], seg_arr[valid_s, 1], seg_arr[valid_s, 0], -len_s[valid_s]))]
+        ord_s = ord_s[:96]
+        seg_list = [
+            (float(len_s[i]), int(seg_arr[i, 0]), int(seg_arr[i, 1]), int(seg_arr[i, 2]), int(seg_arr[i, 3]))
+            for i in ord_s.tolist()
+        ]
 
         layer_emitted = 0
+        kept_2d: list[tuple[float, float, float, float, float]] = []
+        kept_3d: list[tuple[np.ndarray, np.ndarray]] = []
+        corr_px_sq = cfg.hough_corridor_px * cfg.hough_corridor_px
+        pad_px = int(np.ceil(cfg.hough_corridor_px)) + 2
         for length_px, x1, y1, x2, y2 in seg_list:
             if layer_emitted >= cfg.hough_max_proposals_per_layer:
                 break
             du, dv = float(x2 - x1), float(y2 - y1)
-            along = ((px_u - x1) * du + (px_v - y1) * dv) / length_px
+            ux, uy = du / length_px, dv / length_px
+            mx, my = 0.5 * (x1 + x2), 0.5 * (y1 + y2)
+            # Fast 2D NMS deduplication before 3D PCA / corridor expansion.
+            dup_2d = False
+            for kmx, kmy, kux, kuy, klen in kept_2d:
+                if abs(ux * kux + uy * kuy) >= 0.94:
+                    dxm, dym = mx - kmx, my - kmy
+                    perp_px = abs(dxm * (-kuy) + dym * kux)
+                    along_px = abs(dxm * kux + dym * kuy)
+                    if perp_px <= 3.0 and along_px <= 0.5 * (klen + length_px) + 2.5:
+                        dup_2d = True
+                        break
+            if dup_2d:
+                continue
+            bx_lo = (x1 if x1 < x2 else x2) - pad_px
+            bx_hi = (x2 if x1 < x2 else x1) + pad_px
+            by_lo = (y1 if y1 < y2 else y2) - pad_px
+            by_hi = (y2 if y1 < y2 else y1) + pad_px
+            in_2d = (px_u >= bx_lo) & (px_u <= bx_hi) & (px_v >= by_lo) & (px_v <= by_hi)
+            if not in_2d.any():
+                continue
+            b_idx = np.flatnonzero(in_2d)
+            dx_pts = px_u[b_idx] - x1
+            dy_pts = px_v[b_idx] - y1
+            along = dx_pts * ux + dy_pts * uy
             within = (along >= -1.0) & (along <= length_px + 1.0)
             if not within.any():
                 continue
-            close_u = x1 + (along / length_px) * du
-            close_v = y1 + (along / length_px) * dv
-            dist_px = np.hypot(px_u - close_u, px_v - close_v)
-            hit = within & (dist_px <= cfg.hough_corridor_px)
-            if int(hit.sum()) < 4:
+            w_sub = np.flatnonzero(within)
+            perp_px = dx_pts[w_sub] * (-uy) + dy_pts[w_sub] * ux
+            hit_loc = b_idx[w_sub[(perp_px * perp_px) <= corr_px_sq]]
+            if hit_loc.size < 4:
                 continue
-            seed_xyz = sub[hit]
+            seed_xyz = sub[hit_loc]
+            pca_in = seed_xyz[:: max(1, len(seed_xyz) // 160)] if len(seed_xyz) > 240 else seed_xyz
             pca = _principal_axis_and_verticality(
-                seed_xyz, up, balance_voxel_m=float(getattr(cfg, "pca_balance_voxel_m", 0.0))
+                pca_in, up, balance_voxel_m=float(getattr(cfg, "pca_balance_voxel_m", 0.0))
             )
             if pca is None:
                 continue
-            centroid, direction, v_cos = pca
-            if v_cos > cfg.max_vertical_cos:
+            centroid, direction, v_cos, seed_lin = pca
+            if v_cos > cfg.max_vertical_cos or seed_lin < 0.58:
                 continue
+            # 3D axis deduplication BEFORE corridor expansion avoids redundant scans
+            dup_3d = False
+            for kc, kd in kept_3d:
+                if abs(float(direction @ kd)) >= 0.94:
+                    dc = centroid - kc
+                    if float(dc @ dc) <= 16.0:
+                        al_d = float(dc @ kd)
+                        perp_sq_d = float(dc @ dc) - al_d * al_d
+                        if perp_sq_d <= max(0.36, (cfg.corridor_expand_m * 1.5) ** 2):
+                            dup_3d = True
+                            break
+            if dup_3d:
+                continue
+            # Reject thick dense vertical slabs/crowds early (middle 40% along axis
+            # is >1.15 m thick vertically, far above any valid thin-wire body spread).
+            if len(seed_xyz) >= 24:
+                s_al = (seed_xyz - centroid[None, :]) @ direction
+                s_min_h, s_max_h = float(s_al.min()), float(s_al.max())
+                if (s_max_h - s_min_h) >= 1.8:
+                    m_lo = s_min_h + 0.28 * (s_max_h - s_min_h)
+                    m_hi = s_max_h - 0.28 * (s_max_h - s_min_h)
+                    mid_h = (s_al >= m_lo) & (s_al <= m_hi)
+                    if int(mid_h.sum()) >= 8 and float(np.ptp(seed_xyz[mid_h] @ up)) > 1.15:
+                        continue
             expanded = _expand_axis_corridor(
                 xyz, centroid, direction, seed_xyz,
                 radius_m=cfg.corridor_expand_m, half_len_m=cfg.axis_expand_half_len_m,
             )
             if expanded.size < 4:
-                expanded = layer_idx[hit]
+                expanded = layer_idx[hit_loc]
             proposals.append(ForegroundProposal(
                 kind="foreground_hough",
                 member_indices=expanded,
@@ -312,5 +391,7 @@ def propose_hough_foreground(
                 axis_direction=(float(direction[0]), float(direction[1]), float(direction[2])),
                 range_layer_m=(float(r_lo), float(r_hi)),
             ))
+            kept_2d.append((mx, my, ux, uy, length_px))
+            kept_3d.append((centroid, direction))
             layer_emitted += 1
     return tuple(proposals)

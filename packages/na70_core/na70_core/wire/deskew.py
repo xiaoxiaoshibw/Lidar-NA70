@@ -34,6 +34,8 @@ class DeskewEligibility:
     window_policy_reason: str | None = None
     axial_speed_mps: float | None = None
     deskew_mode: str | None = None
+    omega_radps: float = 0.0
+    pivot_center_m: tuple[float, float, float] | None = None
 
 
 def compute_deskew_target_window(
@@ -147,15 +149,34 @@ def evaluate_deskew_eligibility(
         return DeskewEligibility(False, "DIRECT_AGE_EXCEEDED", None, speed_perp, None, axial_speed_mps=v_ax_holder)
     if int(track.direct_hits) < cfg.min_direct_hits:
         return DeskewEligibility(False, "INSUFFICIENT_HITS", None, speed_perp, None, axial_speed_mps=v_ax_holder)
-    if speed_perp < cfg.min_speed_mps and not holder_axial_active:
+
+    # Strictly causal angular velocity from prior IMM state (rigid rotational deskew).
+    raw_omega = float(getattr(track, "omega_radps", 0.0))
+    omega_use = 0.0
+    rot_tip_speed = 0.0
+    rot_enabled = bool(getattr(cfg, "rigid_rotation_deskew_enabled", True))
+    if rot_enabled and math.isfinite(raw_omega):
+        max_om = float(getattr(cfg, "rigid_rotation_max_omega_radps", 1.8))
+        min_om = float(getattr(cfg, "rigid_rotation_min_omega_radps", 0.06))
+        om_c = float(np.clip(raw_omega, -max_om, max_om)) * decay
+        span_trk = max(1.0, float(getattr(track, "span_m", 4.0)))
+        if abs(om_c) >= min_om:
+            omega_use = om_c
+            rot_tip_speed = abs(om_c) * 0.5 * span_trk
+
+    rot_active = omega_use != 0.0 and rot_tip_speed >= cfg.min_speed_mps
+    if speed_perp < cfg.min_speed_mps and not holder_axial_active and not rot_active:
         return DeskewEligibility(False, "SPEED_BELOW_MIN", None, speed_perp, None, axial_speed_mps=v_ax_holder)
 
     if holder_axial_active:
         v_shift = v_perp + v_ax_holder * d_u
-        d_mode = "HOLDER_AXIAL_3D"
+        d_mode = "RIGID_3D_ROT" if omega_use != 0.0 else "HOLDER_AXIAL_3D"
+    elif rot_active and speed_perp < cfg.min_speed_mps:
+        v_shift = v_perp
+        d_mode = "RIGID_ROT"
     else:
         v_shift = v_perp + float(cfg.axial_vel_weight) * v_axial
-        d_mode = "PERP"
+        d_mode = "RIGID_PERP_ROT" if omega_use != 0.0 else "PERP"
     shift_norm = float(np.linalg.norm(v_shift))
     if not math.isfinite(shift_norm):
         return DeskewEligibility(False, "NONFINITE_VELOCITY", None, speed_perp, None, axial_speed_mps=v_ax_holder)
@@ -166,12 +187,14 @@ def evaluate_deskew_eligibility(
     track_range = getattr(track, "center_range_m", None)
     radial_speed = None
     fc = getattr(track, "filtered_center_m", None)
+    pivot_center: tuple[float, float, float] | None = None
     if fc is not None:
         fc_arr = np.asarray(fc, dtype=np.float64)
         fc_norm = float(np.linalg.norm(fc_arr))
         if fc_arr.shape == (3,) and math.isfinite(fc_norm) and fc_norm > 1e-6:
             radial_speed = float(v_shift @ (fc_arr / fc_norm))
-    eff_speed = shift_norm if holder_axial_active else speed_perp
+            pivot_center = (float(fc_arr[0]), float(fc_arr[1]), float(fc_arr[2]))
+    eff_speed = max(shift_norm if holder_axial_active else speed_perp, rot_tip_speed)
     target_w, policy_reason = compute_deskew_target_window(
         cfg, eff_speed, track_range, radial_speed_mps=radial_speed
     )
@@ -184,6 +207,8 @@ def evaluate_deskew_eligibility(
         window_policy_reason=policy_reason,
         axial_speed_mps=v_ax_holder,
         deskew_mode=d_mode,
+        omega_radps=float(omega_use),
+        pivot_center_m=pivot_center,
     )
 
 
@@ -400,8 +425,21 @@ def deskew_window_points(
     win_xyz: np.ndarray,
     win_point_dts: np.ndarray,
     shift_velocity_mps: Sequence[float] | np.ndarray,
+    *,
+    omega_radps: float = 0.0,
+    pivot_center_m: Sequence[float] | np.ndarray | None = None,
+    up_vector: Sequence[float] | np.ndarray | None = None,
 ) -> np.ndarray:
-    """Shift window points forward by ``dt * v`` into a newly allocated array."""
+    """Rigidly deskew window points by translation + optional Rodrigues rotation around `up_vector`.
+
+    When ``omega_radps == 0.0`` or ``pivot_center_m is None``, reduces identically
+    to pure translation ``p' = p + dt * v``. When ``omega_radps != 0.0``, applies
+    exact finite-angle rigid body transport from ``t_i = t_latest - dt_i`` to
+    ``t_latest``:
+        ``r_i = p_i - (c_latest - v * dt_i)``
+        ``p'_i = c_latest + R(up, omega * dt_i) @ r_i``
+    which preserves rigid wire length with zero lever-arm stretching.
+    """
     pts = np.asarray(win_xyz, dtype=np.float64)
     if pts.ndim != 2 or pts.shape[1] < 3 or len(pts) == 0:
         return np.empty((0, 3), dtype=np.float64)
@@ -411,7 +449,27 @@ def deskew_window_points(
     vel = np.asarray(shift_velocity_mps, dtype=np.float64)
     if vel.shape != (3,) or not np.isfinite(vel).all():
         raise ValueError("shift_velocity_mps must be a finite 3-vector")
-    return pts[:, :3] + dts[:, None] * vel[None, :]
+
+    om = float(omega_radps)
+    if not math.isfinite(om) or abs(om) < 1e-6 or pivot_center_m is None:
+        return pts[:, :3] + dts[:, None] * vel[None, :]
+
+    c_ref = np.asarray(pivot_center_m, dtype=np.float64).reshape(3)
+    if not np.isfinite(c_ref).all():
+        return pts[:, :3] + dts[:, None] * vel[None, :]
+    up = np.array([0.0, 0.0, 1.0], dtype=np.float64) if up_vector is None else np.asarray(up_vector, dtype=np.float64).reshape(3)
+    un = float(np.linalg.norm(up))
+    u = up / un if (un > 1e-12 and np.isfinite(un)) else np.array([0.0, 0.0, 1.0], dtype=np.float64)
+
+    # Vectorized exact Rodrigues rotation of r_i = p_i - (c_ref - v * dt_i) by angle = om * dt_i
+    r = pts[:, :3] - c_ref[None, :] + dts[:, None] * vel[None, :]
+    angles = om * dts
+    cos_a = np.cos(angles)[:, None]
+    sin_a = np.sin(angles)[:, None]
+    u_dot_r = (r @ u)[:, None]
+    u_cross_r = np.cross(u[None, :], r)
+    r_rot = r * cos_a + u_cross_r * sin_a + u[None, :] * (u_dot_r * (1.0 - cos_a))
+    return c_ref[None, :] + r_rot
 
 
 def choose_deskew_or_raw_candidate(

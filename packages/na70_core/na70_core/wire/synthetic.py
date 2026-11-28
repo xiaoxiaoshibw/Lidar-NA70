@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import hashlib
+import math
 
 import numpy as np
 
@@ -821,6 +822,243 @@ def sagging_catenary_wire_50m(seed: int = 113) -> PlaygroundSyntheticSequence:
     )
 
 
+def maneuver_abrupt_stop_held(seed: int = 211) -> PlaygroundSyntheticSequence:
+    """SYNTHETIC M1 maneuver: 8 m held wire moving at 2.6 m/s then abruptly stopping."""
+    bootstrap_frames = 15
+    n_frames = 105
+    stop_active_f = 35
+    c0 = np.array([50.0, -8.0, 1.35], dtype=np.float64)
+    rad = np.deg2rad(35.0)
+    d = np.array([np.cos(rad), np.sin(rad), 0.0], dtype=np.float64)
+    n_perp = np.array([-np.sin(rad), np.cos(rad), 0.0], dtype=np.float64)
+    vel = 2.6 * n_perp
+    c_stop = c0 + vel * (stop_active_f * 0.1)
+
+    def state_at(f: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        af = max(0, f - bootstrap_frames)
+        if af < stop_active_f:
+            c = c0 + vel * (af * 0.1)
+            v = vel
+        else:
+            c = c_stop
+            v = np.zeros(3, dtype=np.float64)
+        return c, v, d
+
+    def fn(f, active_f, t_s, rng):
+        c, _, du = state_at(f)
+        p0, p1 = c - 4.0 * du, c + 4.0 * du
+        wire = _sample_wire_frame(p0, p1, 20, rng, noise_m=0.022)
+        h0 = _person_blob((p0[0], p0[1]), 0.0, 1.72, 32, rng)
+        h1 = _person_blob((p1[0], p1[1]), 0.0, 1.70, 32, rng)
+        return np.vstack([wire, h0, h1])
+
+    seq = _assemble_playground_sequence(
+        "maneuver_abrupt_stop_held",
+        n_frames=n_frames, bootstrap_frames=bootstrap_frames, frame_fn=fn,
+        has_wire=True, truth={}, expect={"stop_frame": bootstrap_frames + stop_active_f},
+        seed=seed, tilt_deg=12.0,
+    )
+    R = np.asarray(seq.truth["R_world_to_sensor"], dtype=np.float64)
+    ep_sensor = []
+    centers_sensor = []
+    for f in range(n_frames):
+        c, _, du = state_at(f)
+        centers_sensor.append((R @ c).tolist())
+        ep_sensor.append([(R @ (c - 4.0 * du)).tolist(), (R @ (c + 4.0 * du)).tolist()])
+    return PlaygroundSyntheticSequence(
+        name=seq.name, frames=seq.frames, times_s=seq.times_s,
+        bootstrap_frames=seq.bootstrap_frames, has_wire=True,
+        truth={
+            **seq.truth,
+            "maneuver_window": [bootstrap_frames + stop_active_f - 5, bootstrap_frames + stop_active_f + 25],
+            "per_frame_center_sensor_m": centers_sensor,
+            "per_frame_endpoints_sensor_m": ep_sensor,
+            "true_length_m": 8.0,
+        },
+        expect=seq.expect,
+    )
+
+
+def maneuver_180_reversal_held(seed: int = 212) -> PlaygroundSyntheticSequence:
+    """SYNTHETIC M1 maneuver: 7.5 m held wire reversing smoothly+sharply from +2.4 to -2.2 m/s."""
+    bootstrap_frames = 15
+    n_frames = 115
+    turn_f = 35
+    decel_frames = 8  # 0.8 s rapid braking + reversal
+    c0 = np.array([54.0, -7.0, 1.32], dtype=np.float64)
+    rad = np.deg2rad(48.0)
+    d = np.array([np.cos(rad), np.sin(rad), 0.0], dtype=np.float64)
+    n_perp = np.array([-np.sin(rad), np.cos(rad), 0.0], dtype=np.float64)
+    v_fwd = 2.4
+    v_rev = -2.2
+
+    # Precompute exact discrete kinematics in world frame
+    cs_w: list[np.ndarray] = []
+    vs_w: list[np.ndarray] = []
+    cur_c = c0.copy()
+    for f in range(n_frames):
+        af = max(0, f - bootstrap_frames)
+        if af <= turn_f:
+            spd = v_fwd
+        elif af <= turn_f + decel_frames:
+            u = (af - turn_f) / float(decel_frames)
+            spd = v_fwd + (v_rev - v_fwd) * u
+        else:
+            spd = v_rev
+        if f > bootstrap_frames:
+            cur_c = cur_c + (spd * n_perp) * 0.1
+        cs_w.append(cur_c.copy())
+        vs_w.append(spd * n_perp)
+
+    def fn(f, active_f, t_s, rng):
+        c = cs_w[f]
+        p0, p1 = c - 3.75 * d, c + 3.75 * d
+        wire = _sample_wire_frame(p0, p1, 20, rng, noise_m=0.022)
+        h0 = _person_blob((p0[0], p0[1]), 0.0, 1.72, 32, rng)
+        h1 = _person_blob((p1[0], p1[1]), 0.0, 1.68, 32, rng)
+        return np.vstack([wire, h0, h1])
+
+    seq = _assemble_playground_sequence(
+        "maneuver_180_reversal_held",
+        n_frames=n_frames, bootstrap_frames=bootstrap_frames, frame_fn=fn,
+        has_wire=True, truth={}, expect={"reversal_frame": bootstrap_frames + turn_f},
+        seed=seed, tilt_deg=10.0,
+    )
+    R = np.asarray(seq.truth["R_world_to_sensor"], dtype=np.float64)
+    centers_sensor = [(R @ cs_w[f]).tolist() for f in range(n_frames)]
+    ep_sensor = [[(R @ (cs_w[f] - 3.75 * d)).tolist(), (R @ (cs_w[f] + 3.75 * d)).tolist()] for f in range(n_frames)]
+    return PlaygroundSyntheticSequence(
+        name=seq.name, frames=seq.frames, times_s=seq.times_s,
+        bootstrap_frames=seq.bootstrap_frames, has_wire=True,
+        truth={
+            **seq.truth,
+            "maneuver_window": [bootstrap_frames + turn_f - 5, bootstrap_frames + turn_f + decel_frames + 25],
+            "per_frame_center_sensor_m": centers_sensor,
+            "per_frame_endpoints_sensor_m": ep_sensor,
+            "true_length_m": 7.5,
+        },
+        expect=seq.expect,
+    )
+
+
+def maneuver_single_end_swing(seed: int = 213) -> PlaygroundSyntheticSequence:
+    """SYNTHETIC M1 maneuver: 8 m held wire swinging around one stationary holder (omega = 0.38 rad/s)."""
+    bootstrap_frames = 15
+    n_frames = 100
+    pivot = np.array([42.0, -4.0, 1.30], dtype=np.float64)
+    length_m = 8.0
+    theta0 = math.radians(-20.0)
+    omega = 0.38  # rad/s -> outer holder moves at ~3.0 m/s, center at ~1.5 m/s!
+
+    def endpoints_at(f: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        af = max(0, f - bootstrap_frames)
+        th = theta0 + omega * (af * 0.1)
+        du = np.array([math.cos(th), math.sin(th), 0.0], dtype=np.float64)
+        p0 = pivot.copy()
+        p1 = pivot + length_m * du
+        return p0, p1, du
+
+    def fn(f, active_f, t_s, rng):
+        p0, p1, _ = endpoints_at(f)
+        wire = _sample_wire_frame(p0, p1, 22, rng, noise_m=0.022)
+        h0 = _person_blob((p0[0], p0[1]), 0.0, 1.72, 34, rng)
+        h1 = _person_blob((p1[0], p1[1]), 0.0, 1.70, 34, rng)
+        return np.vstack([wire, h0, h1])
+
+    seq = _assemble_playground_sequence(
+        "maneuver_single_end_swing",
+        n_frames=n_frames, bootstrap_frames=bootstrap_frames, frame_fn=fn,
+        has_wire=True, truth={}, expect={"min_measured_updates": 8, "omega_radps": omega},
+        seed=seed, tilt_deg=10.0,
+    )
+    R = np.asarray(seq.truth["R_world_to_sensor"], dtype=np.float64)
+    centers_sensor = []
+    ep_sensor = []
+    for f in range(n_frames):
+        p0, p1, _ = endpoints_at(f)
+        c = 0.5 * (p0 + p1)
+        centers_sensor.append((R @ c).tolist())
+        ep_sensor.append([(R @ p0).tolist(), (R @ p1).tolist()])
+    return PlaygroundSyntheticSequence(
+        name=seq.name, frames=seq.frames, times_s=seq.times_s,
+        bootstrap_frames=seq.bootstrap_frames, has_wire=True,
+        truth={
+            **seq.truth,
+            "maneuver_window": [bootstrap_frames + 15, n_frames - 6],
+            "omega_radps": omega,
+            "per_frame_center_sensor_m": centers_sensor,
+            "per_frame_endpoints_sensor_m": ep_sensor,
+            "true_length_m": length_m,
+        },
+        expect=seq.expect,
+    )
+
+
+def slack_catenary_large_sag(seed: int = 214) -> PlaygroundSyntheticSequence:
+    """SYNTHETIC M1 geometry: 10 m slack rope with large 0.55 m parabolic sag + 2 holders."""
+    center = np.array([46.0, 8.0, 1.95], dtype=np.float64)
+    rad = np.deg2rad(32.0)
+    d = np.array([np.cos(rad), np.sin(rad), 0.0], dtype=np.float64)
+    half_span = 5.0
+    sag_m = 0.55
+    p0 = center - half_span * d
+    p1 = center + half_span * d
+
+    def fn(f, active_f, t_s, rng):
+        u = rng.uniform(0.0, 1.0, size=26)
+        base = p0[None, :] + u[:, None] * (p1 - p0)[None, :]
+        base[:, 2] -= 4.0 * sag_m * u * (1.0 - u)
+        wire = base + rng.normal(0.0, 0.015, base.shape)
+        h0 = _person_blob((p0[0], p0[1]), 0.0, 1.85, 36, rng)
+        h1 = _person_blob((p1[0], p1[1]), 0.0, 1.82, 36, rng)
+        return np.vstack([wire, h0, h1])
+
+    return _assemble_playground_sequence(
+        "slack_catenary_large_sag",
+        n_frames=65, bootstrap_frames=15, frame_fn=fn, has_wire=True,
+        truth={
+            "endpoints_world_m": [p0.tolist(), p1.tolist()],
+            "direction_world": d.tolist(),
+            "sag_amplitude_m": sag_m,
+        },
+        expect={"min_measured_updates": 6, "expect_catenary": True, "min_sag_m": 0.35, "max_sag_m": 0.75},
+        seed=seed, tilt_deg=12.0,
+    )
+
+
+def dual_parallel_wires_moving(seed: int = 215) -> PlaygroundSyntheticSequence:
+    """SYNTHETIC M1 multi-track: two parallel 8 m wires separated by 9 m moving at different speeds."""
+    bootstrap_frames = 15
+    n_frames = 90
+    rad = np.deg2rad(40.0)
+    d = np.array([np.cos(rad), np.sin(rad), 0.0], dtype=np.float64)
+    n_perp = np.array([-np.sin(rad), np.cos(rad), 0.0], dtype=np.float64)
+    c1_0 = np.array([38.0, -10.0, 1.35], dtype=np.float64)
+    v1 = 1.8 * n_perp
+    c2_0 = np.array([50.0, 4.0, 1.40], dtype=np.float64)
+    v2 = -1.6 * n_perp
+
+    def fn(f, active_f, t_s, rng):
+        dt = active_f * 0.1
+        c1 = c1_0 + v1 * dt
+        c2 = c2_0 + v2 * dt
+        w1 = _sample_wire_frame(c1 - 4.0 * d, c1 + 4.0 * d, 20, rng, noise_m=0.022)
+        w2 = _sample_wire_frame(c2 - 4.0 * d, c2 + 4.0 * d, 20, rng, noise_m=0.022)
+        return np.vstack([w1, w2])
+
+    return _assemble_playground_sequence(
+        "dual_parallel_wires_moving",
+        n_frames=n_frames, bootstrap_frames=bootstrap_frames, frame_fn=fn, has_wire=True,
+        truth={
+            "wire1_start_world_m": c1_0.tolist(), "wire1_vel_mps": v1.tolist(),
+            "wire2_start_world_m": c2_0.tolist(), "wire2_vel_mps": v2.tolist(),
+            "direction_world": d.tolist(),
+        },
+        expect={"min_active_tracks": 2},
+        seed=seed, tilt_deg=10.0,
+    )
+
+
 PLAYGROUND_SCENARIO_BUILDERS = {
     fn.__name__: fn for fn in (
         oblique_wire_30deg_stationary,
@@ -836,6 +1074,11 @@ PLAYGROUND_SCENARIO_BUILDERS = {
         moving_wire_abrupt_stop,
         moving_wire_reversal,
         sagging_catenary_wire_50m,
+        maneuver_abrupt_stop_held,
+        maneuver_180_reversal_held,
+        maneuver_single_end_swing,
+        slack_catenary_large_sag,
+        dual_parallel_wires_moving,
     )
 }
 

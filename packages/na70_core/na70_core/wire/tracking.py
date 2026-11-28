@@ -27,6 +27,11 @@ import numpy as np
 from scipy.optimize import linear_sum_assignment
 
 from .config import PlaygroundTrackingConfig, PlaygroundWindowConfig
+from .imm_predictor import (
+    IMMConfig,
+    RigidWireIMMPredictor,
+    estimate_holder_angular_rate,
+)
 
 
 SCHEMA_VERSION = "na70-wire-tracking-v1"
@@ -484,6 +489,7 @@ LENGTH_DIAG_INIT_FULL_REVEAL = "INITIAL_FULL_REVEAL_GROWTH"
 LENGTH_DIAG_LATE_FULL_REVEAL = "LATE_FULL_REVEAL_GROWTH"
 LENGTH_DIAG_INIT_CLEAN_REFINE = "INITIAL_CLEAN_REFINEMENT"
 LENGTH_DIAG_COASTING_HOLD = "COASTING_HOLD_LENGTH"
+LENGTH_DIAG_HOLDER_BOUND_RECAL = "HOLDER_BOUND_RECALIBRATION"
 
 
 def select_dynamic_window_with_reason(
@@ -672,6 +678,8 @@ class PlaygroundTrackState:
     length_consistent_hits: int = 1
     length_clean_grow_streak: int = 0
     length_clean_grow_samples: tuple[float, ...] = ()
+    length_short_recal_streak: int = 0
+    length_short_recal_samples: tuple[float, ...] = ()
     length_best_rms_m: float = 0.25
     length_peak_bins: int = 0
     length_peak_points: int = 0
@@ -680,6 +688,18 @@ class PlaygroundTrackState:
     holder_axial_hits: int = 0
     last_holder_centroids_m: tuple[tuple[float, float, float], ...] = ()
     last_holder_time_s: float | None = None
+    imm: RigidWireIMMPredictor | None = None
+    omega_radps: float = 0.0
+    accel_mps2: tuple[float, float, float] = (0.0, 0.0, 0.0)
+    imm_mode_probs: tuple[float, float, float] = (0.4, 0.4, 0.2)
+    conf95_perp_m: float | None = None
+    conf95_axial_m: float | None = None
+    conf95_endpoint_m: float | None = None
+    curve_model: str = "STRAIGHT"
+    catenary_sag_m: float = 0.0
+    catenary_rms_m: float | None = None
+    catenary_apex_m: tuple[float, float, float] | None = None
+    catenary_coeffs: tuple[float, float, float] | None = None
 
     def __post_init__(self) -> None:
         if self.state_time_s is None:
@@ -738,6 +758,18 @@ class CausalVelocityWireTracker:
         self._primary_track_id: str | None = None
         self.last_frame_seen: int | None = None
         self._next_id = 1
+        self._imm_cfg = IMMConfig(
+            enabled=bool(getattr(self.cfg, "use_imm_predictor", True)),
+            static_vel_damp_rate=float(getattr(self.cfg, "imm_static_vel_damp_rate", 2.2)),
+            cv_q_accel_mps2=float(getattr(self.cfg, "imm_cv_q_accel_mps2", 0.28)),
+            singer_alpha_inv_s=float(getattr(self.cfg, "imm_singer_alpha_inv_s", 1.2)),
+            singer_sigma_a_mps2=float(getattr(self.cfg, "imm_singer_sigma_a_mps2", 1.8)),
+            max_speed_mps=float(self.cfg.max_speed_mps),
+            max_vertical_speed_mps=float(getattr(self.cfg, "max_vertical_speed_mps", 0.45)),
+            max_omega_radps=float(getattr(self.cfg, "imm_max_omega_radps", 1.8)),
+            forecast_horizons_s=tuple(float(h) for h in getattr(self.cfg, "imm_forecast_horizons_s", (0.2, 0.5, 1.0))),
+            mahalanobis_gate_sigma=float(getattr(self.cfg, "imm_mahalanobis_gate_sigma", 3.8)),
+        )
 
     def apply_ego_pose_delta(self, R_dst_from_src: np.ndarray, t_dst_from_src: np.ndarray) -> None:
         """Transform stored track states from previous sensor frame into current sensor frame."""
@@ -752,6 +784,9 @@ class CausalVelocityWireTracker:
 
         for bucket in (self.active_tracks, self.tentative_tracks, self.lost_tracks):
             for trk in bucket:
+                if trk.imm is not None:
+                    trk.imm.apply_rigid_transform(R, t)
+                    trk.accel_mps2 = tuple(float(v) for v in trk.imm.accel_mps2)
                 trk.filtered_center_m = R @ trk.filtered_center_m + t
                 trk.velocity_mps = R @ trk.velocity_mps
                 d_rot = R @ trk.direction
@@ -891,7 +926,26 @@ class CausalVelocityWireTracker:
                 if track.miss_count <= grace
                 else max(0.0, 1.0 - self.cfg.velocity_decay_per_miss * (track.miss_count - grace))
             )
+        if getattr(self.cfg, "use_imm_predictor", False) and track.imm is not None and dt > 0.0:
+            x_p, _, _ = track.imm.predict_state(dt * decay)
+            return x_p[0:3].copy()
         return track.filtered_center_m + track.velocity_mps * (dt * decay)
+
+    def predict_direction(
+        self,
+        track: PlaygroundTrackState,
+        frame_index: int,
+        time_s: float,
+        *,
+        target_time_s: float | None = None,
+    ) -> np.ndarray:
+        if getattr(self.cfg, "use_imm_predictor", False) and track.imm is not None:
+            t_tgt = float(time_s) if target_time_s is None else float(target_time_s)
+            dt = self._safe_target_dt(track, frame_index, t_tgt)
+            if dt > 0.0:
+                _, _, d_p = track.imm.predict_state(dt)
+                return _canonical_unit(d_p)
+        return track.direction.copy()
 
     def enforce_direct_age(self, frame_index: int, time_s: float) -> bool:
         """Expire any active track whose direct observation age exceeds limit."""
@@ -927,17 +981,19 @@ class CausalVelocityWireTracker:
         target_time_s: float | None = None,
     ) -> dict:
         pred_center = self.predict_center(trk, frame_index, time_s, target_time_s=target_time_s)
+        pred_dir = self.predict_direction(trk, frame_index, time_s, target_time_s=target_time_s)
         pred_range = float(np.linalg.norm(pred_center))
-        gate_lat = (
-            max(self.cfg.local_corridor_radial_min_m, self.cfg.local_corridor_radial_per_m * pred_range)
-            + self.cfg.local_gate_growth_per_miss_m * trk.miss_count
-        )
+        base_lat = max(self.cfg.local_corridor_radial_min_m, self.cfg.local_corridor_radial_per_m * pred_range)
+        # Covariance-informed corridor expansion during high-uncertainty maneuvers (bounded)
+        if getattr(self.cfg, "use_imm_predictor", False) and trk.conf95_perp_m is not None:
+            base_lat = max(base_lat, min(2.8, float(trk.conf95_perp_m) * 0.95))
+        gate_lat = base_lat + self.cfg.local_gate_growth_per_miss_m * trk.miss_count
         gate_vert = self.cfg.local_corridor_vertical_m + self.cfg.local_gate_growth_per_miss_m * trk.miss_count
         half_len = max(4.5, trk.span_m * 0.5 + self.cfg.local_corridor_end_pad_m)
         return {
             "track_id": trk.track_id,
             "center_m": pred_center,
-            "direction": trk.direction.copy(),
+            "direction": pred_dir,
             "gate_lat_m": float(gate_lat),
             "gate_vert_m": float(gate_vert),
             "half_len_m": float(half_len),
@@ -1006,20 +1062,30 @@ class CausalVelocityWireTracker:
         meas_t = cand.get("measurement_time_s")
         target_t = float(meas_t) if (meas_t is not None and math.isfinite(float(meas_t))) else None
         pred_c = self.predict_center(trk, frame_index, time_s, target_time_s=target_t)
+        pred_d = self.predict_direction(trk, frame_index, time_s, target_time_s=target_t)
         c_meas = np.asarray(cand["center_m"], dtype=np.float64)
         d_meas = _canonical_unit(cand["direction"])
         diff = c_meas - pred_c
         # Decompose innovation into perpendicular (strict) vs axial (wire-aperture tolerant):
         # non-repetitive scan petals illuminate shifting sub-segments along a 1-D wire.
-        along_jump = abs(float(diff @ trk.direction))
-        perp_jump = float(np.linalg.norm(diff - (diff @ trk.direction) * trk.direction))
+        along_jump = abs(float(diff @ pred_d))
+        perp_jump = float(np.linalg.norm(diff - (diff @ pred_d) * pred_d))
         growth = self.cfg.local_gate_growth_per_miss_m * trk.miss_count
         max_perp = max(1.5, self.cfg.max_assoc_center_jump_m * 0.65) + growth
         max_along = self.cfg.max_assoc_center_jump_m + 0.35 * trk.span_m + growth
         if perp_jump > max_perp or along_jump > max_along:
             return False, float("inf")
-        angle = _angle_deg(d_meas, trk.direction)
-        if angle > self.cfg.max_assoc_angle_deg:
+        angle = min(_angle_deg(d_meas, pred_d), _angle_deg(d_meas, trk.direction))
+        max_ang = self.cfg.max_assoc_angle_deg
+        # Anti-crossover runner hijack guard (active ONLY when semantics.enabled=True and
+        # an independently tracked pedestrian_runner is within runner_hijack_dist_m).
+        if cand.get("_runner_hijack_guard_active"):
+            max_ang = max_ang * 0.70
+            p_wire_c = cand.get("semantic_p_wire")
+            p_floor = float(cand.get("_runner_hijack_wire_prob_floor", 0.35))
+            if p_wire_c is not None and float(p_wire_c) < p_floor:
+                return False, float("inf")
+        if angle > max_ang:
             return False, float("inf")
         if trk.span_m > 2.0 and cand["span_m"] < trk.span_m * self.cfg.tracking_min_span_ratio:
             return False, float("inf")
@@ -1028,6 +1094,15 @@ class CausalVelocityWireTracker:
             + 0.25 * along_jump / max(max_along, 1e-6)
             + 0.5 * angle / max(self.cfg.max_assoc_angle_deg, 1e-6)
         )
+        if getattr(self.cfg, "use_imm_predictor", False) and trk.imm is not None:
+            t_tgt = float(time_s) if target_t is None else target_t
+            dt_m = max(0.0, self._safe_target_dt(trk, frame_index, t_tgt))
+            maha = trk.imm.mahalanobis_distance(c_meas, d_meas, dt_m)
+            score = 0.75 * score + 0.25 * (maha / max(float(getattr(self.cfg, "imm_mahalanobis_gate_sigma", 3.8)), 1.0))
+        if "semantic_p_wire" in cand and cand["semantic_p_wire"] is not None:
+            w_sem = float(cand.get("_semantic_score_weight", 0.30))
+            p_w = float(np.clip(cand["semantic_p_wire"], 0.0, 1.0))
+            score = score * (1.0 + w_sem * (1.0 - p_w))
         return True, score
 
     def _matches_active(self, cand: dict, frame_index: int, time_s: float) -> tuple[bool, float]:
@@ -1150,6 +1225,8 @@ class CausalVelocityWireTracker:
         l_conf_prev = float(prev.length_confidence)
         grow_streak = int(prev.length_clean_grow_streak)
         grow_samples = list(prev.length_clean_grow_samples)
+        short_recal_streak = int(getattr(prev, "length_short_recal_streak", 0))
+        short_recal_samples = list(getattr(prev, "length_short_recal_samples", ()))
         consistent_hits = int(prev.length_consistent_hits)
 
         if not self.cfg.length_lock_enabled:
@@ -1165,6 +1242,8 @@ class CausalVelocityWireTracker:
                 "consistent_hits": consistent_hits + 1,
                 "grow_streak": 0,
                 "grow_samples": (),
+                "short_recal_streak": 0,
+                "short_recal_samples": (),
                 "raw_span_stable": abs(l_obs - prev.span_m) <= max(1.2, 0.25 * prev.span_m),
             }
 
@@ -1185,6 +1264,11 @@ class CausalVelocityWireTracker:
         )
         holder_span_m = (holder_s_vals[-1] - holder_s_vals[0]) if len(holder_s_vals) >= 2 else None
         holder_mid_s = (0.5 * (holder_s_vals[0] + holder_s_vals[-1])) if len(holder_s_vals) >= 2 else None
+        holder_upper_m = (
+            max(1.8, float(holder_span_m) - 2.0 * float(getattr(self.cfg, "length_holder_body_margin_m", 0.28)))
+            if (getattr(self.cfg, "length_holder_upper_bound_enabled", True) and holder_span_m is not None and holder_span_m >= 2.0)
+            else None
+        )
 
         recess_lo = obs_s_lo - pred_s_lo
         recess_hi = pred_s_hi - obs_s_hi
@@ -1231,25 +1315,58 @@ class CausalVelocityWireTracker:
                     )
                 )
             )
+            # Controlled downward recalibration ONLY when BOTH holders consistently bracket
+            # a clean shorter physical net span across K >= length_downward_recal_hits updates.
+            dual_holder_shorter = (
+                is_locked
+                and holder_upper_m is not None
+                and is_clean
+                and cov >= 0.55
+                and holder_upper_m < l_lock_prev - tol_m * 0.85
+            )
+            if dual_holder_shorter:
+                recal_target = max(l_obs, min(holder_upper_m, l_lock_prev - 0.10))
+                short_recal_streak += 1
+                short_recal_samples.append(recal_target)
+                recal_k = int(getattr(self.cfg, "length_downward_recal_hits", 8))
+                if len(short_recal_samples) > recal_k:
+                    short_recal_samples = short_recal_samples[-recal_k:]
+            else:
+                short_recal_streak = 0
+                short_recal_samples = []
+
             if cleaner_init_refine:
-                l_lock_new = 0.35 * l_lock_prev + 0.65 * l_obs
+                target_ref = min(l_obs, holder_upper_m) if holder_upper_m is not None else l_obs
+                l_lock_new = 0.35 * l_lock_prev + 0.65 * target_ref
                 l_conf_new = min(self.cfg.length_lock_confidence - 0.05, l_conf_prev + 0.14)
                 diagnosis = LENGTH_DIAG_INIT_CLEAN_REFINE
                 constrained = abs(l_lock_new - l_obs) > 0.05
                 radar_dropout_likely = False
+            elif dual_holder_shorter and short_recal_streak >= int(getattr(self.cfg, "length_downward_recal_hits", 8)):
+                recal_alpha = float(getattr(self.cfg, "length_downward_recal_ema_alpha", 0.25))
+                med_bound = float(np.median(short_recal_samples))
+                l_lock_new = (1.0 - recal_alpha) * l_lock_prev + recal_alpha * med_bound
+                l_conf_new = max(self.cfg.length_lock_confidence, l_conf_prev * 0.96)
+                diagnosis = LENGTH_DIAG_HOLDER_BOUND_RECAL
+                constrained = abs(l_lock_new - l_obs) > 0.05
+                radar_dropout_likely = False
+                short_recal_streak = 0
+                short_recal_samples = []
             else:
                 # Priority diagnosis: radar partial scan / dropout -> DO NOT shrink locked rope!
                 l_lock_new = l_lock_prev
                 diagnosis = LENGTH_DIAG_RADAR_PARTIAL_SHORT
                 constrained = True
                 radar_dropout_likely = bool(
-                    one_end_anchored or subset_of_pred or holders_confirm_full or sparse_scan or True
+                    one_end_anchored or subset_of_pred or holders_confirm_full or sparse_scan
                 )
                 # Preserve lock confidence floor so intermittent petal dropouts never unlock length.
                 floor_c = min(l_conf_prev, self.cfg.length_lock_confidence) if is_locked else l_conf_prev * 0.96
                 l_conf_new = max(floor_c, l_conf_prev * 0.99)
         elif delta_m > tol_m:
             # Observed LONGER than locked physical length.
+            short_recal_streak = 0
+            short_recal_samples = []
             if not is_locked:
                 good_reveal = (
                     (rms <= max(self.cfg.length_clean_rms_m * 1.45, prev.length_best_rms_m * 2.2 + 0.04))
@@ -1258,8 +1375,15 @@ class CausalVelocityWireTracker:
                 )
                 if good_reveal:
                     # Initial hits only caught a partial span; radar has now revealed the full rope.
-                    blend = 0.80 if l_conf_prev > 0.35 else 1.0
-                    l_lock_new = (1.0 - blend) * l_lock_prev + blend * l_obs
+                    # During unconfirmed TENTATIVE, jump immediately (blend=1.0) so partial fragments
+                    # never drag down the first confirmed lock.
+                    obs_capped = (
+                        min(l_obs, holder_upper_m + 0.35)
+                        if (holder_upper_m is not None and is_clean and holder_upper_m >= l_lock_prev)
+                        else l_obs
+                    )
+                    blend = 1.0 if (not prev.confirmed or l_conf_prev <= 0.35) else 0.85
+                    l_lock_new = (1.0 - blend) * l_lock_prev + blend * obs_capped
                     noisy_reveal = rms > self.cfg.length_clean_rms_m * 1.20
                     max_reveal_c = 0.32 if noisy_reveal else 0.48
                     l_conf_new = max(
@@ -1285,7 +1409,8 @@ class CausalVelocityWireTracker:
                 )
                 if clean_late_grow:
                     grow_streak += 1
-                    grow_samples.append(l_obs)
+                    obs_g = min(l_obs, holder_upper_m + 0.35) if (holder_upper_m is not None and holder_upper_m >= l_lock_prev) else l_obs
+                    grow_samples.append(obs_g)
                     if len(grow_samples) > self.cfg.length_unlock_grow_hits:
                         grow_samples = grow_samples[-self.cfg.length_unlock_grow_hits:]
                 else:
@@ -1308,6 +1433,8 @@ class CausalVelocityWireTracker:
             # Consistent with locked length: reinforce confidence and freeze length gently.
             grow_streak = 0
             grow_samples = []
+            short_recal_streak = 0
+            short_recal_samples = []
             consistent_hits += 1
             noisy_frame = rms > self.cfg.length_clean_rms_m * 1.20
             if noisy_frame:
@@ -1332,7 +1459,8 @@ class CausalVelocityWireTracker:
                 alpha_l = self.cfg.length_locked_ema_alpha * 0.25
             else:
                 alpha_l = self.cfg.length_locked_ema_alpha
-            l_lock_new = (1.0 - alpha_l) * l_lock_prev + alpha_l * l_obs
+            obs_c = min(l_obs, holder_upper_m + 0.35) if (holder_upper_m is not None and is_clean and l_obs > holder_upper_m + 0.35) else l_obs
+            l_lock_new = (1.0 - alpha_l) * l_lock_prev + alpha_l * obs_c
             diagnosis = LENGTH_DIAG_CONSISTENT
             constrained = abs(l_lock_new - l_obs) > 0.05
 
@@ -1394,6 +1522,8 @@ class CausalVelocityWireTracker:
             "consistent_hits": int(consistent_hits),
             "grow_streak": int(grow_streak),
             "grow_samples": tuple(float(v) for v in grow_samples),
+            "short_recal_streak": int(short_recal_streak),
+            "short_recal_samples": tuple(float(v) for v in short_recal_samples),
             "raw_span_stable": bool(raw_span_stable),
         }
 
@@ -1531,7 +1661,20 @@ class CausalVelocityWireTracker:
         holders_val = tuple(cand.get("holder_candidates", ()))
         n_holders = len(holders_val)
         cur_holder_centroids = self._extract_holder_centroids(holders_val)
+        curve_model_val = str(cand.get("curve_model", "STRAIGHT"))
+        cat_sag_val = float(cand.get("catenary_sag_m", 0.0) or 0.0)
+        cat_rms_val = None if cand.get("catenary_rms_m") is None else float(cand["catenary_rms_m"])
+        cat_apex_raw = cand.get("catenary_apex_m")
+        cat_apex_val = tuple(float(v) for v in cat_apex_raw) if (cat_apex_raw is not None and len(cat_apex_raw) == 3) else None
+        cat_coeff_raw = cand.get("catenary_coeffs")
+        cat_coeff_val = tuple(float(v) for v in cat_coeff_raw) if (cat_coeff_raw is not None and len(cat_coeff_raw) == 3) else None
+
         if prev is None:
+            init_imm = (
+                RigidWireIMMPredictor(c_meas_raw, d_meas, cfg=self._imm_cfg)
+                if getattr(self.cfg, "use_imm_predictor", False)
+                else None
+            )
             init_l_conf = min(
                 0.45,
                 0.18
@@ -1590,6 +1733,8 @@ class CausalVelocityWireTracker:
                 length_consistent_hits=1,
                 length_clean_grow_streak=0,
                 length_clean_grow_samples=(),
+                length_short_recal_streak=0,
+                length_short_recal_samples=(),
                 length_best_rms_m=rms_val,
                 length_peak_bins=bins_val,
                 length_peak_points=pts_val,
@@ -1598,6 +1743,15 @@ class CausalVelocityWireTracker:
                 holder_axial_hits=0,
                 last_holder_centroids_m=cur_holder_centroids,
                 last_holder_time_s=meas_t if cur_holder_centroids else None,
+                imm=init_imm,
+                omega_radps=0.0,
+                accel_mps2=(0.0, 0.0, 0.0),
+                imm_mode_probs=init_imm.mode_probs if init_imm is not None else (0.4, 0.4, 0.2),
+                curve_model=curve_model_val,
+                catenary_sag_m=cat_sag_val,
+                catenary_rms_m=cat_rms_val,
+                catenary_apex_m=cat_apex_val,
+                catenary_coeffs=cat_coeff_val,
             )
 
         dt_pred = self._safe_target_dt(prev, frame_index, meas_t)
@@ -1668,7 +1822,97 @@ class CausalVelocityWireTracker:
             and (holder_ax_hits >= self.holder_axial_min_hits or holder_pair_consistent)
         )
 
-        if df_dir > 0 or abs(dt_pred) > 1e-6:
+        next_imm: RigidWireIMMPredictor | None = None
+        omega_out = 0.0
+        accel_out = (0.0, 0.0, 0.0)
+        mode_probs_out = (0.4, 0.4, 0.2)
+        conf95_perp_out: float | None = None
+        conf95_axial_out: float | None = None
+        conf95_end_out: float | None = None
+
+        use_imm = bool(getattr(self.cfg, "use_imm_predictor", False))
+        if use_imm:
+            imm_inst = (
+                prev.imm.copy()
+                if prev.imm is not None
+                else RigidWireIMMPredictor(
+                    prev.filtered_center_m,
+                    prev.direction,
+                    cfg=self._imm_cfg,
+                    init_velocity_mps=prev.velocity_mps,
+                )
+            )
+            dt_h_om = (
+                float(meas_t) - float(prev.last_holder_time_s)
+                if (prev.last_holder_time_s is not None and math.isfinite(float(prev.last_holder_time_s)))
+                else 0.0
+            )
+            holder_omega = (
+                estimate_holder_angular_rate(
+                    prev.last_holder_centroids_m,
+                    cur_holder_centroids,
+                    d_smooth,
+                    dt_h_om,
+                    up_vector=up_vector,
+                    max_omega_radps=self._imm_cfg.max_omega_radps,
+                )
+                if (not is_reacquire and len(prev.last_holder_centroids_m) >= 2 and len(cur_holder_centroids) >= 2)
+                else None
+            )
+            prev_was_deskewed = (
+                prev.last_direct_measurement_time_s is not None
+                and math.isfinite(float(prev.last_direct_measurement_time_s))
+                and abs(float(prev.last_direct_time_s) - float(prev.last_direct_measurement_time_s)) < 0.08
+            )
+            cur_is_deskewed = abs(float(time_s) - float(meas_t)) < 0.08
+            deskew_to_raw_switch = prev_was_deskewed and (not cur_is_deskewed) and (not is_reacquire)
+            if (
+                prev.direct_hits == 1
+                and not is_reacquire
+                and dt_vel >= self.min_vel_update_dt_s
+            ):
+                # Immediate two-hit velocity seeding for CV/CA branches eliminates multi-step
+                # ramp-up lag on fast moving wires while keeping static wires in Model 0.
+                disp_1 = c_meas - prev.filtered_center_m
+                al_1 = float(disp_1 @ d_smooth) * d_smooth
+                perp_1 = disp_1 - al_1
+                ax_s1 = 0.35 if bool(len_res["raw_span_stable"]) else 0.05
+                v_seed1 = self._clamp_velocity(0.85 * (perp_1 + ax_s1 * al_1) / dt_vel)
+                if float(np.linalg.norm(v_seed1)) >= 0.35:
+                    imm_inst.xs[1][3:6] = v_seed1
+                    imm_inst.xs[2][3:6] = v_seed1
+                    imm_inst.mu = np.array([0.10, 0.72, 0.18], dtype=np.float64)
+                    imm_inst._combine()
+            dt_imm = dt_pred if dt_vel >= self.min_vel_update_dt_s else 0.0
+            imm_inst.update(
+                dt=dt_imm,
+                meas_center_m=c_meas,
+                meas_direction=d_smooth,
+                rms_orthogonal_m=rms_val,
+                center_range_m=center_range_out,
+                occupied_bins=bins_val,
+                obs_span_m=raw_span_m,
+                raw_span_stable=bool(len_res["raw_span_stable"]),
+                holder_axial_trusted=holder_axial_trusted,
+                refined_velocity_mps=cand.get("refined_velocity_mps"),
+                refined_vel_includes_axial=bool(cand.get("refined_vel_includes_axial", False)),
+                holder_axial_vel_mps=holder_ax_vel if holder_axial_trusted else None,
+                holder_pair_consistent=holder_pair_consistent,
+                holder_omega_radps=holder_omega,
+                up_vector=up_vector,
+                is_reacquire=is_reacquire,
+            )
+            next_imm = imm_inst
+            c_filt = imm_inst.center_m
+            v_new = imm_inst.velocity_mps
+            omega_out = float(imm_inst.omega_radps)
+            accel_out = tuple(float(v) for v in imm_inst.accel_mps2)
+            mode_probs_out = imm_inst.mode_probs
+            fc_now = imm_inst.forecast_horizon(0.5, span_out)
+            conf95_perp_out = float(fc_now["conf95_perp_m"])
+            conf95_axial_out = float(fc_now["conf95_axial_m"])
+            conf95_end_out = float(fc_now["conf95_endpoint_m"])
+        elif df_dir > 0 or abs(dt_pred) > 1e-6:
             # 1-D line aperture decomposition: perpendicular displacement is directly
             # observable; axial midpoint shifts under non-repetitive scan petal flicker
             # are damped unless the observed span stays consistent or holder anchors confirm axial motion.
@@ -1823,6 +2067,8 @@ class CausalVelocityWireTracker:
             length_consistent_hits=len_res["consistent_hits"],
             length_clean_grow_streak=len_res["grow_streak"],
             length_clean_grow_samples=len_res["grow_samples"],
+            length_short_recal_streak=len_res.get("short_recal_streak", 0),
+            length_short_recal_samples=len_res.get("short_recal_samples", ()),
             # Track reference RMS of length-setting observations (not tiny partial-scan fragments).
             length_best_rms_m=(
                 rms_val
@@ -1838,6 +2084,18 @@ class CausalVelocityWireTracker:
             holder_axial_hits=int(holder_ax_hits),
             last_holder_centroids_m=next_holder_centroids,
             last_holder_time_s=next_holder_time_s,
+            imm=next_imm,
+            omega_radps=omega_out,
+            accel_mps2=accel_out,
+            imm_mode_probs=mode_probs_out,
+            conf95_perp_m=conf95_perp_out,
+            conf95_axial_m=conf95_axial_out,
+            conf95_endpoint_m=conf95_end_out,
+            curve_model=curve_model_val,
+            catenary_sag_m=cat_sag_val,
+            catenary_rms_m=cat_rms_val,
+            catenary_apex_m=cat_apex_val,
+            catenary_coeffs=cat_coeff_val,
         )
 
     def _build_record(
@@ -1852,6 +2110,7 @@ class CausalVelocityWireTracker:
         predicted_segment_m: tuple | None = None,
         forecast_segment_m: tuple | None = None,
         forecast_target_frame: int | None = None,
+        forecast_multistep: list[dict] | None = None,
     ) -> dict:
         row: dict = {
             "schema_version": PLAYGROUND_TRACKER_SCHEMA,
@@ -1940,6 +2199,18 @@ class CausalVelocityWireTracker:
             "extrapolated_endpoints_m": [list(track.extrapolated_endpoints_m[0]), list(track.extrapolated_endpoints_m[1])] if track.extrapolated_endpoints_m else None,
             "forecast_endpoints_m": [list(forecast_segment_m[0]), list(forecast_segment_m[1])] if forecast_segment_m else None,
             "forecast_target_frame": int(forecast_target_frame) if forecast_target_frame is not None else None,
+            "forecast_multistep": forecast_multistep,
+            "imm_enabled": bool(track.imm is not None),
+            "imm_mode_probs": [round(float(p), 4) for p in track.imm_mode_probs] if track.imm is not None else None,
+            "imm_omega_rps": round(float(track.omega_radps), 5) if track.imm is not None else None,
+            "imm_accel_mps2": [round(float(v), 4) for v in track.accel_mps2] if track.imm is not None else None,
+            "conf95_perp_m": None if track.conf95_perp_m is None else round(float(track.conf95_perp_m), 4),
+            "conf95_axial_m": None if track.conf95_axial_m is None else round(float(track.conf95_axial_m), 4),
+            "conf95_endpoint_m": None if track.conf95_endpoint_m is None else round(float(track.conf95_endpoint_m), 4),
+            "curve_model": track.curve_model,
+            "catenary_sag_m": round(float(track.catenary_sag_m), 4),
+            "catenary_rms_m": None if track.catenary_rms_m is None else round(float(track.catenary_rms_m), 4),
+            "catenary_apex_m": list(track.catenary_apex_m) if track.catenary_apex_m is not None else None,
             "box_corners": _box_corners_from_endpoints(
                 p0, p1, self.cfg.box_half_width_m, self.cfg.box_half_height_m, up_vector=up_vector
             ),
@@ -1962,16 +2233,38 @@ class CausalVelocityWireTracker:
         frame_index: int,
         time_s: float,
         forecast_step_frames: int,
-    ) -> tuple[tuple | None, int | None]:
+    ) -> tuple[tuple | None, int | None, list[dict] | None]:
         if trk.direct_hits < 2 or forecast_step_frames <= 0:
-            return None, None
+            return None, None, None
         base_state_t = float(trk.state_time_s) if trk.state_time_s is not None else float(time_s)
         lag_compensate_s = max(0.0, min(1.0, float(time_s) - base_state_t))
-        dt_f = forecast_step_frames / self.nominal_fps + lag_compensate_s
+        horizon_step_s = float(forecast_step_frames) / max(self.nominal_fps, 1e-6)
+        if getattr(self.cfg, "use_imm_predictor", False) and trk.imm is not None:
+            multistep = trk.imm.forecast_multistep(trk.span_m, base_lag_s=lag_compensate_s)
+            fc_step = trk.imm.forecast_horizon(horizon_step_s, trk.span_m, base_lag_s=lag_compensate_s)
+            ep = fc_step["endpoints_m"]
+            # Anchor rigid displacement onto measured_segment_m center so zero-horizon
+            # continuity matches the current measured wire smoothly while applying
+            # exact IMM rigid translation + rotation.
+            p0_m = np.asarray(trk.measured_segment_m[0], dtype=np.float64)
+            p1_m = np.asarray(trk.measured_segment_m[1], dtype=np.float64)
+            c_meas_cur = 0.5 * (p0_m + p1_m)
+            c_shift = np.asarray(fc_step["center_m"], dtype=np.float64) - trk.imm.center_m
+            c_fc = c_meas_cur + c_shift
+            d_fc = np.asarray(fc_step["direction"], dtype=np.float64)
+            if float(d_fc @ (p1_m - p0_m)) < 0.0:
+                d_fc = -d_fc
+            half_l = 0.5 * max(0.2, float(trk.span_m))
+            fp0 = c_fc - half_l * d_fc
+            fp1 = c_fc + half_l * d_fc
+            seg_out = (tuple(float(v) for v in fp0), tuple(float(v) for v in fp1))
+            return seg_out, frame_index + forecast_step_frames, multistep
+
+        dt_f = horizon_step_s + lag_compensate_s
         shift = trk.velocity_mps * dt_f
         p0 = np.asarray(trk.measured_segment_m[0], dtype=np.float64) + shift
         p1 = np.asarray(trk.measured_segment_m[1], dtype=np.float64) + shift
-        return (tuple(float(v) for v in p0), tuple(float(v) for v in p1)), frame_index + forecast_step_frames
+        return (tuple(float(v) for v in p0), tuple(float(v) for v in p1)), frame_index + forecast_step_frames, None
 
     def step(
         self,
@@ -2020,12 +2313,13 @@ class CausalVelocityWireTracker:
                     trk, cand_list[j], frame_index, time_s, up_vector=up_vector
                 )
                 next_active.append(updated)
-                fc_seg, fc_frame = self._forecast_for_track(updated, frame_index, time_s, forecast_step_frames)
+                fc_seg, fc_frame, fc_multi = self._forecast_for_track(updated, frame_index, time_s, forecast_step_frames)
                 active_records[updated.track_id] = self._build_record(
                     frame_index=frame_index, time_s=time_s,
                     status=PLAYGROUND_STATUS_MEASURED, transition="TRACKING",
                     track=updated, up_vector=up_vector,
                     forecast_segment_m=fc_seg, forecast_target_frame=fc_frame,
+                    forecast_multistep=fc_multi,
                 )
             else:
                 trk.miss_count += 1
@@ -2038,14 +2332,40 @@ class CausalVelocityWireTracker:
                         track=trk, up_vector=up_vector,
                     ))
                 else:
-                    pred_c = self.predict_center(trk, frame_index, time_s, target_time_s=float(time_s))
-                    delta = pred_c - trk.filtered_center_m
-                    trk.filtered_center_m = pred_c
+                    dt_coast = max(0.0, self._safe_target_dt(trk, frame_index, float(time_s)))
+                    if getattr(self.cfg, "use_imm_predictor", False) and trk.imm is not None and dt_coast > 0.0:
+                        c_before = trk.imm.center_m
+                        trk.imm.predict_in_place(dt_coast, up_vector=up_vector)
+                        pred_c = trk.imm.center_m
+                        delta = pred_c - c_before
+                        trk.filtered_center_m = pred_c
+                        trk.velocity_mps = trk.imm.velocity_mps
+                        trk.omega_radps = float(trk.imm.omega_radps)
+                        trk.accel_mps2 = tuple(float(v) for v in trk.imm.accel_mps2)
+                        trk.imm_mode_probs = trk.imm.mode_probs
+                        d_coast = _align_direction(trk.imm.direction, trk.direction)
+                        trk.direction = _canonical_unit(d_coast)
+                        p0_prev = np.asarray(trk.measured_segment_m[0], dtype=np.float64)
+                        p1_prev = np.asarray(trk.measured_segment_m[1], dtype=np.float64)
+                        c_seg_new = 0.5 * (p0_prev + p1_prev) + delta
+                        if float(d_coast @ (p1_prev - p0_prev)) < 0.0:
+                            d_coast = -d_coast
+                        half_l = 0.5 * max(0.2, float(trk.span_m))
+                        p0 = c_seg_new - half_l * d_coast
+                        p1 = c_seg_new + half_l * d_coast
+                        fc_c = trk.imm.forecast_horizon(0.5, trk.span_m)
+                        trk.conf95_perp_m = float(fc_c["conf95_perp_m"])
+                        trk.conf95_axial_m = float(fc_c["conf95_axial_m"])
+                        trk.conf95_endpoint_m = float(fc_c["conf95_endpoint_m"])
+                    else:
+                        pred_c = self.predict_center(trk, frame_index, time_s, target_time_s=float(time_s))
+                        delta = pred_c - trk.filtered_center_m
+                        trk.filtered_center_m = pred_c
+                        p0 = np.asarray(trk.measured_segment_m[0], dtype=np.float64) + delta
+                        p1 = np.asarray(trk.measured_segment_m[1], dtype=np.float64) + delta
                     trk.last_update_frame = int(frame_index)
                     trk.last_update_time_s = float(time_s)
                     trk.state_time_s = float(time_s)
-                    p0 = np.asarray(trk.measured_segment_m[0], dtype=np.float64) + delta
-                    p1 = np.asarray(trk.measured_segment_m[1], dtype=np.float64) + delta
                     pred_seg = (tuple(float(v) for v in p0), tuple(float(v) for v in p1))
                     trk.measured_segment_m = pred_seg
                     trk.track_confidence = float(
@@ -2055,11 +2375,14 @@ class CausalVelocityWireTracker:
                     trk.length_constrained = True
                     trk.length_radar_dropout_likely = True
                     next_active.append(trk)
+                    fc_seg_c, fc_fr_c, fc_mu_c = self._forecast_for_track(trk, frame_index, time_s, forecast_step_frames)
                     active_records[trk.track_id] = self._build_record(
                         frame_index=frame_index, time_s=time_s,
                         status=PLAYGROUND_STATUS_PREDICTED, transition="COASTING",
                         track=trk, up_vector=up_vector,
                         predicted_segment_m=pred_seg,
+                        forecast_segment_m=fc_seg_c, forecast_target_frame=fc_fr_c,
+                        forecast_multistep=fc_mu_c,
                     )
         self.active_tracks = next_active
 
@@ -2144,6 +2467,8 @@ class CausalVelocityWireTracker:
             matched_tent = {}
 
         next_tent: list[PlaygroundTrackState] = []
+        partial_min_span = float(getattr(self.cfg, "tentative_partial_min_span_m", 5.0))
+        partial_extra = int(getattr(self.cfg, "tentative_partial_extra_hits", 2))
         for ti, trk in enumerate(self.tentative_tracks):
             if ti in matched_tent:
                 cj = matched_tent[ti]
@@ -2151,7 +2476,17 @@ class CausalVelocityWireTracker:
                 promoted = self._apply_direct_measurement(
                     trk, cand_list[cj], frame_index, time_s, up_vector=up_vector
                 )
-                if promoted.confirmed and len(self.active_tracks) < self.cfg.max_tracks:
+                # Causal full-reveal maturity guard: a 1-holder partial fragment (<5 m)
+                # of a longer wire waits up to `partial_extra` extra hits while TENTATIVE
+                # so the full physical wire span reveals before locking & confirming.
+                # Dual-holder short ropes (e.g. 1125 3.45 m) and clean unheld wires confirm immediately.
+                need_more_reveal = (
+                    partial_extra > 0
+                    and promoted.span_m < partial_min_span
+                    and len(promoted.holder_candidates) == 1
+                    and promoted.direct_hits < (self.cfg.confirm_hits + partial_extra)
+                )
+                if promoted.confirmed and (not need_more_reveal) and len(self.active_tracks) < self.cfg.max_tracks:
                     self.active_tracks.append(promoted)
                     active_records[promoted.track_id] = self._build_record(
                         frame_index=frame_index, time_s=time_s,
@@ -2159,6 +2494,7 @@ class CausalVelocityWireTracker:
                         track=promoted, up_vector=up_vector,
                     )
                 else:
+                    promoted.confirmed = False
                     next_tent.append(promoted)
             else:
                 next_tent.append(trk)

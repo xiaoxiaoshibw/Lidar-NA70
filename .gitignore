@@ -60,6 +60,7 @@ Plan/evidence/slam/20261115-slam-method-comparison/voxel_slam*/native_map/
 Plan/evidence/slam/20261115-slam-method-comparison/rendered/viewer.html
 Plan/evidence/slam/**/index.html
 *.npz
+!packages/na70_core/na70_core/semantics/models/*.npz
 # Fixed-station recordings are hardlinked into this local evidence store.
 Plan/evidence/slam/20261115-station-*/store/
 Plan/evidence/slam/20261115-station-*/**/*.npy

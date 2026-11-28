@@ -23,7 +23,8 @@ SCHEMA_VERSION_PLAYGROUND_CONFIG_V4 = "na70-wire-playground-config-v4"
 SCHEMA_VERSION_PLAYGROUND_CONFIG_V5 = "na70-wire-playground-config-v5"
 SCHEMA_VERSION_PLAYGROUND_CONFIG_V6 = "na70-wire-playground-config-v6"
 SCHEMA_VERSION_PLAYGROUND_CONFIG_V7 = "na70-wire-playground-config-v7"
-SCHEMA_VERSION_PLAYGROUND_CONFIG = "na70-wire-playground-config-v8"
+SCHEMA_VERSION_PLAYGROUND_CONFIG_V8 = "na70-wire-playground-config-v8"
+SCHEMA_VERSION_PLAYGROUND_CONFIG = "na70-wire-playground-config-v9"
 SUPPORTED_PLAYGROUND_CONFIG_SCHEMAS = (
     SCHEMA_VERSION_PLAYGROUND_CONFIG_V1,
     SCHEMA_VERSION_PLAYGROUND_CONFIG_V2,
@@ -32,6 +33,7 @@ SUPPORTED_PLAYGROUND_CONFIG_SCHEMAS = (
     SCHEMA_VERSION_PLAYGROUND_CONFIG_V5,
     SCHEMA_VERSION_PLAYGROUND_CONFIG_V6,
     SCHEMA_VERSION_PLAYGROUND_CONFIG_V7,
+    SCHEMA_VERSION_PLAYGROUND_CONFIG_V8,
     SCHEMA_VERSION_PLAYGROUND_CONFIG,
 )
 
@@ -234,6 +236,25 @@ class PlaygroundBackgroundConfig:
     far_bg_adjacent_range_m: float = 85.0
     far_bg_adjacent_xy_cell_m: float = 1.6
     far_bg_adjacent_z_cell_m: float = 0.55
+    far_angular_bg_enabled: bool = True
+    far_angular_bg_range_m: float = 90.0
+    far_angular_bg_bin_deg: float = 0.65
+    far_angular_bg_range_tol_m: float = 2.5
+    far_angular_bg_dilate_bins: int = 1
+    bootstrap_wire_exempt_enabled: bool = True
+    bootstrap_wire_exempt_min_range_m: float = 15.0
+    bootstrap_wire_exempt_min_height_m: float = 0.45
+    bootstrap_wire_exempt_max_height_m: float = 2.60
+    bootstrap_wire_exempt_max_range_m: float = 85.0
+    bootstrap_wire_exempt_max_hit_ratio: float = 0.35
+    bootstrap_wire_exempt_min_extent_m: float = 1.50
+    bootstrap_wire_exempt_max_extent_m: float = 10.50
+    bootstrap_wire_exempt_max_vspan_m: float = 0.40
+    bootstrap_wire_exempt_min_linearity: float = 0.88
+    bootstrap_wire_exempt_max_axis_structure_span_m: float = 11.50
+    bootstrap_wire_exempt_shell_radius_m: float = 0.65
+    bootstrap_wire_exempt_shell_vert_min_m: float = 0.35
+    bootstrap_wire_exempt_shell_vert_max_m: float = 1.20
     max_background_voxels: int = 600_000
     max_online_cells: int = 120_000
 
@@ -307,6 +328,12 @@ class PlaygroundProposalConfig:
     max_total_proposals: int = 40
     corridor_expand_m: float = 0.50
     axis_expand_half_len_m: float = 9.0
+    far_bridge_enabled: bool = True
+    far_bridge_min_range_m: float = 50.0
+    far_bridge_max_range_m: float = 95.0
+    far_bridge_max_gap_m: float = 4.8
+    far_bridge_max_dz_m: float = 0.90
+    far_bridge_min_frag_points: int = 3
 
 
 @dataclass(frozen=True)
@@ -320,6 +347,10 @@ class PlaygroundRefineConfig:
     min_inlier_points: int = 8
     acquire_min_points: int = 14
     acquire_min_density_per_frame: float = 1.4
+    catenary_enabled: bool = True
+    catenary_min_sag_m: float = 0.08
+    catenary_max_sag_m: float = 1.50
+    catenary_min_rms_improvement_ratio: float = 0.85
 
 
 @dataclass(frozen=True)
@@ -431,6 +462,20 @@ class PlaygroundTrackingConfig:
     length_late_grow_min_coverage: float = 0.55
     length_late_grow_min_bins: int = 8
     length_holder_anchor_weight: float = 0.35
+    length_holder_upper_bound_enabled: bool = True
+    length_holder_body_margin_m: float = 0.28
+    length_downward_recal_hits: int = 8
+    length_downward_recal_ema_alpha: float = 0.25
+    tentative_partial_min_span_m: float = 5.0
+    tentative_partial_extra_hits: int = 2
+    use_imm_predictor: bool = True
+    imm_static_vel_damp_rate: float = 8.0
+    imm_cv_q_accel_mps2: float = 0.15
+    imm_singer_alpha_inv_s: float = 2.8
+    imm_singer_sigma_a_mps2: float = 2.4
+    imm_max_omega_radps: float = 1.8
+    imm_forecast_horizons_s: tuple[float, ...] = (0.2, 0.5, 1.0)
+    imm_mahalanobis_gate_sigma: float = 4.5
     confidence_hits_tau: float = 3.0
     confidence_miss_decay: float = 0.22
 
@@ -470,9 +515,9 @@ class PlaygroundDeskewConfig:
     axial_vel_weight: float = 0.0
     max_window_span_s: float = 2.0
     dt_mismatch_tol_factor: float = 2.0
-    corridor_pad_m: float = 0.35
-    fallback_rms_margin_m: float = 0.015
-    fallback_rms_ratio: float = 1.15
+    corridor_pad_m: float = 0.50
+    fallback_rms_margin_m: float = 0.035
+    fallback_rms_ratio: float = 1.35
     min_raw_bins_for_rms_compare: int = 3
     fallback_min_span_ratio: float = 0.65
     coverage_gain_min_bins: int = 2
@@ -489,6 +534,10 @@ class PlaygroundDeskewConfig:
     holder_axial_min_hits: int = 2
     holder_axial_ema_alpha: float = 0.55
     holder_match_max_jump_m: float = 2.2
+    rigid_rotation_deskew_enabled: bool = True
+    rigid_rotation_min_omega_radps: float = 0.06
+    rigid_rotation_max_omega_radps: float = 1.8
+    secondary_tracks_deskew_enabled: bool = True
 
 
 @dataclass(frozen=True)
@@ -496,6 +545,91 @@ class PlaygroundEgoMotionConfig:
     enabled: bool = True
     max_sync_error_s: float = 0.005
     max_pose_rms_m: float = 0.05
+
+
+@dataclass(frozen=True)
+class PlaygroundRadiometryConfig:
+    enabled: bool = True
+    r_ref_m: float = 30.0
+    gamma_default: float = 0.35
+    gamma_min: float = 0.0
+    gamma_max: float = 2.0
+    cos_min: float = 0.25
+    ground_band_m: float = 0.25
+    fit_min_range_m: float = 8.0
+    fit_max_range_m: float = 95.0
+    fit_range_bin_m: float = 5.0
+    fit_min_points: int = 80
+    fit_min_bins: int = 3
+    fit_min_range_span_m: float = 15.0
+    min_raw_intensity: float = 1.0
+
+
+@dataclass(frozen=True)
+class PlaygroundSemanticsConfig:
+    enabled: bool = True
+    fg_model_file: str = "fg_gbdt_v1.npz"
+    scene_objects_fg_model_file: str = "fg_gbdt_v2.npz"
+    feature_scales_m: tuple[float, float, float] = (0.5, 1.5, 3.0)
+    unknown_conf_threshold: float = 0.45
+    unknown_max_entropy: float = 0.78
+    temporal_lambda: float = 0.72
+    temporal_max_age_frames: int = 30
+    candidate_score_weight: float = 0.45
+    wire_min_prob_soft_gate: float = 0.10
+    non_wire_hard_reject_prob: float = 0.88
+    runner_tracking_enabled: bool = True
+    runner_min_prob: float = 0.55
+    runner_hijack_dist_m: float = 1.50
+    runner_hijack_wire_prob_floor: float = 0.35
+    runner_max_age_s: float = 1.5
+    static_suppress_enabled: bool = True
+    static_suppress_min_prob: float = 0.85
+    static_suppress_ttl_frames: int = 15
+    scene_objects_enabled: bool = True
+    scene_objects_window_frames: int = 5
+    scene_objects_min_range_m: float = 7.4
+    scene_objects_max_range_m: float = 95.0
+    scene_objects_min_ground_height_m: float = 0.15
+    scene_objects_cluster_voxel_m: float = 0.38
+    scene_objects_cluster_radius_m: float = 1.15
+    scene_objects_near_cluster_radius_m: float = 0.64
+    scene_objects_near_cluster_range_m: float = 28.0
+    scene_objects_split_enabled: bool = True
+    scene_objects_split_cell_m: float = 0.22
+    scene_objects_split_min_span_m: float = 1.35
+    scene_objects_split_min_peak_sep_m: float = 0.65
+    scene_objects_split_max_cells: int = 2500
+    scene_objects_accum_enabled: bool = True
+    scene_objects_accum_window_frames: int = 15
+    scene_objects_accum_max_points: int = 256
+    scene_objects_deskew_enabled: bool = True
+    scene_objects_min_cluster_points: int = 8
+    scene_objects_max_clusters_per_frame: int = 20
+    scene_objects_wire_exclude_radius_m: float = 1.00
+    scene_objects_holder_link_radius_m: float = 1.80
+    scene_objects_holder_min_points: int = 5
+    scene_objects_holder_endpoint_protect_m: float = 0.65
+    scene_objects_confirm_hits: int = 2
+    scene_objects_near_track_confirm_hits: int = 3
+    scene_objects_max_tracks: int = 24
+    scene_objects_max_assoc_dist_m: float = 3.20
+    scene_objects_coast_reassoc_bonus_m: float = 1.25
+    scene_objects_max_age_s: float = 1.50
+    scene_objects_reassoc_max_age_s: float = 2.30
+    scene_objects_max_speed_mps: float = 12.0
+    scene_objects_moving_speed_mps: float = 0.45
+    scene_objects_moving_min_disp_m: float = 1.10
+    scene_objects_static_suppress_prob: float = 0.72
+    scene_objects_max_moving_bg_adj: float = 0.55
+    scene_objects_ped_max_xy_span_m: float = 2.40
+    scene_objects_ped_max_height_m: float = 2.65
+    scene_objects_ped_min_height_m: float = 0.48
+    scene_objects_ped_clipped_min_height_m: float = 0.26
+    scene_objects_ped_max_volume_m3: float = 4.20
+    scene_objects_human_confirm_prob: float = 0.50
+    scene_objects_human_hold_prob: float = 0.28
+    scene_objects_pause_hold_s: float = 4.50
 
 
 @dataclass(frozen=True)
@@ -511,12 +645,16 @@ class PlaygroundWireConfig:
     tracking: PlaygroundTrackingConfig = field(default_factory=PlaygroundTrackingConfig)
     deskew: PlaygroundDeskewConfig = field(default_factory=PlaygroundDeskewConfig)
     ego_motion: PlaygroundEgoMotionConfig = field(default_factory=PlaygroundEgoMotionConfig)
+    radiometry: PlaygroundRadiometryConfig = field(default_factory=PlaygroundRadiometryConfig)
+    semantics: PlaygroundSemanticsConfig = field(default_factory=PlaygroundSemanticsConfig)
 
     def to_dict(self) -> dict:
         data = asdict(self)
         data["ground"]["range_bounds_m"] = list(self.ground.range_bounds_m)
         data["ground"]["soft_height_band_m"] = list(self.ground.soft_height_band_m)
         data["proposal"]["range_layers_m"] = [list(pair) for pair in self.proposal.range_layers_m]
+        data["tracking"]["imm_forecast_horizons_s"] = [float(h) for h in self.tracking.imm_forecast_horizons_s]
+        data["semantics"]["feature_scales_m"] = [float(s) for s in self.semantics.feature_scales_m]
         return data
 
     def sha256(self) -> str:
@@ -541,7 +679,8 @@ def validate_playground_wire_config_dict(payload: dict) -> PlaygroundWireConfig:
         raise ValueError("playground wire config must be a mapping")
     allowed_top = {
         "schema_version", "background", "ground", "window", "proposal",
-        "refine", "holder_separation", "support", "tracking", "deskew", "ego_motion",
+        "refine", "holder_separation", "support", "tracking", "deskew",
+        "ego_motion", "radiometry", "semantics",
     }
     unknown_top = set(payload) - allowed_top
     if unknown_top:
@@ -560,6 +699,9 @@ def validate_playground_wire_config_dict(payload: dict) -> PlaygroundWireConfig:
     trk = _merge_section(PlaygroundTrackingConfig, PlaygroundTrackingConfig(), payload.get("tracking"), "tracking")
     dsk = _merge_section(PlaygroundDeskewConfig, PlaygroundDeskewConfig(), payload.get("deskew"), "deskew")
     ego = _merge_section(PlaygroundEgoMotionConfig, PlaygroundEgoMotionConfig(), payload.get("ego_motion"), "ego_motion")
+    rad = _merge_section(PlaygroundRadiometryConfig, PlaygroundRadiometryConfig(), payload.get("radiometry"), "radiometry")
+    sem_default = PlaygroundSemanticsConfig(enabled=(schema == SCHEMA_VERSION_PLAYGROUND_CONFIG))
+    sem = _merge_section(PlaygroundSemanticsConfig, sem_default, payload.get("semantics"), "semantics")
 
     # Background validation
     _validate_positive(bg.voxel_size_m, "background.voxel_size_m")
@@ -595,6 +737,35 @@ def validate_playground_wire_config_dict(payload: dict) -> PlaygroundWireConfig:
     _validate_positive(bg.far_bg_adjacent_range_m, "background.far_bg_adjacent_range_m")
     _validate_positive(bg.far_bg_adjacent_xy_cell_m, "background.far_bg_adjacent_xy_cell_m")
     _validate_positive(bg.far_bg_adjacent_z_cell_m, "background.far_bg_adjacent_z_cell_m")
+    _validate_bool(bg.far_angular_bg_enabled, "background.far_angular_bg_enabled")
+    _validate_positive(bg.far_angular_bg_range_m, "background.far_angular_bg_range_m")
+    _validate_positive(bg.far_angular_bg_bin_deg, "background.far_angular_bg_bin_deg")
+    _validate_positive(bg.far_angular_bg_range_tol_m, "background.far_angular_bg_range_tol_m")
+    _validate_int(bg.far_angular_bg_dilate_bins, "background.far_angular_bg_dilate_bins", 0)
+    if bg.far_angular_bg_dilate_bins > 3:
+        raise ValueError("background.far_angular_bg_dilate_bins must be <= 3")
+    _validate_bool(bg.bootstrap_wire_exempt_enabled, "background.bootstrap_wire_exempt_enabled")
+    _validate_nonnegative(bg.bootstrap_wire_exempt_min_range_m, "background.bootstrap_wire_exempt_min_range_m")
+    _validate_nonnegative(bg.bootstrap_wire_exempt_min_height_m, "background.bootstrap_wire_exempt_min_height_m")
+    _validate_positive(bg.bootstrap_wire_exempt_max_height_m, "background.bootstrap_wire_exempt_max_height_m")
+    if bg.bootstrap_wire_exempt_max_height_m <= bg.bootstrap_wire_exempt_min_height_m:
+        raise ValueError("background.bootstrap_wire_exempt_max_height_m must be > bootstrap_wire_exempt_min_height_m")
+    _validate_positive(bg.bootstrap_wire_exempt_max_range_m, "background.bootstrap_wire_exempt_max_range_m")
+    if bg.bootstrap_wire_exempt_max_range_m <= bg.bootstrap_wire_exempt_min_range_m:
+        raise ValueError("background.bootstrap_wire_exempt_max_range_m must be > bootstrap_wire_exempt_min_range_m")
+    _validate_fraction(bg.bootstrap_wire_exempt_max_hit_ratio, "background.bootstrap_wire_exempt_max_hit_ratio", allow_zero=False, allow_one=True)
+    _validate_positive(bg.bootstrap_wire_exempt_min_extent_m, "background.bootstrap_wire_exempt_min_extent_m")
+    _validate_positive(bg.bootstrap_wire_exempt_max_extent_m, "background.bootstrap_wire_exempt_max_extent_m")
+    if bg.bootstrap_wire_exempt_max_extent_m <= bg.bootstrap_wire_exempt_min_extent_m:
+        raise ValueError("background.bootstrap_wire_exempt_max_extent_m must be > bootstrap_wire_exempt_min_extent_m")
+    _validate_positive(bg.bootstrap_wire_exempt_max_vspan_m, "background.bootstrap_wire_exempt_max_vspan_m")
+    _validate_fraction(bg.bootstrap_wire_exempt_min_linearity, "background.bootstrap_wire_exempt_min_linearity", allow_zero=False, allow_one=True)
+    _validate_positive(bg.bootstrap_wire_exempt_max_axis_structure_span_m, "background.bootstrap_wire_exempt_max_axis_structure_span_m")
+    _validate_positive(bg.bootstrap_wire_exempt_shell_radius_m, "background.bootstrap_wire_exempt_shell_radius_m")
+    _validate_positive(bg.bootstrap_wire_exempt_shell_vert_min_m, "background.bootstrap_wire_exempt_shell_vert_min_m")
+    _validate_positive(bg.bootstrap_wire_exempt_shell_vert_max_m, "background.bootstrap_wire_exempt_shell_vert_max_m")
+    if bg.bootstrap_wire_exempt_shell_vert_max_m <= bg.bootstrap_wire_exempt_shell_vert_min_m:
+        raise ValueError("background.bootstrap_wire_exempt_shell_vert_max_m must be > bootstrap_wire_exempt_shell_vert_min_m")
     _validate_int(bg.max_background_voxels, "background.max_background_voxels", 100)
     _validate_int(bg.max_online_cells, "background.max_online_cells", 100)
 
@@ -692,6 +863,14 @@ def validate_playground_wire_config_dict(payload: dict) -> PlaygroundWireConfig:
     _validate_int(prop_raw.max_total_proposals, "proposal.max_total_proposals", 1)
     _validate_positive(prop_raw.corridor_expand_m, "proposal.corridor_expand_m")
     _validate_positive(prop_raw.axis_expand_half_len_m, "proposal.axis_expand_half_len_m")
+    _validate_bool(prop_raw.far_bridge_enabled, "proposal.far_bridge_enabled")
+    _validate_nonnegative(prop_raw.far_bridge_min_range_m, "proposal.far_bridge_min_range_m")
+    _validate_positive(prop_raw.far_bridge_max_range_m, "proposal.far_bridge_max_range_m")
+    if prop_raw.far_bridge_max_range_m <= prop_raw.far_bridge_min_range_m:
+        raise ValueError("proposal.far_bridge_max_range_m must be > far_bridge_min_range_m")
+    _validate_positive(prop_raw.far_bridge_max_gap_m, "proposal.far_bridge_max_gap_m")
+    _validate_positive(prop_raw.far_bridge_max_dz_m, "proposal.far_bridge_max_dz_m")
+    _validate_int(prop_raw.far_bridge_min_frag_points, "proposal.far_bridge_min_frag_points", 2)
     prop = PlaygroundProposalConfig(**{**asdict(prop_raw), "range_layers_m": layers})
 
     # Refine validation
@@ -704,6 +883,12 @@ def validate_playground_wire_config_dict(payload: dict) -> PlaygroundWireConfig:
     _validate_int(ref.min_inlier_points, "refine.min_inlier_points", 3)
     _validate_int(ref.acquire_min_points, "refine.acquire_min_points", ref.min_inlier_points)
     _validate_nonnegative(ref.acquire_min_density_per_frame, "refine.acquire_min_density_per_frame")
+    _validate_bool(ref.catenary_enabled, "refine.catenary_enabled")
+    _validate_nonnegative(ref.catenary_min_sag_m, "refine.catenary_min_sag_m")
+    _validate_positive(ref.catenary_max_sag_m, "refine.catenary_max_sag_m")
+    if ref.catenary_max_sag_m <= ref.catenary_min_sag_m:
+        raise ValueError("refine.catenary_max_sag_m must be > catenary_min_sag_m")
+    _validate_fraction(ref.catenary_min_rms_improvement_ratio, "refine.catenary_min_rms_improvement_ratio", allow_zero=False, allow_one=True)
 
     # Holder separation validation
     _validate_bool(hld.enabled, "holder_separation.enabled")
@@ -831,6 +1016,25 @@ def validate_playground_wire_config_dict(payload: dict) -> PlaygroundWireConfig:
     _validate_fraction(trk.length_late_grow_min_coverage, "tracking.length_late_grow_min_coverage", allow_zero=False, allow_one=True)
     _validate_int(trk.length_late_grow_min_bins, "tracking.length_late_grow_min_bins", 1)
     _validate_fraction(trk.length_holder_anchor_weight, "tracking.length_holder_anchor_weight", allow_zero=True, allow_one=True)
+    _validate_bool(trk.length_holder_upper_bound_enabled, "tracking.length_holder_upper_bound_enabled")
+    _validate_nonnegative(trk.length_holder_body_margin_m, "tracking.length_holder_body_margin_m")
+    _validate_int(trk.length_downward_recal_hits, "tracking.length_downward_recal_hits", 2)
+    _validate_fraction(trk.length_downward_recal_ema_alpha, "tracking.length_downward_recal_ema_alpha", allow_zero=False, allow_one=True)
+    _validate_nonnegative(trk.tentative_partial_min_span_m, "tracking.tentative_partial_min_span_m")
+    _validate_int(trk.tentative_partial_extra_hits, "tracking.tentative_partial_extra_hits", 0)
+    _validate_bool(trk.use_imm_predictor, "tracking.use_imm_predictor")
+    _validate_positive(trk.imm_static_vel_damp_rate, "tracking.imm_static_vel_damp_rate")
+    _validate_positive(trk.imm_cv_q_accel_mps2, "tracking.imm_cv_q_accel_mps2")
+    _validate_positive(trk.imm_singer_alpha_inv_s, "tracking.imm_singer_alpha_inv_s")
+    _validate_positive(trk.imm_singer_sigma_a_mps2, "tracking.imm_singer_sigma_a_mps2")
+    _validate_positive(trk.imm_max_omega_radps, "tracking.imm_max_omega_radps")
+    if not isinstance(trk.imm_forecast_horizons_s, (list, tuple)) or len(trk.imm_forecast_horizons_s) == 0:
+        raise ValueError("tracking.imm_forecast_horizons_s must be a non-empty sequence of positive numbers")
+    imm_horizons = tuple(float(h) for h in trk.imm_forecast_horizons_s)
+    for hi_idx, h_val in enumerate(imm_horizons):
+        _validate_positive(h_val, f"tracking.imm_forecast_horizons_s[{hi_idx}]")
+    _validate_positive(trk.imm_mahalanobis_gate_sigma, "tracking.imm_mahalanobis_gate_sigma")
+    trk = PlaygroundTrackingConfig(**{**asdict(trk), "imm_forecast_horizons_s": imm_horizons})
     _validate_positive(trk.confidence_hits_tau, "tracking.confidence_hits_tau")
     _validate_nonnegative(trk.confidence_miss_decay, "tracking.confidence_miss_decay")
 
@@ -937,10 +1141,123 @@ def validate_playground_wire_config_dict(payload: dict) -> PlaygroundWireConfig:
     _validate_int(dsk.holder_axial_min_hits, "deskew.holder_axial_min_hits", 1)
     _validate_fraction(dsk.holder_axial_ema_alpha, "deskew.holder_axial_ema_alpha", allow_zero=False, allow_one=True)
     _validate_positive(dsk.holder_match_max_jump_m, "deskew.holder_match_max_jump_m")
+    _validate_bool(dsk.rigid_rotation_deskew_enabled, "deskew.rigid_rotation_deskew_enabled")
+    _validate_nonnegative(dsk.rigid_rotation_min_omega_radps, "deskew.rigid_rotation_min_omega_radps")
+    _validate_positive(dsk.rigid_rotation_max_omega_radps, "deskew.rigid_rotation_max_omega_radps")
+    _validate_bool(dsk.secondary_tracks_deskew_enabled, "deskew.secondary_tracks_deskew_enabled")
 
     _validate_bool(ego.enabled, "ego_motion.enabled")
     _validate_positive(ego.max_sync_error_s, "ego_motion.max_sync_error_s")
     _validate_positive(ego.max_pose_rms_m, "ego_motion.max_pose_rms_m")
+
+    _validate_bool(rad.enabled, "radiometry.enabled")
+    _validate_positive(rad.r_ref_m, "radiometry.r_ref_m")
+    _validate_nonnegative(rad.gamma_min, "radiometry.gamma_min")
+    _validate_nonnegative(rad.gamma_max, "radiometry.gamma_max")
+    if rad.gamma_max < rad.gamma_min:
+        raise ValueError("radiometry.gamma_max must be >= radiometry.gamma_min")
+    _validate_nonnegative(rad.gamma_default, "radiometry.gamma_default")
+    if not (rad.gamma_min <= rad.gamma_default <= rad.gamma_max):
+        raise ValueError("radiometry.gamma_default must be within [gamma_min, gamma_max]")
+    _validate_fraction(rad.cos_min, "radiometry.cos_min", allow_zero=False, allow_one=True)
+    _validate_positive(rad.ground_band_m, "radiometry.ground_band_m")
+    _validate_nonnegative(rad.fit_min_range_m, "radiometry.fit_min_range_m")
+    _validate_positive(rad.fit_max_range_m, "radiometry.fit_max_range_m")
+    if rad.fit_min_range_m >= rad.fit_max_range_m:
+        raise ValueError("radiometry.fit_min_range_m must be < radiometry.fit_max_range_m")
+    _validate_positive(rad.fit_range_bin_m, "radiometry.fit_range_bin_m")
+    _validate_int(rad.fit_min_points, "radiometry.fit_min_points", 3)
+    _validate_int(rad.fit_min_bins, "radiometry.fit_min_bins", 2)
+    _validate_positive(rad.fit_min_range_span_m, "radiometry.fit_min_range_span_m")
+    _validate_nonnegative(rad.min_raw_intensity, "radiometry.min_raw_intensity")
+
+    # Semantics validation
+    _validate_bool(sem.enabled, "semantics.enabled")
+    if not isinstance(sem.fg_model_file, str) or not sem.fg_model_file.strip():
+        raise ValueError("semantics.fg_model_file must be a non-empty string")
+    if not isinstance(sem.scene_objects_fg_model_file, str) or not sem.scene_objects_fg_model_file.strip():
+        raise ValueError("semantics.scene_objects_fg_model_file must be a non-empty string")
+    if not isinstance(sem.feature_scales_m, (list, tuple)) or len(sem.feature_scales_m) != 3:
+        raise ValueError("semantics.feature_scales_m must be a 3-element positive sequence")
+    sem_scales = tuple(float(s) for s in sem.feature_scales_m)
+    for si, sv in enumerate(sem_scales):
+        _validate_positive(sv, f"semantics.feature_scales_m[{si}]")
+    _validate_fraction(sem.unknown_conf_threshold, "semantics.unknown_conf_threshold", allow_zero=True, allow_one=True)
+    _validate_fraction(sem.unknown_max_entropy, "semantics.unknown_max_entropy", allow_zero=False, allow_one=True)
+    _validate_fraction(sem.temporal_lambda, "semantics.temporal_lambda", allow_zero=True, allow_one=True)
+    _validate_int(sem.temporal_max_age_frames, "semantics.temporal_max_age_frames", 1)
+    _validate_fraction(sem.candidate_score_weight, "semantics.candidate_score_weight", allow_zero=True, allow_one=True)
+    _validate_fraction(sem.wire_min_prob_soft_gate, "semantics.wire_min_prob_soft_gate", allow_zero=True, allow_one=True)
+    _validate_fraction(sem.non_wire_hard_reject_prob, "semantics.non_wire_hard_reject_prob", allow_zero=False, allow_one=True)
+    _validate_bool(sem.runner_tracking_enabled, "semantics.runner_tracking_enabled")
+    _validate_fraction(sem.runner_min_prob, "semantics.runner_min_prob", allow_zero=False, allow_one=True)
+    _validate_positive(sem.runner_hijack_dist_m, "semantics.runner_hijack_dist_m")
+    _validate_fraction(sem.runner_hijack_wire_prob_floor, "semantics.runner_hijack_wire_prob_floor", allow_zero=True, allow_one=True)
+    _validate_positive(sem.runner_max_age_s, "semantics.runner_max_age_s")
+    _validate_bool(sem.static_suppress_enabled, "semantics.static_suppress_enabled")
+    _validate_fraction(sem.static_suppress_min_prob, "semantics.static_suppress_min_prob", allow_zero=False, allow_one=True)
+    _validate_int(sem.static_suppress_ttl_frames, "semantics.static_suppress_ttl_frames", 1)
+    _validate_bool(sem.scene_objects_enabled, "semantics.scene_objects_enabled")
+    _validate_int(sem.scene_objects_window_frames, "semantics.scene_objects_window_frames", 1)
+    sem_override = payload.get("semantics") or {}
+    if "scene_objects_window_frames" in sem_override and sem.scene_objects_window_frames > win.max_buffered_frames:
+        raise ValueError("semantics.scene_objects_window_frames must be <= window.max_buffered_frames")
+    scene_win_clamped = min(sem.scene_objects_window_frames, win.max_buffered_frames)
+    _validate_nonnegative(sem.scene_objects_min_range_m, "semantics.scene_objects_min_range_m")
+    _validate_positive(sem.scene_objects_max_range_m, "semantics.scene_objects_max_range_m")
+    if sem.scene_objects_min_range_m >= sem.scene_objects_max_range_m:
+        raise ValueError("semantics.scene_objects_min_range_m must be < semantics.scene_objects_max_range_m")
+    _validate_nonnegative(sem.scene_objects_min_ground_height_m, "semantics.scene_objects_min_ground_height_m")
+    _validate_positive(sem.scene_objects_cluster_voxel_m, "semantics.scene_objects_cluster_voxel_m")
+    _validate_positive(sem.scene_objects_cluster_radius_m, "semantics.scene_objects_cluster_radius_m")
+    _validate_positive(sem.scene_objects_near_cluster_radius_m, "semantics.scene_objects_near_cluster_radius_m")
+    _validate_positive(sem.scene_objects_near_cluster_range_m, "semantics.scene_objects_near_cluster_range_m")
+    _validate_bool(sem.scene_objects_split_enabled, "semantics.scene_objects_split_enabled")
+    _validate_positive(sem.scene_objects_split_cell_m, "semantics.scene_objects_split_cell_m")
+    _validate_positive(sem.scene_objects_split_min_span_m, "semantics.scene_objects_split_min_span_m")
+    _validate_positive(sem.scene_objects_split_min_peak_sep_m, "semantics.scene_objects_split_min_peak_sep_m")
+    _validate_int(sem.scene_objects_split_max_cells, "semantics.scene_objects_split_max_cells", 100)
+    _validate_bool(sem.scene_objects_accum_enabled, "semantics.scene_objects_accum_enabled")
+    _validate_int(sem.scene_objects_accum_window_frames, "semantics.scene_objects_accum_window_frames", 1)
+    _validate_int(sem.scene_objects_accum_max_points, "semantics.scene_objects_accum_max_points", 16)
+    _validate_bool(sem.scene_objects_deskew_enabled, "semantics.scene_objects_deskew_enabled")
+    _validate_int(sem.scene_objects_min_cluster_points, "semantics.scene_objects_min_cluster_points", 3)
+    _validate_int(sem.scene_objects_max_clusters_per_frame, "semantics.scene_objects_max_clusters_per_frame", 1)
+    _validate_nonnegative(sem.scene_objects_wire_exclude_radius_m, "semantics.scene_objects_wire_exclude_radius_m")
+    _validate_nonnegative(sem.scene_objects_holder_link_radius_m, "semantics.scene_objects_holder_link_radius_m")
+    _validate_int(sem.scene_objects_holder_min_points, "semantics.scene_objects_holder_min_points", 3)
+    _validate_nonnegative(sem.scene_objects_holder_endpoint_protect_m, "semantics.scene_objects_holder_endpoint_protect_m")
+    _validate_int(sem.scene_objects_confirm_hits, "semantics.scene_objects_confirm_hits", 1)
+    _validate_int(sem.scene_objects_near_track_confirm_hits, "semantics.scene_objects_near_track_confirm_hits", 1)
+    _validate_int(sem.scene_objects_max_tracks, "semantics.scene_objects_max_tracks", 1)
+    _validate_positive(sem.scene_objects_max_assoc_dist_m, "semantics.scene_objects_max_assoc_dist_m")
+    _validate_nonnegative(sem.scene_objects_coast_reassoc_bonus_m, "semantics.scene_objects_coast_reassoc_bonus_m")
+    _validate_positive(sem.scene_objects_max_age_s, "semantics.scene_objects_max_age_s")
+    _validate_positive(sem.scene_objects_reassoc_max_age_s, "semantics.scene_objects_reassoc_max_age_s")
+    _validate_positive(sem.scene_objects_max_speed_mps, "semantics.scene_objects_max_speed_mps")
+    _validate_nonnegative(sem.scene_objects_moving_speed_mps, "semantics.scene_objects_moving_speed_mps")
+    if sem.scene_objects_max_speed_mps < sem.scene_objects_moving_speed_mps:
+        raise ValueError("semantics.scene_objects_max_speed_mps must be >= semantics.scene_objects_moving_speed_mps")
+    _validate_nonnegative(sem.scene_objects_moving_min_disp_m, "semantics.scene_objects_moving_min_disp_m")
+    _validate_fraction(sem.scene_objects_static_suppress_prob, "semantics.scene_objects_static_suppress_prob", allow_zero=True, allow_one=True)
+    _validate_fraction(sem.scene_objects_max_moving_bg_adj, "semantics.scene_objects_max_moving_bg_adj", allow_zero=True, allow_one=True)
+    _validate_positive(sem.scene_objects_ped_max_xy_span_m, "semantics.scene_objects_ped_max_xy_span_m")
+    _validate_positive(sem.scene_objects_ped_max_height_m, "semantics.scene_objects_ped_max_height_m")
+    _validate_nonnegative(sem.scene_objects_ped_min_height_m, "semantics.scene_objects_ped_min_height_m")
+    _validate_nonnegative(sem.scene_objects_ped_clipped_min_height_m, "semantics.scene_objects_ped_clipped_min_height_m")
+    _validate_positive(sem.scene_objects_ped_max_volume_m3, "semantics.scene_objects_ped_max_volume_m3")
+    _validate_fraction(sem.scene_objects_human_confirm_prob, "semantics.scene_objects_human_confirm_prob", allow_zero=True, allow_one=True)
+    _validate_fraction(sem.scene_objects_human_hold_prob, "semantics.scene_objects_human_hold_prob", allow_zero=True, allow_one=True)
+    if sem.scene_objects_human_hold_prob > sem.scene_objects_human_confirm_prob:
+        raise ValueError("semantics.scene_objects_human_hold_prob must be <= semantics.scene_objects_human_confirm_prob")
+    _validate_nonnegative(sem.scene_objects_pause_hold_s, "semantics.scene_objects_pause_hold_s")
+    sem = PlaygroundSemanticsConfig(
+        **{
+            **asdict(sem),
+            "feature_scales_m": sem_scales,
+            "scene_objects_window_frames": scene_win_clamped,
+        }
+    )
 
     return PlaygroundWireConfig(
         schema_version=schema,
@@ -954,6 +1271,8 @@ def validate_playground_wire_config_dict(payload: dict) -> PlaygroundWireConfig:
         tracking=trk,
         deskew=dsk,
         ego_motion=ego,
+        radiometry=rad,
+        semantics=sem,
     )
 
 

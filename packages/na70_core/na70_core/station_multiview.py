@@ -53,6 +53,16 @@ STRUCTURE_CLASS_NAMES = (
     "far_facade_tall_candidate",
 )
 
+SEMANTIC_STRUCTURE_CLASS_NAMES = (
+    "grass_infield",
+    "track_apron",
+    "goal_structure",
+    "perimeter_fence",
+    "stand_canopy",
+    "foliage_tree",
+    "building_facade",
+)
+
 
 def default_config_path() -> Path:
     return Path(__file__).with_name("station_multiview.yaml")
@@ -921,12 +931,174 @@ def quantify_double_layer(
     }
 
 
+def classify_playground_structures_semantic(
+    xyz_leveled: np.ndarray,
+    intensity: np.ndarray,
+    *,
+    model_path: Path | str | None = None,
+    patch_cell_m: float = 1.6,
+    min_patch_points: int = 8,
+    unknown_conf_threshold: float = 0.45,
+    unknown_max_entropy: float = 0.78,
+    sensor_origin_xy: tuple[float, float] | None = None,
+) -> tuple[np.ndarray, dict]:
+    """Site-independent Stage A strong-semantic static classification (ZERO hardcoded site boxes).
+
+    Uses range-normalized radiometry + SE(2)-invariant 30-D multi-scale patch features
+    + pure-NumPy GBDT (`static_gbdt_v1.npz`) with explicit UNKNOWN rejection (`class_id=255`).
+    Strictly invariant to arbitrary horizontal translations and yaw rotations around +Z.
+    """
+    import time as _time
+    from .radiometry import (
+        RADIOMETRY_STATUS_DEFAULT,
+        RadiometricModel,
+        RadiometryConfig,
+        fit_radiometric_model,
+        normalize_intensity,
+    )
+    from .semantics import (
+        DEFAULT_MODELS_DIR,
+        PureNumpyGBDT,
+        STATIC_CLASS_NAMES,
+        UNKNOWN_CLASS_ID,
+        extract_static_patch_features_30d,
+    )
+
+    t0 = _time.perf_counter()
+    pts = _as_finite_xyz(xyz_leveled, "xyz_leveled")
+    inten = np.asarray(intensity, dtype=np.float32).reshape(-1)
+    if len(inten) != len(pts):
+        raise ValueError("intensity length must match xyz_leveled")
+
+    mpath = Path(model_path) if model_path is not None else (DEFAULT_MODELS_DIR / "static_gbdt_v1.npz")
+    if not mpath.is_file():
+        raise FileNotFoundError(f"Stage A static GBDT model not found at {mpath}")
+    model = PureNumpyGBDT.load(mpath)
+
+    # Fit range-normalized radiometry purely from mid/far ground-band geometry
+    # (`fit_min_range_m=32.0` avoids near-field apron/track material bias on NA70).
+    # If `sensor_origin_xy` is supplied (e.g., after an SE(2) map+station frame
+    # transform), evaluate true sensor ranges relative to `sensor_origin_xy`.
+    # If the cloud is in an arbitrary shifted world CRS without a known sensor
+    # origin (`p01(r_h) > 65 m`), avoid fabricating a bogus distance decay and
+    # keep intensity on its native [0, 255] scale (`gamma=0`).
+    rad_cfg = RadiometryConfig(fit_min_range_m=32.0)
+    if sensor_origin_xy is not None:
+        pts_rad = pts.copy()
+        pts_rad[:, 0] -= float(sensor_origin_xy[0])
+        pts_rad[:, 1] -= float(sensor_origin_xy[1])
+        rad_model = fit_radiometric_model(
+            pts_rad,
+            inten,
+            ground_normal=np.array([0.0, 0.0, 1.0], dtype=np.float64),
+            ground_offset_m=0.0,
+            cfg=rad_cfg,
+        )
+        i_norm, _ = normalize_intensity(pts_rad, inten, rad_model)
+    else:
+        r_h_raw = np.linalg.norm(pts[:, :2], axis=1)
+        if float(np.percentile(r_h_raw, 1)) > 65.0:
+            rad_model = RadiometricModel(
+                status=RADIOMETRY_STATUS_DEFAULT,
+                gamma=0.0,
+                r_ref_m=rad_cfg.r_ref_m,
+                cos_min=rad_cfg.cos_min,
+                reason="unknown_sensor_origin_shifted_crs",
+            )
+            i_norm, _ = normalize_intensity(pts, inten, rad_model)
+        else:
+            rad_model = fit_radiometric_model(
+                pts,
+                inten,
+                ground_normal=np.array([0.0, 0.0, 1.0], dtype=np.float64),
+                ground_offset_m=0.0,
+                cfg=rad_cfg,
+            )
+            i_norm, _ = normalize_intensity(pts, inten, rad_model)
+
+    X_patch, centroids, patch_indices = extract_static_patch_features_30d(
+        pts,
+        i_norm,
+        patch_cell_m=patch_cell_m,
+        min_patch_points=min_patch_points,
+    )
+    cls = np.full(len(pts), 255, dtype=np.uint8)  # 255 = UNKNOWN
+    patch_confs = np.zeros(len(patch_indices), dtype=np.float64)
+    patch_cls = np.full(len(patch_indices), 255, dtype=np.uint8)
+    unknown_patches = 0
+
+    t_inf0 = _time.perf_counter()
+    if len(X_patch) > 0:
+        preds = model.predict_with_unknown(
+            X_patch,
+            unknown_conf_threshold=unknown_conf_threshold,
+            unknown_max_entropy=unknown_max_entropy,
+        )
+        assigned = np.zeros(len(pts), dtype=bool)
+        for i, (pidx, pred) in enumerate(zip(patch_indices, preds)):
+            cid = 255 if pred.class_id == UNKNOWN_CLASS_ID else int(pred.class_id)
+            patch_cls[i] = np.uint8(cid)
+            patch_confs[i] = float(pred.confidence)
+            cls[pidx] = np.uint8(cid)
+            assigned[pidx] = True
+            if cid == 255:
+                unknown_patches += 1
+        # Assign sparse unpatched outlier points to their nearest patch centroid (SE(2) invariant)
+        unassigned = np.flatnonzero(~assigned)
+        if unassigned.size > 0 and len(centroids) > 0:
+            ptree = cKDTree(centroids)
+            _, nn = ptree.query(pts[unassigned], k=1)
+            cls[unassigned] = patch_cls[nn]
+    infer_ms = (_time.perf_counter() - t_inf0) * 1000.0
+    total_ms = (_time.perf_counter() - t0) * 1000.0
+
+    class_counts = {
+        name: {
+            "class_id": cid,
+            "points": int(np.count_nonzero(cls == cid)),
+            "fraction": round(float(np.mean(cls == cid)), 5),
+        }
+        for cid, name in enumerate(STATIC_CLASS_NAMES)
+    }
+    unk_pts = int(np.count_nonzero(cls == 255))
+    class_counts["UNKNOWN"] = {
+        "class_id": 255,
+        "points": unk_pts,
+        "fraction": round(float(unk_pts / max(len(pts), 1)), 5),
+    }
+    summary = {
+        "semantics_status": "PSEUDO_LABELED_STAGE_A_GBDT_SITE_INDEPENDENT",
+        "human_review_status": "NOT_EVALUATED",
+        "site_independent_se2_invariant": True,
+        "model_path": str(mpath),
+        "radiometry_gamma": round(float(rad_model.gamma), 4),
+        "n_patches": int(len(patch_indices)),
+        "unknown_patches": int(unknown_patches),
+        "mean_patch_confidence": round(float(patch_confs.mean()), 4) if len(patch_confs) else 0.0,
+        "gbdt_inference_ms": round(float(infer_ms), 3),
+        "total_elapsed_ms": round(float(total_ms), 2),
+        "class_counts": class_counts,
+    }
+    return cls, summary
+
+
 def classify_playground_structures(
     xyz_leveled: np.ndarray,
     intensity: np.ndarray,
     cfg: dict,
+    *,
+    mode: str = "legacy",
+    semantic_model_path: Path | str | None = None,
 ) -> tuple[np.ndarray, dict]:
-    """Classify merged playground cloud into unreviewed geometric/intensity structure candidates."""
+    """Classify merged playground cloud into structure candidates (`legacy` or site-independent `semantic`)."""
+    if mode == "semantic":
+        return classify_playground_structures_semantic(
+            xyz_leveled,
+            intensity,
+            model_path=semantic_model_path,
+        )
+    if mode != "legacy":
+        raise ValueError(f"Unsupported classification mode {mode!r}; expected 'legacy' or 'semantic'")
     pts = _as_finite_xyz(xyz_leveled, "xyz_leveled")
     inten = np.asarray(intensity, dtype=np.float64).reshape(-1)
     if len(inten) != len(pts):

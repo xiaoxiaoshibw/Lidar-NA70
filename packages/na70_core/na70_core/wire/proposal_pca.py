@@ -121,56 +121,85 @@ def propose_pca(batch: RayBatch, cfg: PcaConfig):
     return tuple(emitted), report
 
 
+def _union_find_labels_pca(n: int, pairs: np.ndarray) -> np.ndarray:
+    parent = list(range(n))
+    for u, v in pairs.tolist():
+        while parent[u] != u:
+            parent[u] = parent[parent[u]]
+            u = parent[u]
+        while parent[v] != v:
+            parent[v] = parent[parent[v]]
+            v = parent[v]
+        if u != v:
+            if u < v:
+                parent[v] = u
+            else:
+                parent[u] = v
+    for i in range(n):
+        r = i
+        while parent[r] != r:
+            r = parent[r]
+        parent[i] = r
+    return np.asarray(parent, dtype=np.int32)
+
+
 def _connected_components_3d(xyz: np.ndarray, radius_m: float) -> list[np.ndarray]:
-    """Deterministic Euclidean connected components via voxel-accelerated C-level csgraph."""
+    """Deterministic Euclidean connected components via voxel-accelerated union-find / csgraph."""
     n = len(xyz)
     if n == 0:
         return []
     if n == 1:
         return [np.array([0], dtype=np.int64)]
 
-    # For large foreground clouds, collapse dense points into fine 0.15 m voxels
-    # before radius graph construction so crowded pedestrian/clutter blobs never
-    # trigger O(k^2) pairwise edge blowups.
-    if n > 200 and radius_m > 0.35:
-        cell = min(0.15, radius_m * 0.12)
+    # For large foreground clouds, collapse dense points into fine voxels
+    # (max intra-cell diagonal < 0.61 * r) before radius graph construction so
+    # crowded pedestrian/clutter blobs never trigger O(k^2) pairwise edge blowups.
+    if n > 120 and radius_m > 0.35:
+        cell = min(0.35, radius_m * 0.35)
         ijk = np.floor(xyz / cell).astype(np.int64)
         shifted = np.clip(ijk + (1 << 20), 0, (1 << 21) - 1)
         keys = (shifted[:, 0] << 42) | (shifted[:, 1] << 21) | shifted[:, 2]
-        uniq_keys, first_idx, inv = np.unique(keys, return_index=True, return_inverse=True)
-        m = uniq_keys.size
+        k_ord = np.argsort(keys, kind="mergesort")
+        sk = keys[k_ord]
+        k_starts = np.flatnonzero(np.concatenate(([True], sk[1:] != sk[:-1])))
+        m = k_starts.size
         if m < n:
-            rep_xyz = xyz[first_idx]
+            rep_xyz = xyz[k_ord[k_starts]]
+            inv = np.empty(n, dtype=np.int64)
+            inv[k_ord] = np.repeat(np.arange(m, dtype=np.int64), np.diff(np.append(k_starts, n)))
             tree = cKDTree(rep_xyz)
             pairs = tree.query_pairs(radius_m, output_type="ndarray")
             if pairs.size == 0:
                 vox_labels = np.arange(m, dtype=np.int32)
-                n_comp = m
+            elif len(pairs) <= 250:
+                vox_labels = _union_find_labels_pca(m, pairs)
             else:
                 ones = np.ones(len(pairs), dtype=np.int8)
                 graph = coo_matrix((ones, (pairs[:, 0], pairs[:, 1])), shape=(m, m))
-                n_comp, vox_labels = sparse_connected_components(graph, directed=False)
+                _, vox_labels = sparse_connected_components(graph, directed=False)
             pt_labels = vox_labels[inv]
         else:
             tree = cKDTree(xyz)
             pairs = tree.query_pairs(radius_m, output_type="ndarray")
             if pairs.size == 0:
                 pt_labels = np.arange(n, dtype=np.int32)
-                n_comp = n
+            elif len(pairs) <= 250:
+                pt_labels = _union_find_labels_pca(n, pairs)
             else:
                 ones = np.ones(len(pairs), dtype=np.int8)
                 graph = coo_matrix((ones, (pairs[:, 0], pairs[:, 1])), shape=(n, n))
-                n_comp, pt_labels = sparse_connected_components(graph, directed=False)
+                _, pt_labels = sparse_connected_components(graph, directed=False)
     else:
         tree = cKDTree(xyz)
         pairs = tree.query_pairs(radius_m, output_type="ndarray")
         if pairs.size == 0:
             pt_labels = np.arange(n, dtype=np.int32)
-            n_comp = n
+        elif len(pairs) <= 250:
+            pt_labels = _union_find_labels_pca(n, pairs)
         else:
             ones = np.ones(len(pairs), dtype=np.int8)
             graph = coo_matrix((ones, (pairs[:, 0], pairs[:, 1])), shape=(n, n))
-            n_comp, pt_labels = sparse_connected_components(graph, directed=False)
+            _, pt_labels = sparse_connected_components(graph, directed=False)
 
     order = np.argsort(pt_labels, kind="mergesort")
     sorted_labels = pt_labels[order]
@@ -239,7 +268,13 @@ def _fit_pca_candidate(
         # reduced global linearity (~0.68-0.78). Check the central 60% axial
         # core before discarding so held wires are never dropped here.
         bal_proj = centered @ direction
-        q_lo, q_hi = np.quantile(bal_proj, [0.20, 0.80])
+        s_bp = np.sort(bal_proj)
+        nb = len(s_bp) - 1
+        p20 = 0.20 * nb
+        p80 = 0.80 * nb
+        i20, i80 = int(p20), int(p80)
+        q_lo = float(s_bp[i20] + (p20 - i20) * (s_bp[min(i20 + 1, nb)] - s_bp[i20]))
+        q_hi = float(s_bp[i80] + (p80 - i80) * (s_bp[min(i80 + 1, nb)] - s_bp[i80]))
         core_mask = (bal_proj >= q_lo) & (bal_proj <= q_hi)
         core = pca_pts[core_mask]
         if len(core) < 4:
@@ -265,7 +300,8 @@ def propose_pca_foreground(
     cfg: PlaygroundProposalConfig,
     *,
     up_vector: np.ndarray | None = None,
-) -> tuple[tuple[ForegroundProposal, ...], PcaReport]:
+    return_blob_mask: bool = False,
+):
     """3D connected-component PCA linearity proposals on sparse foreground.
 
     Orientation-free: handles wires at any azimuth/obliquity (including nearly
@@ -277,11 +313,13 @@ def propose_pca_foreground(
     """
     pts = np.asarray(fg_xyz, dtype=np.float64)
     if pts.ndim != 2 or pts.shape[1] < 3 or len(pts) < cfg.pca_min_points:
-        return (), PcaReport(0, 0, 0, 0, 0)
+        empty_m = np.zeros((len(pts) if pts.ndim == 2 else 0,), dtype=bool)
+        return ((), PcaReport(0, 0, 0, 0, 0), empty_m) if return_blob_mask else ((), PcaReport(0, 0, 0, 0, 0))
     xyz = pts[:, :3]
     finite_idx = np.flatnonzero(np.isfinite(xyz).all(axis=1))
     if finite_idx.size < cfg.pca_min_points:
-        return (), PcaReport(0, 0, 0, 0, 0)
+        empty_m = np.zeros((len(xyz),), dtype=bool)
+        return ((), PcaReport(0, 0, 0, 0, 0), empty_m) if return_blob_mask else ((), PcaReport(0, 0, 0, 0, 0))
     valid_xyz = xyz[finite_idx]
     up = np.array([0.0, 0.0, 1.0], dtype=np.float64) if up_vector is None else np.asarray(up_vector, dtype=np.float64)
     up = up / max(float(np.linalg.norm(up)), 1e-12)
@@ -293,13 +331,27 @@ def propose_pca_foreground(
     bal_vox = float(getattr(cfg, "pca_balance_voxel_m", 0.0))
     emitted: list[ForegroundProposal] = []
     insufficient = below_lin = below_ext = merged = 0
+    far_frags: list[tuple[np.ndarray, np.ndarray, float]] = []  # (comp_idx, centroid, up_height)
+    compact_blob_indices: list[np.ndarray] = []
+    bridge_enabled = bool(getattr(cfg, "far_bridge_enabled", True))
+    bridge_min_r = float(getattr(cfg, "far_bridge_min_range_m", 50.0))
+    bridge_max_r = float(getattr(cfg, "far_bridge_max_range_m", 95.0))
+    bridge_max_gap = float(getattr(cfg, "far_bridge_max_gap_m", 4.8))
+    bridge_max_dz = float(getattr(cfg, "far_bridge_max_dz_m", 0.90))
+    bridge_min_frag_pts = int(getattr(cfg, "far_bridge_min_frag_points", 3))
+
     for comp in components:
         if len(emitted) >= cfg.pca_max_proposals:
             break
+        region = valid_xyz[comp]
         if comp.size < cfg.pca_min_points:
             insufficient += 1
+            if bridge_enabled and comp.size >= bridge_min_frag_pts:
+                c_f = region.mean(axis=0)
+                r_f = float(np.linalg.norm(c_f))
+                if bridge_min_r <= r_f <= bridge_max_r and float(np.ptp(region @ up)) <= 2.3:
+                    far_frags.append((comp, c_f, float(c_f @ up)))
             continue
-        region = valid_xyz[comp]
         status, centroid, direction = _fit_pca_candidate(region, region, cfg, up)
         if status != "ok" and bal_vox > 0.0:
             bal_pts, imbalance = _voxel_balance_points(region, bal_vox)
@@ -307,9 +359,28 @@ def propose_pca_foreground(
                 status, centroid, direction = _fit_pca_candidate(bal_pts, region, cfg, up)
         if status == "below_ext":
             below_ext += 1
+            if comp.size >= 40 and float(np.ptp(region @ up)) >= 0.85:
+                compact_blob_indices.append(finite_idx[comp])
+            if bridge_enabled and comp.size <= 120:
+                c_f = region.mean(axis=0)
+                r_f = float(np.linalg.norm(c_f))
+                if bridge_min_r <= r_f <= bridge_max_r and float(np.ptp(region @ up)) <= 2.3:
+                    far_frags.append((comp, c_f, float(c_f @ up)))
             continue
         if status != "ok" or centroid is None or direction is None:
             below_lin += 1
+            if comp.size >= 60:
+                c_reg = region - region.mean(axis=0)
+                ev_r = np.linalg.eigvalsh((c_reg.T @ c_reg) / float(len(region)))
+                tot_r = float(ev_r.sum())
+                lin_r = float(ev_r[-1] / tot_r) if tot_r > 1e-12 else 0.0
+                if lin_r < 0.74 and float(np.ptp(region @ up)) >= 1.05:
+                    compact_blob_indices.append(finite_idx[comp])
+            if bridge_enabled and comp.size <= 120:
+                c_f = region.mean(axis=0)
+                r_f = float(np.linalg.norm(c_f))
+                if bridge_min_r <= r_f <= bridge_max_r and float(np.ptp(region @ up)) <= 2.3:
+                    far_frags.append((comp, c_f, float(c_f @ up)))
             continue
 
         emitted.append(ForegroundProposal(
@@ -319,7 +390,73 @@ def propose_pca_foreground(
             axis_direction=(float(direction[0]), float(direction[1]), float(direction[2])),
             range_layer_m=None,
         ))
-    return tuple(emitted), PcaReport(insufficient, below_lin, below_ext, merged, len(emitted))
+
+    # Far-range same-height collinear fragment bridging: recovers 50-95 m short
+    # wires split across >1.8 m Risley scan gaps into 2+ small collinear blobs.
+    if bridge_enabled and len(far_frags) >= 2 and len(emitted) < cfg.pca_max_proposals:
+        far_frags = far_frags[:32]
+        n_ff = len(far_frags)
+        bridged_pairs: set[tuple[int, int]] = set()
+        for i in range(n_ff):
+            if len(emitted) >= cfg.pca_max_proposals:
+                break
+            comp_i, ci, zi = far_frags[i]
+            for j in range(i + 1, n_ff):
+                if len(emitted) >= cfg.pca_max_proposals:
+                    break
+                comp_j, cj, zj = far_frags[j]
+                if abs(zi - zj) > bridge_max_dz:
+                    continue
+                dv = cj - ci
+                dist = float(np.linalg.norm(dv))
+                if dist < 1.2 or dist > bridge_max_gap:
+                    continue
+                if (i, j) in bridged_pairs:
+                    continue
+                ax_u = dv / dist
+                if abs(float(ax_u @ up)) > cfg.max_vertical_cos:
+                    continue
+                # Pull in any intermediate collinear fragments lying on segment [ci, cj]
+                parts = [comp_i, comp_j]
+                for k in range(n_ff):
+                    if k == i or k == j:
+                        continue
+                    comp_k, ck, zk = far_frags[k]
+                    if abs(zk - 0.5 * (zi + zj)) > bridge_max_dz:
+                        continue
+                    rk = ck - ci
+                    al_k = float(rk @ ax_u)
+                    if -0.5 <= al_k <= dist + 0.5:
+                        perp_k = float(np.linalg.norm(rk - al_k * ax_u))
+                        if perp_k <= 0.65:
+                            parts.append(comp_k)
+                            bridged_pairs.add((min(i, k), max(i, k)))
+                            bridged_pairs.add((min(j, k), max(j, k)))
+                merged_comp = np.concatenate(parts)
+                if merged_comp.size < cfg.pca_min_points:
+                    continue
+                reg_m = valid_xyz[merged_comp]
+                st_m, cen_m, dir_m = _fit_pca_candidate(reg_m, reg_m, cfg, up)
+                if st_m != "ok" and bal_vox > 0.0:
+                    bal_m, imb_m = _voxel_balance_points(reg_m, bal_vox)
+                    if imb_m >= 3.0 and len(bal_m) >= 6:
+                        st_m, cen_m, dir_m = _fit_pca_candidate(bal_m, reg_m, cfg, up)
+                if st_m == "ok" and cen_m is not None and dir_m is not None:
+                    emitted.append(ForegroundProposal(
+                        kind="foreground_pca_far_bridge",
+                        member_indices=finite_idx[merged_comp],
+                        axis_point=(float(cen_m[0]), float(cen_m[1]), float(cen_m[2])),
+                        axis_direction=(float(dir_m[0]), float(dir_m[1]), float(dir_m[2])),
+                        range_layer_m=None,
+                    ))
+                    merged += 1
+    report = PcaReport(insufficient, below_lin, below_ext, merged, len(emitted))
+    if return_blob_mask:
+        blob_mask = np.zeros(len(xyz), dtype=bool)
+        if compact_blob_indices:
+            blob_mask[np.concatenate(compact_blob_indices)] = True
+        return tuple(emitted), report, blob_mask
+    return tuple(emitted), report
 
 
 def propose_prior_free_foreground(
@@ -332,11 +469,31 @@ def propose_prior_free_foreground(
     raw: list[ForegroundProposal] = []
     pca_report = PcaReport(0, 0, 0, 0, 0)
     hough_count = 0
+    blob_mask: np.ndarray | None = None
     if cfg.enable_pca:
-        pca_props, pca_report = propose_pca_foreground(fg_xyz, cfg, up_vector=up_vector)
+        pca_props, pca_report, blob_mask = propose_pca_foreground(
+            fg_xyz, cfg, up_vector=up_vector, return_blob_mask=True
+        )
         raw.extend(pca_props)
     if cfg.enable_hough:
-        hough_props = propose_hough_foreground(fg_xyz, cfg, up_vector=up_vector)
+        if blob_mask is not None and len(fg_xyz) > 400 and bool(blob_mask.any()):
+            keep_h = np.flatnonzero(~blob_mask)
+            if keep_h.size >= 4:
+                h_raw = propose_hough_foreground(fg_xyz[keep_h], cfg, up_vector=up_vector)
+                hough_props = tuple(
+                    ForegroundProposal(
+                        kind=p.kind,
+                        member_indices=keep_h[p.member_indices],
+                        axis_point=p.axis_point,
+                        axis_direction=p.axis_direction,
+                        range_layer_m=p.range_layer_m,
+                    )
+                    for p in h_raw
+                )
+            else:
+                hough_props = ()
+        else:
+            hough_props = propose_hough_foreground(fg_xyz, cfg, up_vector=up_vector)
         hough_count = len(hough_props)
         raw.extend(hough_props)
 

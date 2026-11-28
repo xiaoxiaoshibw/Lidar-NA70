@@ -217,6 +217,8 @@ def evaluate_playground_wire_support(
     max_vertical_cos: float | None = None,
     min_span_override_m: float | None = None,
     min_occupied_bins_override: int | None = None,
+    max_lateral_spread_override_m: float | None = None,
+    max_vertical_spread_override_m: float | None = None,
 ) -> PlaygroundSupportReport:
     """Validate stripped wire-body points against finite-support and 1-D thinness gates."""
     pts = np.asarray(body_xyz, dtype=np.float64)
@@ -259,8 +261,12 @@ def evaluate_playground_wire_support(
     perp = xyz - projections
     ortho = np.linalg.norm(perp, axis=1)
 
-    rms = float(np.sqrt(np.mean(ortho ** 2)))
-    p95 = float(np.quantile(ortho, 0.95))
+    rms = float(np.sqrt(np.mean(ortho * ortho)))
+    s_o = np.sort(ortho)
+    p95_pos = 0.95 * (len(s_o) - 1)
+    lo95 = int(p95_pos)
+    hi95 = min(lo95 + 1, len(s_o) - 1)
+    p95 = float(s_o[lo95] + (p95_pos - lo95) * (s_o[hi95] - s_o[lo95]))
 
     p0 = origin + s_min * d
     p1 = origin + s_max * d
@@ -332,9 +338,11 @@ def evaluate_playground_wire_support(
         reasons.append("FIT_REJECTED")
     if p95 > cfg.max_p95_orthogonal_m:
         reasons.append("FIT_REJECTED")
-    if max_lateral > cfg.max_bin_lateral_spread_m:
+    max_lat_lim = cfg.max_bin_lateral_spread_m if max_lateral_spread_override_m is None else float(max_lateral_spread_override_m)
+    max_vert_lim = cfg.max_body_vertical_spread_m if max_vertical_spread_override_m is None else float(max_vertical_spread_override_m)
+    if max_lateral > max_lat_lim:
         reasons.append("LATERAL_SPREAD")
-    if max_vertical_spread > cfg.max_body_vertical_spread_m:
+    if max_vertical_spread > max_vert_lim:
         reasons.append("LATERAL_SPREAD")
     if sag is not None and sag > cfg.max_sag_m:
         reasons.append("EXCESSIVE_SAG")

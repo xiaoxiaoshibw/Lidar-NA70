@@ -2,22 +2,31 @@
 
 This module eliminates fixed azimuth, height, and line-direction priors:
   * Initial static background is learned from the first N frames of a fixed
-    sensor (self-bootstrap) or seeded from explicit background frames for A/B
-    comparison.
-  * Online StaticMap absorbs newly arriving stationary clutter once a wire
-    track is locked and nearly stationary.
+    sensor (self-bootstrap) or seeded from explicit background frames / an
+    external static SLAM map (Mode M).
+  * Strictly causal free-space ray-traversal carving uses O(k) local
+    neighborhood incremental updates (no full-table rebuild spikes).
+  * Online StaticMap uses dual OrderedDicts for strict O(1) LRU eviction while
+    prioritizing non-static transient cells over promoted static clutter.
+  * Far-range (>90 m) spherical angular-cell adaptive background dilation
+    seals sparse non-repetitive Risley scan gaps on distant walls/buildings
+    without affecting mid/near playground wires.
+  * Opening suspended thin-wire exemption (Mode B only) prevents stationary
+    suspended thin wires with empty vertical shells from being permanently
+    baked into self-bootstrapped background.
   * 3D segment corridor protection permanently shields voxels around current
-    and recent line tracks in arbitrary 3D orientations so a stationary wire
-    is never absorbed into the background.
-  * Memory is strictly bounded (`max_background_voxels`, `max_online_cells`)
-    with LRU eviction for long-running / Jetson 4 GB deployments.
+    and recent line tracks in arbitrary 3D orientations.
 """
 from __future__ import annotations
 
 from collections import OrderedDict
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 import numpy as np
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components as sparse_connected_components
+from scipy.spatial import cKDTree
 
 from .config import PlaygroundBackgroundConfig
 
@@ -69,7 +78,6 @@ class CorridorAnchor:
 def _pack_ijk(ijk: np.ndarray) -> np.ndarray:
     """Pack integer 3D voxel indices into sortable int64 keys."""
     shifted = ijk.astype(np.int64, copy=False) + _KEY_OFFSET
-    # Clamp to safe 21-bit unsigned window to prevent bit-bleed on extreme outliers.
     shifted = np.clip(shifted, 0, _KEY_MASK)
     return (shifted[:, 0] << 42) | (shifted[:, 1] << 21) | shifted[:, 2]
 
@@ -105,6 +113,20 @@ def _fast_unique_int64(keys: np.ndarray) -> np.ndarray:
     return s[diff]
 
 
+def _fast_unique_int64_counts(keys: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Sorted unique int64 keys and their counts via sort+diff."""
+    arr = np.asarray(keys, dtype=np.int64)
+    n = arr.size
+    if n == 0:
+        return np.empty((0,), dtype=np.int64), np.empty((0,), dtype=np.int32)
+    if n == 1:
+        return arr.copy(), np.array([1], dtype=np.int32)
+    s = np.sort(arr)
+    starts = np.flatnonzero(np.concatenate(([True], s[1:] != s[:-1])))
+    counts = np.diff(np.append(starts, n)).astype(np.int32)
+    return s[starts], counts
+
+
 def _dilate_ijk(unique_ijk: np.ndarray, radius: int) -> np.ndarray:
     """Expand unique voxel indices by Chebyshev radius (0 -> none, 1 -> 3x3x3)."""
     if len(unique_ijk) == 0:
@@ -123,11 +145,21 @@ def _dilate_ijk(unique_ijk: np.ndarray, radius: int) -> np.ndarray:
     return _fast_unique_int64(np.concatenate(parts))
 
 
+def _neighbor_offsets(radius: int, *, dz_offsets: tuple[int, ...] | None = None) -> np.ndarray:
+    """Precomputed packed int64 offsets for 3D or horizontal neighborhood queries."""
+    if radius <= 0 and dz_offsets is None:
+        return np.array([0], dtype=np.int64)
+    xy_rng = range(-radius, radius + 1)
+    z_rng = dz_offsets if dz_offsets is not None else tuple(range(-radius, radius + 1))
+    return np.array(
+        [(dx << 42) + (dy << 21) + dz for dx in xy_rng for dy in xy_rng for dz in z_rng],
+        dtype=np.int64,
+    )
+
+
 def _valid_range_mask(points: np.ndarray, min_range_m: float, max_range_m: float) -> np.ndarray:
     if len(points) == 0:
         return np.zeros((0,), dtype=bool)
-    # Squared-norm comparison avoids sqrt & intermediate norm allocations while
-    # naturally evaluating NaN/Inf to False.
     r2 = np.einsum("ij,ij->i", points, points)
     return (r2 >= min_range_m * min_range_m) & (r2 <= max_range_m * max_range_m)
 
@@ -155,37 +187,63 @@ def corridor_protect_3d(
         valid_idx = np.flatnonzero(finite)
         valid_xyz = xyz[valid_idx]
         local_mask = np.zeros(len(valid_xyz), dtype=bool)
-    x_col = valid_xyz[:, 0]
-    y_col = valid_xyz[:, 1]
-    z_col = valid_xyz[:, 2]
+    anchor_boxes: list[tuple[CorridorAnchor, np.ndarray, np.ndarray, float, float, float, float, float, float]] = []
+    g_lo0 = g_lo1 = g_lo2 = float("inf")
+    g_hi0 = g_hi1 = g_hi2 = float("-inf")
     for anchor in anchors:
         p0 = np.asarray(anchor.p0, dtype=np.float64)
         p1 = np.asarray(anchor.p1, dtype=np.float64)
         if not (np.isfinite(p0).all() and np.isfinite(p1).all()):
             continue
         pad = anchor.radius_m + anchor.end_pad_m
-        lo0 = min(p0[0], p1[0]) - pad
-        hi0 = max(p0[0], p1[0]) + pad
-        lo1 = min(p0[1], p1[1]) - pad
-        hi1 = max(p0[1], p1[1]) + pad
-        lo2 = min(p0[2], p1[2]) - pad
-        hi2 = max(p0[2], p1[2]) + pad
+        lo0 = min(float(p0[0]), float(p1[0])) - pad
+        hi0 = max(float(p0[0]), float(p1[0])) + pad
+        lo1 = min(float(p0[1]), float(p1[1])) - pad
+        hi1 = max(float(p0[1]), float(p1[1])) + pad
+        lo2 = min(float(p0[2]), float(p1[2])) - pad
+        hi2 = max(float(p0[2]), float(p1[2])) + pad
+        anchor_boxes.append((anchor, p0, p1, lo0, hi0, lo1, hi1, lo2, hi2))
+        if lo0 < g_lo0: g_lo0 = lo0
+        if hi0 > g_hi0: g_hi0 = hi0
+        if lo1 < g_lo1: g_lo1 = lo1
+        if hi1 > g_hi1: g_hi1 = hi1
+        if lo2 < g_lo2: g_lo2 = lo2
+        if hi2 > g_hi2: g_hi2 = hi2
+    if not anchor_boxes:
+        return local_mask if assume_finite else mask
+
+    # Single vectorized outer-AABB pass eliminates >98% of points before per-anchor checks.
+    g_in = (
+        (valid_xyz[:, 0] >= g_lo0) & (valid_xyz[:, 0] <= g_hi0)
+        & (valid_xyz[:, 1] >= g_lo1) & (valid_xyz[:, 1] <= g_hi1)
+        & (valid_xyz[:, 2] >= g_lo2) & (valid_xyz[:, 2] <= g_hi2)
+    )
+    cand_idx = np.flatnonzero(g_in)
+    if cand_idx.size == 0:
+        return local_mask if assume_finite else mask
+    sub_xyz = valid_xyz[cand_idx]
+    x_col = sub_xyz[:, 0]
+    y_col = sub_xyz[:, 1]
+    z_col = sub_xyz[:, 2]
+    sub_mask = np.zeros(len(cand_idx), dtype=bool)
+    for anchor, p0, p1, lo0, hi0, lo1, hi1, lo2, hi2 in anchor_boxes:
         in_box = (
-            (x_col >= lo0) & (x_col <= hi0)
+            (~sub_mask)
+            & (x_col >= lo0) & (x_col <= hi0)
             & (y_col >= lo1) & (y_col <= hi1)
             & (z_col >= lo2) & (z_col <= hi2)
         )
         if not in_box.any():
             continue
         box_idx = np.flatnonzero(in_box)
-        box_xyz = valid_xyz[box_idx]
+        box_xyz = sub_xyz[box_idx]
         axis = p1 - p0
         length = float(np.linalg.norm(axis))
         diff = box_xyz - p0
         if length < 1e-6:
             d2 = np.einsum("ij,ij->i", diff, diff)
             r_lim = anchor.radius_m + anchor.end_pad_m
-            local_mask[box_idx[d2 <= r_lim * r_lim]] = True
+            sub_mask[box_idx[d2 <= r_lim * r_lim]] = True
             continue
         direction = axis / length
         along = diff @ direction
@@ -196,15 +254,41 @@ def corridor_protect_3d(
         sub_along = along[within_len]
         perp_sq = np.einsum("ij,ij->i", sub, sub) - sub_along * sub_along
         hit = box_idx[np.flatnonzero(within_len)[perp_sq <= anchor.radius_m * anchor.radius_m]]
-        local_mask[hit] = True
+        sub_mask[hit] = True
+    local_mask[cand_idx[sub_mask]] = True
     if assume_finite:
         return local_mask
     mask[valid_idx] = local_mask
     return mask
 
 
+class _DualCellsView(Mapping):
+    """Lightweight read-only view unifying candidate and promoted static OrderedDicts."""
+
+    __slots__ = ("_cand", "_stat")
+
+    def __init__(self, cand: OrderedDict[int, list[int]], stat: OrderedDict[int, list[int]]):
+        self._cand = cand
+        self._stat = stat
+
+    def __len__(self) -> int:
+        return len(self._cand) + len(self._stat)
+
+    def __iter__(self):
+        yield from self._cand
+        yield from self._stat
+
+    def __contains__(self, key: object) -> bool:
+        return (key in self._cand) or (key in self._stat)
+
+    def __getitem__(self, key: int) -> list[int]:
+        if key in self._cand:
+            return self._cand[key]
+        return self._stat[key]
+
+
 class OnlineStaticMap:
-    """Bounded online persistent-return map with permanent corridor protection."""
+    """Bounded online persistent-return map with strict O(1) dual-OrderedDict LRU eviction."""
 
     def __init__(
         self,
@@ -217,15 +301,20 @@ class OnlineStaticMap:
         self.min_hits = int(min_hits)
         self.min_span_frames = int(min_span_frames)
         self.max_cells = int(max_cells)
-        self.cells: OrderedDict[int, list[int]] = OrderedDict()
+        # Dual OrderedDicts guarantee strict O(1) LRU eviction preferring non-static
+        # transient candidates first before ever evicting promoted static cells.
+        self._candidate_cells: OrderedDict[int, list[int]] = OrderedDict()
+        self._static_lru: OrderedDict[int, list[int]] = OrderedDict()
         self.static_cells: set[int] = set()
         self.protected_cells: set[int] = set()
+        self.cells = _DualCellsView(self._candidate_cells, self._static_lru)
         self._sorted_active_static: np.ndarray | None = None
         self._sorted_adj_keys: np.ndarray | None = None
         self._adj_cache_sig: tuple | None = None
 
     def reset(self) -> None:
-        self.cells.clear()
+        self._candidate_cells.clear()
+        self._static_lru.clear()
         self.static_cells.clear()
         self.protected_cells.clear()
         self._sorted_active_static = None
@@ -256,14 +345,19 @@ class OnlineStaticMap:
         key_iter = set(packed.tolist()) if packed.size <= 512 else _fast_unique_int64(packed).tolist()
         added = 0
         changed_static = False
+        cand_cells = self._candidate_cells
+        stat_lru = self._static_lru
+        stat_set = self.static_cells
+        prot_set = self.protected_cells
         for key in key_iter:
-            if key not in self.protected_cells:
-                self.protected_cells.add(key)
+            if key not in prot_set:
+                prot_set.add(key)
                 added += 1
-            if key in self.static_cells:
-                self.static_cells.discard(key)
+            if key in stat_set:
+                stat_set.discard(key)
+                stat_lru.pop(key, None)
                 changed_static = True
-            self.cells.pop(key, None)
+            cand_cells.pop(key, None)
         if changed_static or added > 0:
             self._invalidate_static_cache()
         return added
@@ -278,7 +372,7 @@ class OnlineStaticMap:
         min_span_frames_override: int | None = None,
         assume_finite: bool = False,
     ) -> int:
-        """Record non-protected returns; promote persistent cells to static_cells."""
+        """Record non-protected returns; promote persistent cells to static_cells in O(1)."""
         if len(points) == 0:
             return 0
         xyz = np.asarray(points, dtype=np.float64)[:, :3]
@@ -292,42 +386,50 @@ class OnlineStaticMap:
         packed = _pack_points(xyz[keep], self.cell_m)
         key_iter = set(packed.tolist()) if packed.size <= 512 else _fast_unique_int64(packed).tolist()
         promoted = 0
-        cells = self.cells
+        cand_cells = self._candidate_cells
+        stat_lru = self._static_lru
         static_cells = self.static_cells
         protected_cells = self.protected_cells
         max_cells = self.max_cells
         for key in key_iter:
             if key in protected_cells:
                 continue
-            rec = cells.get(key)
+            s_rec = stat_lru.get(key)
+            if s_rec is not None:
+                if s_rec[2] != frame:
+                    s_rec[0] += 1
+                    s_rec[2] = frame
+                    stat_lru.move_to_end(key)
+                continue
+            rec = cand_cells.get(key)
             if rec is None:
-                cells[key] = [1, frame, frame]
-                if len(cells) > max_cells:
+                cand_cells[key] = [1, frame, frame]
+                if (len(cand_cells) + len(stat_lru)) > max_cells:
                     self._evict_one()
             else:
                 if rec[2] != frame:
                     rec[0] += 1
                     rec[2] = frame
-                if key not in static_cells:
-                    cells.move_to_end(key)
-                    if rec[0] >= req_hits and (rec[2] - rec[1]) >= req_span:
-                        static_cells.add(key)
-                        promoted += 1
+                if rec[0] >= req_hits and (rec[2] - rec[1]) >= req_span:
+                    cand_cells.pop(key, None)
+                    stat_lru[key] = rec
+                    static_cells.add(key)
+                    promoted += 1
+                else:
+                    cand_cells.move_to_end(key)
         if promoted > 0:
             self._invalidate_static_cache()
         return promoted
 
     def _evict_one(self) -> None:
-        """Evict oldest entry (preferring non-static cells first) to bound memory."""
-        for candidate in list(self.cells.keys()):
-            if candidate not in self.static_cells:
-                self.cells.pop(candidate, None)
-                return
-        if self.cells:
-            oldest, _ = self.cells.popitem(last=False)
-            if oldest in self.static_cells:
-                self.static_cells.discard(oldest)
-                self._invalidate_static_cache()
+        """Strictly O(1) LRU eviction preferring non-static candidate cells first."""
+        if self._candidate_cells:
+            self._candidate_cells.popitem(last=False)
+            return
+        if self._static_lru:
+            oldest, _ = self._static_lru.popitem(last=False)
+            self.static_cells.discard(oldest)
+            self._invalidate_static_cache()
 
     def suppress_mask(
         self,
@@ -425,16 +527,14 @@ class ForegroundFilterStats:
 
 
 class OnlineVoxelBackground:
-    """Self-bootstrapping hash-voxel background + OnlineStaticMap.
+    """Self-bootstrapping hash-voxel background + OnlineStaticMap + incremental carving.
 
-    Supports both:
-      * Self-bootstrap: feed opening frames of a live or recorded fixed-sensor
-        stream until ``cfg.bootstrap_frames`` frames are observed, with optional
-        strictly causal free-space ray-traversal carving of departed elevated
-        transient objects;
-      * External seeding: feed frames from a separate empty-field capture (e.g.
-        Session 1 frames 0..299 for strict A/B baseline comparison) and call
-        ``finalize_bootstrap(is_external=True)``.
+    Supports:
+      * Self-bootstrap (Mode B) with O(k) incremental local free-space carving,
+        >90 m spherical angular-cell background dilation, and optional opening
+        suspended thin-wire exemption;
+      * External seeding (Mode A empty-field PCAP or Mode M static SLAM map)
+        via ``finalize_bootstrap(is_external=True)``.
     """
 
     def __init__(self, cfg: PlaygroundBackgroundConfig | None = None):
@@ -443,26 +543,51 @@ class OnlineVoxelBackground:
         self.ready: bool = False
         self._is_self_bootstrapped: bool = True
         self._bootstrap_counts: dict[int, int] = {}
-        self._bootstrap_ijk: dict[int, tuple[int, int, int]] = {}
         self._raw_voxel_keys: np.ndarray = np.empty((0,), dtype=np.int64)
+        self._raw_voxel_hits: np.ndarray = np.empty((0,), dtype=np.int32)
         self._raw_active_mask: np.ndarray = np.empty((0,), dtype=bool)
         self._dilated_keys: np.ndarray = np.empty((0,), dtype=np.int64)
+        self._dilated_active_mask: np.ndarray = np.empty((0,), dtype=bool)
+        self._dilated_active_count: int = 0
         self._raw_voxel_centers: np.ndarray = np.empty((0, 3), dtype=np.float32)
+
+        # Horizontal & far-range adjacency tables with incremental refcounts
         self._adj_keys: np.ndarray = np.empty((0,), dtype=np.int64)
+        self._adj_active_mask: np.ndarray = np.empty((0,), dtype=bool)
+        self._adj_base_keys: np.ndarray = np.empty((0,), dtype=np.int64)
+        self._adj_base_counts: np.ndarray = np.empty((0,), dtype=np.int32)
+        self._raw_adj_base_idx: np.ndarray = np.empty((0,), dtype=np.int32)
+
         self._far_adj_keys: np.ndarray = np.empty((0,), dtype=np.int64)
+        self._far_adj_active_mask: np.ndarray = np.empty((0,), dtype=bool)
+        self._far_adj_base_keys: np.ndarray = np.empty((0,), dtype=np.int64)
+        self._far_adj_base_counts: np.ndarray = np.empty((0,), dtype=np.int32)
+        self._raw_far_adj_base_idx: np.ndarray = np.empty((0,), dtype=np.int32)
+        self._far_adj_dz_offsets: tuple[int, ...] = (0,)
+
+        # >90 m spherical angular-cell adaptive background table
+        self._far_ang_keys: np.ndarray = np.empty((0,), dtype=np.int64)
+        self._far_ang_rmin: np.ndarray = np.empty((0,), dtype=np.float32)
+        self._far_ang_rmax: np.ndarray = np.empty((0,), dtype=np.float32)
+
         self._adj_rotation: np.ndarray | None = None
         self._last_ground_offset_m: float | None = None
         self._last_ground_exclude_height_m: float = 0.40
         self._raw_voxel_count: int = 0
         self._carved_voxel_count: int = 0
-        self._pending_carved: int = 0
-        self._frames_since_carve_rebuild: int = 0
+        self._exempted_voxel_count: int = 0
+        self._exemption_applied: bool = False
+
         self._carve_raw_indices: np.ndarray = np.empty((0,), dtype=np.int64)
         self._carve_vox_keys: np.ndarray = np.empty((0,), dtype=np.int64)
         self._carve_ang_keys: np.ndarray = np.empty((0,), dtype=np.int64)
         self._carve_ranges: np.ndarray = np.empty((0,), dtype=np.float64)
         self._carve_clear_streak: np.ndarray = np.empty((0,), dtype=np.int32)
         self._carve_evicted: np.ndarray = np.empty((0,), dtype=bool)
+
+        self._dilate_offsets = _neighbor_offsets(self.cfg.dilate_neighbors)
+        self._horiz_offsets = _neighbor_offsets(1, dz_offsets=(0,))
+
         self.static_map = OnlineStaticMap(
             cell_m=self.cfg.online_static_cell_m,
             min_hits=self.cfg.online_static_min_hits,
@@ -476,31 +601,49 @@ class OnlineVoxelBackground:
 
     @property
     def dilated_voxel_count(self) -> int:
-        return int(self._dilated_keys.size)
+        return int(self._dilated_active_count)
 
     @property
     def carved_voxel_count(self) -> int:
         return int(self._carved_voxel_count)
+
+    @property
+    def exempted_voxel_count(self) -> int:
+        return int(self._exempted_voxel_count)
 
     def reset(self) -> None:
         self.bootstrap_frames_observed = 0
         self.ready = False
         self._is_self_bootstrapped = True
         self._bootstrap_counts.clear()
-        self._bootstrap_ijk.clear()
         self._raw_voxel_keys = np.empty((0,), dtype=np.int64)
+        self._raw_voxel_hits = np.empty((0,), dtype=np.int32)
         self._raw_active_mask = np.empty((0,), dtype=bool)
         self._dilated_keys = np.empty((0,), dtype=np.int64)
+        self._dilated_active_mask = np.empty((0,), dtype=bool)
+        self._dilated_active_count = 0
         self._raw_voxel_centers = np.empty((0, 3), dtype=np.float32)
         self._adj_keys = np.empty((0,), dtype=np.int64)
+        self._adj_active_mask = np.empty((0,), dtype=bool)
+        self._adj_base_keys = np.empty((0,), dtype=np.int64)
+        self._adj_base_counts = np.empty((0,), dtype=np.int32)
+        self._raw_adj_base_idx = np.empty((0,), dtype=np.int32)
         self._far_adj_keys = np.empty((0,), dtype=np.int64)
+        self._far_adj_active_mask = np.empty((0,), dtype=bool)
+        self._far_adj_base_keys = np.empty((0,), dtype=np.int64)
+        self._far_adj_base_counts = np.empty((0,), dtype=np.int32)
+        self._raw_far_adj_base_idx = np.empty((0,), dtype=np.int32)
+        self._far_adj_dz_offsets = (0,)
+        self._far_ang_keys = np.empty((0,), dtype=np.int64)
+        self._far_ang_rmin = np.empty((0,), dtype=np.float32)
+        self._far_ang_rmax = np.empty((0,), dtype=np.float32)
         self._adj_rotation = None
         self._last_ground_offset_m = None
         self._last_ground_exclude_height_m = 0.40
         self._raw_voxel_count = 0
         self._carved_voxel_count = 0
-        self._pending_carved = 0
-        self._frames_since_carve_rebuild = 0
+        self._exempted_voxel_count = 0
+        self._exemption_applied = False
         self._carve_raw_indices = np.empty((0,), dtype=np.int64)
         self._carve_vox_keys = np.empty((0,), dtype=np.int64)
         self._carve_ang_keys = np.empty((0,), dtype=np.int64)
@@ -509,16 +652,334 @@ class OnlineVoxelBackground:
         self._carve_evicted = np.empty((0,), dtype=bool)
         self.static_map.reset()
 
-    def _angular_keys_and_ranges(self, xyz: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    def _angular_keys_and_ranges(self, xyz: np.ndarray, *, bin_deg: float | None = None) -> tuple[np.ndarray, np.ndarray]:
         """Compute spherical angular bin keys (az_bin, el_bin) and ranges."""
-        bin_deg = max(float(getattr(self.cfg, "carve_angle_bin_deg", 0.5)), 0.05)
-        r = np.linalg.norm(xyz, axis=1)
-        az = np.degrees(np.arctan2(xyz[:, 1], xyz[:, 0]))
-        horiz = np.hypot(xyz[:, 0], xyz[:, 1])
-        el = np.degrees(np.arctan2(xyz[:, 2], np.maximum(horiz, 1e-6)))
+        bd = np.float32(max(float(bin_deg if bin_deg is not None else getattr(self.cfg, "carve_angle_bin_deg", 0.5)), 0.05))
+        p32 = np.asarray(xyz, dtype=np.float32)
+        x, y, z = p32[:, 0], p32[:, 1], p32[:, 2]
+        horiz = np.hypot(x, y)
+        r = np.hypot(horiz, z)
+        rad2deg = np.float32(57.2957795)
+        az = np.arctan2(y, x) * rad2deg
+        el = np.arctan2(z, np.maximum(horiz, np.float32(1e-6))) * rad2deg
+        ia = np.floor((az + np.float32(180.0)) / bd).astype(np.int64)
+        ie = np.floor((el + np.float32(90.0)) / bd).astype(np.int64)
+        return (ia << 16) | (ie & 0xFFFF), r.astype(np.float64, copy=False)
+
+    def _build_far_angular_table(self) -> None:
+        """Build >90 m spherical angular-cell adaptive background lookup table."""
+        if (
+            not getattr(self.cfg, "far_angular_bg_enabled", False)
+            or self._raw_voxel_centers.shape[0] == 0
+        ):
+            self._far_ang_keys = np.empty((0,), dtype=np.int64)
+            self._far_ang_rmin = np.empty((0,), dtype=np.float32)
+            self._far_ang_rmax = np.empty((0,), dtype=np.float32)
+            return
+
+        act = self._raw_voxel_centers[self._raw_active_mask].astype(np.float64)
+        if act.shape[0] == 0:
+            self._far_ang_keys = np.empty((0,), dtype=np.int64)
+            self._far_ang_rmin = np.empty((0,), dtype=np.float32)
+            self._far_ang_rmax = np.empty((0,), dtype=np.float32)
+            return
+
+        r_min_thr = max(
+            0.0,
+            float(getattr(self.cfg, "far_angular_bg_range_m", 90.0))
+            - float(getattr(self.cfg, "far_angular_bg_range_tol_m", 2.5)),
+        )
+        r2 = np.einsum("ij,ij->i", act, act)
+        far_pts = act[r2 >= r_min_thr * r_min_thr]
+        if len(far_pts) == 0:
+            self._far_ang_keys = np.empty((0,), dtype=np.int64)
+            self._far_ang_rmin = np.empty((0,), dtype=np.float32)
+            self._far_ang_rmax = np.empty((0,), dtype=np.float32)
+            return
+
+        bin_deg = max(float(getattr(self.cfg, "far_angular_bg_bin_deg", 0.65)), 0.10)
+        dil = int(getattr(self.cfg, "far_angular_bg_dilate_bins", 1))
+        r = np.linalg.norm(far_pts, axis=1)
+        az = np.degrees(np.arctan2(far_pts[:, 1], far_pts[:, 0]))
+        horiz = np.hypot(far_pts[:, 0], far_pts[:, 1])
+        el = np.degrees(np.arctan2(far_pts[:, 2], np.maximum(horiz, 1e-6)))
         ia = np.floor((az + 180.0) / bin_deg).astype(np.int64)
         ie = np.floor((el + 90.0) / bin_deg).astype(np.int64)
-        return (ia << 16) | (ie & 0xFFFF), r
+
+        k_parts = []
+        r_parts = []
+        for da in range(-dil, dil + 1):
+            for de in range(-dil, dil + 1):
+                ia_s = np.maximum(0, ia + da)
+                ie_s = np.maximum(0, ie + de)
+                k_parts.append((ia_s << 16) | (ie_s & 0xFFFF))
+                r_parts.append(r)
+
+        all_k = np.concatenate(k_parts)
+        all_r = np.concatenate(r_parts)
+        order = np.argsort(all_k, kind="mergesort")
+        sk = all_k[order]
+        sr = all_r[order]
+        starts = np.flatnonzero(np.concatenate(([True], sk[1:] != sk[:-1])))
+        self._far_ang_keys = sk[starts]
+        self._far_ang_rmin = np.minimum.reduceat(sr, starts).astype(np.float32)
+        self._far_ang_rmax = np.maximum.reduceat(sr, starts).astype(np.float32)
+
+    def _deactivate_raw_voxels_incremental(self, raw_indices: np.ndarray) -> None:
+        """O(k) exact local neighborhood deactivation in dilated, adj, and far-adj tables."""
+        idx_arr = np.asarray(raw_indices, dtype=np.int64)
+        if idx_arr.size == 0:
+            return
+        # Filter to voxels that are currently active so refcounts never double-decrement.
+        active_sel = self._raw_active_mask[idx_arr]
+        if not np.any(active_sel):
+            return
+        evicted_raw_idx = idx_arr[active_sel]
+        self._raw_active_mask[evicted_raw_idx] = False
+        self._raw_voxel_count = max(0, self._raw_voxel_count - int(evicted_raw_idx.size))
+
+        evicted_keys = self._raw_voxel_keys[evicted_raw_idx]
+        radius = int(self.cfg.dilate_neighbors)
+
+        # 1. Local incremental update of `_dilated_active_mask`
+        if self._dilated_keys.size > 0:
+            if radius <= 0:
+                dead_dil = evicted_keys
+            else:
+                cand_dil = _dilate_ijk(_unpack_ijk(evicted_keys), radius)
+                c_ijk = np.clip(_unpack_ijk(cand_dil) + _KEY_OFFSET, radius, _KEY_MASK - radius)
+                c_base = (c_ijk[:, 0] << 42) | (c_ijk[:, 1] << 21) | c_ijk[:, 2]
+                nb_keys = c_base[:, None] + self._dilate_offsets[None, :]
+                flat_nb = nb_keys.ravel()
+                pos = np.searchsorted(self._raw_voxel_keys, flat_nb)
+                safe = np.minimum(pos, self._raw_voxel_keys.size - 1)
+                alive = (
+                    (pos < self._raw_voxel_keys.size)
+                    & (self._raw_voxel_keys[safe] == flat_nb)
+                    & self._raw_active_mask[safe]
+                )
+                still_covered = alive.reshape(cand_dil.size, -1).any(axis=1)
+                dead_dil = cand_dil[~still_covered]
+            if dead_dil.size > 0:
+                dpos = np.searchsorted(self._dilated_keys, dead_dil)
+                dsafe = np.minimum(dpos, self._dilated_keys.size - 1)
+                valid_d = (dpos < self._dilated_keys.size) & (self._dilated_keys[dsafe] == dead_dil)
+                if np.any(valid_d):
+                    hit_d = dsafe[valid_d]
+                    was_act = self._dilated_active_mask[hit_d]
+                    if np.any(was_act):
+                        self._dilated_active_mask[hit_d] = False
+                        self._dilated_active_count = max(0, self._dilated_active_count - int(was_act.sum()))
+
+        # 2. Local incremental update of horizontal `_adj_active_mask`
+        if self._adj_keys.size > 0 and self._raw_adj_base_idx.size == self._raw_voxel_keys.size:
+            b_idx = self._raw_adj_base_idx[evicted_raw_idx]
+            b_idx = b_idx[b_idx >= 0]
+            if b_idx.size > 0:
+                np.add.at(self._adj_base_counts, b_idx, -1)
+                np.maximum(self._adj_base_counts, 0, out=self._adj_base_counts)
+                uniq_b = np.unique(b_idx)
+                dead_b = uniq_b[self._adj_base_counts[uniq_b] == 0]
+                if dead_b.size > 0:
+                    dead_base_keys = self._adj_base_keys[dead_b]
+                    d_ijk = np.clip(_unpack_ijk(dead_base_keys) + _KEY_OFFSET, 1, _KEY_MASK - 1)
+                    d_base = (d_ijk[:, 0] << 42) | (d_ijk[:, 1] << 21) | d_ijk[:, 2]
+                    cand_adj = _fast_unique_int64((d_base[:, None] + self._horiz_offsets[None, :]).ravel())
+                    ca_ijk = np.clip(_unpack_ijk(cand_adj) + _KEY_OFFSET, 1, _KEY_MASK - 1)
+                    ca_base = (ca_ijk[:, 0] << 42) | (ca_ijk[:, 1] << 21) | ca_ijk[:, 2]
+                    nb_adj = (ca_base[:, None] + self._horiz_offsets[None, :]).ravel()
+                    apos = np.searchsorted(self._adj_base_keys, nb_adj)
+                    asafe = np.minimum(apos, self._adj_base_keys.size - 1)
+                    alive_a = (
+                        (apos < self._adj_base_keys.size)
+                        & (self._adj_base_keys[asafe] == nb_adj)
+                        & (self._adj_base_counts[asafe] > 0)
+                    )
+                    still_a = alive_a.reshape(cand_adj.size, -1).any(axis=1)
+                    dead_adj = cand_adj[~still_a]
+                    if dead_adj.size > 0:
+                        kpos = np.searchsorted(self._adj_keys, dead_adj)
+                        ksafe = np.minimum(kpos, self._adj_keys.size - 1)
+                        valid_k = (kpos < self._adj_keys.size) & (self._adj_keys[ksafe] == dead_adj)
+                        if np.any(valid_k):
+                            self._adj_active_mask[ksafe[valid_k]] = False
+
+        # 3. Local incremental update of `_far_adj_active_mask`
+        if self._far_adj_keys.size > 0 and self._raw_far_adj_base_idx.size == self._raw_voxel_keys.size:
+            fb_idx = self._raw_far_adj_base_idx[evicted_raw_idx]
+            fb_idx = fb_idx[fb_idx >= 0]
+            if fb_idx.size > 0:
+                np.add.at(self._far_adj_base_counts, fb_idx, -1)
+                np.maximum(self._far_adj_base_counts, 0, out=self._far_adj_base_counts)
+                uniq_fb = np.unique(fb_idx)
+                dead_fb = uniq_fb[self._far_adj_base_counts[uniq_fb] == 0]
+                if dead_fb.size > 0:
+                    far_offsets = _neighbor_offsets(1, dz_offsets=self._far_adj_dz_offsets)
+                    dead_fbase_keys = self._far_adj_base_keys[dead_fb]
+                    df_ijk = np.clip(_unpack_ijk(dead_fbase_keys) + _KEY_OFFSET, 1, _KEY_MASK - 1)
+                    df_base = (df_ijk[:, 0] << 42) | (df_ijk[:, 1] << 21) | df_ijk[:, 2]
+                    cand_fadj = _fast_unique_int64((df_base[:, None] + far_offsets[None, :]).ravel())
+                    cf_ijk = np.clip(_unpack_ijk(cand_fadj) + _KEY_OFFSET, 1, _KEY_MASK - 1)
+                    cf_base = (cf_ijk[:, 0] << 42) | (cf_ijk[:, 1] << 21) | cf_ijk[:, 2]
+                    nb_fadj = (cf_base[:, None] + far_offsets[None, :]).ravel()
+                    fpos = np.searchsorted(self._far_adj_base_keys, nb_fadj)
+                    fsafe = np.minimum(fpos, self._far_adj_base_keys.size - 1)
+                    alive_fa = (
+                        (fpos < self._far_adj_base_keys.size)
+                        & (self._far_adj_base_keys[fsafe] == nb_fadj)
+                        & (self._far_adj_base_counts[fsafe] > 0)
+                    )
+                    still_fa = alive_fa.reshape(cand_fadj.size, -1).any(axis=1)
+                    dead_fadj = cand_fadj[~still_fa]
+                    if dead_fadj.size > 0:
+                        fkpos = np.searchsorted(self._far_adj_keys, dead_fadj)
+                        fksafe = np.minimum(fkpos, self._far_adj_keys.size - 1)
+                        valid_fk = (fkpos < self._far_adj_keys.size) & (self._far_adj_keys[fksafe] == dead_fadj)
+                        if np.any(valid_fk):
+                            self._far_adj_active_mask[fksafe[valid_fk]] = False
+
+    def _apply_bootstrap_wire_exemption(
+        self,
+        level_rotation: np.ndarray,
+        ground_offset_m: float,
+    ) -> int:
+        """Exempt suspended 1D thin-wire body voxels from Mode B self-bootstrap background.
+
+        Strictly disabled for Mode A / Mode M external backgrounds (`not _is_self_bootstrapped`).
+        Requires ALL of:
+          * elevated above ground (`min_height <= z_rel <= 3.6 m`) and `r <= max_range`;
+          * sparse bootstrap hit rate (`hits / bootstrap_frames <= max_hit_ratio`);
+          * empty vertical air shell above & below (`0.35 <= |dz| <= 1.20 m` within horizontal radius);
+          * belongs to a thin, horizontal 1D linear component (`>= 4` voxels, linearity >= 0.80,
+            extent >= 1.5 m, vertical thickness <= 0.55 m) so walls, poles, fences, canopies,
+            and stray air noise are never exempted.
+        """
+        if (
+            self._exemption_applied
+            or not self._is_self_bootstrapped
+            or not getattr(self.cfg, "bootstrap_wire_exempt_enabled", False)
+            or self._raw_voxel_keys.size == 0
+            or self._raw_voxel_hits.size != self._raw_voxel_keys.size
+            or self.bootstrap_frames_observed < 5
+        ):
+            return 0
+        self._exemption_applied = True
+
+        act_idx = np.flatnonzero(self._raw_active_mask)
+        if act_idx.size < 4:
+            return 0
+
+        raw_centers = self._raw_voxel_centers[act_idx].astype(np.float64)
+        pts_l = raw_centers @ level_rotation.T
+        h_g = pts_l[:, 2] + float(ground_offset_m)
+        ranges = np.linalg.norm(raw_centers, axis=1)
+        hit_ratio = self._raw_voxel_hits[act_idx].astype(np.float64) / float(max(self.bootstrap_frames_observed, 1))
+
+        min_r = max(self.cfg.min_range_m, float(getattr(self.cfg, "bootstrap_wire_exempt_min_range_m", 15.0)))
+        min_h = float(getattr(self.cfg, "bootstrap_wire_exempt_min_height_m", 0.45))
+        max_h = float(getattr(self.cfg, "bootstrap_wire_exempt_max_height_m", 2.60))
+        max_r = float(getattr(self.cfg, "bootstrap_wire_exempt_max_range_m", 85.0))
+        max_hr = float(getattr(self.cfg, "bootstrap_wire_exempt_max_hit_ratio", 0.35))
+        min_ext = float(getattr(self.cfg, "bootstrap_wire_exempt_min_extent_m", 1.50))
+        max_ext = float(getattr(self.cfg, "bootstrap_wire_exempt_max_extent_m", 10.50))
+        max_vsp = float(getattr(self.cfg, "bootstrap_wire_exempt_max_vspan_m", 0.40))
+        min_lin = float(getattr(self.cfg, "bootstrap_wire_exempt_min_linearity", 0.88))
+        max_ax_span = float(getattr(self.cfg, "bootstrap_wire_exempt_max_axis_structure_span_m", 11.50))
+
+        cand_mask = (
+            (ranges >= min_r)
+            & (ranges <= max_r)
+            & (h_g >= min_h)
+            & (h_g <= max_h)
+            & (hit_ratio <= max_hr)
+        )
+        cand_local = np.flatnonzero(cand_mask)
+        if cand_local.size < 4:
+            return 0
+
+        # Non-ground obstacle cloud for vertical empty-air shell & continuous-structure verification.
+        obs_mask = (ranges <= max_r + 3.0) & (h_g > 0.25)
+        obs_local = np.flatnonzero(obs_mask)
+        if obs_local.size < 4:
+            return 0
+        obs_pts = pts_l[obs_local]
+        obs_xy = obs_pts[:, :2]
+        obs_z = h_g[obs_local]
+        tree_xy = cKDTree(obs_xy)
+
+        shell_r = float(getattr(self.cfg, "bootstrap_wire_exempt_shell_radius_m", 0.65))
+        v_lo = float(getattr(self.cfg, "bootstrap_wire_exempt_shell_vert_min_m", 0.35))
+        v_hi = float(getattr(self.cfg, "bootstrap_wire_exempt_shell_vert_max_m", 1.20))
+
+        cand_xy = pts_l[cand_local, :2]
+        cand_z = h_g[cand_local]
+        nb_lists = tree_xy.query_ball_point(cand_xy, r=shell_r)
+
+        empty_shell_slots: list[int] = []
+        for k_i, nb_idx in enumerate(nb_lists):
+            if not nb_idx:
+                empty_shell_slots.append(int(cand_local[k_i]))
+                continue
+            dz = np.abs(obs_z[nb_idx] - cand_z[k_i])
+            shell_hits = int(((dz >= v_lo) & (dz <= v_hi)).sum())
+            if shell_hits == 0:
+                empty_shell_slots.append(int(cand_local[k_i]))
+
+        if len(empty_shell_slots) < 4:
+            return 0
+
+        es_local = np.asarray(empty_shell_slots, dtype=np.int64)
+        es_pts = pts_l[es_local]
+        # Cluster empty-shell sparse voxels in 3D and exempt ONLY bounded, isolated thin horizontal 1D wire bodies.
+        pairs = cKDTree(es_pts).query_pairs(r=1.8, output_type="ndarray")
+        if pairs.size == 0:
+            return 0
+        ones = np.ones(len(pairs), dtype=np.int8)
+        graph = coo_matrix((ones, (pairs[:, 0], pairs[:, 1])), shape=(len(es_pts), len(es_pts)))
+        n_comp, labels = sparse_connected_components(graph, directed=False)
+
+        exempt_raw_list: list[np.ndarray] = []
+        for cid in range(n_comp):
+            cm = np.flatnonzero(labels == cid)
+            if cm.size < 4:
+                continue
+            sub = es_pts[cm]
+            v_span = float(np.ptp(sub[:, 2]))
+            if v_span > max_vsp:
+                continue
+            c_mean = sub.mean(axis=0)
+            centered = sub - c_mean
+            cov = (centered.T @ centered) / float(len(sub))
+            evals, evecs = np.linalg.eigh(cov)
+            tot = float(evals.sum())
+            if tot <= 1e-12:
+                continue
+            lin = float(evals[-1] / tot)
+            d_axis = evecs[:, -1]
+            if lin < min_lin or abs(float(d_axis[2])) > 0.35:
+                continue
+            proj = centered @ d_axis
+            extent = float(proj.max() - proj.min())
+            if extent < min_ext or extent > max_ext:
+                continue
+            # Reject if this segment is merely a sparse piece of a much longer
+            # continuous static fence, cornice, or railing along the same 3D line.
+            obs_rel = obs_pts - c_mean[None, :]
+            obs_al = obs_rel @ d_axis
+            obs_perp_sq = np.einsum("ij,ij->i", obs_rel, obs_rel) - obs_al * obs_al
+            on_line = (obs_perp_sq <= 0.64) & (np.abs(obs_rel[:, 2]) <= 0.45)
+            if np.any(on_line):
+                ax_s = obs_al[on_line]
+                if float(ax_s.max() - ax_s.min()) > max_ax_span:
+                    continue
+            exempt_raw_list.append(act_idx[es_local[cm]])
+
+        if not exempt_raw_list:
+            return 0
+        exempt_raw = np.unique(np.concatenate(exempt_raw_list))
+        self._deactivate_raw_voxels_incremental(exempt_raw)
+        self._exempted_voxel_count += int(exempt_raw.size)
+        return int(exempt_raw.size)
 
     def _init_carve_index(self) -> None:
         """Index elevated self-bootstrapped voxels eligible for causal free-space carving."""
@@ -537,6 +998,12 @@ class OnlineVoxelBackground:
 
         act_idx = np.flatnonzero(self._raw_active_mask)
         if act_idx.size == 0:
+            self._carve_raw_indices = np.empty((0,), dtype=np.int64)
+            self._carve_vox_keys = np.empty((0,), dtype=np.int64)
+            self._carve_ang_keys = np.empty((0,), dtype=np.int64)
+            self._carve_ranges = np.empty((0,), dtype=np.float64)
+            self._carve_clear_streak = np.empty((0,), dtype=np.int32)
+            self._carve_evicted = np.empty((0,), dtype=bool)
             return
         centers = self._raw_voxel_centers[act_idx].astype(np.float64)
         ang_keys, ranges = self._angular_keys_and_ranges(centers)
@@ -558,15 +1025,7 @@ class OnlineVoxelBackground:
         self._carve_evicted = np.zeros(sel.size, dtype=bool)
 
     def _update_freespace_carving(self, sub_xyz: np.ndarray, sub_vox_keys: np.ndarray) -> int:
-        """Strictly causal free-space ray-traversal carving of departed bootstrap ghosts.
-
-        Uses ONLY the current frame's valid LiDAR returns:
-          * Any carvable voxel hit in the current frame resets its clear streak to 0;
-          * Any unhit carvable voxel whose angular bin receives a return strictly
-            beyond ``r_voxel + carve_margin_m`` increments its clear streak;
-          * Reaching ``carve_min_passes`` evicts the ghost voxel from both the
-            dilated foreground filter and horizontal background adjacency index.
-        """
+        """Strictly causal O(k) incremental free-space ray-traversal carving of departed ghosts."""
         if (
             not self._is_self_bootstrapped
             or not getattr(self.cfg, "self_bootstrap_carve_enabled", False)
@@ -578,7 +1037,7 @@ class OnlineVoxelBackground:
         if act.size == 0:
             return 0
 
-        # 1. Reset clear streak on any carvable voxel that is still occupied in this frame.
+        # 1. Reset clear streak on any carvable voxel still occupied in this frame.
         uniq_cur = _fast_unique_int64(sub_vox_keys)
         c_keys = self._carve_vox_keys[act]
         pos_h = np.searchsorted(uniq_cur, c_keys)
@@ -587,12 +1046,12 @@ class OnlineVoxelBackground:
         if np.any(hit_now):
             self._carve_clear_streak[act[hit_now]] = 0
 
-        # 2. For unhit carvable voxels, check if any ray in the same angular cell reached strictly behind them.
+        # 2. For unhit carvable voxels, check if any ray in the same angular bin reached behind them.
         unhit_act = act[~hit_now]
         newly_evicted = 0
         if unhit_act.size > 0:
             ak, rr = self._angular_keys_and_ranges(sub_xyz)
-            order = np.argsort(ak, kind="mergesort")
+            order = np.argsort(ak)
             sak = ak[order]
             srr = rr[order]
             starts = np.flatnonzero(np.concatenate(([True], sak[1:] != sak[:-1])))
@@ -612,36 +1071,15 @@ class OnlineVoxelBackground:
                 evict_slots = b_slots[self._carve_clear_streak[b_slots] >= min_passes]
                 if evict_slots.size > 0:
                     self._carve_evicted[evict_slots] = True
-                    self._raw_active_mask[self._carve_raw_indices[evict_slots]] = False
+                    raw_evict = self._carve_raw_indices[evict_slots]
                     newly_evicted = int(evict_slots.size)
                     self._carved_voxel_count += newly_evicted
-                    self._pending_carved += newly_evicted
-
-        self._frames_since_carve_rebuild += 1
-        batch = int(getattr(self.cfg, "carve_rebuild_batch", 4))
-        if self._pending_carved >= batch or (self._pending_carved > 0 and self._frames_since_carve_rebuild >= 15):
-            active_keys = self._raw_voxel_keys[self._raw_active_mask]
-            self._raw_voxel_count = int(active_keys.size)
-            if active_keys.size > 0:
-                ijk_act = _unpack_ijk(active_keys)
-                self._dilated_keys = _dilate_ijk(ijk_act, self.cfg.dilate_neighbors)
-            else:
-                self._dilated_keys = np.empty((0,), dtype=np.int64)
-            self.build_horizontal_adjacency(
-                level_rotation=self._adj_rotation,
-                ground_offset_m=self._last_ground_offset_m,
-                ground_exclude_height_m=self._last_ground_exclude_height_m,
-                _preserve_carve=True,
-            )
-            self._pending_carved = 0
-            self._frames_since_carve_rebuild = 0
+                    # O(k) local neighborhood incremental update (zero full-table rebuild!).
+                    self._deactivate_raw_voxels_incremental(raw_evict)
         return newly_evicted
 
     def observe_bootstrap(self, points: np.ndarray, *, auto_finalize: bool = True) -> bool:
-        """Accumulate one frame into the bootstrap voxel background.
-
-        Returns True once the background is ready.
-        """
+        """Accumulate one frame into the bootstrap voxel background."""
         pts = np.asarray(points, dtype=np.float64)
         if pts.ndim == 2 and pts.shape[1] >= 3 and len(pts) > 0:
             xyz = pts[:, :3]
@@ -662,41 +1100,50 @@ class OnlineVoxelBackground:
         return self.ready
 
     def finalize_bootstrap(self, *, is_external: bool = False) -> int:
-        """Freeze accumulated bootstrap voxels into a sorted dilated lookup table."""
+        """Freeze accumulated bootstrap voxels into sorted dilated & angular lookup tables."""
         self._is_self_bootstrapped = not bool(is_external)
         self._carved_voxel_count = 0
-        self._pending_carved = 0
-        self._frames_since_carve_rebuild = 0
+        self._exempted_voxel_count = 0
+        self._exemption_applied = False
         min_hits = self.cfg.min_bootstrap_hits
-        kept_keys = [k for k, hits in self._bootstrap_counts.items() if hits >= min_hits]
-        if len(kept_keys) > self.cfg.max_background_voxels:
-            scored = sorted(
-                ((hits, k) for k, hits in self._bootstrap_counts.items() if hits >= min_hits),
-                reverse=True,
-            )[: self.cfg.max_background_voxels]
-            kept_keys = [k for _, k in scored]
-        if kept_keys:
-            key_arr = _fast_unique_int64(np.asarray(kept_keys, dtype=np.int64))
+        kept_items = [(k, hits) for k, hits in self._bootstrap_counts.items() if hits >= min_hits]
+        if len(kept_items) > self.cfg.max_background_voxels:
+            kept_items.sort(key=lambda pair: (-pair[1], pair[0]))
+            kept_items = kept_items[: self.cfg.max_background_voxels]
+        if kept_items:
+            kept_items.sort(key=lambda pair: pair[0])
+            key_arr = np.fromiter((k for k, _ in kept_items), dtype=np.int64, count=len(kept_items))
+            hit_arr = np.fromiter((h for _, h in kept_items), dtype=np.int32, count=len(kept_items))
             ijk_arr = _unpack_ijk(key_arr)
             self._raw_voxel_keys = key_arr
+            self._raw_voxel_hits = hit_arr
             self._raw_active_mask = np.ones(len(key_arr), dtype=bool)
             self._raw_voxel_count = len(ijk_arr)
             self._raw_voxel_centers = ((ijk_arr.astype(np.float32) + 0.5) * np.float32(self.cfg.voxel_size_m))
             self._dilated_keys = _dilate_ijk(ijk_arr, self.cfg.dilate_neighbors)
+            self._dilated_active_mask = np.ones(self._dilated_keys.size, dtype=bool)
+            self._dilated_active_count = int(self._dilated_keys.size)
+            self._build_far_angular_table()
             self.build_horizontal_adjacency(level_rotation=None)
         else:
             self._raw_voxel_keys = np.empty((0,), dtype=np.int64)
+            self._raw_voxel_hits = np.empty((0,), dtype=np.int32)
             self._raw_active_mask = np.empty((0,), dtype=bool)
             self._raw_voxel_count = 0
             self._raw_voxel_centers = np.empty((0, 3), dtype=np.float32)
             self._dilated_keys = np.empty((0,), dtype=np.int64)
+            self._dilated_active_mask = np.empty((0,), dtype=bool)
+            self._dilated_active_count = 0
+            self._far_ang_keys = np.empty((0,), dtype=np.int64)
+            self._far_ang_rmin = np.empty((0,), dtype=np.float32)
+            self._far_ang_rmax = np.empty((0,), dtype=np.float32)
             self._adj_keys = np.empty((0,), dtype=np.int64)
+            self._adj_active_mask = np.empty((0,), dtype=bool)
             self._far_adj_keys = np.empty((0,), dtype=np.int64)
+            self._far_adj_active_mask = np.empty((0,), dtype=bool)
             self._adj_rotation = None
             self._init_carve_index()
-        # Release temporary dicts to save memory on Jetson.
         self._bootstrap_counts.clear()
-        self._bootstrap_ijk.clear()
         self.ready = True
         return self._raw_voxel_count
 
@@ -708,37 +1155,59 @@ class OnlineVoxelBackground:
         ground_exclude_height_m: float = 0.40,
         _preserve_carve: bool = False,
     ) -> int:
-        """Build horizontal-only 3x3 (dz=0) background adjacency index.
-
-        When ``level_rotation`` is provided from a reliable ground plane,
-        horizontal dilation never expands upward from the ground surface while
-        still detecting foreground ghosts peeling off vertical walls/fences.
-        A second coarser far-range table (``_far_adj_keys``) covers wider
-        angular ray gaps on sparse far-range elevated walls/fences beyond
-        ``far_bg_adjacent_range_m``; when ``ground_offset_m`` is known, ground
-        voxels (``h <= ground_exclude_height_m``) are excluded so 3D vertical
-        wall dilation never bleeds upward from flat ground.
-        """
+        """Build horizontal-only 3x3 (dz=0) background adjacency index with incremental refcounts."""
         self._last_ground_offset_m = ground_offset_m
         self._last_ground_exclude_height_m = float(ground_exclude_height_m)
         if len(self._raw_voxel_centers) == 0:
             self._adj_keys = np.empty((0,), dtype=np.int64)
+            self._adj_active_mask = np.empty((0,), dtype=bool)
+            self._adj_base_keys = np.empty((0,), dtype=np.int64)
+            self._adj_base_counts = np.empty((0,), dtype=np.int32)
+            self._raw_adj_base_idx = np.empty((0,), dtype=np.int32)
             self._far_adj_keys = np.empty((0,), dtype=np.int64)
+            self._far_adj_active_mask = np.empty((0,), dtype=bool)
+            self._far_adj_base_keys = np.empty((0,), dtype=np.int64)
+            self._far_adj_base_counts = np.empty((0,), dtype=np.int32)
+            self._raw_far_adj_base_idx = np.empty((0,), dtype=np.int32)
             self._adj_rotation = None
             if not _preserve_carve:
                 self._init_carve_index()
             return 0
-        if self._raw_active_mask.size == len(self._raw_voxel_centers):
-            raw_pts = self._raw_voxel_centers[self._raw_active_mask].astype(np.float64)
-        else:
-            raw_pts = self._raw_voxel_centers.astype(np.float64)
-        if len(raw_pts) == 0:
+
+        # When leveled ground arrives on a Mode B self-bootstrap, run opening suspended
+        # thin-wire exemption BEFORE freezing adjacency & carve indices.
+        if (
+            not _preserve_carve
+            and level_rotation is not None
+            and ground_offset_m is not None
+            and np.isfinite(ground_offset_m)
+            and self._is_self_bootstrapped
+            and not self._exemption_applied
+        ):
+            self._apply_bootstrap_wire_exemption(
+                np.asarray(level_rotation, dtype=np.float64),
+                float(ground_offset_m),
+            )
+
+        n_raw = len(self._raw_voxel_centers)
+        act_idx = np.flatnonzero(self._raw_active_mask) if self._raw_active_mask.size == n_raw else np.arange(n_raw, dtype=np.int64)
+        if act_idx.size == 0:
             self._adj_keys = np.empty((0,), dtype=np.int64)
+            self._adj_active_mask = np.empty((0,), dtype=bool)
+            self._adj_base_keys = np.empty((0,), dtype=np.int64)
+            self._adj_base_counts = np.empty((0,), dtype=np.int32)
+            self._raw_adj_base_idx = np.full(n_raw, -1, dtype=np.int32)
             self._far_adj_keys = np.empty((0,), dtype=np.int64)
+            self._far_adj_active_mask = np.empty((0,), dtype=bool)
+            self._far_adj_base_keys = np.empty((0,), dtype=np.int64)
+            self._far_adj_base_counts = np.empty((0,), dtype=np.int32)
+            self._raw_far_adj_base_idx = np.full(n_raw, -1, dtype=np.int32)
             self._adj_rotation = np.asarray(level_rotation, dtype=np.float64) if level_rotation is not None else None
             if not _preserve_carve:
                 self._init_carve_index()
             return 0
+
+        raw_pts = self._raw_voxel_centers[act_idx].astype(np.float64)
         if level_rotation is not None:
             R = np.asarray(level_rotation, dtype=np.float64)
             pts = raw_pts @ R.T
@@ -746,9 +1215,16 @@ class OnlineVoxelBackground:
         else:
             pts = raw_pts
             self._adj_rotation = None
+
         cell = self.cfg.bg_adjacent_cell_m
-        base_adj = _fast_unique_int64(_pack_points(pts, cell))
-        # Clamp 1 step away from 21-bit boundaries before bit-shift dilation.
+        act_adj_keys = _pack_points(pts, cell)
+        base_adj, base_counts = _fast_unique_int64_counts(act_adj_keys)
+        self._adj_base_keys = base_adj
+        self._adj_base_counts = base_counts
+        raw_adj_idx = np.full(n_raw, -1, dtype=np.int32)
+        raw_adj_idx[act_idx] = np.searchsorted(base_adj, act_adj_keys).astype(np.int32)
+        self._raw_adj_base_idx = raw_adj_idx
+
         ijk_u = np.clip(_unpack_ijk(base_adj) + _KEY_OFFSET, 1, _KEY_MASK - 1)
         base_c = (ijk_u[:, 0] << 42) | (ijk_u[:, 1] << 21) | ijk_u[:, 2]
         parts = [
@@ -757,18 +1233,21 @@ class OnlineVoxelBackground:
             for dy in (-1, 0, 1)
         ]
         self._adj_keys = _fast_unique_int64(np.concatenate(parts))
+        self._adj_active_mask = np.ones(self._adj_keys.size, dtype=bool)
 
         # Far-range coarse structure index for sparse perimeter fences/walls.
         far_r_min = max(0.0, self.cfg.far_bg_adjacent_range_m - 2.0 * self.cfg.far_bg_adjacent_xy_cell_m)
         r2 = np.einsum("ij,ij->i", raw_pts, raw_pts)
         far_mask = r2 >= far_r_min * far_r_min
-        dz_offsets = (0,)
+        dz_offsets: tuple[int, ...] = (0,)
         if level_rotation is not None and ground_offset_m is not None and np.isfinite(ground_offset_m):
-            # Exclude flat ground so vertical wall gaps can be sealed cleanly with dz in (-1, 0, 1).
             far_mask = far_mask & ((pts[:, 2] + float(ground_offset_m)) > float(ground_exclude_height_m))
             dz_offsets = (-1, 0, 1)
-        far_pts = pts[far_mask]
-        if len(far_pts) > 0:
+        self._far_adj_dz_offsets = dz_offsets
+        far_sel = np.flatnonzero(far_mask)
+        raw_fadj_idx = np.full(n_raw, -1, dtype=np.int32)
+        if far_sel.size > 0:
+            far_pts = pts[far_sel]
             inv_scale = np.array(
                 [
                     1.0 / self.cfg.far_bg_adjacent_xy_cell_m,
@@ -777,7 +1256,13 @@ class OnlineVoxelBackground:
                 ],
                 dtype=np.float64,
             )
-            f_base = _fast_unique_int64(_pack_ijk(np.floor(far_pts * inv_scale[None, :]).astype(np.int64)))
+            act_fkeys = _pack_ijk(np.floor(far_pts * inv_scale[None, :]).astype(np.int64))
+            f_base, f_counts = _fast_unique_int64_counts(act_fkeys)
+            self._far_adj_base_keys = f_base
+            self._far_adj_base_counts = f_counts
+            raw_fadj_idx[act_idx[far_sel]] = np.searchsorted(f_base, act_fkeys).astype(np.int32)
+            self._raw_far_adj_base_idx = raw_fadj_idx
+
             f_ijk = np.clip(_unpack_ijk(f_base) + _KEY_OFFSET, 1, _KEY_MASK - 1)
             f_c = (f_ijk[:, 0] << 42) | (f_ijk[:, 1] << 21) | f_ijk[:, 2]
             f_parts = [
@@ -787,28 +1272,35 @@ class OnlineVoxelBackground:
                 for dz in dz_offsets
             ]
             self._far_adj_keys = _fast_unique_int64(np.concatenate(f_parts))
+            self._far_adj_active_mask = np.ones(self._far_adj_keys.size, dtype=bool)
         else:
+            self._far_adj_base_keys = np.empty((0,), dtype=np.int64)
+            self._far_adj_base_counts = np.empty((0,), dtype=np.int32)
+            self._raw_far_adj_base_idx = raw_fadj_idx
             self._far_adj_keys = np.empty((0,), dtype=np.int64)
+            self._far_adj_active_mask = np.empty((0,), dtype=bool)
         if not _preserve_carve:
             self._init_carve_index()
-        return int(self._adj_keys.size)
+        return int(self._adj_active_mask.sum())
 
-    def background_adjacent_ratio(self, points_xyz: np.ndarray) -> float:
-        """Fraction of points horizontally adjacent to static background at same height."""
-        if len(points_xyz) == 0 or (self._adj_keys.size == 0 and not self.static_map.static_cells):
-            return 0.0
+    def background_adjacent_mask(self, points_xyz: np.ndarray) -> np.ndarray:
+        """Return boolean mask of points horizontally adjacent to static background at same height."""
+        n = len(points_xyz)
+        if n == 0 or (self._adj_keys.size == 0 and not self.static_map.static_cells):
+            return np.zeros((n,), dtype=bool)
         pts = np.asarray(points_xyz, dtype=np.float64)[:, :3]
         finite = np.isfinite(pts).all(axis=1)
         if not finite.any():
-            return 0.0
-        raw_sub = pts[finite]
+            return np.zeros((n,), dtype=bool)
+        all_finite = bool(finite.all())
+        raw_sub = pts if all_finite else pts[finite]
         sub = raw_sub @ self._adj_rotation.T if self._adj_rotation is not None else raw_sub
         if self._adj_keys.size > 0:
             keys = _pack_points(sub, self.cfg.bg_adjacent_cell_m)
             tbl = self._adj_keys
             idx = np.searchsorted(tbl, keys)
             safe = np.minimum(idx, tbl.size - 1)
-            hit = (idx < tbl.size) & (tbl[safe] == keys)
+            hit = (idx < tbl.size) & (tbl[safe] == keys) & self._adj_active_mask[safe]
         else:
             hit = np.zeros(len(raw_sub), dtype=bool)
         if getattr(self.cfg, "include_online_static_in_adjacency", False) and self.static_map.static_cells:
@@ -833,18 +1325,63 @@ class OnlineVoxelBackground:
                 ftbl = self._far_adj_keys
                 fidx = np.searchsorted(ftbl, f_keys)
                 fsafe = np.minimum(fidx, ftbl.size - 1)
-                fhit = (fidx < ftbl.size) & (ftbl[fsafe] == f_keys)
+                fhit = (fidx < ftbl.size) & (ftbl[fsafe] == f_keys) & self._far_adj_active_mask[fsafe]
                 hit[far_mask] = fhit
-        return float(hit.mean())
+        if all_finite:
+            return hit
+        out = np.zeros((n,), dtype=bool)
+        out[finite] = hit
+        return out
+
+    def background_adjacent_ratio(self, points_xyz: np.ndarray) -> float:
+        """Fraction of finite points horizontally adjacent to static background at same height."""
+        if len(points_xyz) == 0 or (self._adj_keys.size == 0 and not self.static_map.static_cells):
+            return 0.0
+        pts = np.asarray(points_xyz, dtype=np.float64)[:, :3]
+        finite = np.isfinite(pts).all(axis=1)
+        if not finite.any():
+            return 0.0
+        mask = self.background_adjacent_mask(pts if finite.all() else pts[finite])
+        return float(mask.mean())
 
     def _in_bootstrap_mask(self, xyz: np.ndarray, *, prepacked_keys: np.ndarray | None = None) -> np.ndarray:
-        if len(xyz) == 0 or self._dilated_keys.size == 0:
-            return np.zeros((len(xyz),), dtype=bool)
-        keys = prepacked_keys if prepacked_keys is not None else _pack_points(xyz, self.cfg.voxel_size_m)
-        table = self._dilated_keys
-        idx = np.searchsorted(table, keys)
-        safe = np.minimum(idx, table.size - 1)
-        return (idx < table.size) & (table[safe] == keys)
+        n = len(xyz)
+        if n == 0:
+            return np.zeros((0,), dtype=bool)
+        if self._dilated_keys.size > 0:
+            keys = prepacked_keys if prepacked_keys is not None else _pack_points(xyz, self.cfg.voxel_size_m)
+            table = self._dilated_keys
+            idx = np.searchsorted(table, keys)
+            safe = np.minimum(idx, table.size - 1)
+            hit = (idx < table.size) & (table[safe] == keys) & self._dilated_active_mask[safe]
+        else:
+            hit = np.zeros((n,), dtype=bool)
+
+        # >90 m spherical angular-cell adaptive dilation suppresses sparse wall/facade
+        # scan gaps without affecting <90 m playground wires or wires suspended in front of walls.
+        if self._far_ang_keys.size > 0 and getattr(self.cfg, "far_angular_bg_enabled", False):
+            far_r = float(getattr(self.cfg, "far_angular_bg_range_m", 90.0))
+            unhit_idx = np.flatnonzero(~hit)
+            if unhit_idx.size > 0:
+                sub = xyz[unhit_idx]
+                r2 = np.einsum("ij,ij->i", sub, sub)
+                far_loc = np.flatnonzero(r2 >= far_r * far_r)
+                if far_loc.size > 0:
+                    far_pts = sub[far_loc]
+                    bin_deg = max(float(getattr(self.cfg, "far_angular_bg_bin_deg", 0.65)), 0.10)
+                    tol = float(getattr(self.cfg, "far_angular_bg_range_tol_m", 2.5))
+                    ak, rr = self._angular_keys_and_ranges(far_pts, bin_deg=bin_deg)
+                    apos = np.searchsorted(self._far_ang_keys, ak)
+                    asafe = np.minimum(apos, self._far_ang_keys.size - 1)
+                    ang_hit = (
+                        (apos < self._far_ang_keys.size)
+                        & (self._far_ang_keys[asafe] == ak)
+                        & (rr >= (self._far_ang_rmin[asafe] - tol))
+                        & (rr <= (self._far_ang_rmax[asafe] + tol))
+                    )
+                    if np.any(ang_hit):
+                        hit[unhit_idx[far_loc[ang_hit]]] = True
+        return hit
 
     def filter_frame(
         self,
@@ -856,11 +1393,7 @@ class OnlineVoxelBackground:
         track_speed_mps: float = 0.0,
         allow_online_learning: bool = True,
     ) -> tuple[np.ndarray, ForegroundFilterStats]:
-        """Filter one frame and return (foreground_mask, stats).
-
-        Preserves original point indices: caller indexes ``points[fg_mask]`` or
-        ``ray_ids[fg_mask]`` without any renumbering.
-        """
+        """Filter one frame and return (foreground_mask, stats)."""
         pts = np.asarray(points, dtype=np.float64)
         n = len(pts) if pts.ndim == 2 else 0
         if n == 0 or pts.shape[1] < 3:

@@ -84,42 +84,54 @@ def _largest_contiguous_segment(along: np.ndarray, max_gap_m: float) -> np.ndarr
     return mask
 
 
+def _union_find_labels(n: int, pairs: np.ndarray) -> np.ndarray:
+    """Fast path-compressed disjoint-set labels avoiding scipy.sparse.csgraph overhead."""
+    parent = list(range(n))
+    for u, v in pairs.tolist():
+        while parent[u] != u:
+            parent[u] = parent[parent[u]]
+            u = parent[u]
+        while parent[v] != v:
+            parent[v] = parent[parent[v]]
+            v = parent[v]
+        if u != v:
+            if u < v:
+                parent[v] = u
+            else:
+                parent[u] = v
+    for i in range(n):
+        r = i
+        while parent[r] != r:
+            r = parent[r]
+        parent[i] = r
+    return np.asarray(parent, dtype=np.int64)
+
+
 def _connected_components(xyz: np.ndarray, radius_m: float) -> list[np.ndarray]:
     n = len(xyz)
     if n == 0:
         return []
     if n == 1:
         return [np.array([0], dtype=np.int64)]
-    if n <= 40:
+    if n <= 48:
         diff = xyz[:, None, :] - xyz[None, :, :]
         d2 = np.einsum("ijk,ijk->ij", diff, diff)
-        rows, cols = np.nonzero(d2 <= (radius_m * radius_m))
-        adj: list[list[int]] = [[] for _ in range(n)]
-        for r, c in zip(rows.tolist(), cols.tolist()):
-            if r != c:
-                adj[r].append(c)
-        visited = [False] * n
-        comps: list[np.ndarray] = []
-        for i in range(n):
-            if visited[i]:
-                continue
-            visited[i] = True
-            stack = [i]
-            comp = [i]
-            while stack:
-                cur = stack.pop()
-                for nb in adj[cur]:
-                    if not visited[nb]:
-                        visited[nb] = True
-                        stack.append(nb)
-                        comp.append(nb)
-            comp.sort()
-            comps.append(np.asarray(comp, dtype=np.int64))
-        return comps
-    if n > 80 and radius_m > 0.05:
-        # Voxel pre-grouping (cell = 0.22 * r, max intra-cell diagonal = 0.38 * r < r)
-        # compresses dense near-range human clusters by 5-10x before cKDTree+csgraph.
-        cell = radius_m * 0.22
+        r_idx, c_idx = np.nonzero(np.triu(d2 <= (radius_m * radius_m), k=1))
+        if r_idx.size == 0:
+            return [np.array([i], dtype=np.int64) for i in range(n)]
+        labels = _union_find_labels(n, np.column_stack((r_idx, c_idx)))
+        order = np.argsort(labels, kind="mergesort")
+        sl = labels[order]
+        starts = np.flatnonzero(np.concatenate(([True], sl[1:] != sl[:-1])))
+        ends = np.concatenate((starts[1:], [n]))
+        return [
+            np.sort(order[st:en].astype(np.int64, copy=False))
+            for st, en in zip(starts.tolist(), ends.tolist())
+        ]
+    if n > 60 and radius_m > 0.05:
+        # Voxel pre-grouping (cell = 0.45 * r, max intra-cell diagonal = 0.779 * r < r)
+        # is mathematically exact while shrinking dense near-range clusters 10-40x.
+        cell = radius_m * 0.45
         ijk = np.floor(xyz / cell).astype(np.int64)
         keys = ((ijk[:, 0] + 1_048_576) << 42) | ((ijk[:, 1] + 1_048_576) << 21) | (ijk[:, 2] + 1_048_576)
         order = np.argsort(keys, kind="mergesort")
@@ -133,6 +145,8 @@ def _connected_components(xyz: np.ndarray, radius_m: float) -> list[np.ndarray]:
             pairs = cKDTree(reps).query_pairs(radius_m, output_type="ndarray")
             if pairs.size == 0:
                 v_labels = np.arange(m, dtype=np.int64)
+            elif len(pairs) <= 250:
+                v_labels = _union_find_labels(m, pairs)
             else:
                 ones = np.ones(len(pairs), dtype=np.int8)
                 graph = coo_matrix((ones, (pairs[:, 0], pairs[:, 1])), shape=(m, m))
@@ -150,9 +164,12 @@ def _connected_components(xyz: np.ndarray, radius_m: float) -> list[np.ndarray]:
     pairs = tree.query_pairs(radius_m, output_type="ndarray")
     if pairs.size == 0:
         return [np.array([i], dtype=np.int64) for i in range(n)]
-    ones = np.ones(len(pairs), dtype=np.int8)
-    graph = coo_matrix((ones, (pairs[:, 0], pairs[:, 1])), shape=(n, n))
-    _, labels = sparse_connected_components(graph, directed=False)
+    if len(pairs) <= 250:
+        labels = _union_find_labels(n, pairs)
+    else:
+        ones = np.ones(len(pairs), dtype=np.int8)
+        graph = coo_matrix((ones, (pairs[:, 0], pairs[:, 1])), shape=(n, n))
+        _, labels = sparse_connected_components(graph, directed=False)
     order = np.argsort(labels, kind="mergesort")
     sorted_labels = labels[order]
     starts = np.flatnonzero(np.concatenate(([True], sorted_labels[1:] != sorted_labels[:-1])))
@@ -208,9 +225,10 @@ def separate_holders_and_body(
 
     # First locate the contiguous core segment along the axis.
     corr_xyz = xyz[corr_idx]
-    corr_along = (corr_xyz - origin) @ d
-    corr_ortho = np.linalg.norm((corr_xyz - origin) - corr_along[:, None] * d[None, :], axis=1)
-    core_mask = corr_ortho <= cfg.body_radius_m
+    corr_rel = corr_xyz - origin[None, :]
+    corr_along = corr_rel @ d
+    corr_ortho_sq = np.einsum("ij,ij->i", corr_rel, corr_rel) - corr_along * corr_along
+    core_mask = corr_ortho_sq <= (cfg.body_radius_m * cfg.body_radius_m)
     if int(core_mask.sum()) < 4:
         empty = np.empty((0,), dtype=np.int64)
         return HolderSeparationResult(False, "INSUFFICIENT_SUPPORT", None, None, empty, (), corr_idx, 0.0)
@@ -270,13 +288,18 @@ def separate_holders_and_body(
 
     if cfg.enabled and len(near_xyz) > 0:
         end_best_raw: list[tuple[int, float, np.ndarray, np.ndarray, float, float]] = []
+        end_reg_sq = cfg.endpoint_region_m * cfg.endpoint_region_m
         for end_i, end_pt in enumerate((p_lo, p_hi)):
-            dist_to_end = np.linalg.norm(near_xyz - end_pt[None, :], axis=1)
-            end_sel = dist_to_end <= cfg.endpoint_region_m
+            d_end_vec = near_xyz - end_pt[None, :]
+            end_sel = np.einsum("ij,ij->i", d_end_vec, d_end_vec) <= end_reg_sq
             if int(end_sel.sum()) < cfg.min_holder_points:
                 continue
             local_pos = np.flatnonzero(end_sel)
             local_xyz = near_xyz[local_pos]
+            # Exact early skip: if the entire endpoint neighborhood has vertical
+            # span below min_vertical_span_m, no component inside it can qualify.
+            if float(np.ptp(local_xyz @ up)) < cfg.min_vertical_span_m:
+                continue
             local_ortho = near_ortho[local_pos]
             comps = _connected_components(local_xyz, cfg.link_radius_m)
 
@@ -297,7 +320,9 @@ def separate_holders_and_body(
                 if off_count < max(3, cfg.min_holder_points // 2):
                     continue
                 torso_xyz = c_xyz[off_axis]
-                torso_center = np.median(torso_xyz, axis=0)
+                s_tx = np.sort(torso_xyz, axis=0)
+                t_mid = len(s_tx) >> 1
+                torso_center = s_tx[t_mid] if (len(s_tx) & 1) else 0.5 * (s_tx[t_mid - 1] + s_tx[t_mid])
                 torso_axial_span = max(0.35, float(np.ptp((torso_xyz - origin) @ d)))
                 local_density = float(len(torso_xyz)) / torso_axial_span
                 # Density check: holder torso density should exceed mid-body density
@@ -342,7 +367,11 @@ def separate_holders_and_body(
                 t_rel = torso_xyz - torso_center[None, :]
                 t_vert = (t_rel @ up)[:, None] * up[None, :]
                 t_horiz = np.linalg.norm(t_rel - t_vert, axis=1)
-                obs_rad = float(np.quantile(t_horiz, 0.90)) + 0.16
+                s_th = np.sort(t_horiz)
+                pos90 = 0.90 * (len(s_th) - 1)
+                lo90 = int(pos90)
+                hi90 = min(lo90 + 1, len(s_th) - 1)
+                obs_rad = float(s_th[lo90] + (pos90 - lo90) * (s_th[hi90] - s_th[lo90])) + 0.16
                 min_rad = float(getattr(cfg, "min_holder_exclusion_radius_m", excl_rad))
                 excl_rad = float(np.clip(obs_rad, min(min_rad, excl_rad), excl_rad))
             rel_near = near_xyz - torso_center[None, :]
