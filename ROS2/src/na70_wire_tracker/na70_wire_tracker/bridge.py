@@ -152,7 +152,160 @@ def extract_points_from_pointcloud2(
     return xyz[valid], rel_offsets[valid], frame_end_t
 
 
-def build_marker_specs(row: dict, *, frame_id: str = "lidar_frame") -> list[dict]:
+_HUMAN_CLASS_RGBA = {
+    "pedestrian_runner": (0.98, 0.45, 0.09, 0.95),
+    "wire_holder": (0.98, 0.80, 0.08, 0.95),
+    "UNKNOWN_MOVING": (0.91, 0.47, 0.98, 0.95),
+}
+_STOPPED_HUMAN_RGBA = (0.22, 0.74, 0.97, 0.95)
+
+
+def _oriented_3d_box_corners_sensor(
+    obj: dict,
+    level_rotation: Any = None,
+) -> list[list[float]] | None:
+    """Compute 8 3D bounding-box corners in sensor (`lidar_frame`) coordinates."""
+    b3 = obj.get("bbox_3d_leveled")
+    if isinstance(b3, dict) and b3.get("center_m") and b3.get("size_lwh_m"):
+        c_lvl = np.asarray(b3["center_m"], dtype=np.float64).reshape(3)
+        l_m, w_m, h_m = [max(0.15, float(v)) for v in b3["size_lwh_m"]]
+        yaw = float(b3.get("yaw_rad", obj.get("yaw_rad", 0.0)) or 0.0)
+        hl, hw, hh = 0.5 * l_m, 0.5 * w_m, 0.5 * h_m
+        local = np.array([
+            [-hl, -hw, -hh], [hl, -hw, -hh], [hl, hw, -hh], [-hl, hw, -hh],
+            [-hl, -hw, hh], [hl, -hw, hh], [hl, hw, hh], [-hl, hw, hh],
+        ], dtype=np.float64)
+        c_y, s_y = math.cos(yaw), math.sin(yaw)
+        rot_z = np.array([[c_y, -s_y, 0.0], [s_y, c_y, 0.0], [0.0, 0.0, 1.0]], dtype=np.float64)
+        corners_lvl = local @ rot_z.T + c_lvl[None, :]
+        if level_rotation is not None:
+            R = np.asarray(level_rotation, dtype=np.float64).reshape(3, 3)
+            if np.isfinite(R).all():
+                corners_sensor = corners_lvl @ R
+                return corners_sensor.tolist()
+        # Fallback: rotate around sensor center_m when level_rotation was not attached
+        c_sen = obj.get("center_m")
+        if c_sen is not None:
+            c_sen_arr = np.asarray(c_sen, dtype=np.float64).reshape(3)
+            return (local @ rot_z.T + c_sen_arr[None, :]).tolist()
+        return corners_lvl.tolist()
+
+    bmin = obj.get("bbox_min_m")
+    bmax = obj.get("bbox_max_m")
+    if bmin is not None and bmax is not None and len(bmin) == 3 and len(bmax) == 3:
+        x0, y0, z0 = [float(v) for v in bmin]
+        x1, y1, z1 = [float(v) for v in bmax]
+        return [
+            [x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0],
+            [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1],
+        ]
+    return None
+
+
+def build_moving_object_marker_specs(
+    row: dict,
+    *,
+    frame_id: str = "lidar_frame",
+    start_id: int = 1000,
+    level_rotation: Any = None,
+) -> list[dict]:
+    """Convert ``row['moving_objects']`` into 3D RViz2 marker specs (boxes, velocity arrows, trails, labels)."""
+    objs = row.get("moving_objects")
+    if not isinstance(objs, list) or not objs:
+        return []
+    rot = level_rotation if level_rotation is not None else row.get("ground_level_rotation")
+    specs: list[dict] = []
+    mid = int(start_id)
+    for obj in objs:
+        if not isinstance(obj, dict):
+            continue
+        lbl = str(obj.get("semantic_label") or "UNKNOWN_MOVING")
+        mstate = str(obj.get("motion_state") or "MOVING")
+        if lbl == "pedestrian_runner" and mstate == "STOPPED_HUMAN":
+            rgba = _STOPPED_HUMAN_RGBA
+        else:
+            rgba = _HUMAN_CLASS_RGBA.get(lbl, (0.65, 0.72, 0.80, 0.90))
+
+        corners = _oriented_3d_box_corners_sensor(obj, level_rotation=rot)
+        if corners and len(corners) == 8:
+            edge_pts = []
+            for a, b in BOX_EDGE_PAIRS:
+                edge_pts.append(list(corners[a]))
+                edge_pts.append(list(corners[b]))
+            specs.append({
+                "action": "ADD",
+                "type": "LINE_LIST",
+                "frame_id": frame_id,
+                "ns": "na70_human_box",
+                "id": mid,
+                "points": edge_pts,
+                "scale": (0.04, 0.0, 0.0),
+                "rgba": rgba,
+            })
+            mid += 1
+
+        center = obj.get("center_m")
+        spd = float(obj.get("speed_mps", 0.0) or 0.0)
+        fc05 = obj.get("forecast_05s_m")
+        if center and len(center) == 3 and fc05 and len(fc05) == 3 and spd >= 0.35:
+            specs.append({
+                "action": "ADD",
+                "type": "ARROW",
+                "frame_id": frame_id,
+                "ns": "na70_human_vel",
+                "id": mid,
+                "points": [[float(v) for v in center], [float(v) for v in fc05]],
+                "scale": (0.06, 0.14, 0.22),
+                "rgba": rgba,
+            })
+            mid += 1
+
+        hist = obj.get("history_centers_m")
+        if isinstance(hist, list) and len(hist) >= 2:
+            trail_pts = [[float(p[0]), float(p[1]), float(p[2])] for p in hist if len(p) == 3]
+            if len(trail_pts) >= 2:
+                specs.append({
+                    "action": "ADD",
+                    "type": "LINE_STRIP",
+                    "frame_id": frame_id,
+                    "ns": "na70_human_trail",
+                    "id": mid,
+                    "points": trail_pts,
+                    "scale": (0.03, 0.0, 0.0),
+                    "rgba": (rgba[0], rgba[1], rgba[2], 0.65),
+                })
+                mid += 1
+
+        if center and len(center) == 3:
+            oid = str(obj.get("object_id") or "obj")
+            h_rob = float(obj.get("body_height_robust_m", 0.0) or 0.0)
+            tier = str(obj.get("size_tier") or "")
+            z_top = max((p[2] for p in corners), default=float(center[2]) + 0.9)
+            short_lbl = "RUN" if lbl == "pedestrian_runner" else ("HLD" if lbl == "wire_holder" else f"UNK[{tier}]")
+            if mstate == "STOPPED_HUMAN":
+                short_lbl = "STOP_H"
+            specs.append({
+                "action": "ADD",
+                "type": "TEXT_VIEW_FACING",
+                "frame_id": frame_id,
+                "ns": "na70_human_label",
+                "id": mid,
+                "position": [float(center[0]), float(center[1]), float(z_top) + 0.35],
+                "scale": (0.0, 0.0, 0.42),
+                "rgba": (1.0, 1.0, 1.0, 0.95),
+                "text": f"{oid} | {short_lbl} | {spd:.1f}m/s | H={h_rob:.2f}m | NOT_EVALUATED",
+            })
+            mid += 1
+    return specs
+
+
+def build_marker_specs(
+    row: dict,
+    *,
+    frame_id: str = "lidar_frame",
+    include_moving_objects: bool = True,
+    level_rotation: Any = None,
+) -> list[dict]:
     """Convert a PlaygroundWireEngine output row into pure-Python RViz2 marker specs.
 
     Always prepends a ``DELETEALL`` action so expired/LOST frames never leave
@@ -234,4 +387,15 @@ def build_marker_specs(row: dict, *, frame_id: str = "lidar_frame") -> list[dict
             "rgba": (0.92, 0.96, 1.0, 0.95),
             "text": txt,
         })
+        mid += 1
+
+    if include_moving_objects:
+        specs.extend(
+            build_moving_object_marker_specs(
+                row,
+                frame_id=frame_id,
+                start_id=max(1000, mid + 10),
+                level_rotation=level_rotation,
+            )
+        )
     return specs

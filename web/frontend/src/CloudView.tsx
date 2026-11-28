@@ -15,6 +15,20 @@ export type ViewHandle = { view: (name: string) => void };
 export type MapCloud = { key: string; positions: Float32Array; intensity: Float32Array; support?: Float32Array };
 export type Marker = { position: number[]; color: [number, number, number] };
 export type DashedPath = { points: number[][]; color?: number };
+export type MovingObjectOverlay = {
+  object_id: string;
+  semantic_label: string;
+  motion_state: string;
+  track_state?: string;
+  size_tier?: string;
+  center_m: [number, number, number];
+  corners_3d?: [number, number, number][];
+  velocity_mps?: [number, number, number];
+  speed_mps?: number;
+  body_height_robust_m?: number;
+  range_m?: number;
+  history_centers_m?: [number, number, number][];
+};
 type Cloud = { key: string; mesh: THREE.Points; count: number; samples: THREE.Vector3[]; bounds: THREE.Box3; positions: Float32Array };
 type World = { scene: THREE.Scene; camera: THREE.OrthographicCamera; renderer: THREE.WebGLRenderer; controls: OrbitControls; material: THREE.ShaderMaterial; chunks: Map<number, Cloud>; map: Cloud | null; mapBounds?: THREE.Box3 | null; grid: THREE.GridHelper; axes: THREE.AxesHelper; overlay: THREE.Group; center: THREE.Vector3; radius: number; bodyCenter: THREE.Vector3; bodyRadius: number; span: number; autoFit: boolean; capture: string };
 
@@ -121,10 +135,50 @@ function clearOverlay(group: THREE.Group) {
     child.traverse(object => {
       const renderable = object as THREE.Object3D & { geometry?: THREE.BufferGeometry; material?: THREE.Material | THREE.Material[] };
       renderable.geometry?.dispose();
-      if (Array.isArray(renderable.material)) renderable.material.forEach(material => material.dispose());
-      else renderable.material?.dispose();
+      const disposeMat = (m: THREE.Material) => {
+        const spriteMat = m as THREE.SpriteMaterial;
+        if (spriteMat.map) spriteMat.map.dispose();
+        m.dispose();
+      };
+      if (Array.isArray(renderable.material)) renderable.material.forEach(disposeMat);
+      else if (renderable.material) disposeMat(renderable.material);
     });
   }
+}
+
+function movingObjectColor(obj: MovingObjectOverlay): { hex: number; css: string } {
+  if (obj.semantic_label === 'wire_holder') return { hex: 0xfacc15, css: '#facc15' };
+  if (obj.semantic_label === 'pedestrian_runner') {
+    return obj.motion_state === 'STOPPED_HUMAN'
+      ? { hex: 0x38bdf8, css: '#38bdf8' }
+      : { hex: 0xf97316, css: '#f97316' };
+  }
+  return { hex: 0xe879f9, css: '#e879f9' };
+}
+
+function makeLabelSprite(text: string, borderCss: string): THREE.Sprite | null {
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  canvas.width = 360;
+  canvas.height = 56;
+  ctx.fillStyle = 'rgba(10, 17, 27, 0.84)';
+  ctx.strokeStyle = borderCss;
+  ctx.lineWidth = 3;
+  ctx.fillRect(2, 2, canvas.width - 4, canvas.height - 4);
+  ctx.strokeRect(2, 2, canvas.width - 4, canvas.height - 4);
+  ctx.font = 'bold 21px Consolas, ui-monospace, monospace';
+  ctx.fillStyle = '#f8fafc';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.needsUpdate = true;
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+  const sprite = new THREE.Sprite(mat);
+  sprite.scale.set(4.8, 0.75, 1);
+  sprite.renderOrder = 18;
+  return sprite;
 }
 function makeGrid(cellSize: number) {
   const grid = new THREE.GridHelper(cellSize * 100, 100, '#4b6571', '#253c46');
@@ -181,6 +235,7 @@ export const CloudView = forwardRef<ViewHandle, {
   frames: Frame[]; settings: Settings; capture: string; focusIndex: number; playbackActive?: boolean; trail?: number[][]; selectedBand?: number | null;
   map?: MapCloud | null; mapBounds?: { minimum: number[] | null; maximum: number[] | null } | null;
   trajectory?: number[][][]; dashedPaths?: DashedPath[]; markers?: Marker[]; markerSize?: number;
+  movingObjects?: MovingObjectOverlay[];
   ropeTrack?: { center_m: [number,number,number]; endpoints_m: [[number,number,number],[number,number,number]]; status: string } | null;
   followRope?: boolean; dimOutsideRope?: boolean; ropeBoxCorners?: [number,number,number][];
   displayPlane?: {normal: [number, number, number]; offset_m: number; min_height_m: number; max_height_m: number} | null;
@@ -188,7 +243,7 @@ export const CloudView = forwardRef<ViewHandle, {
   onMeasure?: (measurement: RangeMeasurement | null) => void;
   onStats: (count: number, fps: number, camera: { azimuth: number; polar: number }) => void;
   onChunkNeeded?: (box: { min: number[]; max: number[] }) => void;
-}>(function CloudView({ frames, settings, capture, focusIndex, playbackActive = false, trail, selectedBand, map, mapBounds, trajectory, dashedPaths, markers, markerSize = 10, ropeTrack, ropeBoxCorners, followRope = false, dimOutsideRope = false, displayPlane = null, activeTool = 'navigate', measurement, onMeasure, onStats, onChunkNeeded }, ref) {
+}>(function CloudView({ frames, settings, capture, focusIndex, playbackActive = false, trail, selectedBand, map, mapBounds, trajectory, dashedPaths, markers, markerSize = 10, movingObjects, ropeTrack, ropeBoxCorners, followRope = false, dimOutsideRope = false, displayPlane = null, activeTool = 'navigate', measurement, onMeasure, onStats, onChunkNeeded }, ref) {
   const host = useRef<HTMLDivElement>(null);
   const world = useRef<World | null>(null);
   const stats = useRef(onStats); stats.current = onStats;
@@ -493,6 +548,89 @@ export const CloudView = forwardRef<ViewHandle, {
       const points = new THREE.Points(geometry, new THREE.PointsMaterial({ size: markerSize, vertexColors: true, sizeAttenuation: false, depthTest: false, transparent: true }));
       points.renderOrder = 14; w.overlay.add(points);
     }
+    if (movingObjects && movingObjects.length) {
+      const boxEdgeIdx = [0,1,1,2,2,3,3,0,4,5,5,6,6,7,7,4,0,4,1,5,2,6,3,7];
+      const boxFaceIdx = [
+        0,1,2, 0,2,3,  4,6,5, 4,7,6,
+        0,4,5, 0,5,1,  1,5,6, 1,6,2,
+        2,6,7, 2,7,3,  3,7,4, 3,4,0,
+      ];
+      for (const obj of movingObjects) {
+        const { hex, css } = movingObjectColor(obj);
+        const corners = obj.corners_3d && obj.corners_3d.length === 8
+          ? obj.corners_3d.map(c => new THREE.Vector3(c[0], c[1], c[2]))
+          : null;
+        if (corners) {
+          const isCoast = obj.track_state === 'COASTING';
+          const edgeMat = isCoast
+            ? new THREE.LineDashedMaterial({ color: hex, dashSize: 0.28, gapSize: 0.16, depthTest: false })
+            : new THREE.LineBasicMaterial({ color: hex, depthTest: false });
+          const edges = new THREE.LineSegments(
+            new THREE.BufferGeometry().setFromPoints(boxEdgeIdx.map(i => corners[i])),
+            edgeMat,
+          );
+          if (isCoast) edges.computeLineDistances();
+          edges.renderOrder = 16;
+          w.overlay.add(edges);
+
+          const fillGeo = new THREE.BufferGeometry().setFromPoints(boxFaceIdx.map(i => corners[i]));
+          const fillMat = new THREE.MeshBasicMaterial({
+            color: hex,
+            transparent: true,
+            opacity: isCoast ? 0.08 : 0.14,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+          });
+          const fillMesh = new THREE.Mesh(fillGeo, fillMat);
+          fillMesh.renderOrder = 15;
+          w.overlay.add(fillMesh);
+        }
+        const spd = obj.speed_mps ?? 0;
+        if (obj.velocity_mps && spd >= 0.35) {
+          const dir = new THREE.Vector3(...obj.velocity_mps);
+          if (dir.lengthSq() > 1e-6) {
+            dir.normalize();
+            const arrow = new THREE.ArrowHelper(
+              dir,
+              new THREE.Vector3(...obj.center_m),
+              Math.max(0.6, Math.min(3.5, spd * 0.55)),
+              hex,
+              0.24,
+              0.13,
+            );
+            arrow.traverse(item => {
+              const m = (item as THREE.Object3D & { material?: THREE.Material }).material;
+              if (m) m.depthTest = false;
+            });
+            arrow.renderOrder = 17;
+            w.overlay.add(arrow);
+          }
+        }
+        if (obj.history_centers_m && obj.history_centers_m.length >= 2) {
+          const trailGeo = new THREE.BufferGeometry().setFromPoints(
+            obj.history_centers_m.map(p => new THREE.Vector3(p[0], p[1], p[2])),
+          );
+          const trailLine = new THREE.Line(
+            trailGeo,
+            new THREE.LineBasicMaterial({ color: hex, transparent: true, opacity: 0.78, depthTest: false }),
+          );
+          trailLine.renderOrder = 14;
+          w.overlay.add(trailLine);
+        }
+        const shortTag = obj.semantic_label === 'wire_holder'
+          ? 'HLD'
+          : obj.semantic_label === 'pedestrian_runner'
+            ? (obj.motion_state === 'STOPPED_HUMAN' ? 'STOP_H' : 'RUN')
+            : `UNK[${obj.size_tier ?? '?'}]`;
+        const hStr = obj.body_height_robust_m != null ? ` H=${obj.body_height_robust_m.toFixed(1)}m` : '';
+        const sprite = makeLabelSprite(`${obj.object_id} ${shortTag} ${spd.toFixed(1)}m/s${hStr}`, css);
+        if (sprite) {
+          const zTop = corners ? Math.max(...corners.map(c => c.z)) : obj.center_m[2] + 0.9;
+          sprite.position.set(obj.center_m[0], obj.center_m[1], zTop + 0.55);
+          w.overlay.add(sprite);
+        }
+      }
+    }
     if (measurement) {
       const origin = new THREE.Vector3(0, 0, 0);
       const point = new THREE.Vector3(...measurement.point);
@@ -532,7 +670,7 @@ export const CloudView = forwardRef<ViewHandle, {
       const line = new THREE.Line(geometry, new THREE.LineBasicMaterial({ color: 0xffd23d, transparent: true, opacity: .9 }));
       (line.material as THREE.LineBasicMaterial).depthTest = false; line.renderOrder = 13; w.overlay.add(line);
     }
-  }, [frames, focusIndex, settings.showMotion, selectedBand, trail, trajectory, dashedPaths, markers, markerSize, measurement, ropeTrack, ropeBoxCorners]);
+  }, [frames, focusIndex, settings.showMotion, selectedBand, trail, trajectory, dashedPaths, markers, markerSize, movingObjects, measurement, ropeTrack, ropeBoxCorners]);
 
   // Framing: union of every resident cloud, with the 5%-95% body range driving
   // the default view. Distant returns are kept, never filtered.

@@ -149,3 +149,23 @@
 .wire-detect-detail dl dd { margin: 0; color: #e6f2da; overflow-wrap: anywhere; }
 .wire-detect-trace { margin: 7px 0 0; padding-left: 22px; font-size: 11px; color: #a6bfca; }
 .wire-detect-trace code { color: #f0c37d; }
+
+/* 3D Human & Moving-Object Inventory Panel */
+.human-inventory { margin-top: 12px; padding: 12px; border: 1px solid #304858; border-radius: 7px; background: #0d1924; }
+.human-inventory-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.human-inventory-head h3 { margin: 0; font-size: 13px; color: #e8f5f5; }
+.human-pills { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; }
+.human-pill { padding: 2px 8px; border-radius: 999px; border: 1px solid #385161; background: #142534; color: #cfe2ec; font-variant-numeric: tabular-nums; }
+.human-pill-runner { border-color: #f97316; color: #fdba74; }
+.human-pill-holder { border-color: #facc15; color: #fde047; }
+.human-pill-stopped { border-color: #38bdf8; color: #7dd3fc; }
+.human-pill-unknown { border-color: #e879f9; color: #f0abfc; }
+.human-table-wrap { max-height: 240px; overflow: auto; }
+.human-table { width: 100%; border-collapse: collapse; font-size: 11px; font-variant-numeric: tabular-nums; }
+.human-table th, .human-table td { padding: 6px 8px; border-bottom: 1px solid #223544; text-align: left; white-space: nowrap; }
+.human-table th { color: #8ea7b5; font-weight: 500; position: sticky; top: 0; background: #0d1924; }
+.human-badge { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 600; }
+.human-badge-runner { background: #431d0c; color: #fdba74; border: 1px solid #f97316; }
+.human-badge-holder { background: #3f3108; color: #fde047; border: 1px solid #facc15; }
+.human-badge-stopped { background: #0c3144; color: #7dd3fc; border: 1px solid #38bdf8; }
+.human-badge-unknown { background: #3b1347; color: #f0abfc; border: 1px solid #e879f9; }

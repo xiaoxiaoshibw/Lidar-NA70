@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CloudView, type DashedPath, type MapCloud, type Marker, type Settings } from '../CloudView';
+import { CloudView, type DashedPath, type MapCloud, type Marker, type MovingObjectOverlay, type Settings } from '../CloudView';
 import groundConfig from './rope-ground-display-20261116.json';
 import { Quaternion, Vector3 } from 'three';
 
@@ -252,6 +252,55 @@ type HolderCandidate = {
   vertical_span_m: number;
   density_ratio: number;
 };
+type MovingObjectRow = {
+  object_id: string;
+  track_state: string;
+  motion_state: string;
+  semantic_label: string;
+  semantic_confidence: number;
+  semantic_is_unknown: boolean;
+  unknown_reason?: string | null;
+  size_tier: string;
+  linked_wire_track_id?: string | null;
+  center_m: Vec;
+  center_leveled_m?: Vec;
+  range_m: number;
+  velocity_mps: Vec;
+  speed_mps: number;
+  net_displacement_m?: number;
+  bbox_min_m?: Vec;
+  bbox_max_m?: Vec;
+  bbox_3d_leveled?: {
+    center_m: Vec;
+    size_lwh_m: Vec;
+    yaw_rad: number;
+    z_rel_min_m: number;
+    z_rel_max_m: number;
+  } | null;
+  size_m?: Vec;
+  body_height_robust_m?: number;
+  yaw_rad?: number;
+  z_rel_min_m?: number;
+  z_rel_max_m?: number;
+  ground_contact_ratio?: number;
+  accumulated_3d_points?: number;
+  point_count?: number;
+  hits?: number;
+  history_centers_m?: Vec[];
+};
+type MovingObjectSummary = {
+  total_count: number;
+  moving_count: number;
+  stopped_human_count?: number;
+  quasi_static_count?: number;
+  confirmed_count?: number;
+  coasting_count?: number;
+  active_internal_tracks?: number;
+  raw_cluster_count?: number;
+  suppressed_static_count?: number;
+  class_counts?: Record<string, number>;
+  moving_class_counts?: Record<string, number>;
+};
 type PlaygroundFrameRow = {
   status: string;
   transition?: string | null;
@@ -321,6 +370,8 @@ type PlaygroundFrameRow = {
   measurement_time_s?: number | null;
   display_note?: string;
   reason?: string;
+  moving_objects?: MovingObjectRow[];
+  moving_object_summary?: MovingObjectSummary | null;
 };
 type PlaygroundSessionSummary = {
   session: number;
@@ -350,6 +401,58 @@ function applyMat3(R: [Vec, Vec, Vec], p: Vec): Vec {
     R[2][0] * p[0] + R[2][1] * p[1] + R[2][2] * p[2],
   ];
 }
+
+function applyMat3T(R: [Vec, Vec, Vec], p: Vec): Vec {
+  return [
+    R[0][0] * p[0] + R[1][0] * p[1] + R[2][0] * p[2],
+    R[0][1] * p[0] + R[1][1] * p[1] + R[2][1] * p[2],
+    R[0][2] * p[0] + R[1][2] * p[1] + R[2][2] * p[2],
+  ];
+}
+
+function buildMovingObjectCorners3D(
+  obj: MovingObjectRow,
+  level: boolean,
+  levelRotation: [Vec, Vec, Vec] | null,
+): Vec[] | undefined {
+  const b3 = obj.bbox_3d_leveled;
+  if (b3 && b3.center_m && b3.size_lwh_m) {
+    const [cx, cy, cz] = b3.center_m;
+    const hl = Math.max(0.15, b3.size_lwh_m[0]) * 0.5;
+    const hw = Math.max(0.15, b3.size_lwh_m[1]) * 0.5;
+    const hh = Math.max(0.15, b3.size_lwh_m[2]) * 0.5;
+    const yaw = Number(b3.yaw_rad ?? obj.yaw_rad ?? 0);
+    const cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
+    const local: Vec[] = [
+      [-hl,-hw,-hh], [hl,-hw,-hh], [hl,hw,-hh], [-hl,hw,-hh],
+      [-hl,-hw, hh], [hl,-hw, hh], [hl,hw, hh], [-hl,hw, hh],
+    ];
+    return local.map(([lx, ly, lz]) => {
+      const rx = lx * cyaw - ly * syaw;
+      const ry = lx * syaw + ly * cyaw;
+      const pLvl: Vec = [rx + cx, ry + cy, lz + cz];
+      if (level) return pLvl;
+      if (levelRotation) return applyMat3T(levelRotation, pLvl);
+      return [rx + obj.center_m[0], ry + obj.center_m[1], lz + obj.center_m[2]];
+    });
+  }
+  if (obj.bbox_min_m && obj.bbox_max_m) {
+    const [x0, y0, z0] = obj.bbox_min_m;
+    const [x1, y1, z1] = obj.bbox_max_m;
+    const raw: Vec[] = [
+      [x0,y0,z0], [x1,y0,z0], [x1,y1,z0], [x0,y1,z0],
+      [x0,y0,z1], [x1,y0,z1], [x1,y1,z1], [x0,y1,z1],
+    ];
+    return level && levelRotation ? raw.map(p => applyMat3(levelRotation, p)) : raw;
+  }
+  return undefined;
+}
+
+const HUMAN_CLASS_CN: Record<string, string> = {
+  pedestrian_runner: '行人/跑者',
+  wire_holder: '持线人',
+  UNKNOWN_MOVING: '未知移动',
+};
 
 const PG_STATUS_LABEL: Record<string, string> = {
   MEASURED_CURRENT: '当前实测 (MEASURED_CURRENT)',
@@ -432,6 +535,7 @@ export function PlaygroundWireReplay() {
   const [follow, setFollow] = useState<boolean>(true);
   const [showHolders, setShowHolders] = useState<boolean>(true);
   const [showOutsideSupport, setShowOutsideSupport] = useState<boolean>(true);
+  const [showMovingObjects, setShowMovingObjects] = useState<boolean>(true);
   const [rowState, setRowState] = useState<{ session: number; frame: number; mode: string; ground: PlaygroundGround | null; result: PlaygroundFrameRow } | null>(null);
   const [scene, setScene] = useState<MapCloud | null>(null);
   const [sceneInfo, setSceneInfo] = useState<SceneInfo | null>(null);
@@ -630,6 +734,26 @@ export function PlaygroundWireReplay() {
     return out;
   }, [showHolders, showOutsideSupport, activeRow, liveSupport, currentSession?.session, safeFrame, level, groundUsable, activeGround]);
 
+  const displayedMovingObjects = useMemo<MovingObjectOverlay[]>(() => {
+    const raw = activeRow?.moving_objects;
+    if (!showMovingObjects || !Array.isArray(raw) || !raw.length) return [];
+    const R = groundUsable ? (activeGround?.level_rotation ?? null) : null;
+    return raw.map(obj => ({
+      object_id: obj.object_id,
+      semantic_label: obj.semantic_label,
+      motion_state: obj.motion_state,
+      track_state: obj.track_state,
+      size_tier: obj.size_tier,
+      center_m: transformPt(obj.center_m),
+      corners_3d: buildMovingObjectCorners3D(obj, level && groundUsable, R),
+      velocity_mps: obj.velocity_mps ? (level && R ? applyMat3(R, obj.velocity_mps) : obj.velocity_mps) : undefined,
+      speed_mps: obj.speed_mps,
+      body_height_robust_m: obj.body_height_robust_m,
+      range_m: obj.range_m,
+      history_centers_m: obj.history_centers_m ? obj.history_centers_m.map(p => transformPt(p)) : undefined,
+    }));
+  }, [showMovingObjects, activeRow, level, groundUsable, activeGround]);
+
   async function runBackendCoreNow() {
     if (!currentSession || liveBusy) return;
     setLiveBusy(true);
@@ -729,6 +853,7 @@ export function PlaygroundWireReplay() {
             <label className="wire-check"><input type="checkbox" checked={follow} onChange={e => setFollow(e.target.checked)} /> 跟随实测线段</label>
             <label className="wire-check"><input type="checkbox" checked={showHolders} onChange={e => setShowHolders(e.target.checked)} /> 持线人候选标记（橙）</label>
             <label className="wire-check"><input type="checkbox" checked={showOutsideSupport} onChange={e => setShowOutsideSupport(e.target.checked)} /> 线身/框外点高亮</label>
+            <label className="wire-check"><input type="checkbox" checked={showMovingObjects} onChange={e => setShowMovingObjects(e.target.checked)} /> 3D 人体/移动目标立体框</label>
           </div>
 
           <div className="rope-metrics" data-testid="playground-status-bar">
@@ -823,15 +948,92 @@ export function PlaygroundWireReplay() {
               dimOutsideRope={false}
               markers={markers}
               markerSize={7}
+              movingObjects={showMovingObjects ? displayedMovingObjects : undefined}
               onStats={reportStats}
             />
+          </div>
+
+          <div className="human-inventory" data-testid="human-3d-inventory">
+            <div className="human-inventory-head">
+              <h3>全视场 3D 人体与移动目标清单（2.5D 峰值分裂 + 3D 因果微云）</h3>
+              <div className="human-pills">
+                <span className="human-pill human-pill-runner">
+                  行人/跑者 {activeRow?.moving_object_summary?.class_counts?.pedestrian_runner ?? 0}
+                </span>
+                <span className="human-pill human-pill-holder">
+                  持线人 {activeRow?.moving_object_summary?.class_counts?.wire_holder ?? 0}
+                </span>
+                <span className="human-pill human-pill-stopped">
+                  停顿保持 {activeRow?.moving_object_summary?.stopped_human_count ?? 0}
+                </span>
+                <span className="human-pill human-pill-unknown">
+                  未知移动 {activeRow?.moving_object_summary?.class_counts?.UNKNOWN_MOVING ?? 0}
+                </span>
+                <span className="human-pill">
+                  静态抑制 {activeRow?.moving_object_summary?.suppressed_static_count ?? 0}
+                </span>
+                <span className="human-pill">REAL_PCAP_DIAGNOSTIC · NOT_EVALUATED</span>
+              </div>
+            </div>
+            {Array.isArray(activeRow?.moving_objects) && activeRow.moving_objects.length > 0 ? (
+              <div className="human-table-wrap">
+                <table className="human-table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>语义类别</th>
+                      <th>运动/轨迹状态</th>
+                      <th>距离</th>
+                      <th>速度</th>
+                      <th>3D 稳健身高</th>
+                      <th>3D 尺寸 (L×W×H)</th>
+                      <th>累积 3D 点</th>
+                      <th>尺寸分级</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {activeRow.moving_objects.map(obj => {
+                      const badgeCls = obj.semantic_label === 'wire_holder'
+                        ? 'human-badge human-badge-holder'
+                        : obj.semantic_label === 'pedestrian_runner'
+                          ? (obj.motion_state === 'STOPPED_HUMAN' ? 'human-badge human-badge-stopped' : 'human-badge human-badge-runner')
+                          : 'human-badge human-badge-unknown';
+                      const sz = obj.size_m;
+                      const szText = sz && sz.length === 3 ? `${sz[0].toFixed(2)}×${sz[1].toFixed(2)}×${sz[2].toFixed(2)} m` : '—';
+                      return (
+                        <tr key={obj.object_id}>
+                          <td><code>{obj.object_id}</code></td>
+                          <td>
+                            <span className={badgeCls}>{HUMAN_CLASS_CN[obj.semantic_label] || obj.semantic_label}</span>
+                            {obj.semantic_is_unknown && obj.unknown_reason ? <small className="wire-muted"> ({obj.unknown_reason})</small> : null}
+                          </td>
+                          <td>{obj.motion_state} · {obj.track_state}</td>
+                          <td>{obj.range_m != null ? `${obj.range_m.toFixed(1)} m` : '—'}</td>
+                          <td>{obj.speed_mps != null ? `${obj.speed_mps.toFixed(2)} m/s` : '—'}</td>
+                          <td>{obj.body_height_robust_m != null ? `${obj.body_height_robust_m.toFixed(2)} m` : '—'}</td>
+                          <td>{szText}</td>
+                          <td>{obj.accumulated_3d_points ?? obj.point_count ?? 0}</td>
+                          <td>{obj.size_tier}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="wire-muted" style={{ margin: 0 }}>
+                {activeRow?.moving_object_summary
+                  ? '当前帧无确认移动目标（空场静态回波已被背景邻接与语义门控抑制）。'
+                  : '当前历史预计算包未含 3D 人体字段；点击上方「后端核心复算当前窗」即可实时生成 3D 人体立体框与清单。'}
+              </p>
+            )}
           </div>
 
           <p className="wire-muted">
             {sceneInfo
               ? `当前因果点云窗口：帧 ${sceneInfo.start}–${sceneInfo.end}（有效 ${sceneInfo.frames} 帧，${sceneInfo.count.toLocaleString()} 点，不含未来帧）。`
               : '正在加载因果窗口点云…'}
-            {' '}实线橙红框 = 实测连续线身 <code>measured_segment_m</code>；黄色虚线 = <code>PREDICTED_RECENT</code> 速度外推；绿色虚线 = 下一更新速度预测；橙点 = 剥离的持线人质心（不计入线身支撑）。
+            {' '}实线橙红框 = 实测连续线身 <code>measured_segment_m</code>；黄色虚线 = <code>PREDICTED_RECENT</code> 速度外推；3D 立体框 = 橙(行人/跑者)·金(持线人)·青蓝(停顿保持)·紫红(未知移动，未训练类别绝不强猜)。
             {liveSupport && liveSupport.session === currentSession?.session && liveSupport.frame === safeFrame
               ? ` 后端即时复算完成（${liveSupport.elapsed_ms.toFixed(1)} ms）：高亮线身 ${liveSupport.body.length} 点（青）、框外支持 ${liveSupport.outside.length} 点（粉）。`
               : ''}

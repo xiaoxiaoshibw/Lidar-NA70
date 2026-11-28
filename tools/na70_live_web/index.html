@@ -1,9 +1,390 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NA70 实时点云</title>
-<style>*{box-sizing:border-box}body{margin:0;background:#0a111b;color:#e5edf4;font:14px system-ui}header{height:66px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:#111d2b;border-bottom:1px solid #263b4f}h1{font-size:19px;margin:0}small{color:#91a8bb}main{height:calc(100vh - 66px);position:relative}canvas{display:block;width:100%;height:100%}.panel{position:absolute;top:18px;left:18px;background:#101d2be8;border:1px solid #304457;border-radius:10px;padding:16px;line-height:1.9;min-width:220px}.good{color:#58dfac}.bad{color:#ff967c}button{background:#213a50;color:white;border:1px solid #42637a;border-radius:6px;padding:7px 12px;cursor:pointer}.hint{position:absolute;bottom:18px;left:18px;color:#a8bac8;background:#101d2bdd;padding:8px 12px;border-radius:6px}</style>
-<script type="importmap">{"imports":{"three":"/three.module.js"}}</script></head><body><header><div><h1>NA70 实时点云</h1><small>传感器坐标系 · 滑动叠加</small></div><button id="reset">重置视角</button></header><main id="view"><div class="panel"><strong id="connection">等待雷达数据</strong><div id="stats">正在连接…</div><label for="stack">叠加帧数 </label><select id="stack"><option value="1">1 帧</option><option value="5">5 帧</option><option value="10" selected>10 帧</option><option value="20">20 帧</option><option value="30">30 帧</option></select><br><small>颜色表示反射强度<br>每帧连续 100 个包；约 10 帧/秒<br>叠加未做运动补偿，运动时会重影</small></div><div class="hint">左键旋转 · 右键平移 · 滚轮缩放</div></main>
-<style>#stats{white-space:pre-line}select{background:#213a50;color:#fff;border:1px solid #42637a;border-radius:5px;padding:4px}</style><script type="module">
-import * as THREE from 'three'; import {OrbitControls} from '/OrbitControls.js';
-const container=document.querySelector('#view'), scene=new THREE.Scene(); scene.background=new THREE.Color(0x0a111b); const camera=new THREE.PerspectiveCamera(55,1,.1,1000); camera.up.set(0,0,1); camera.position.set(35,-45,35); const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); container.prepend(renderer.domElement); const controls=new OrbitControls(camera,renderer.domElement); controls.enableDamping=true; controls.target.set(0,0,0); const grid=new THREE.GridHelper(100,20,0x426275,0x243949); grid.rotation.x=Math.PI/2; scene.add(grid); scene.add(new THREE.AxesHelper(8)); const geometry=new THREE.BufferGeometry(); const material=new THREE.PointsMaterial({size:.16,vertexColors:true,sizeAttenuation:true}); const cloud=new THREE.Points(geometry,material); scene.add(cloud);
-function resize(){const w=container.clientWidth,h=container.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)} addEventListener('resize',resize);resize();document.querySelector('#reset').onclick=()=>{camera.position.set(35,-45,35);controls.target.set(0,0,0);controls.update()};function draw(){requestAnimationFrame(draw);controls.update();renderer.render(scene,camera)}draw();
-async function refresh(){try{const count=Number(document.querySelector('#stack').value);const [statusRes,frameRes]=await Promise.all([fetch('/api/status'),fetch(`/api/frame?frames=${count}`)]);if(!statusRes.ok||!frameRes.ok)throw new Error('请求失败');const s=await statusRes.json(), values=new Float32Array(await frameRes.arrayBuffer());const positions=new Float32Array(values.length/4*3),colors=new Float32Array(positions.length);for(let i=0,j=0;i<values.length;i+=4,j+=3){positions[j]=values[i];positions[j+1]=values[i+1];positions[j+2]=values[i+2];let t=Math.min(1,values[i+3]/150);colors[j]=.15+.85*t;colors[j+1]=.55+.4*(1-t);colors[j+2]=1-.8*t}geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));geometry.setAttribute('color',new THREE.BufferAttribute(colors,3));geometry.computeBoundingSphere();let live=s.age_seconds!==null&&s.age_seconds<2&&!s.error;const el=document.querySelector('#connection');el.textContent=s.error?'接收错误：'+s.error:live?'● 正在接收':'● 等待雷达数据（画面为最后数据）';el.className=live?'good':'bad';document.querySelector('#stats').textContent=`显示 ${Number(values.length/4).toLocaleString()} 点 · 缓存 ${Math.min(count,s.buffered_frames||0)} 帧\n最新帧 ${s.points.toLocaleString()} 点 · 已收 ${s.packets.toLocaleString()} 包`;}catch(e){document.querySelector('#connection').textContent='连接中断';document.querySelector('#connection').className='bad'}finally{setTimeout(refresh,200)}}refresh();
-</script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>NA70 实时点云与无先验细线追踪</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#0a111b;color:#e5edf4;font:13px system-ui}
+    header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:#111d2b;border-bottom:1px solid #263b4f}
+    h1{font-size:18px;margin:0}
+    small{color:#91a8bb}
+    main{height:calc(100vh - 64px);position:relative}
+    canvas{display:block;width:100%;height:100%}
+    .panel{position:absolute;top:16px;left:16px;background:#101d2be8;border:1px solid #304457;border-radius:10px;padding:14px 16px;line-height:1.75;width:330px;max-height:calc(100vh - 100px);overflow-y:auto}
+    .good{color:#58dfac}.warn{color:#f6c453}.bad{color:#ff967c}
+    button{background:#213a50;color:#fff;border:1px solid #42637a;border-radius:6px;padding:6px 11px;cursor:pointer;font-size:12px}
+    button:hover{background:#2b4c68}
+    .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+    select{background:#213a50;color:#fff;border:1px solid #42637a;border-radius:5px;padding:4px}
+    #stats,#trackStats{white-space:pre-line;font-variant-numeric:tabular-nums}
+    .badge{display:inline-block;padding:2px 6px;border-radius:4px;font:11px Consolas,monospace;border:1px solid #42637a;margin-left:6px}
+    .hint{position:absolute;bottom:16px;left:16px;color:#a8bac8;background:#101d2bdd;padding:7px 12px;border-radius:6px;font-size:12px}
+    hr{border:0;border-top:1px solid #263b4f;margin:8px 0}
+  </style>
+  <script type="importmap">{"imports":{"three":"/three.module.js"}}</script>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>NA70 实时点云与无先验细线追踪 <span class="badge">NOT_EVALUATED</span></h1>
+      <small>传感器坐标系 · 统一 na70_core/wire 因果核心 · 仅绑定 127.0.0.1</small>
+    </div>
+    <div class="btn-row">
+      <button id="resetBg">开场学习背景 / 重置背景</button>
+      <button id="reset">重置视角</button>
+    </div>
+  </header>
+  <main id="view">
+    <div class="panel">
+      <strong id="connection">等待雷达数据</strong>
+      <div id="stats">正在连接…</div>
+      <div class="btn-row">
+        <label for="stack">显示叠加 </label>
+        <select id="stack">
+          <option value="1">1 帧</option>
+          <option value="5" selected>5 帧</option>
+          <option value="10">10 帧</option>
+          <option value="20">20 帧</option>
+          <option value="30">30 帧</option>
+        </select>
+        <label><input type="checkbox" id="showOverlay" checked> 细线追踪</label>
+        <label><input type="checkbox" id="showHumans" checked> 3D 人体/移动目标</label>
+      </div>
+      <hr>
+      <strong id="trackHeader">追踪状态：初始化</strong>
+      <div id="trackStats">等待首帧…</div>
+      <hr>
+      <strong id="humanHeader">全视场 3D 人体/移动目标：0</strong>
+      <div id="humanStats" style="white-space:pre-line;font-variant-numeric:tabular-nums;font-size:12px;color:#cfe2ee">暂无活跃目标</div>
+      <hr>
+      <small>
+        红/青实线：MEASURED_CURRENT 实测线身 · 黄虚线：速度外推<br>
+        3D 立体框：橙=行人/跑者 · 金=持线人 · 青蓝=停顿保持 · 紫红=未知移动<br>
+        本页为本地回环/诊断原型，非 Jetson 性能验收。
+      </small>
+    </div>
+    <div class="hint">左键旋转 · 右键平移 · 滚轮缩放</div>
+  </main>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from '/OrbitControls.js';
+
+    const container = document.querySelector('#view');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0a111b);
+    const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 1000);
+    camera.up.set(0, 0, 1);
+    camera.position.set(35, -45, 35);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    container.prepend(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(35, -10, 10);
+
+    const grid = new THREE.GridHelper(120, 24, 0x426275, 0x243949);
+    grid.rotation.x = Math.PI / 2;
+    scene.add(grid);
+    scene.add(new THREE.AxesHelper(8));
+
+    const geometry = new THREE.BufferGeometry();
+    const material = new THREE.PointsMaterial({ size: 0.16, vertexColors: true, sizeAttenuation: true });
+    const cloud = new THREE.Points(geometry, material);
+    scene.add(cloud);
+
+    const overlay = new THREE.Group();
+    scene.add(overlay);
+
+    function clearOverlay() {
+      while (overlay.children.length > 0) {
+        const obj = overlay.children.pop();
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) obj.material.dispose();
+      }
+    }
+
+    function addLine(p0, p1, color, dashed = false) {
+      const pts = [new THREE.Vector3(...p0), new THREE.Vector3(...p1)];
+      const geo = new THREE.BufferGeometry().setFromPoints(pts);
+      const mat = dashed
+        ? new THREE.LineDashedMaterial({ color, dashSize: 0.5, gapSize: 0.3, depthTest: false })
+        : new THREE.LineBasicMaterial({ color, depthTest: false });
+      const line = new THREE.Line(geo, mat);
+      if (dashed) line.computeLineDistances();
+      line.renderOrder = 15;
+      overlay.add(line);
+    }
+
+    function addBox(corners, color, dashed = false) {
+      if (!corners || corners.length !== 8) return;
+      const idx = [0,1,1,2,2,3,3,0,4,5,5,6,6,7,7,4,0,4,1,5,2,6,3,7];
+      const pts = idx.map(i => new THREE.Vector3(...corners[i]));
+      const geo = new THREE.BufferGeometry().setFromPoints(pts);
+      const mat = dashed
+        ? new THREE.LineDashedMaterial({ color, dashSize: 0.4, gapSize: 0.25, depthTest: false })
+        : new THREE.LineBasicMaterial({ color, depthTest: false });
+      const segs = new THREE.LineSegments(geo, mat);
+      if (dashed) segs.computeLineDistances();
+      segs.renderOrder = 15;
+      overlay.add(segs);
+    }
+
+    function addHolderMarker(centroid) {
+      const geo = new THREE.SphereGeometry(0.32, 12, 12);
+      const mat = new THREE.MeshBasicMaterial({ color: 0xf59e0b, depthTest: false });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(centroid[0], centroid[1], centroid[2]);
+      mesh.renderOrder = 16;
+      overlay.add(mesh);
+    }
+
+    function humanColorHex(obj) {
+      const lbl = obj.semantic_label || 'UNKNOWN_MOVING';
+      if (lbl === 'wire_holder') return 0xfacc15;
+      if (lbl === 'pedestrian_runner') {
+        return obj.motion_state === 'STOPPED_HUMAN' ? 0x38bdf8 : 0xf97316;
+      }
+      return 0xe879f9;
+    }
+
+    function orientedBoxCornersSensor(obj, levelRot) {
+      const b3 = obj.bbox_3d_leveled;
+      if (b3 && Array.isArray(b3.center_m) && Array.isArray(b3.size_lwh_m)) {
+        const [cx, cy, cz] = b3.center_m;
+        const hl = Math.max(0.15, b3.size_lwh_m[0]) * 0.5;
+        const hw = Math.max(0.15, b3.size_lwh_m[1]) * 0.5;
+        const hh = Math.max(0.15, b3.size_lwh_m[2]) * 0.5;
+        const yaw = Number(b3.yaw_rad ?? obj.yaw_rad ?? 0);
+        const cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
+        const local = [
+          [-hl,-hw,-hh], [hl,-hw,-hh], [hl,hw,-hh], [-hl,hw,-hh],
+          [-hl,-hw, hh], [hl,-hw, hh], [hl,hw, hh], [-hl,hw, hh],
+        ];
+        const useR = Array.isArray(levelRot) && levelRot.length === 3;
+        const cSen = Array.isArray(obj.center_m) ? obj.center_m : [cx, cy, cz];
+        return local.map(([lx, ly, lz]) => {
+          const rx = lx * cyaw - ly * syaw;
+          const ry = lx * syaw + ly * cyaw;
+          if (useR) {
+            const px = rx + cx, py = ry + cy, pz = lz + cz;
+            return [
+              levelRot[0][0] * px + levelRot[1][0] * py + levelRot[2][0] * pz,
+              levelRot[0][1] * px + levelRot[1][1] * py + levelRot[2][1] * pz,
+              levelRot[0][2] * px + levelRot[1][2] * py + levelRot[2][2] * pz,
+            ];
+          }
+          return [rx + cSen[0], ry + cSen[1], lz + cSen[2]];
+        });
+      }
+      if (Array.isArray(obj.bbox_min_m) && Array.isArray(obj.bbox_max_m)) {
+        const [x0, y0, z0] = obj.bbox_min_m;
+        const [x1, y1, z1] = obj.bbox_max_m;
+        return [
+          [x0,y0,z0], [x1,y0,z0], [x1,y1,z0], [x0,y1,z0],
+          [x0,y0,z1], [x1,y0,z1], [x1,y1,z1], [x0,y1,z1],
+        ];
+      }
+      return null;
+    }
+
+    function addMovingObject3D(obj, levelRot) {
+      const color = humanColorHex(obj);
+      const corners = orientedBoxCornersSensor(obj, levelRot);
+      if (corners && corners.length === 8) {
+        addBox(corners, color, obj.track_state === 'COASTING');
+      }
+      const center = obj.center_m;
+      const spd = Number(obj.speed_mps || 0);
+      if (Array.isArray(center) && Array.isArray(obj.velocity_mps) && spd >= 0.35) {
+        const dir = new THREE.Vector3(...obj.velocity_mps);
+        if (dir.lengthSq() > 1e-6) {
+          dir.normalize();
+          const len = Math.max(0.6, Math.min(3.5, spd * 0.55));
+          const arrow = new THREE.ArrowHelper(dir, new THREE.Vector3(...center), len, color, 0.25, 0.14);
+          arrow.traverse(o => { if (o.material) o.material.depthTest = false; });
+          arrow.renderOrder = 17;
+          overlay.add(arrow);
+        }
+      }
+      if (Array.isArray(obj.history_centers_m) && obj.history_centers_m.length >= 2) {
+        const pts = obj.history_centers_m.map(p => new THREE.Vector3(p[0], p[1], p[2]));
+        const geo = new THREE.BufferGeometry().setFromPoints(pts);
+        const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.72, depthTest: false });
+        const trail = new THREE.Line(geo, mat);
+        trail.renderOrder = 14;
+        overlay.add(trail);
+      }
+    }
+
+    function renderTrackerOverlay(snap) {
+      clearOverlay();
+      const showWire = document.querySelector('#showOverlay').checked;
+      const showHumans = document.querySelector('#showHumans').checked;
+      const latest = snap?.latest;
+      if (!latest) return;
+      if (showWire) {
+        const allTracks = Array.isArray(latest.tracks) && latest.tracks.length > 0 ? latest.tracks : [latest];
+        for (let ti = 0; ti < allTracks.length; ti++) {
+          const trk = allTracks[ti];
+          const isPrimary = ti === 0;
+          const lineColor = isPrimary ? 0x22d3ee : 0xe879f9;
+          const boxColor = isPrimary ? 0xff7052 : 0xc084fc;
+          if (trk.status === 'MEASURED_CURRENT' && trk.measured_segment_m) {
+            addLine(trk.measured_segment_m[0], trk.measured_segment_m[1], lineColor, false);
+            addBox(trk.box_corners, boxColor, false);
+            if (trk.forecast_endpoints_m) {
+              addLine(trk.forecast_endpoints_m[0], trk.forecast_endpoints_m[1], 0x4ade80, true);
+            }
+            for (const h of trk.holder_candidates || []) {
+              addHolderMarker(h.centroid_m);
+            }
+          } else if (trk.status === 'PREDICTED_RECENT' && trk.predicted_segment_m) {
+            addLine(trk.predicted_segment_m[0], trk.predicted_segment_m[1], 0xf6c453, true);
+            addBox(trk.box_corners, 0xf6c453, true);
+          }
+        }
+      }
+      if (showHumans && Array.isArray(latest.moving_objects)) {
+        for (const obj of latest.moving_objects) {
+          addMovingObject3D(obj, snap.ground_level_rotation || null);
+        }
+      }
+    }
+
+    function resize() {
+      const w = container.clientWidth, h = container.clientHeight;
+      camera.aspect = w / Math.max(h, 1);
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+    addEventListener('resize', resize);
+    resize();
+
+    document.querySelector('#reset').onclick = () => {
+      camera.position.set(35, -45, 35);
+      controls.target.set(35, -10, 10);
+      controls.update();
+    };
+    document.querySelector('#resetBg').onclick = async () => {
+      try {
+        const res = await fetch('/api/tracker/reset', { method: 'POST' });
+        if (res.ok) {
+          clearOverlay();
+          document.querySelector('#trackHeader').textContent = '追踪状态：已重置背景（重新学习）';
+        }
+      } catch (e) {
+        document.querySelector('#trackHeader').textContent = '重置失败：' + e;
+      }
+    };
+
+    function draw() {
+      requestAnimationFrame(draw);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    draw();
+
+    async function refresh() {
+      try {
+        const count = Number(document.querySelector('#stack').value);
+        const [statusRes, frameRes, trackRes] = await Promise.all([
+          fetch('/api/status'),
+          fetch(`/api/frame?frames=${count}`),
+          fetch('/api/tracker'),
+        ]);
+        if (!statusRes.ok || !frameRes.ok || !trackRes.ok) throw new Error('请求失败');
+        const s = await statusRes.json();
+        const t = await trackRes.json();
+        const values = new Float32Array(await frameRes.arrayBuffer());
+        const nPts = Math.floor(values.length / 4);
+        const positions = new Float32Array(nPts * 3);
+        const colors = new Float32Array(nPts * 3);
+        for (let i = 0, j = 0; i < nPts * 4; i += 4, j += 3) {
+          positions[j] = values[i];
+          positions[j + 1] = values[i + 1];
+          positions[j + 2] = values[i + 2];
+          const k = Math.min(1, values[i + 3] / 150);
+          colors[j] = 0.15 + 0.85 * k;
+          colors[j + 1] = 0.55 + 0.4 * (1 - k);
+          colors[j + 2] = 1 - 0.8 * k;
+        }
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        if (nPts > 0) geometry.computeBoundingSphere();
+
+        const live = s.age_seconds !== null && s.age_seconds < 2 && !s.error;
+        const el = document.querySelector('#connection');
+        el.textContent = s.error ? '接收错误：' + s.error : live ? '● 正在接收 UDP' : '● 等待雷达数据';
+        el.className = live ? 'good' : 'bad';
+        document.querySelector('#stats').textContent =
+          `显示 ${nPts.toLocaleString()} 点 · 缓存 ${Math.min(count, s.buffered_frames || 0)} 帧\n` +
+          `已收 ${s.frames} 帧 / ${s.packets.toLocaleString()} 包 · ${s.udp_bind}`;
+
+        const header = document.querySelector('#trackHeader');
+        header.textContent = `追踪状态：${t.status}${t.transition ? ' · ' + t.transition : ''}`;
+        header.className = t.status === 'MEASURED_CURRENT' ? 'good' : t.status === 'PREDICTED_RECENT' ? 'warn' : 'bad';
+        const l = t.latest || {};
+        const lat = t.latency_ms || {};
+        const DIAG_CN = {
+          CONSISTENT: '长度一致',
+          RADAR_PARTIAL_SCAN_SHORT: '雷达局部漏扫·保持绳长',
+          CLUTTER_OR_HOLDER_ELONGATION: '端杂点/持线人抑制·保持绳长',
+          INITIAL_FULL_REVEAL_GROWTH: '初捕扫全收敛',
+          LATE_FULL_REVEAL_GROWTH: '持续扫全修正',
+          INITIAL_CLEAN_REFINEMENT: '初捕去噪收敛',
+          COASTING_HOLD_LENGTH: '外推滑行·保持绳长',
+          INITIALIZING: '初捕建立中',
+          LOST: '失锁',
+        };
+        const tConfStr = l.track_confidence != null ? (l.track_confidence * 100).toFixed(0) + '%' : '—';
+        const lConfStr = l.length_confidence != null ? (l.length_confidence * 100).toFixed(0) + '%' : '—';
+        const diagStr = l.length_change_diagnosis ? (DIAG_CN[l.length_change_diagnosis] || l.length_change_diagnosis) : '—';
+        document.querySelector('#trackStats').textContent =
+          `背景：${t.background_ready ? '已就绪' : `学习中 ${t.bootstrap_frames_observed}/${t.bootstrap_frames_target}`} · 地面 ${t.ground_status}\n` +
+          `中心距 / 最近距：${l.center_range_m != null ? l.center_range_m.toFixed(2) + ' m' : '—'} / ${l.nearest_distance_m != null ? l.nearest_distance_m.toFixed(2) + ' m' : '—'}\n` +
+          `锁定绳长 / 当窗实测：${l.span_m != null ? l.span_m.toFixed(2) + ' m' : '—'} / ${l.raw_observed_span_m != null ? l.raw_observed_span_m.toFixed(2) + ' m' : '—'} · 垂度 ${l.sag_amplitude_m != null ? l.sag_amplitude_m.toFixed(3) + ' m' : '—'}\n` +
+          `锁定置信度 / 绳长置信度：${tConfStr} / ${lConfStr} · ${diagStr}\n` +
+          `活跃目标：${t.active_track_count ?? (l.active_track_count ?? 0)} 条 · 持线人 ${l.holder_candidates ? l.holder_candidates.length : 0} · 自运动 ${l.ego_motion_status || t.ego_motion_status || 'FIXED_RADAR_ASSUMED'}\n` +
+          `动态窗长：${l.window_frames_actual ?? t.window_frames_actual ?? '—'}/${l.window_frames_requested ?? t.window_frames_requested ?? '—'} 帧${(l.window_policy_reason || t.window_policy_reason) ? ' · ' + (l.window_policy_reason || t.window_policy_reason) : ''}\n` +
+          `去畸变：${l.deskew_applied ? `已激活 (${l.deskew_window_frames ?? l.window_frames_actual ?? '—'} 帧${l.deskew_velocity_refined ? '·4D精修' : ''})` : '未激活'} · v⊥ ${l.deskew_speed_perp_mps != null ? l.deskew_speed_perp_mps.toFixed(2) + ' m/s' : '—'}${!l.deskew_applied && l.deskew_fallback_reason ? ' (' + l.deskew_fallback_reason + ')' : ''}\n` +
+          `最后实测帧 / 年龄：${l.last_direct_frame ?? '—'} / ${l.direct_age_frames ?? '—'} 帧\n` +
+          `处理耗时 P50/P95：${lat.p50 ?? '—'} / ${lat.p95 ?? '—'} ms · E2E P50/P95：${lat.e2e_p50 ?? '—'} / ${lat.e2e_p95 ?? '—'} ms\n` +
+          `已处理 ${t.frames_processed} 帧 · 队列丢弃 ${t.dropped_queue_frames}`;
+
+        const movObjs = Array.isArray(l.moving_objects) ? l.moving_objects : [];
+        const movSum = l.moving_object_summary || t.moving_object_summary || {};
+        document.querySelector('#humanHeader').textContent =
+          `全视场 3D 人体/移动目标：${movObjs.length} (静态抑制 ${movSum.suppressed_static_count ?? 0})`;
+        if (movObjs.length === 0) {
+          document.querySelector('#humanStats').textContent = '暂无活跃目标';
+        } else {
+          const CLS_CN = { pedestrian_runner: '行人/跑者', wire_holder: '持线人', UNKNOWN_MOVING: '未知移动' };
+          document.querySelector('#humanStats').textContent = movObjs.slice(0, 8).map(o => {
+            const c = CLS_CN[o.semantic_label] || o.semantic_label;
+            const st = o.motion_state === 'STOPPED_HUMAN' ? '·停顿' : (o.track_state === 'COASTING' ? '·滑行' : '');
+            const h = o.body_height_robust_m != null ? `${o.body_height_robust_m.toFixed(2)}m` : '—';
+            const spd = o.speed_mps != null ? `${o.speed_mps.toFixed(1)}m/s` : '—';
+            const rng = o.range_m != null ? `${o.range_m.toFixed(1)}m` : '—';
+            return `${o.object_id} ${c}${st} | ${rng} · ${spd} · H=${h} · ${o.accumulated_3d_points ?? o.point_count ?? 0}pt`;
+          }).join('\n') + (movObjs.length > 8 ? `\n… 其余 ${movObjs.length - 8} 个目标` : '');
+        }
+
+        renderTrackerOverlay(t);
+      } catch (e) {
+        const el = document.querySelector('#connection');
+        el.textContent = '连接中断';
+        el.className = 'bad';
+      } finally {
+        setTimeout(refresh, 200);
+      }
+    }
+    refresh();
+  </script>
+</body>
+</html>

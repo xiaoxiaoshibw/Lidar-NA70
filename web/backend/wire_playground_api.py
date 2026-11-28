@@ -140,6 +140,8 @@ def select_playground_causal_row(
             "deskew_window_frames": 0,
             "deskew_fallback_reason": "DIRECT_AGE_EXCEEDED",
             "measurement_time_s": None,
+            "moving_objects": latest.get("moving_objects", []),
+            "moving_object_summary": latest.get("moving_object_summary"),
             "reason": "DIRECT_AGE_EXCEEDED",
         }
 
@@ -289,6 +291,8 @@ def create_wire_playground_router(project_root: Path) -> APIRouter:
             "window_init_frames": cfg.window.init_frames,
             "window_init_short_fallback_frames": cfg.window.init_short_fallback_frames,
             "window_max_frames": cfg.window.max_frames,
+            "scene_objects_enabled": bool(cfg.semantics.scene_objects_enabled),
+            "scene_objects_fg_model_file": str(cfg.semantics.scene_objects_fg_model_file),
         }
 
     @router.get("/overview")
@@ -444,7 +448,9 @@ def create_wire_playground_router(project_root: Path) -> APIRouter:
                 meta = scan.frames[i]
                 if not meta["complete"]:
                     continue
-                xyz = decoder.decode_frame(pcap, meta, 1, source=fh)[:, :3]
+                pts4 = decoder.decode_frame(pcap, meta, 1, source=fh)
+                xyz = pts4[:, :3]
+                intensity = pts4[:, 3] if pts4.shape[1] >= 4 else None
                 frame_cloud_map[i] = xyz
                 pt_offsets = compute_packet_time_offsets(
                     len(xyz),
@@ -459,6 +465,7 @@ def create_wire_playground_router(project_root: Path) -> APIRouter:
                 )
                 row = eng.ingest_frame(
                     i, t_start + span, xyz,
+                    intensity=intensity,
                     point_time_offsets_s=pt_offsets,
                     force_update=(i == end_frame),
                 )

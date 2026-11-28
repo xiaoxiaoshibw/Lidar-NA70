@@ -147,6 +147,63 @@ class TestWireTrackerBridge(unittest.TestCase):
         self.assertEqual(len(hud), 1)
         self.assertIn("NOT_EVALUATED", hud[0]["text"])
 
+    def test_moving_object_3d_marker_specs_boxes_arrows_trails_and_labels(self):
+        row = {
+            "status": "LOST",
+            "tracks": [],
+            "moving_objects": [
+                {
+                    "object_id": "obj-001",
+                    "semantic_label": "pedestrian_runner",
+                    "motion_state": "MOVING",
+                    "track_state": "CONFIRMED",
+                    "size_tier": "MEDIUM_UPRIGHT",
+                    "center_m": [25.0, -3.0, 0.9],
+                    "forecast_05s_m": [26.2, -3.0, 0.9],
+                    "speed_mps": 2.4,
+                    "body_height_robust_m": 1.65,
+                    "yaw_rad": 0.0,
+                    "bbox_3d_leveled": {
+                        "center_m": [25.0, -3.0, 0.9],
+                        "size_lwh_m": [0.75, 0.60, 1.65],
+                        "yaw_rad": 0.0,
+                        "z_rel_min_m": 0.15,
+                        "z_rel_max_m": 1.80,
+                    },
+                    "history_centers_m": [[23.0, -3.0, 0.9], [24.0, -3.0, 0.9], [25.0, -3.0, 0.9]],
+                },
+                {
+                    "object_id": "obj-002",
+                    "semantic_label": "UNKNOWN_MOVING",
+                    "motion_state": "MOVING",
+                    "track_state": "CONFIRMED",
+                    "size_tier": "LARGE",
+                    "center_m": [35.0, 4.0, 1.0],
+                    "forecast_05s_m": [35.0, 5.5, 1.0],
+                    "speed_mps": 3.0,
+                    "body_height_robust_m": 1.50,
+                    "bbox_min_m": [33.0, 3.0, 0.2],
+                    "bbox_max_m": [37.0, 5.0, 1.8],
+                    "history_centers_m": [[35.0, 2.5, 1.0], [35.0, 4.0, 1.0]],
+                },
+            ],
+        }
+        specs = build_marker_specs(row, frame_id="lidar_frame")
+        self.assertEqual(specs[0]["action"], "DELETEALL")
+        boxes = [s for s in specs if s.get("ns") == "na70_human_box"]
+        arrows = [s for s in specs if s.get("ns") == "na70_human_vel"]
+        trails = [s for s in specs if s.get("ns") == "na70_human_trail"]
+        labels = [s for s in specs if s.get("ns") == "na70_human_label"]
+        self.assertEqual(len(boxes), 2)
+        self.assertEqual(len(boxes[0]["points"]), 24)  # 12 box edges * 2 endpoints
+        self.assertEqual(len(arrows), 2)
+        self.assertEqual(arrows[0]["type"], "ARROW")
+        self.assertEqual(len(trails), 2)
+        self.assertEqual(len(labels), 2)
+        self.assertIn("obj-001", labels[0]["text"])
+        self.assertIn("NOT_EVALUATED", labels[0]["text"])
+        self.assertIn("UNK[LARGE]", labels[1]["text"])
+
 
 if __name__ == "__main__":
     unittest.main()

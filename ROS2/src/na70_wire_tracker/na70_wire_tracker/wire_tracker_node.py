@@ -36,6 +36,7 @@ _MARKER_TYPE_MAP = {
     "LINE_STRIP": Marker.LINE_STRIP,
     "LINE_LIST": Marker.LINE_LIST,
     "SPHERE": Marker.SPHERE,
+    "ARROW": Marker.ARROW,
     "TEXT_VIEW_FACING": Marker.TEXT_VIEW_FACING,
 }
 
@@ -81,12 +82,14 @@ class NA70WireTrackerNode(Node):
         self.declare_parameter("input_topic", "/livox_data")
         self.declare_parameter("frame_id", "lidar_frame")
         self.declare_parameter("status_topic", "/na70_wire/status_json")
+        self.declare_parameter("moving_objects_topic", "/na70_wire/moving_objects_json")
         self.declare_parameter("marker_topic", "/na70_wire/markers")
         self.declare_parameter("config_path", "")
         self.declare_parameter("bootstrap_frames", 0)
         self.declare_parameter("update_step_frames", 0)
         self.declare_parameter("fixed_window_frames", 0)
         self.declare_parameter("deskew_enabled", True)
+        self.declare_parameter("scene_objects_enabled", True)
         self.declare_parameter("seed_bg_pcap", "")
         self.declare_parameter("seed_bg_frames", 300)
 
@@ -94,16 +97,21 @@ class NA70WireTrackerNode(Node):
         input_topic = str(self.get_parameter("input_topic").value)
         self.frame_id = str(self.get_parameter("frame_id").value)
         status_topic = str(self.get_parameter("status_topic").value)
+        moving_objects_topic = str(self.get_parameter("moving_objects_topic").value)
         marker_topic = str(self.get_parameter("marker_topic").value)
         config_path_str = str(self.get_parameter("config_path").value).strip()
         boot_n = int(self.get_parameter("bootstrap_frames").value)
         step_n = int(self.get_parameter("update_step_frames").value)
         fixed_win = int(self.get_parameter("fixed_window_frames").value)
         deskew_on = bool(self.get_parameter("deskew_enabled").value)
+        scene_objects_on = bool(self.get_parameter("scene_objects_enabled").value)
         seed_bg_pcap = str(self.get_parameter("seed_bg_pcap").value).strip()
         seed_bg_frames = int(self.get_parameter("seed_bg_frames").value)
 
-        overrides: dict = {"deskew": {"enabled": deskew_on}}
+        overrides: dict = {
+            "deskew": {"enabled": deskew_on},
+            "semantics": {"scene_objects_enabled": scene_objects_on},
+        }
         if boot_n > 0:
             overrides["background"] = {"bootstrap_frames": boot_n}
         if step_n > 0:
@@ -125,6 +133,7 @@ class NA70WireTrackerNode(Node):
             self._seed_background_from_pcap(Path(seed_bg_pcap), max_frames=seed_bg_frames)
 
         self.status_pub = self.create_publisher(String, status_topic, 10)
+        self.moving_objects_pub = self.create_publisher(String, moving_objects_topic, 10)
         self.marker_pub = self.create_publisher(MarkerArray, marker_topic, 10)
         self.reset_srv = self.create_service(Trigger, "/na70_wire/reset_background", self._on_reset_bg)
 
@@ -190,17 +199,38 @@ class NA70WireTrackerNode(Node):
         if row is None:
             return
         self._updates_published += 1
+        gm = self.engine.ground_model
+        lvl_rot = (
+            [list(row_r) for row_r in gm.level_rotation]
+            if getattr(gm, "level_rotation", None) is not None
+            else None
+        )
         row_out = {
             **row,
             "ros_frame_id": header_msg.frame_id or self.frame_id,
             "config_schema_version": self.cfg.schema_version,
             "config_sha256": self.engine.config_sha256,
+            "ground_level_rotation": lvl_rot,
         }
         msg = String()
         msg.data = json.dumps(row_out, ensure_ascii=False)
         self.status_pub.publish(msg)
 
-        specs = build_marker_specs(row_out, frame_id=row_out["ros_frame_id"])
+        mov_msg = String()
+        mov_msg.data = json.dumps(
+            {
+                "frame": row.get("frame"),
+                "ros_frame_id": row_out["ros_frame_id"],
+                "identity_status": "NOT_EVALUATED",
+                "is_causal": True,
+                "moving_objects": row.get("moving_objects") or [],
+                "moving_object_summary": row.get("moving_object_summary"),
+            },
+            ensure_ascii=False,
+        )
+        self.moving_objects_pub.publish(mov_msg)
+
+        specs = build_marker_specs(row_out, frame_id=row_out["ros_frame_id"], level_rotation=lvl_rot)
         self.marker_pub.publish(_specs_to_marker_array(specs, header_msg.stamp))
 
     def _on_custom_msg(self, msg) -> None:

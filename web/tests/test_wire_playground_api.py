@@ -42,12 +42,28 @@ def test_select_playground_causal_row_never_reads_future_and_enforces_expiry():
     assert r15["last_direct_frame"] == 10
     assert r15["direct_age_frames"] == 5
 
-    # Exceeds 10-frame direct age at frame 21 -> MUST expire to LOST and clear segments!
-    r21 = wire_playground_api.select_playground_causal_row(rows, 21, max_direct_age_frames=10)
+    # Exceeds 10-frame direct age at frame 21 -> MUST expire to LOST and clear segments while preserving moving_objects!
+    rows_with_humans = [
+        {
+            "frame": 10, "status": "MEASURED_CURRENT", "transition": "ACQUIRED",
+            "measured_segment_m": [[0, 0, 0], [5, 0, 0]], "center_m": [2.5, 0, 0], "center_range_m": 2.5,
+            "moving_objects": [{"object_id": "obj-001", "semantic_label": "pedestrian_runner"}],
+            "moving_object_summary": {"total_count": 1},
+        },
+        {
+            "frame": 15, "status": "PREDICTED_RECENT", "transition": "COASTING",
+            "predicted_segment_m": [[0, 0, 0], [5, 0, 0]], "center_m": [2.5, 0, 0], "center_range_m": 2.5,
+            "moving_objects": [{"object_id": "obj-001", "semantic_label": "pedestrian_runner"}],
+            "moving_object_summary": {"total_count": 1},
+        },
+    ]
+    r21 = wire_playground_api.select_playground_causal_row(rows_with_humans, 21, max_direct_age_frames=10)
     assert r21["status"] == "LOST"
     assert r21["measured_segment_m"] is None
     assert r21["predicted_segment_m"] is None
     assert r21["direct_age_frames"] == 11
+    assert len(r21["moving_objects"]) == 1
+    assert r21["moving_object_summary"]["total_count"] == 1
 
     # Reacquired at frame 25 -> direct age resets to 0
     r25 = wire_playground_api.select_playground_causal_row(rows, 25, max_direct_age_frames=10)
