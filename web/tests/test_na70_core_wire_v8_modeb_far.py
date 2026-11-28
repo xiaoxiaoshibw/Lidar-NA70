@@ -111,8 +111,10 @@ def _make_ground_and_wall_pts(
 
 def test_v8_config_schema_and_v1_to_v7_backward_compatibility():
     cfg = load_playground_wire_config()
-    assert cfg.schema_version == "na70-wire-playground-config-v8"
     assert cfg.schema_version == SCHEMA_VERSION_PLAYGROUND_CONFIG
+    d_v8 = cfg.to_dict()
+    d_v8["schema_version"] = "na70-wire-playground-config-v8"
+    assert validate_playground_wire_config_dict(d_v8).schema_version == "na70-wire-playground-config-v8"
     assert cfg.background.self_bootstrap_carve_enabled is True
     assert cfg.background.carve_angle_bin_deg == pytest.approx(0.30)
     assert cfg.background.carve_margin_m == pytest.approx(2.0)
