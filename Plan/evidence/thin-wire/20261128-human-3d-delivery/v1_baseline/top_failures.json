@@ -1,0 +1,3580 @@
+{
+  "evidence_label": "REAL_PCAP_DIAGNOSTIC",
+  "top10_unknown_open_field_tracks": [
+    {
+      "session": "1125_s3_mode_m",
+      "object_id": "obj-038",
+      "unknown_ticks": 38,
+      "total_ticks": 71,
+      "frames": [
+        190,
+        545
+      ],
+      "max_net_disp_m": 36.46,
+      "mean_range_m": 29.98,
+      "mean_speed_mps": 1.191,
+      "mean_dz_m": 0.704,
+      "max_xy_span_m": 2.787,
+      "unknown_fine_reasons": {
+        "clutter_noise_cliff_dz_lt_0.72": 25,
+        "envelope_dz_lt_0.50": 4,
+        "envelope_xy_gt_2.40_merged": 2,
+        "static_class_moving_fence_wall_edge": 1,
+        "clutter_noise_dz_ge_0.72": 6
+      },
+      "sample_frames": [
+        {
+          "frame": 190,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            34.306,
+            7.02,
+            -1.404
+          ],
+          "size_m": [
+            0.371,
+            0.31,
+            0.119
+          ],
+          "z_rel_max_m": 1.255,
+          "speed_mps": 0.974,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 195,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            34.091,
+            6.595,
+            -1.296
+          ],
+          "size_m": [
+            0.371,
+            0.31,
+            0.119
+          ],
+          "z_rel_max_m": 1.255,
+          "speed_mps": 0.828,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 200,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            33.708,
+            5.81,
+            -1.089
+          ],
+          "size_m": [
+            0.398,
+            0.581,
+            0.272
+          ],
+          "z_rel_max_m": 1.366,
+          "speed_mps": 0.873,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 205,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            33.398,
+            5.267,
+            -1.396
+          ],
+          "size_m": [
+            0.55,
+            0.825,
+            0.872
+          ],
+          "z_rel_max_m": 1.283,
+          "speed_mps": 1.16,
+          "unknown_reason": null
+        },
+        {
+          "frame": 210,
+          "label": "pedestrian_runner",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            33.034,
+            4.606,
+            -1.45
+          ],
+          "size_m": [
+            0.472,
+            0.467,
+            0.733
+          ],
+          "z_rel_max_m": 1.391,
+          "speed_mps": 1.383,
+          "unknown_reason": null
+        }
+      ]
+    },
+    {
+      "session": "1125_s3_mode_m",
+      "object_id": "obj-002",
+      "unknown_ticks": 33,
+      "total_ticks": 42,
+      "frames": [
+        15,
+        225
+      ],
+      "max_net_disp_m": 14.49,
+      "mean_range_m": 19.03,
+      "mean_speed_mps": 1.766,
+      "mean_dz_m": 0.334,
+      "max_xy_span_m": 1.425,
+      "unknown_fine_reasons": {
+        "envelope_dz_lt_0.50": 13,
+        "clutter_noise_cliff_dz_lt_0.72": 20
+      },
+      "sample_frames": [
+        {
+          "frame": 15,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            14.171,
+            -1.497,
+            -0.819
+          ],
+          "size_m": [
+            0.383,
+            0.803,
+            0.429
+          ],
+          "z_rel_max_m": 1.709,
+          "speed_mps": 1.498,
+          "unknown_reason": "SIZE_OUT_OF_PED_ENVELOPE"
+        },
+        {
+          "frame": 20,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            14.636,
+            -0.745,
+            -0.832
+          ],
+          "size_m": [
+            0.353,
+            0.373,
+            0.239
+          ],
+          "z_rel_max_m": 1.629,
+          "speed_mps": 1.666,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 25,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            15.07,
+            -0.077,
+            -0.882
+          ],
+          "size_m": [
+            0.353,
+            0.459,
+            0.303
+          ],
+          "z_rel_max_m": 1.578,
+          "speed_mps": 1.631,
+          "unknown_reason": "SIZE_OUT_OF_PED_ENVELOPE"
+        },
+        {
+          "frame": 30,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            15.526,
+            0.534,
+            -0.943
+          ],
+          "size_m": [
+            0.575,
+            0.879,
+            0.43
+          ],
+          "z_rel_max_m": 1.676,
+          "speed_mps": 1.551,
+          "unknown_reason": "SIZE_OUT_OF_PED_ENVELOPE"
+        },
+        {
+          "frame": 35,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            16.02,
+            1.258,
+            -0.932
+          ],
+          "size_m": [
+            0.238,
+            0.579,
+            0.057
+          ],
+          "z_rel_max_m": 1.436,
+          "speed_mps": 1.699,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        }
+      ]
+    },
+    {
+      "session": "1125_s3_mode_m",
+      "object_id": "obj-007",
+      "unknown_ticks": 32,
+      "total_ticks": 43,
+      "frames": [
+        5,
+        215
+      ],
+      "max_net_disp_m": 25.69,
+      "mean_range_m": 41.61,
+      "mean_speed_mps": 1.059,
+      "mean_dz_m": 0.388,
+      "max_xy_span_m": 0.981,
+      "unknown_fine_reasons": {
+        "envelope_dz_lt_0.50": 11,
+        "clutter_noise_cliff_dz_lt_0.72": 20,
+        "clutter_noise_dz_ge_0.72": 1
+      },
+      "sample_frames": [
+        {
+          "frame": 5,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            31.263,
+            -9.672,
+            -1.144
+          ],
+          "size_m": [
+            0.739,
+            0.672,
+            1.117
+          ],
+          "z_rel_max_m": 1.616,
+          "speed_mps": 0.622,
+          "unknown_reason": null
+        },
+        {
+          "frame": 10,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            31.677,
+            -9.35,
+            -1.316
+          ],
+          "size_m": [
+            0.673,
+            0.751,
+            1.043
+          ],
+          "z_rel_max_m": 1.597,
+          "speed_mps": 0.936,
+          "unknown_reason": null
+        },
+        {
+          "frame": 15,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            32.198,
+            -8.913,
+            -1.26
+          ],
+          "size_m": [
+            0.762,
+            0.67,
+            0.79
+          ],
+          "z_rel_max_m": 1.594,
+          "speed_mps": 1.192,
+          "unknown_reason": null
+        },
+        {
+          "frame": 20,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            32.724,
+            -8.469,
+            -1.323
+          ],
+          "size_m": [
+            0.463,
+            0.695,
+            0.811
+          ],
+          "z_rel_max_m": 1.301,
+          "speed_mps": 1.309,
+          "unknown_reason": null
+        },
+        {
+          "frame": 25,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            33.207,
+            -7.981,
+            -1.328
+          ],
+          "size_m": [
+            0.558,
+            0.712,
+            1.067
+          ],
+          "z_rel_max_m": 1.646,
+          "speed_mps": 1.361,
+          "unknown_reason": null
+        }
+      ]
+    },
+    {
+      "session": "20261116_s9_mode_a",
+      "object_id": "obj-024",
+      "unknown_ticks": 28,
+      "total_ticks": 36,
+      "frames": [
+        120,
+        390
+      ],
+      "max_net_disp_m": 15.31,
+      "mean_range_m": 44.71,
+      "mean_speed_mps": 0.621,
+      "mean_dz_m": 0.314,
+      "max_xy_span_m": 0.587,
+      "unknown_fine_reasons": {
+        "clutter_noise_cliff_dz_lt_0.72": 28
+      },
+      "sample_frames": [
+        {
+          "frame": 120,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            30.036,
+            -41.076,
+            -1.693
+          ],
+          "size_m": [
+            0.129,
+            0.155,
+            0.092
+          ],
+          "z_rel_max_m": 0.576,
+          "speed_mps": 1.097,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 125,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            30.061,
+            -40.642,
+            -2.027
+          ],
+          "size_m": [
+            0.129,
+            0.155,
+            0.092
+          ],
+          "z_rel_max_m": 0.576,
+          "speed_mps": 0.933,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 130,
+          "label": "pedestrian_runner",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            30.176,
+            -40.091,
+            -1.611
+          ],
+          "size_m": [
+            0.425,
+            0.534,
+            0.643
+          ],
+          "z_rel_max_m": 1.626,
+          "speed_mps": 0.628,
+          "unknown_reason": null
+        },
+        {
+          "frame": 135,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            30.179,
+            -39.75,
+            -1.308
+          ],
+          "size_m": [
+            0.444,
+            0.587,
+            0.186
+          ],
+          "z_rel_max_m": 1.26,
+          "speed_mps": 0.787,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 140,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            30.296,
+            -39.44,
+            -1.473
+          ],
+          "size_m": [
+            0.246,
+            0.055,
+            0.083
+          ],
+          "z_rel_max_m": 0.753,
+          "speed_mps": 0.656,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        }
+      ]
+    },
+    {
+      "session": "1125_s2_mode_m",
+      "object_id": "obj-018",
+      "unknown_ticks": 28,
+      "total_ticks": 30,
+      "frames": [
+        200,
+        345
+      ],
+      "max_net_disp_m": 11.59,
+      "mean_range_m": 16.37,
+      "mean_speed_mps": 1.295,
+      "mean_dz_m": 0.351,
+      "max_xy_span_m": 2.389,
+      "unknown_fine_reasons": {
+        "clutter_noise_cliff_dz_lt_0.72": 22,
+        "envelope_dz_lt_0.50": 6
+      },
+      "sample_frames": [
+        {
+          "frame": 200,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            20.42,
+            2.518,
+            -0.935
+          ],
+          "size_m": [
+            0.18,
+            0.346,
+            0.301
+          ],
+          "z_rel_max_m": 1.649,
+          "speed_mps": 1.377,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 205,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            20.058,
+            1.929,
+            -0.865
+          ],
+          "size_m": [
+            0.18,
+            0.346,
+            0.301
+          ],
+          "z_rel_max_m": 1.649,
+          "speed_mps": 1.17,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 210,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            19.678,
+            1.396,
+            -0.842
+          ],
+          "size_m": [
+            0.211,
+            0.381,
+            0.095
+          ],
+          "z_rel_max_m": 1.468,
+          "speed_mps": 0.827,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 215,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            19.421,
+            1.015,
+            -0.97
+          ],
+          "size_m": [
+            0.436,
+            0.513,
+            0.091
+          ],
+          "z_rel_max_m": 1.318,
+          "speed_mps": 0.899,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 220,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            19.475,
+            0.58,
+            -1.182
+          ],
+          "size_m": [
+            1.891,
+            0.692,
+            0.231
+          ],
+          "z_rel_max_m": 1.153,
+          "speed_mps": 0.894,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        }
+      ]
+    },
+    {
+      "session": "1125_s2_mode_m",
+      "object_id": "obj-026",
+      "unknown_ticks": 27,
+      "total_ticks": 33,
+      "frames": [
+        290,
+        450
+      ],
+      "max_net_disp_m": 34.12,
+      "mean_range_m": 24.95,
+      "mean_speed_mps": 1.773,
+      "mean_dz_m": 0.406,
+      "max_xy_span_m": 2.61,
+      "unknown_fine_reasons": {
+        "clutter_noise_cliff_dz_lt_0.72": 20,
+        "clutter_noise_dz_ge_0.72": 1,
+        "envelope_xy_gt_2.40_merged": 2,
+        "envelope_dz_lt_0.50": 4
+      },
+      "sample_frames": [
+        {
+          "frame": 290,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            30.62,
+            7.095,
+            -1.066
+          ],
+          "size_m": [
+            0.275,
+            0.235,
+            0.138
+          ],
+          "z_rel_max_m": 1.437,
+          "speed_mps": 1.247,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 295,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            30.22,
+            6.625,
+            -1.075
+          ],
+          "size_m": [
+            0.275,
+            0.235,
+            0.138
+          ],
+          "z_rel_max_m": 1.437,
+          "speed_mps": 1.06,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 300,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            29.876,
+            6.219,
+            -1.084
+          ],
+          "size_m": [
+            0.275,
+            0.235,
+            0.138
+          ],
+          "z_rel_max_m": 1.437,
+          "speed_mps": 0.901,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 305,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            29.503,
+            5.651,
+            -1.03
+          ],
+          "size_m": [
+            0.239,
+            0.238,
+            0.078
+          ],
+          "z_rel_max_m": 1.342,
+          "speed_mps": 0.605,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 310,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            29.322,
+            5.409,
+            -1.021
+          ],
+          "size_m": [
+            0.239,
+            0.238,
+            0.078
+          ],
+          "z_rel_max_m": 1.342,
+          "speed_mps": 0.515,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        }
+      ]
+    },
+    {
+      "session": "1125_s2_mode_m",
+      "object_id": "obj-025",
+      "unknown_ticks": 27,
+      "total_ticks": 27,
+      "frames": [
+        280,
+        410
+      ],
+      "max_net_disp_m": 14.2,
+      "mean_range_m": 16.7,
+      "mean_speed_mps": 0.988,
+      "mean_dz_m": 0.439,
+      "max_xy_span_m": 0.859,
+      "unknown_fine_reasons": {
+        "clutter_noise_cliff_dz_lt_0.72": 27
+      },
+      "sample_frames": [
+        {
+          "frame": 280,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            15.958,
+            -4.223,
+            -0.978
+          ],
+          "size_m": [
+            0.409,
+            0.8,
+            0.54
+          ],
+          "z_rel_max_m": 1.575,
+          "speed_mps": 1.06,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 285,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            15.713,
+            -4.651,
+            -0.961
+          ],
+          "size_m": [
+            0.453,
+            0.698,
+            0.631
+          ],
+          "z_rel_max_m": 1.648,
+          "speed_mps": 1.012,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 290,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            15.401,
+            -5.103,
+            -0.94
+          ],
+          "size_m": [
+            0.564,
+            0.66,
+            0.667
+          ],
+          "z_rel_max_m": 1.665,
+          "speed_mps": 1.064,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 295,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            15.136,
+            -5.525,
+            -0.922
+          ],
+          "size_m": [
+            0.473,
+            0.638,
+            0.665
+          ],
+          "z_rel_max_m": 1.682,
+          "speed_mps": 1.027,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 300,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            14.884,
+            -5.917,
+            -0.93
+          ],
+          "size_m": [
+            0.565,
+            0.705,
+            0.669
+          ],
+          "z_rel_max_m": 1.68,
+          "speed_mps": 0.961,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        }
+      ]
+    },
+    {
+      "session": "20261116_s9_mode_a",
+      "object_id": "obj-028",
+      "unknown_ticks": 26,
+      "total_ticks": 40,
+      "frames": [
+        200,
+        400
+      ],
+      "max_net_disp_m": 20.72,
+      "mean_range_m": 18.18,
+      "mean_speed_mps": 1.177,
+      "mean_dz_m": 0.528,
+      "max_xy_span_m": 3.57,
+      "unknown_fine_reasons": {
+        "static_class_moving_fence_wall_edge": 1,
+        "clutter_noise_cliff_dz_lt_0.72": 24,
+        "clutter_noise_dz_ge_0.72": 1
+      },
+      "sample_frames": [
+        {
+          "frame": 200,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "ELONGATED",
+          "center_lvl": [
+            21.378,
+            -16.458,
+            -1.581
+          ],
+          "size_m": [
+            2.293,
+            0.661,
+            1.222
+          ],
+          "z_rel_max_m": 1.448,
+          "speed_mps": 1.927,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 205,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            21.283,
+            -15.348,
+            -1.51
+          ],
+          "size_m": [
+            2.239,
+            0.988,
+            1.345
+          ],
+          "z_rel_max_m": 1.508,
+          "speed_mps": 2.112,
+          "unknown_reason": null
+        },
+        {
+          "frame": 210,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            20.905,
+            -14.849,
+            -1.564
+          ],
+          "size_m": [
+            2.294,
+            0.847,
+            1.031
+          ],
+          "z_rel_max_m": 1.239,
+          "speed_mps": 1.47,
+          "unknown_reason": null
+        },
+        {
+          "frame": 215,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            20.703,
+            -14.543,
+            -1.552
+          ],
+          "size_m": [
+            0.604,
+            0.475,
+            1.271
+          ],
+          "z_rel_max_m": 1.555,
+          "speed_mps": 0.969,
+          "unknown_reason": null
+        },
+        {
+          "frame": 220,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            20.287,
+            -14.374,
+            -1.462
+          ],
+          "size_m": [
+            0.474,
+            0.518,
+            0.944
+          ],
+          "z_rel_max_m": 1.592,
+          "speed_mps": 0.88,
+          "unknown_reason": null
+        }
+      ]
+    },
+    {
+      "session": "20261116_s9_mode_a",
+      "object_id": "obj-019",
+      "unknown_ticks": 26,
+      "total_ticks": 29,
+      "frames": [
+        75,
+        230
+      ],
+      "max_net_disp_m": 20.67,
+      "mean_range_m": 30.07,
+      "mean_speed_mps": 0.884,
+      "mean_dz_m": 0.365,
+      "max_xy_span_m": 1.113,
+      "unknown_fine_reasons": {
+        "clutter_noise_cliff_dz_lt_0.72": 22,
+        "clutter_noise_dz_ge_0.72": 4
+      },
+      "sample_frames": [
+        {
+          "frame": 75,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            23.549,
+            -31.15,
+            -0.937
+          ],
+          "size_m": [
+            0.199,
+            0.253,
+            0.119
+          ],
+          "z_rel_max_m": 1.321,
+          "speed_mps": 0.808,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 80,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            23.614,
+            -30.756,
+            -0.936
+          ],
+          "size_m": [
+            0.199,
+            0.253,
+            0.119
+          ],
+          "z_rel_max_m": 1.321,
+          "speed_mps": 0.687,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 85,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            23.671,
+            -30.414,
+            -0.935
+          ],
+          "size_m": [
+            0.199,
+            0.253,
+            0.119
+          ],
+          "z_rel_max_m": 1.321,
+          "speed_mps": 0.584,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 90,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            23.638,
+            -29.395,
+            -1.17
+          ],
+          "size_m": [
+            0.445,
+            0.481,
+            0.683
+          ],
+          "z_rel_max_m": 1.459,
+          "speed_mps": 0.653,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 95,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            23.647,
+            -29.076,
+            -1.221
+          ],
+          "size_m": [
+            0.445,
+            0.481,
+            0.683
+          ],
+          "z_rel_max_m": 1.459,
+          "speed_mps": 0.555,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        }
+      ]
+    },
+    {
+      "session": "1125_s2_mode_m",
+      "object_id": "obj-030",
+      "unknown_ticks": 23,
+      "total_ticks": 38,
+      "frames": [
+        340,
+        525
+      ],
+      "max_net_disp_m": 29.37,
+      "mean_range_m": 20.0,
+      "mean_speed_mps": 1.355,
+      "mean_dz_m": 0.654,
+      "max_xy_span_m": 3.232,
+      "unknown_fine_reasons": {
+        "clutter_noise_cliff_dz_lt_0.72": 17,
+        "clutter_noise_dz_ge_0.72": 3,
+        "envelope_xy_gt_2.40_merged": 2,
+        "envelope_dz_lt_0.50": 1
+      },
+      "sample_frames": [
+        {
+          "frame": 340,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            28.505,
+            5.47,
+            -0.849
+          ],
+          "size_m": [
+            0.084,
+            0.193,
+            0.035
+          ],
+          "z_rel_max_m": 1.58,
+          "speed_mps": 2.235,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 345,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            27.722,
+            4.449,
+            -0.96
+          ],
+          "size_m": [
+            0.211,
+            0.469,
+            0.091
+          ],
+          "z_rel_max_m": 1.256,
+          "speed_mps": 2.442,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 350,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            26.985,
+            3.479,
+            -0.97
+          ],
+          "size_m": [
+            0.211,
+            0.469,
+            0.091
+          ],
+          "z_rel_max_m": 1.256,
+          "speed_mps": 2.075,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 355,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            25.881,
+            1.335,
+            -1.072
+          ],
+          "size_m": [
+            1.134,
+            1.256,
+            0.314
+          ],
+          "z_rel_max_m": 1.361,
+          "speed_mps": 2.298,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 360,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "ELONGATED",
+          "center_lvl": [
+            25.353,
+            0.226,
+            -1.268
+          ],
+          "size_m": [
+            1.737,
+            0.599,
+            0.733
+          ],
+          "z_rel_max_m": 1.262,
+          "speed_mps": 2.416,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        }
+      ]
+    }
+  ],
+  "top10_oversized_or_merged_tracks": [
+    {
+      "session": "20261116_s9_mode_a",
+      "object_id": "obj-044",
+      "max_xy_span_m": 6.117,
+      "mean_speed_mps": 0.851,
+      "dominant_label": "UNKNOWN_MOVING",
+      "dominant_size_tier": "SMALL",
+      "frames": [
+        425,
+        450
+      ],
+      "mean_range_m": 25.62,
+      "sample_frames": [
+        {
+          "frame": 425,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            25.49,
+            4.389,
+            -1.09
+          ],
+          "size_m": [
+            0.097,
+            0.132,
+            0.035
+          ],
+          "z_rel_max_m": 1.596,
+          "speed_mps": 1.308,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 435,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "LARGE",
+          "center_lvl": [
+            25.215,
+            3.998,
+            -1.267
+          ],
+          "size_m": [
+            2.893,
+            6.117,
+            1.328
+          ],
+          "z_rel_max_m": 1.683,
+          "speed_mps": 0.877,
+          "unknown_reason": "SIZE_OUT_OF_PED_ENVELOPE"
+        },
+        {
+          "frame": 440,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            24.986,
+            4.023,
+            -1.189
+          ],
+          "size_m": [
+            0.482,
+            0.304,
+            0.099
+          ],
+          "z_rel_max_m": 1.278,
+          "speed_mps": 0.486,
+          "unknown_reason": "SIZE_OUT_OF_PED_ENVELOPE"
+        },
+        {
+          "frame": 450,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            25.282,
+            4.574,
+            -0.903
+          ],
+          "size_m": [
+            0.057,
+            0.214,
+            0.053
+          ],
+          "z_rel_max_m": 1.637,
+          "speed_mps": 0.733,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        }
+      ]
+    },
+    {
+      "session": "20261116_s9_mode_a",
+      "object_id": "obj-050",
+      "max_xy_span_m": 5.976,
+      "mean_speed_mps": 2.7,
+      "dominant_label": "UNKNOWN_MOVING",
+      "dominant_size_tier": "LARGE",
+      "frames": [
+        455,
+        460
+      ],
+      "mean_range_m": 22.88,
+      "sample_frames": [
+        {
+          "frame": 455,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "LARGE",
+          "center_lvl": [
+            22.985,
+            -1.921,
+            -1.375
+          ],
+          "size_m": [
+            2.161,
+            5.659,
+            1.213
+          ],
+          "z_rel_max_m": 1.646,
+          "speed_mps": 2.337,
+          "unknown_reason": "SIZE_OUT_OF_PED_ENVELOPE"
+        },
+        {
+          "frame": 460,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "LARGE",
+          "center_lvl": [
+            22.342,
+            -3.502,
+            -1.302
+          ],
+          "size_m": [
+            2.136,
+            5.976,
+            1.422
+          ],
+          "z_rel_max_m": 1.882,
+          "speed_mps": 3.063,
+          "unknown_reason": "SIZE_OUT_OF_PED_ENVELOPE"
+        }
+      ]
+    },
+    {
+      "session": "1125_s3_mode_m",
+      "object_id": "obj-054",
+      "max_xy_span_m": 3.619,
+      "mean_speed_mps": 1.503,
+      "dominant_label": "pedestrian_runner",
+      "dominant_size_tier": "MEDIUM_UPRIGHT",
+      "frames": [
+        305,
+        480
+      ],
+      "mean_range_m": 23.81,
+      "sample_frames": [
+        {
+          "frame": 305,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            28.266,
+            1.068,
+            -1.465
+          ],
+          "size_m": [
+            0.582,
+            0.891,
+            1.107
+          ],
+          "z_rel_max_m": 1.541,
+          "speed_mps": 1.498,
+          "unknown_reason": null
+        },
+        {
+          "frame": 310,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            27.549,
+            0.21,
+            -1.334
+          ],
+          "size_m": [
+            0.326,
+            0.397,
+            0.859
+          ],
+          "z_rel_max_m": 1.496,
+          "speed_mps": 1.985,
+          "unknown_reason": null
+        },
+        {
+          "frame": 315,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            27.011,
+            -0.481,
+            -1.33
+          ],
+          "size_m": [
+            0.785,
+            0.944,
+            0.414
+          ],
+          "z_rel_max_m": 1.081,
+          "speed_mps": 1.829,
+          "unknown_reason": "SIZE_OUT_OF_PED_ENVELOPE"
+        },
+        {
+          "frame": 320,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            26.444,
+            -1.224,
+            -1.283
+          ],
+          "size_m": [
+            0.632,
+            0.49,
+            0.945
+          ],
+          "z_rel_max_m": 1.531,
+          "speed_mps": 1.847,
+          "unknown_reason": null
+        },
+        {
+          "frame": 325,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            25.835,
+            -1.727,
+            -1.302
+          ],
+          "size_m": [
+            0.868,
+            1.5,
+            0.881
+          ],
+          "z_rel_max_m": 1.428,
+          "speed_mps": 1.679,
+          "unknown_reason": null
+        }
+      ]
+    },
+    {
+      "session": "1125_s3_mode_m",
+      "object_id": "obj-084",
+      "max_xy_span_m": 3.616,
+      "mean_speed_mps": 2.763,
+      "dominant_label": "UNKNOWN_MOVING",
+      "dominant_size_tier": "LARGE",
+      "frames": [
+        485,
+        545
+      ],
+      "mean_range_m": 21.1,
+      "sample_frames": [
+        {
+          "frame": 485,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            23.536,
+            -1.473,
+            -1.25
+          ],
+          "size_m": [
+            0.408,
+            0.644,
+            0.945
+          ],
+          "z_rel_max_m": 1.605,
+          "speed_mps": 2.81,
+          "unknown_reason": null
+        },
+        {
+          "frame": 490,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            22.697,
+            -2.631,
+            -1.102
+          ],
+          "size_m": [
+            0.1,
+            0.534,
+            0.442
+          ],
+          "z_rel_max_m": 1.61,
+          "speed_mps": 2.845,
+          "unknown_reason": "SIZE_OUT_OF_PED_ENVELOPE"
+        },
+        {
+          "frame": 495,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            21.776,
+            -4.007,
+            -1.075
+          ],
+          "size_m": [
+            0.714,
+            0.892,
+            0.862
+          ],
+          "z_rel_max_m": 1.616,
+          "speed_mps": 3.151,
+          "unknown_reason": null
+        },
+        {
+          "frame": 500,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "LARGE",
+          "center_lvl": [
+            21.246,
+            -4.706,
+            -1.202
+          ],
+          "size_m": [
+            2.354,
+            3.55,
+            1.041
+          ],
+          "z_rel_max_m": 1.688,
+          "speed_mps": 2.229,
+          "unknown_reason": "SIZE_OUT_OF_PED_ENVELOPE"
+        },
+        {
+          "frame": 505,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "LARGE",
+          "center_lvl": [
+            20.521,
+            -5.769,
+            -1.198
+          ],
+          "size_m": [
+            2.25,
+            3.616,
+            1.154
+          ],
+          "z_rel_max_m": 1.766,
+          "speed_mps": 2.46,
+          "unknown_reason": "SIZE_OUT_OF_PED_ENVELOPE"
+        }
+      ]
+    },
+    {
+      "session": "20261116_s9_mode_a",
+      "object_id": "obj-028",
+      "max_xy_span_m": 3.57,
+      "mean_speed_mps": 1.177,
+      "dominant_label": "UNKNOWN_MOVING",
+      "dominant_size_tier": "SMALL",
+      "frames": [
+        200,
+        400
+      ],
+      "mean_range_m": 18.18,
+      "sample_frames": [
+        {
+          "frame": 200,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "ELONGATED",
+          "center_lvl": [
+            21.378,
+            -16.458,
+            -1.581
+          ],
+          "size_m": [
+            2.293,
+            0.661,
+            1.222
+          ],
+          "z_rel_max_m": 1.448,
+          "speed_mps": 1.927,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 205,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            21.283,
+            -15.348,
+            -1.51
+          ],
+          "size_m": [
+            2.239,
+            0.988,
+            1.345
+          ],
+          "z_rel_max_m": 1.508,
+          "speed_mps": 2.112,
+          "unknown_reason": null
+        },
+        {
+          "frame": 210,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            20.905,
+            -14.849,
+            -1.564
+          ],
+          "size_m": [
+            2.294,
+            0.847,
+            1.031
+          ],
+          "z_rel_max_m": 1.239,
+          "speed_mps": 1.47,
+          "unknown_reason": null
+        },
+        {
+          "frame": 215,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            20.703,
+            -14.543,
+            -1.552
+          ],
+          "size_m": [
+            0.604,
+            0.475,
+            1.271
+          ],
+          "z_rel_max_m": 1.555,
+          "speed_mps": 0.969,
+          "unknown_reason": null
+        },
+        {
+          "frame": 220,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            20.287,
+            -14.374,
+            -1.462
+          ],
+          "size_m": [
+            0.474,
+            0.518,
+            0.944
+          ],
+          "z_rel_max_m": 1.592,
+          "speed_mps": 0.88,
+          "unknown_reason": null
+        }
+      ]
+    },
+    {
+      "session": "1125_s3_mode_m",
+      "object_id": "obj-055",
+      "max_xy_span_m": 3.501,
+      "mean_speed_mps": 3.156,
+      "dominant_label": "UNKNOWN_MOVING",
+      "dominant_size_tier": "SMALL",
+      "frames": [
+        300,
+        395
+      ],
+      "mean_range_m": 25.39,
+      "sample_frames": [
+        {
+          "frame": 300,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            32.214,
+            7.419,
+            -1.038
+          ],
+          "size_m": [
+            0.735,
+            0.946,
+            0.411
+          ],
+          "z_rel_max_m": 1.648,
+          "speed_mps": 2.11,
+          "unknown_reason": "SIZE_OUT_OF_PED_ENVELOPE"
+        },
+        {
+          "frame": 305,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            30.979,
+            5.877,
+            -1.424
+          ],
+          "size_m": [
+            0.835,
+            0.883,
+            0.19
+          ],
+          "z_rel_max_m": 0.703,
+          "speed_mps": 3.359,
+          "unknown_reason": "SIZE_OUT_OF_PED_ENVELOPE"
+        },
+        {
+          "frame": 310,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            29.343,
+            3.924,
+            -1.364
+          ],
+          "size_m": [
+            0.467,
+            0.813,
+            0.773
+          ],
+          "z_rel_max_m": 1.456,
+          "speed_mps": 4.472,
+          "unknown_reason": null
+        },
+        {
+          "frame": 315,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            27.822,
+            2.108,
+            -1.588
+          ],
+          "size_m": [
+            0.47,
+            0.505,
+            0.199
+          ],
+          "z_rel_max_m": 0.722,
+          "speed_mps": 4.665,
+          "unknown_reason": "SIZE_OUT_OF_PED_ENVELOPE"
+        },
+        {
+          "frame": 320,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            26.645,
+            0.648,
+            -1.675
+          ],
+          "size_m": [
+            0.239,
+            0.677,
+            0.253
+          ],
+          "z_rel_max_m": 0.808,
+          "speed_mps": 4.042,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        }
+      ]
+    },
+    {
+      "session": "1125_s3_mode_m",
+      "object_id": "obj-051",
+      "max_xy_span_m": 3.489,
+      "mean_speed_mps": 2.816,
+      "dominant_label": "pedestrian_runner",
+      "dominant_size_tier": "MEDIUM_UPRIGHT",
+      "frames": [
+        275,
+        385
+      ],
+      "mean_range_m": 24.83,
+      "sample_frames": [
+        {
+          "frame": 275,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            28.548,
+            5.982,
+            -1.449
+          ],
+          "size_m": [
+            0.105,
+            0.339,
+            0.089
+          ],
+          "z_rel_max_m": 0.713,
+          "speed_mps": 2.146,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 280,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            27.706,
+            4.793,
+            -1.334
+          ],
+          "size_m": [
+            0.684,
+            0.944,
+            0.916
+          ],
+          "z_rel_max_m": 1.58,
+          "speed_mps": 2.574,
+          "unknown_reason": null
+        },
+        {
+          "frame": 285,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            26.926,
+            3.712,
+            -1.399
+          ],
+          "size_m": [
+            0.684,
+            0.944,
+            0.916
+          ],
+          "z_rel_max_m": 1.58,
+          "speed_mps": 2.188,
+          "unknown_reason": null
+        },
+        {
+          "frame": 290,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            25.69,
+            1.74,
+            -1.259
+          ],
+          "size_m": [
+            0.586,
+            1.114,
+            0.732
+          ],
+          "z_rel_max_m": 1.61,
+          "speed_mps": 2.287,
+          "unknown_reason": null
+        },
+        {
+          "frame": 295,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            25.098,
+            0.741,
+            -1.438
+          ],
+          "size_m": [
+            0.153,
+            0.313,
+            0.065
+          ],
+          "z_rel_max_m": 0.8,
+          "speed_mps": 2.31,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        }
+      ]
+    },
+    {
+      "session": "1125_s3_mode_m",
+      "object_id": "obj-019",
+      "max_xy_span_m": 3.481,
+      "mean_speed_mps": 2.462,
+      "dominant_label": "pedestrian_runner",
+      "dominant_size_tier": "MEDIUM_UPRIGHT",
+      "frames": [
+        65,
+        180
+      ],
+      "mean_range_m": 24.08,
+      "sample_frames": [
+        {
+          "frame": 65,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            29.753,
+            2.973,
+            -1.462
+          ],
+          "size_m": [
+            1.385,
+            0.796,
+            0.374
+          ],
+          "z_rel_max_m": 0.721,
+          "speed_mps": 1.731,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 70,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            28.792,
+            1.42,
+            -1.315
+          ],
+          "size_m": [
+            1.363,
+            1.262,
+            1.078
+          ],
+          "z_rel_max_m": 1.727,
+          "speed_mps": 2.972,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 75,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            28.153,
+            0.041,
+            -1.297
+          ],
+          "size_m": [
+            1.919,
+            1.616,
+            1.119
+          ],
+          "z_rel_max_m": 1.642,
+          "speed_mps": 3.012,
+          "unknown_reason": null
+        },
+        {
+          "frame": 80,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            27.291,
+            -1.4,
+            -1.356
+          ],
+          "size_m": [
+            1.657,
+            1.805,
+            1.328
+          ],
+          "z_rel_max_m": 1.835,
+          "speed_mps": 3.264,
+          "unknown_reason": null
+        },
+        {
+          "frame": 85,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            26.418,
+            -2.686,
+            -1.226
+          ],
+          "size_m": [
+            1.753,
+            2.07,
+            1.005
+          ],
+          "z_rel_max_m": 1.741,
+          "speed_mps": 3.164,
+          "unknown_reason": null
+        }
+      ]
+    },
+    {
+      "session": "1125_s3_mode_m",
+      "object_id": "obj-064",
+      "max_xy_span_m": 3.407,
+      "mean_speed_mps": 1.478,
+      "dominant_label": "UNKNOWN_MOVING",
+      "dominant_size_tier": "SMALL",
+      "frames": [
+        380,
+        420
+      ],
+      "mean_range_m": 24.58,
+      "sample_frames": [
+        {
+          "frame": 380,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "LARGE",
+          "center_lvl": [
+            16.652,
+            -17.353,
+            -1.188
+          ],
+          "size_m": [
+            1.843,
+            3.407,
+            1.367
+          ],
+          "z_rel_max_m": 1.693,
+          "speed_mps": 2.947,
+          "unknown_reason": "SIZE_OUT_OF_PED_ENVELOPE"
+        },
+        {
+          "frame": 385,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            16.181,
+            -17.612,
+            -1.29
+          ],
+          "size_m": [
+            0.477,
+            0.395,
+            0.333
+          ],
+          "z_rel_max_m": 1.102,
+          "speed_mps": 1.65,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 390,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            15.873,
+            -17.909,
+            -1.413
+          ],
+          "size_m": [
+            0.387,
+            0.384,
+            0.549
+          ],
+          "z_rel_max_m": 1.1,
+          "speed_mps": 1.134,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 395,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            15.63,
+            -18.263,
+            -1.503
+          ],
+          "size_m": [
+            0.522,
+            0.327,
+            0.084
+          ],
+          "z_rel_max_m": 0.85,
+          "speed_mps": 0.961,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 400,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            15.435,
+            -18.899,
+            -1.348
+          ],
+          "size_m": [
+            0.309,
+            0.494,
+            1.097
+          ],
+          "z_rel_max_m": 1.583,
+          "speed_mps": 1.193,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        }
+      ]
+    },
+    {
+      "session": "1125_s3_mode_m",
+      "object_id": "obj-073",
+      "max_xy_span_m": 3.263,
+      "mean_speed_mps": 1.36,
+      "dominant_label": "pedestrian_runner",
+      "dominant_size_tier": "MEDIUM_UPRIGHT",
+      "frames": [
+        420,
+        545
+      ],
+      "mean_range_m": 27.58,
+      "sample_frames": [
+        {
+          "frame": 420,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            31.604,
+            7.754,
+            -0.977
+          ],
+          "size_m": [
+            0.981,
+            0.978,
+            1.068
+          ],
+          "z_rel_max_m": 1.805,
+          "speed_mps": 0.654,
+          "unknown_reason": null
+        },
+        {
+          "frame": 425,
+          "label": "pedestrian_runner",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            31.526,
+            6.708,
+            -0.945
+          ],
+          "size_m": [
+            0.869,
+            0.529,
+            0.56
+          ],
+          "z_rel_max_m": 1.739,
+          "speed_mps": 1.597,
+          "unknown_reason": null
+        },
+        {
+          "frame": 430,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            31.323,
+            6.102,
+            -1.55
+          ],
+          "size_m": [
+            0.113,
+            0.17,
+            0.047
+          ],
+          "z_rel_max_m": 0.485,
+          "speed_mps": 1.586,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 435,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            30.979,
+            5.878,
+            -1.372
+          ],
+          "size_m": [
+            0.528,
+            1.369,
+            0.976
+          ],
+          "z_rel_max_m": 1.504,
+          "speed_mps": 0.936,
+          "unknown_reason": null
+        },
+        {
+          "frame": 440,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            30.552,
+            5.429,
+            -1.018
+          ],
+          "size_m": [
+            0.609,
+            1.26,
+            0.301
+          ],
+          "z_rel_max_m": 1.608,
+          "speed_mps": 1.225,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        }
+      ]
+    }
+  ],
+  "top10_far_range_flickering_tracks": [
+    {
+      "session": "1125_s3_mode_m",
+      "object_id": "obj-007",
+      "mean_range_m": 41.61,
+      "flips": 7,
+      "flip_rate": 0.1667,
+      "unknown_ticks": 32,
+      "ticks": 43,
+      "frames": [
+        5,
+        215
+      ],
+      "sample_frames": [
+        {
+          "frame": 5,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            31.263,
+            -9.672,
+            -1.144
+          ],
+          "size_m": [
+            0.739,
+            0.672,
+            1.117
+          ],
+          "z_rel_max_m": 1.616,
+          "speed_mps": 0.622,
+          "unknown_reason": null
+        },
+        {
+          "frame": 10,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            31.677,
+            -9.35,
+            -1.316
+          ],
+          "size_m": [
+            0.673,
+            0.751,
+            1.043
+          ],
+          "z_rel_max_m": 1.597,
+          "speed_mps": 0.936,
+          "unknown_reason": null
+        },
+        {
+          "frame": 15,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            32.198,
+            -8.913,
+            -1.26
+          ],
+          "size_m": [
+            0.762,
+            0.67,
+            0.79
+          ],
+          "z_rel_max_m": 1.594,
+          "speed_mps": 1.192,
+          "unknown_reason": null
+        },
+        {
+          "frame": 20,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            32.724,
+            -8.469,
+            -1.323
+          ],
+          "size_m": [
+            0.463,
+            0.695,
+            0.811
+          ],
+          "z_rel_max_m": 1.301,
+          "speed_mps": 1.309,
+          "unknown_reason": null
+        },
+        {
+          "frame": 25,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            33.207,
+            -7.981,
+            -1.328
+          ],
+          "size_m": [
+            0.558,
+            0.712,
+            1.067
+          ],
+          "z_rel_max_m": 1.646,
+          "speed_mps": 1.361,
+          "unknown_reason": null
+        }
+      ]
+    },
+    {
+      "session": "20261116_s9_mode_a",
+      "object_id": "obj-024",
+      "mean_range_m": 44.71,
+      "flips": 6,
+      "flip_rate": 0.1714,
+      "unknown_ticks": 28,
+      "ticks": 36,
+      "frames": [
+        120,
+        390
+      ],
+      "sample_frames": [
+        {
+          "frame": 120,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            30.036,
+            -41.076,
+            -1.693
+          ],
+          "size_m": [
+            0.129,
+            0.155,
+            0.092
+          ],
+          "z_rel_max_m": 0.576,
+          "speed_mps": 1.097,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 125,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            30.061,
+            -40.642,
+            -2.027
+          ],
+          "size_m": [
+            0.129,
+            0.155,
+            0.092
+          ],
+          "z_rel_max_m": 0.576,
+          "speed_mps": 0.933,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 130,
+          "label": "pedestrian_runner",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            30.176,
+            -40.091,
+            -1.611
+          ],
+          "size_m": [
+            0.425,
+            0.534,
+            0.643
+          ],
+          "z_rel_max_m": 1.626,
+          "speed_mps": 0.628,
+          "unknown_reason": null
+        },
+        {
+          "frame": 135,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            30.179,
+            -39.75,
+            -1.308
+          ],
+          "size_m": [
+            0.444,
+            0.587,
+            0.186
+          ],
+          "z_rel_max_m": 1.26,
+          "speed_mps": 0.787,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 140,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            30.296,
+            -39.44,
+            -1.473
+          ],
+          "size_m": [
+            0.246,
+            0.055,
+            0.083
+          ],
+          "z_rel_max_m": 0.753,
+          "speed_mps": 0.656,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        }
+      ]
+    },
+    {
+      "session": "1125_s3_mode_m",
+      "object_id": "obj-079",
+      "mean_range_m": 67.86,
+      "flips": 4,
+      "flip_rate": 0.25,
+      "unknown_ticks": 3,
+      "ticks": 17,
+      "frames": [
+        465,
+        545
+      ],
+      "sample_frames": [
+        {
+          "frame": 465,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            60.092,
+            -33.818,
+            -1.172
+          ],
+          "size_m": [
+            0.454,
+            0.511,
+            0.824
+          ],
+          "z_rel_max_m": 1.714,
+          "speed_mps": 1.17,
+          "unknown_reason": null
+        },
+        {
+          "frame": 470,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            60.36,
+            -32.997,
+            -1.046
+          ],
+          "size_m": [
+            0.514,
+            0.126,
+            0.038
+          ],
+          "z_rel_max_m": 1.242,
+          "speed_mps": 1.541,
+          "unknown_reason": "SIZE_OUT_OF_PED_ENVELOPE"
+        },
+        {
+          "frame": 475,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            60.499,
+            -32.196,
+            -1.086
+          ],
+          "size_m": [
+            0.324,
+            0.565,
+            0.605
+          ],
+          "z_rel_max_m": 1.583,
+          "speed_mps": 1.581,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 480,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            60.719,
+            -31.519,
+            -1.336
+          ],
+          "size_m": [
+            0.358,
+            0.884,
+            0.898
+          ],
+          "z_rel_max_m": 1.442,
+          "speed_mps": 1.506,
+          "unknown_reason": null
+        },
+        {
+          "frame": 485,
+          "label": "pedestrian_runner",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            60.882,
+            -30.919,
+            -1.25
+          ],
+          "size_m": [
+            0.567,
+            0.487,
+            0.708
+          ],
+          "z_rel_max_m": 1.671,
+          "speed_mps": 1.32,
+          "unknown_reason": null
+        }
+      ]
+    },
+    {
+      "session": "20261116_s9_mode_a",
+      "object_id": "obj-011",
+      "mean_range_m": 36.36,
+      "flips": 3,
+      "flip_rate": 0.2727,
+      "unknown_ticks": 7,
+      "ticks": 12,
+      "frames": [
+        10,
+        65
+      ],
+      "sample_frames": [
+        {
+          "frame": 10,
+          "label": "pedestrian_runner",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            24.438,
+            -30.287,
+            -1.341
+          ],
+          "size_m": [
+            0.462,
+            0.684,
+            0.561
+          ],
+          "z_rel_max_m": 1.174,
+          "speed_mps": 0.727,
+          "unknown_reason": null
+        },
+        {
+          "frame": 15,
+          "label": "pedestrian_runner",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            24.434,
+            -29.966,
+            -1.518
+          ],
+          "size_m": [
+            0.462,
+            0.684,
+            0.561
+          ],
+          "z_rel_max_m": 1.174,
+          "speed_mps": 0.618,
+          "unknown_reason": null
+        },
+        {
+          "frame": 20,
+          "label": "pedestrian_runner",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            24.43,
+            -29.699,
+            -1.666
+          ],
+          "size_m": [
+            0.462,
+            0.684,
+            0.561
+          ],
+          "z_rel_max_m": 1.174,
+          "speed_mps": 0.525,
+          "unknown_reason": null
+        },
+        {
+          "frame": 25,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            24.346,
+            -28.769,
+            -1.777
+          ],
+          "size_m": [
+            0.434,
+            0.213,
+            0.096
+          ],
+          "z_rel_max_m": 0.755,
+          "speed_mps": 0.584,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 30,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            24.265,
+            -28.115,
+            -1.612
+          ],
+          "size_m": [
+            0.336,
+            0.346,
+            0.882
+          ],
+          "z_rel_max_m": 1.395,
+          "speed_mps": 1.079,
+          "unknown_reason": null
+        }
+      ]
+    },
+    {
+      "session": "1125_s3_mode_m",
+      "object_id": "obj-059",
+      "mean_range_m": 64.64,
+      "flips": 2,
+      "flip_rate": 0.2,
+      "unknown_ticks": 10,
+      "ticks": 11,
+      "frames": [
+        330,
+        380
+      ],
+      "sample_frames": [
+        {
+          "frame": 330,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            61.926,
+            -0.328,
+            -1.304
+          ],
+          "size_m": [
+            0.273,
+            0.606,
+            0.706
+          ],
+          "z_rel_max_m": 1.473,
+          "speed_mps": 1.094,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 335,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            62.665,
+            -0.3,
+            -1.268
+          ],
+          "size_m": [
+            0.568,
+            0.593,
+            0.633
+          ],
+          "z_rel_max_m": 1.556,
+          "speed_mps": 1.333,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 340,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            63.228,
+            -0.428,
+            -1.428
+          ],
+          "size_m": [
+            0.449,
+            0.511,
+            0.069
+          ],
+          "z_rel_max_m": 0.834,
+          "speed_mps": 1.227,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 345,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            63.715,
+            -0.523,
+            -1.277
+          ],
+          "size_m": [
+            0.479,
+            0.586,
+            0.872
+          ],
+          "z_rel_max_m": 1.551,
+          "speed_mps": 1.08,
+          "unknown_reason": null
+        },
+        {
+          "frame": 350,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            64.215,
+            -0.619,
+            -1.351
+          ],
+          "size_m": [
+            0.34,
+            0.461,
+            0.049
+          ],
+          "z_rel_max_m": 0.924,
+          "speed_mps": 1.037,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        }
+      ]
+    },
+    {
+      "session": "20261116_s9_mode_a",
+      "object_id": "obj-018",
+      "mean_range_m": 35.96,
+      "flips": 2,
+      "flip_rate": 0.25,
+      "unknown_ticks": 8,
+      "ticks": 9,
+      "frames": [
+        65,
+        105
+      ],
+      "sample_frames": [
+        {
+          "frame": 65,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            24.902,
+            -28.639,
+            -1.655
+          ],
+          "size_m": [
+            1.026,
+            0.485,
+            0.224
+          ],
+          "z_rel_max_m": 1.058,
+          "speed_mps": 0.624,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 70,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            24.988,
+            -28.19,
+            -1.568
+          ],
+          "size_m": [
+            0.853,
+            0.513,
+            0.797
+          ],
+          "z_rel_max_m": 1.429,
+          "speed_mps": 0.823,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 75,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            25.063,
+            -27.48,
+            -1.437
+          ],
+          "size_m": [
+            0.696,
+            0.56,
+            0.732
+          ],
+          "z_rel_max_m": 1.167,
+          "speed_mps": 1.239,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 80,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            24.799,
+            -26.875,
+            -1.428
+          ],
+          "size_m": [
+            0.37,
+            0.308,
+            0.775
+          ],
+          "z_rel_max_m": 1.522,
+          "speed_mps": 1.261,
+          "unknown_reason": null
+        },
+        {
+          "frame": 85,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            24.601,
+            -26.3,
+            -1.213
+          ],
+          "size_m": [
+            0.432,
+            0.575,
+            0.151
+          ],
+          "z_rel_max_m": 1.319,
+          "speed_mps": 1.261,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        }
+      ]
+    },
+    {
+      "session": "1125_s3_mode_m",
+      "object_id": "obj-025",
+      "mean_range_m": 69.64,
+      "flips": 1,
+      "flip_rate": 0.0833,
+      "unknown_ticks": 11,
+      "ticks": 13,
+      "frames": [
+        95,
+        155
+      ],
+      "sample_frames": [
+        {
+          "frame": 95,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            66.331,
+            11.672,
+            -1.476
+          ],
+          "size_m": [
+            0.197,
+            0.332,
+            1.198
+          ],
+          "z_rel_max_m": 1.742,
+          "speed_mps": 1.115,
+          "unknown_reason": null
+        },
+        {
+          "frame": 100,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            66.681,
+            12.097,
+            -1.587
+          ],
+          "size_m": [
+            0.197,
+            0.332,
+            1.198
+          ],
+          "z_rel_max_m": 1.742,
+          "speed_mps": 0.948,
+          "unknown_reason": null
+        },
+        {
+          "frame": 105,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            67.099,
+            13.063,
+            -1.562
+          ],
+          "size_m": [
+            0.301,
+            0.654,
+            0.191
+          ],
+          "z_rel_max_m": 0.95,
+          "speed_mps": 1.005,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 110,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            67.179,
+            13.57,
+            -1.404
+          ],
+          "size_m": [
+            0.406,
+            0.455,
+            0.204
+          ],
+          "z_rel_max_m": 1.093,
+          "speed_mps": 1.022,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 115,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            67.389,
+            14.302,
+            -1.263
+          ],
+          "size_m": [
+            0.536,
+            0.497,
+            0.739
+          ],
+          "z_rel_max_m": 1.244,
+          "speed_mps": 1.361,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        }
+      ]
+    },
+    {
+      "session": "1125_s3_mode_m",
+      "object_id": "obj-069",
+      "mean_range_m": 72.1,
+      "flips": 1,
+      "flip_rate": 0.125,
+      "unknown_ticks": 8,
+      "ticks": 9,
+      "frames": [
+        395,
+        455
+      ],
+      "sample_frames": [
+        {
+          "frame": 395,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            68.763,
+            -1.297,
+            -1.25
+          ],
+          "size_m": [
+            0.202,
+            0.465,
+            0.754
+          ],
+          "z_rel_max_m": 1.63,
+          "speed_mps": 0.767,
+          "unknown_reason": null
+        },
+        {
+          "frame": 415,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            71.063,
+            -1.873,
+            -1.092
+          ],
+          "size_m": [
+            0.134,
+            0.479,
+            0.042
+          ],
+          "z_rel_max_m": 1.257,
+          "speed_mps": 0.619,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 420,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            71.332,
+            -2.01,
+            -1.372
+          ],
+          "size_m": [
+            0.445,
+            0.471,
+            0.052
+          ],
+          "z_rel_max_m": 0.811,
+          "speed_mps": 0.707,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 425,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            71.695,
+            -2.11,
+            -1.46
+          ],
+          "size_m": [
+            0.161,
+            0.543,
+            0.065
+          ],
+          "z_rel_max_m": 0.932,
+          "speed_mps": 0.738,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 430,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            72.026,
+            -2.215,
+            -1.577
+          ],
+          "size_m": [
+            0.161,
+            0.543,
+            0.065
+          ],
+          "z_rel_max_m": 0.932,
+          "speed_mps": 0.627,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        }
+      ]
+    },
+    {
+      "session": "20261116_s9_mode_a",
+      "object_id": "obj-008",
+      "mean_range_m": 45.56,
+      "flips": 1,
+      "flip_rate": 0.1111,
+      "unknown_ticks": 7,
+      "ticks": 10,
+      "frames": [
+        120,
+        450
+      ],
+      "sample_frames": [
+        {
+          "frame": 120,
+          "label": "pedestrian_runner",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            43.941,
+            9.706,
+            -1.129
+          ],
+          "size_m": [
+            0.259,
+            0.484,
+            0.649
+          ],
+          "z_rel_max_m": 1.632,
+          "speed_mps": 0.278,
+          "unknown_reason": null
+        },
+        {
+          "frame": 145,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            44.089,
+            10.044,
+            -1.49
+          ],
+          "size_m": [
+            0.256,
+            0.527,
+            0.865
+          ],
+          "z_rel_max_m": 1.401,
+          "speed_mps": 0.086,
+          "unknown_reason": null
+        },
+        {
+          "frame": 245,
+          "label": "pedestrian_runner",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            44.265,
+            10.599,
+            -1.244
+          ],
+          "size_m": [
+            0.372,
+            0.445,
+            1.098
+          ],
+          "z_rel_max_m": 1.656,
+          "speed_mps": 0.22,
+          "unknown_reason": null
+        },
+        {
+          "frame": 305,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            43.087,
+            11.011,
+            -1.051
+          ],
+          "size_m": [
+            0.156,
+            0.042,
+            0.171
+          ],
+          "z_rel_max_m": 1.299,
+          "speed_mps": 1.679,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        },
+        {
+          "frame": 315,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            44.324,
+            10.629,
+            -0.727
+          ],
+          "size_m": [
+            0.241,
+            0.22,
+            0.118
+          ],
+          "z_rel_max_m": 1.731,
+          "speed_mps": 1.0,
+          "unknown_reason": "MOVING_NON_TRAINED_CLASS"
+        }
+      ]
+    },
+    {
+      "session": "1125_s2_mode_m",
+      "object_id": "obj-038",
+      "mean_range_m": 72.61,
+      "flips": 1,
+      "flip_rate": 0.2,
+      "unknown_ticks": 3,
+      "ticks": 6,
+      "frames": [
+        395,
+        420
+      ],
+      "sample_frames": [
+        {
+          "frame": 395,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            61.174,
+            -35.599,
+            -1.079
+          ],
+          "size_m": [
+            0.35,
+            0.525,
+            0.067
+          ],
+          "z_rel_max_m": 1.398,
+          "speed_mps": 1.538,
+          "unknown_reason": "UNLINKED_HOLDER_CLASS"
+        },
+        {
+          "frame": 400,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            61.896,
+            -35.99,
+            -1.044
+          ],
+          "size_m": [
+            0.628,
+            0.532,
+            0.318
+          ],
+          "z_rel_max_m": 1.424,
+          "speed_mps": 1.604,
+          "unknown_reason": "UNLINKED_HOLDER_CLASS"
+        },
+        {
+          "frame": 405,
+          "label": "UNKNOWN_MOVING",
+          "size_tier": "SMALL",
+          "center_lvl": [
+            62.373,
+            -36.344,
+            -1.263
+          ],
+          "size_m": [
+            0.3,
+            0.447,
+            0.22
+          ],
+          "z_rel_max_m": 1.019,
+          "speed_mps": 1.343,
+          "unknown_reason": "UNLINKED_HOLDER_CLASS"
+        },
+        {
+          "frame": 410,
+          "label": "wire_holder",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            64.073,
+            -34.887,
+            -1.094
+          ],
+          "size_m": [
+            0.49,
+            0.548,
+            1.222
+          ],
+          "z_rel_max_m": 1.687,
+          "speed_mps": 3.12,
+          "unknown_reason": null
+        },
+        {
+          "frame": 415,
+          "label": "wire_holder",
+          "size_tier": "MEDIUM_UPRIGHT",
+          "center_lvl": [
+            65.387,
+            -34.045,
+            -1.024
+          ],
+          "size_m": [
+            0.49,
+            0.548,
+            1.222
+          ],
+          "z_rel_max_m": 1.687,
+          "speed_mps": 2.652,
+          "unknown_reason": null
+        }
+      ]
+    }
+  ],
+  "top10_id_break_pairs": [
+    {
+      "session": "1125_s3_mode_m",
+      "track_a": "obj-023",
+      "track_b": "obj-026",
+      "gap_frames": 15,
+      "dist_m": 1.38,
+      "a_end_frame": 95,
+      "b_start_frame": 110,
+      "a_end_xy": [
+        27.44,
+        7.34
+      ],
+      "b_start_xy": [
+        26.24,
+        6.68
+      ]
+    },
+    {
+      "session": "1125_s3_mode_m",
+      "track_a": "obj-087",
+      "track_b": "obj-090",
+      "gap_frames": 0,
+      "dist_m": 1.53,
+      "a_end_frame": 535,
+      "b_start_frame": 535,
+      "a_end_xy": [
+        31.33,
+        3.39
+      ],
+      "b_start_xy": [
+        30.45,
+        2.14
+      ]
+    },
+    {
+      "session": "1125_s3_mode_m",
+      "track_a": "obj-060",
+      "track_b": "obj-064",
+      "gap_frames": 10,
+      "dist_m": 1.67,
+      "a_end_frame": 370,
+      "b_start_frame": 380,
+      "a_end_xy": [
+        15.96,
+        -18.87
+      ],
+      "b_start_xy": [
+        16.65,
+        -17.35
+      ]
+    },
+    {
+      "session": "20261116_s9_mode_a",
+      "track_a": "obj-026",
+      "track_b": "obj-027",
+      "gap_frames": 20,
+      "dist_m": 1.9,
+      "a_end_frame": 145,
+      "b_start_frame": 165,
+      "a_end_xy": [
+        15.27,
+        -19.22
+      ],
+      "b_start_xy": [
+        13.44,
+        -18.71
+      ]
+    },
+    {
+      "session": "1125_s3_mode_m",
+      "track_a": "obj-059",
+      "track_b": "obj-069",
+      "gap_frames": 15,
+      "dist_m": 2.11,
+      "a_end_frame": 380,
+      "b_start_frame": 395,
+      "a_end_xy": [
+        66.7,
+        -0.83
+      ],
+      "b_start_xy": [
+        68.76,
+        -1.3
+      ]
+    },
+    {
+      "session": "1125_s3_mode_m",
+      "track_a": "obj-023",
+      "track_b": "obj-024",
+      "gap_frames": 0,
+      "dist_m": 2.34,
+      "a_end_frame": 95,
+      "b_start_frame": 95,
+      "a_end_xy": [
+        27.44,
+        7.34
+      ],
+      "b_start_xy": [
+        29.5,
+        6.23
+      ]
+    },
+    {
+      "session": "1125_s3_mode_m",
+      "track_a": "obj-018",
+      "track_b": "obj-023",
+      "gap_frames": 15,
+      "dist_m": 2.51,
+      "a_end_frame": 65,
+      "b_start_frame": 80,
+      "a_end_xy": [
+        31.94,
+        4.77
+      ],
+      "b_start_xy": [
+        32.1,
+        7.27
+      ]
+    },
+    {
+      "session": "1125_s2_mode_m",
+      "track_a": "obj-021",
+      "track_b": "obj-027",
+      "gap_frames": 20,
+      "dist_m": 2.66,
+      "a_end_frame": 295,
+      "b_start_frame": 315,
+      "a_end_xy": [
+        19.15,
+        -8.71
+      ],
+      "b_start_xy": [
+        19.42,
+        -11.35
+      ]
+    },
+    {
+      "session": "1125_s3_mode_m",
+      "track_a": "obj-018",
+      "track_b": "obj-019",
+      "gap_frames": 0,
+      "dist_m": 2.83,
+      "a_end_frame": 65,
+      "b_start_frame": 65,
+      "a_end_xy": [
+        31.94,
+        4.77
+      ],
+      "b_start_xy": [
+        29.75,
+        2.97
+      ]
+    },
+    {
+      "session": "1125_s3_mode_m",
+      "track_a": "obj-018",
+      "track_b": "obj-020",
+      "gap_frames": 15,
+      "dist_m": 2.91,
+      "a_end_frame": 65,
+      "b_start_frame": 80,
+      "a_end_xy": [
+        31.94,
+        4.77
+      ],
+      "b_start_xy": [
+        34.01,
+        6.81
+      ]
+    }
+  ],
+  "sample_missing_holder_frames": [
+    {
+      "session": "1125_s2_mode_m",
+      "frame": 130,
+      "wire_range_m": 42.0685,
+      "measured_segment_m": [
+        [
+          35.169216718891356,
+          -18.602199959304247,
+          13.065511208313652
+        ],
+        [
+          36.44077709301153,
+          -16.64039129221899,
+          13.561354694336561
+        ]
+      ],
+      "detected_holders": 1,
+      "wire_holder_candidates": 2
+    },
+    {
+      "session": "1125_s2_mode_m",
+      "frame": 330,
+      "wire_range_m": 63.9704,
+      "measured_segment_m": [
+        [
+          52.0113739054142,
+          -31.29861125081831,
+          19.863982112116666
+        ],
+        [
+          53.24729694091171,
+          -29.2800782140086,
+          20.380989059348614
+        ]
+      ],
+      "detected_holders": 1,
+      "wire_holder_candidates": 2
+    },
+    {
+      "session": "1125_s2_mode_m",
+      "frame": 455,
+      "wire_range_m": 74.6469,
+      "measured_segment_m": [
+        [
+          60.440708962929044,
+          -37.06128521340182,
+          22.96219603404736
+        ],
+        [
+          61.78203611866258,
+          -35.09022466031948,
+          23.345341308808486
+        ]
+      ],
+      "detected_holders": 1,
+      "wire_holder_candidates": 0
+    },
+    {
+      "session": "1125_s3_mode_m",
+      "frame": 60,
+      "wire_range_m": 75.3842,
+      "measured_segment_m": [
+        [
+          60.43160671512345,
+          -37.96130364687528,
+          23.85284928379645
+        ],
+        [
+          62.461327316706814,
+          -34.888472238318954,
+          24.32740053043346
+        ]
+      ],
+      "detected_holders": 0,
+      "wire_holder_candidates": 0
+    },
+    {
+      "session": "1125_s3_mode_m",
+      "frame": 190,
+      "wire_range_m": 76.114,
+      "measured_segment_m": [
+        [
+          63.79516567668188,
+          -32.24688903908764,
+          24.985742717172336
+        ],
+        [
+          65.81119632498725,
+          -29.28275642130445,
+          25.903209311635173
+        ]
+      ],
+      "detected_holders": 1,
+      "wire_holder_candidates": 2
+    },
+    {
+      "session": "1125_s3_mode_m",
+      "frame": 390,
+      "wire_range_m": 74.8642,
+      "measured_segment_m": [
+        [
+          61.35527921479292,
+          -35.02414701138041,
+          23.865962774300645
+        ],
+        [
+          63.41261178484205,
+          -32.08679723125025,
+          24.587026129756904
+        ]
+      ],
+      "detected_holders": 1,
+      "wire_holder_candidates": 1
+    },
+    {
+      "session": "1125_s3_mode_m",
+      "frame": 515,
+      "wire_range_m": 74.3477,
+      "measured_segment_m": [
+        [
+          59.4357345081586,
+          -37.95211994652599,
+          23.24305791156742
+        ],
+        [
+          61.46388436745292,
+          -34.892855547953964,
+          23.524393584974398
+        ]
+      ],
+      "detected_holders": 0,
+      "wire_holder_candidates": 1
+    },
+    {
+      "session": "20261116_s9_mode_a",
+      "frame": 90,
+      "wire_range_m": 75.741,
+      "measured_segment_m": [
+        [
+          66.81380870099372,
+          -24.222185148123703,
+          24.559831256392744
+        ],
+        [
+          70.05317893827822,
+          -16.82248505480726,
+          25.73509728978429
+        ]
+      ],
+      "detected_holders": 1,
+      "wire_holder_candidates": 1
+    },
+    {
+      "session": "20261116_s9_mode_a",
+      "frame": 210,
+      "wire_range_m": 65.0603,
+      "measured_segment_m": [
+        [
+          57.632754516712524,
+          -20.867874226585084,
+          21.076649420114702
+        ],
+        [
+          60.25682313470286,
+          -13.31600706551362,
+          22.107635914887517
+        ]
+      ],
+      "detected_holders": 1,
+      "wire_holder_candidates": 1
+    },
+    {
+      "session": "20261116_s9_mode_a",
+      "frame": 330,
+      "wire_range_m": 50.8944,
+      "measured_segment_m": [
+        [
+          45.21985080310385,
+          -15.286293257076311,
+          16.28981598165253
+        ],
+        [
+          47.91224325403993,
+          -7.83458523330895,
+          17.663322407827224
+        ]
+      ],
+      "detected_holders": 1,
+      "wire_holder_candidates": 2
+    }
+  ],
+  "top10_latency_spikes": [
+    {
+      "session": "1125_左右_modeM",
+      "frame": 350,
+      "ms": 93.48,
+      "n_objs": 16
+    },
+    {
+      "session": "1125_往远处走_modeM",
+      "frame": 390,
+      "ms": 84.701,
+      "n_objs": 9
+    },
+    {
+      "session": "1125_往远处走_modeM",
+      "frame": 180,
+      "ms": 12.121,
+      "n_objs": 9
+    },
+    {
+      "session": "1125_往远处走_modeM",
+      "frame": 280,
+      "ms": 11.507,
+      "n_objs": 9
+    },
+    {
+      "session": "1125_左右_modeM",
+      "frame": 205,
+      "ms": 9.305,
+      "n_objs": 14
+    },
+    {
+      "session": "1125_往远处走_modeM",
+      "frame": 185,
+      "ms": 8.529,
+      "n_objs": 10
+    },
+    {
+      "session": "1125_左右_modeM",
+      "frame": 210,
+      "ms": 8.328,
+      "n_objs": 14
+    },
+    {
+      "session": "1125_往远处走_modeM",
+      "frame": 190,
+      "ms": 8.259,
+      "n_objs": 10
+    },
+    {
+      "session": "1125_往远处走_modeM",
+      "frame": 320,
+      "ms": 8.181,
+      "n_objs": 8
+    },
+    {
+      "session": "1125_左右_modeM",
+      "frame": 175,
+      "ms": 7.755,
+      "n_objs": 13
+    }
+  ]
+}

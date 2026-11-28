@@ -1,0 +1,33 @@
+# NA70 全视场 2.5D/3D 人体感知与多目标跟踪 — 一键复现命令清单
+# 环境：Windows PowerShell 5.1+ / Python 3.12.10 (web/.venv) / Node.js 22.12+ / ffmpeg
+# 所有实测输出严格标记 REAL_PCAP_DIAGNOSTIC / PSEUDO_LABELED / NOT_EVALUATED
+
+# 1. 全量 Python 单测（Web 后端 + na70_core + 8 场景合成 MOT + 3D 因果前缀截断 + UDP 实况回环）
+$env:OPENBLAS_NUM_THREADS="1"; $env:OMP_NUM_THREADS="1"
+Push-Location web
+.\.venv\Scripts\python.exe -m pytest tests -q
+Pop-Location
+
+# 2. ROS2 na70_wire_tracker 离线单测（Windows + WSL2 Humble 均可运行）
+.\web\.venv\Scripts\python.exe -m pytest ROS2\src\na70_wire_tracker\test -q
+
+# 3. WebUI 前端 TypeScript 类型检查与生产构建
+Push-Location web\frontend
+npm run build
+Pop-Location
+
+# 4. 38 维 SE(2) 不变数据集重建 + 12-Fold LOSO fg_gbdt_v2.npz 重训（可选，仓库已附带训练产物）
+# $env:OPENBLAS_NUM_THREADS="1"; $env:OMP_NUM_THREADS="1"
+# .\web\.venv\Scripts\python.exe tools\build_human_3d_dataset.py --out Plan\evidence\thin-wire\20261128-human-3d-delivery\human_3d_dataset_v2.npz
+# .\web\.venv\Scripts\python.exe tools\train_human_gbdt_v2.py --dataset Plan\evidence\thin-wire\20261128-human-3d-delivery\human_3d_dataset_v2.npz --out packages\na70_core\na70_core\semantics\models\fg_gbdt_v2.npz
+
+# 5. 12 段全模式实测 + 8 场景合成 MOT 防作弊统一评测（输出 metrics + Top-10 失败案例 + 待人工复核模板）
+$env:OPENBLAS_NUM_THREADS="1"; $env:OMP_NUM_THREADS="1"
+.\web\.venv\Scripts\python.exe tools\eval_human_perception.py --label final_delivery --out-dir Plan\evidence\thin-wire\20261128-human-3d-delivery --export-failures --export-review-templates
+
+# 6. 4 段 1.0x 实时 1600x900 @ 10 Hz 2.5D+3D 高清验证视频渲染（含 v1 vs v2 同期对比）
+$env:OPENBLAS_NUM_THREADS="1"; $env:OMP_NUM_THREADS="1"
+.\web\.venv\Scripts\python.exe tools\render_human_3d_demo_mp4.py --output-dir Plan\evidence\thin-wire\20261128-human-3d-delivery\videos
+
+# 7. WSL2 Ubuntu 22.04 / ROS2 Humble 集成编译与单测预检（WSL2_HUMBLE_X86_64，非 Jetson ARM 验收）
+# wsl -e bash -lc "source /opt/ros/humble/setup.bash && cd /mnt/d/Code/radar/ROS2 && colcon build --packages-select na70_wire_tracker --symlink-install && python3 -m pytest src/na70_wire_tracker/test -q"

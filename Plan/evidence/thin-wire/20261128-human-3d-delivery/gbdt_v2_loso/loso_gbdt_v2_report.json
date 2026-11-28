@@ -1,0 +1,240 @@
+{
+  "schema_version": "na70-human-gbdt-v2-loso-report",
+  "evidence_label": "PSEUDO_LABELED",
+  "data_kind": "REAL_PCAP_DIAGNOSTIC",
+  "human_review_status": "NOT_EVALUATED",
+  "model_path": "D:\\Code\\radar\\packages\\na70_core\\na70_core\\semantics\\models\\fg_gbdt_v2.npz",
+  "model_sha256": "e15af6555673b38441dcd7279d4d36a79f7a286e006af62b8c0b065dcf5f8ed0",
+  "model_bytes": 30717,
+  "n_samples": 8919,
+  "n_features": 38,
+  "gbdt_loso_metrics": {
+    "n_samples": 8919,
+    "accuracy": 0.889,
+    "macro_f1": 0.6108,
+    "weighted_f1": 0.887,
+    "per_class": {
+      "thin_wire": {
+        "precision": 0.9686,
+        "recall": 0.9184,
+        "f1": 0.9428,
+        "support": 772
+      },
+      "wire_holder": {
+        "precision": 0.7033,
+        "recall": 0.6762,
+        "f1": 0.6895,
+        "support": 596
+      },
+      "pedestrian_runner": {
+        "precision": 0.931,
+        "recall": 0.9459,
+        "f1": 0.9384,
+        "support": 6872
+      },
+      "goal_pole_frame": {
+        "precision": 0.6282,
+        "recall": 0.6125,
+        "f1": 0.6203,
+        "support": 80
+      },
+      "fence_wall_edge": {
+        "precision": 0.6389,
+        "recall": 0.6053,
+        "f1": 0.6216,
+        "support": 38
+      },
+      "foliage_branch": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 19
+      },
+      "clutter_noise": {
+        "precision": 0.4748,
+        "recall": 0.452,
+        "f1": 0.4631,
+        "support": 542
+      }
+    },
+    "class_names": [
+      "thin_wire",
+      "wire_holder",
+      "pedestrian_runner",
+      "goal_pole_frame",
+      "fence_wall_edge",
+      "foliage_branch",
+      "clutter_noise"
+    ],
+    "confusion_matrix": [
+      [
+        709,
+        11,
+        27,
+        0,
+        0,
+        0,
+        25
+      ],
+      [
+        0,
+        403,
+        178,
+        0,
+        0,
+        0,
+        15
+      ],
+      [
+        13,
+        127,
+        6500,
+        15,
+        10,
+        0,
+        207
+      ],
+      [
+        0,
+        0,
+        13,
+        49,
+        1,
+        1,
+        16
+      ],
+      [
+        0,
+        0,
+        9,
+        2,
+        23,
+        0,
+        4
+      ],
+      [
+        0,
+        0,
+        4,
+        10,
+        1,
+        0,
+        4
+      ],
+      [
+        10,
+        32,
+        251,
+        2,
+        1,
+        1,
+        245
+      ]
+    ]
+  },
+  "sparse_ped_dz_lt_072_human_recall": 0.9017,
+  "ood_synthetic_non_human_rejection_rate": 1.0,
+  "calibration": {
+    "oof_temperature": 0.8919,
+    "before": {
+      "nll": 0.3279,
+      "ece": 0.0264
+    },
+    "after": {
+      "nll": 0.324,
+      "ece": 0.0145
+    }
+  },
+  "inference_cpu_benchmark": {
+    "batch_size": 40,
+    "p50_ms": 1.0486,
+    "p95_ms": 1.139
+  },
+  "per_fold_summaries": [
+    {
+      "holdout_session": "1116_S1",
+      "n_val": 259,
+      "accuracy": 0.8764,
+      "present_macro_f1": 0.6692,
+      "ped_f1": 0.9306
+    },
+    {
+      "holdout_session": "1116_S2",
+      "n_val": 459,
+      "accuracy": 0.8235,
+      "present_macro_f1": 0.7376,
+      "ped_f1": 0.8862
+    },
+    {
+      "holdout_session": "1116_S3",
+      "n_val": 318,
+      "accuracy": 0.9245,
+      "present_macro_f1": 0.8839,
+      "ped_f1": 0.9431
+    },
+    {
+      "holdout_session": "1116_S4",
+      "n_val": 455,
+      "accuracy": 0.8527,
+      "present_macro_f1": 0.8135,
+      "ped_f1": 0.8932
+    },
+    {
+      "holdout_session": "1116_S5",
+      "n_val": 341,
+      "accuracy": 0.871,
+      "present_macro_f1": 0.8165,
+      "ped_f1": 0.9065
+    },
+    {
+      "holdout_session": "1116_S6",
+      "n_val": 436,
+      "accuracy": 0.8876,
+      "present_macro_f1": 0.686,
+      "ped_f1": 0.9249
+    },
+    {
+      "holdout_session": "1116_S7",
+      "n_val": 325,
+      "accuracy": 0.8154,
+      "present_macro_f1": 0.8296,
+      "ped_f1": 0.8328
+    },
+    {
+      "holdout_session": "1116_S8",
+      "n_val": 419,
+      "accuracy": 0.895,
+      "present_macro_f1": 0.8136,
+      "ped_f1": 0.9206
+    },
+    {
+      "holdout_session": "1116_S9",
+      "n_val": 591,
+      "accuracy": 0.8629,
+      "present_macro_f1": 0.7404,
+      "ped_f1": 0.91
+    },
+    {
+      "holdout_session": "1125_S1_静止",
+      "n_val": 1453,
+      "accuracy": 0.9264,
+      "present_macro_f1": 0.6284,
+      "ped_f1": 0.9624
+    },
+    {
+      "holdout_session": "1125_S2_往远处走",
+      "n_val": 1552,
+      "accuracy": 0.8686,
+      "present_macro_f1": 0.4139,
+      "ped_f1": 0.9399
+    },
+    {
+      "holdout_session": "1125_S3_左右",
+      "n_val": 2311,
+      "accuracy": 0.9148,
+      "present_macro_f1": 0.5645,
+      "ped_f1": 0.9599
+    }
+  ],
+  "elapsed_s": 68.07
+}

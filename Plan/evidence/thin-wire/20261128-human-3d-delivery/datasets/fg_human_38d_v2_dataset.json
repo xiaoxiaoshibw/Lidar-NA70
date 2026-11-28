@@ -1,0 +1,21 @@
+{
+  "schema_version": "na70-human-38d-dataset-v2",
+  "evidence_label": "PSEUDO_LABELED",
+  "data_kind": "REAL_PCAP_DIAGNOSTIC",
+  "human_review_status": "NOT_EVALUATED",
+  "strip_holder_shortcut": true,
+  "n_samples": 8919,
+  "n_features": 38,
+  "n_sessions": 12,
+  "class_distribution": {
+    "thin_wire": 772,
+    "wire_holder": 596,
+    "pedestrian_runner": 6872,
+    "goal_pole_frame": 80,
+    "fence_wall_edge": 38,
+    "foliage_branch": 19,
+    "clutter_noise": 542
+  },
+  "ped_samples_with_vthick_lt_072m": 2339,
+  "elapsed_s": 51.5
+}

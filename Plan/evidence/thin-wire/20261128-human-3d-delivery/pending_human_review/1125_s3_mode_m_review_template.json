@@ -1,0 +1,6947 @@
+{
+  "schema_version": "na70-human-review-template-v1",
+  "evidence_label": "PENDING_HUMAN_REVIEW",
+  "human_review_status": "NOT_EVALUATED",
+  "session": "1125_s3_mode_m",
+  "allowed_human_labels": [
+    "pedestrian_runner",
+    "wire_holder",
+    "non_human_vehicle",
+    "non_human_cyclist",
+    "non_human_small_object",
+    "static_false_positive",
+    "uncertain"
+  ],
+  "sampled_frames_count": 22,
+  "frames": [
+    {
+      "frame": 0,
+      "time_s": 0.098811,
+      "wire_status": "NO_TARGET",
+      "objects": []
+    },
+    {
+      "frame": 25,
+      "time_s": 2.592694,
+      "wire_status": "MEASURED_CURRENT",
+      "objects": [
+        {
+          "object_id": "obj-002",
+          "center_leveled_m": [
+            15.043,
+            -0.123,
+            -0.886
+          ],
+          "size_m": [
+            0.24,
+            0.359,
+            0.417
+          ],
+          "z_rel_max_m": 1.703,
+          "range_m": 15.07,
+          "speed_mps": 1.442,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-004",
+          "center_leveled_m": [
+            10.821,
+            -13.973,
+            -1.26
+          ],
+          "size_m": [
+            0.32,
+            0.245,
+            0.791
+          ],
+          "z_rel_max_m": 1.702,
+          "range_m": 17.718,
+          "speed_mps": 3.53,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9987,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-001",
+          "center_leveled_m": [
+            17.896,
+            -8.341,
+            -1.104
+          ],
+          "size_m": [
+            0.36,
+            0.368,
+            0.887
+          ],
+          "z_rel_max_m": 1.644,
+          "range_m": 19.775,
+          "speed_mps": 1.342,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-013",
+          "center_leveled_m": [
+            18.296,
+            -9.45,
+            -1.244
+          ],
+          "size_m": [
+            0.353,
+            0.373,
+            0.987
+          ],
+          "z_rel_max_m": 1.665,
+          "range_m": 20.63,
+          "speed_mps": 1.269,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9952,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-007",
+          "center_leveled_m": [
+            23.486,
+            -0.614,
+            -1.212
+          ],
+          "size_m": [
+            0.279,
+            0.481,
+            1.107
+          ],
+          "z_rel_max_m": 1.77,
+          "range_m": 23.525,
+          "speed_mps": 1.28,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9999,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-012",
+          "center_leveled_m": [
+            23.468,
+            3.87,
+            -0.832
+          ],
+          "size_m": [
+            0.59,
+            0.532,
+            0.836
+          ],
+          "z_rel_max_m": 1.711,
+          "range_m": 23.799,
+          "speed_mps": 1.857,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9818,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-005",
+          "center_leveled_m": [
+            21.948,
+            -11.895,
+            -1.542
+          ],
+          "size_m": [
+            0.368,
+            0.265,
+            1.012
+          ],
+          "z_rel_max_m": 1.297,
+          "range_m": 25.012,
+          "speed_mps": 1.763,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-006",
+          "center_leveled_m": [
+            27.396,
+            2.287,
+            -0.968
+          ],
+          "size_m": [
+            0.346,
+            0.256,
+            1.229
+          ],
+          "z_rel_max_m": 1.728,
+          "range_m": 27.508,
+          "speed_mps": 1.822,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9998,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-008",
+          "center_leveled_m": [
+            33.175,
+            -8.009,
+            -1.337
+          ],
+          "size_m": [
+            0.364,
+            0.352,
+            1.009
+          ],
+          "z_rel_max_m": 1.593,
+          "range_m": 34.154,
+          "speed_mps": 1.212,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-009",
+          "center_leveled_m": [
+            60.243,
+            4.762,
+            -1.092
+          ],
+          "size_m": [
+            0.279,
+            0.446,
+            0.497
+          ],
+          "z_rel_max_m": 1.489,
+          "range_m": 60.44,
+          "speed_mps": 1.058,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.999,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-015",
+          "center_leveled_m": [
+            67.042,
+            -34.901,
+            -1.335
+          ],
+          "size_m": [
+            0.469,
+            0.295,
+            0.778
+          ],
+          "z_rel_max_m": 1.236,
+          "range_m": 75.594,
+          "speed_mps": 0.267,
+          "model_label": "wire_holder",
+          "model_confidence": 0.964,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        }
+      ]
+    },
+    {
+      "frame": 50,
+      "time_s": 5.098544,
+      "wire_status": "MEASURED_CURRENT",
+      "objects": [
+        {
+          "object_id": "obj-002",
+          "center_leveled_m": [
+            17.073,
+            2.74,
+            -0.877
+          ],
+          "size_m": [
+            0.413,
+            0.43,
+            0.501
+          ],
+          "z_rel_max_m": 1.752,
+          "range_m": 17.314,
+          "speed_mps": 1.287,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-012",
+          "center_leveled_m": [
+            17.503,
+            -3.857,
+            -0.995
+          ],
+          "size_m": [
+            0.392,
+            0.367,
+            0.79
+          ],
+          "z_rel_max_m": 1.726,
+          "range_m": 17.951,
+          "speed_mps": 4.131,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9999,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-019",
+          "center_leveled_m": [
+            16.823,
+            -7.199,
+            -1.034
+          ],
+          "size_m": [
+            0.463,
+            0.385,
+            0.731
+          ],
+          "z_rel_max_m": 1.65,
+          "range_m": 18.327,
+          "speed_mps": 3.807,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9871,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-016",
+          "center_leveled_m": [
+            19.144,
+            -1.875,
+            -1.032
+          ],
+          "size_m": [
+            0.314,
+            0.424,
+            0.638
+          ],
+          "z_rel_max_m": 1.545,
+          "range_m": 19.263,
+          "speed_mps": 2.791,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9965,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-013",
+          "center_leveled_m": [
+            15.951,
+            -12.341,
+            -1.175
+          ],
+          "size_m": [
+            0.898,
+            0.698,
+            0.835
+          ],
+          "z_rel_max_m": 1.578,
+          "range_m": 20.202,
+          "speed_mps": 1.512,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9999,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-007",
+          "center_leveled_m": [
+            21.487,
+            -3.395,
+            -1.092
+          ],
+          "size_m": [
+            0.272,
+            0.474,
+            0.961
+          ],
+          "z_rel_max_m": 1.668,
+          "range_m": 21.781,
+          "speed_mps": 1.353,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-020",
+          "center_leveled_m": [
+            24.859,
+            -1.404,
+            -1.215
+          ],
+          "size_m": [
+            0.46,
+            0.493,
+            0.93
+          ],
+          "z_rel_max_m": 1.535,
+          "range_m": 24.928,
+          "speed_mps": 1.388,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9999,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-005",
+          "center_leveled_m": [
+            19.052,
+            -16.109,
+            -1.558
+          ],
+          "size_m": [
+            0.405,
+            0.323,
+            0.92
+          ],
+          "z_rel_max_m": 1.275,
+          "range_m": 24.998,
+          "speed_mps": 1.758,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-023",
+          "center_leveled_m": [
+            18.642,
+            -16.731,
+            -1.362
+          ],
+          "size_m": [
+            0.264,
+            0.263,
+            0.401
+          ],
+          "z_rel_max_m": 1.283,
+          "range_m": 25.085,
+          "speed_mps": 1.56,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9978,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-018",
+          "center_leveled_m": [
+            25.564,
+            4.752,
+            -1.164
+          ],
+          "size_m": [
+            0.176,
+            0.516,
+            0.469
+          ],
+          "z_rel_max_m": 1.425,
+          "range_m": 26.028,
+          "speed_mps": 1.109,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9997,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-008",
+          "center_leveled_m": [
+            35.854,
+            -6.004,
+            -1.24
+          ],
+          "size_m": [
+            0.358,
+            0.514,
+            0.21
+          ],
+          "z_rel_max_m": 1.224,
+          "range_m": 36.375,
+          "speed_mps": 1.249,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-009",
+          "center_leveled_m": [
+            62.791,
+            7.18,
+            -0.99
+          ],
+          "size_m": [
+            0.314,
+            0.532,
+            0.393
+          ],
+          "z_rel_max_m": 1.348,
+          "range_m": 63.208,
+          "speed_mps": 1.217,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-021",
+          "center_leveled_m": [
+            65.303,
+            -37.517,
+            -0.784
+          ],
+          "size_m": [
+            0.758,
+            0.247,
+            0.691
+          ],
+          "z_rel_max_m": 1.455,
+          "range_m": 75.317,
+          "speed_mps": 0.294,
+          "model_label": "wire_holder",
+          "model_confidence": 0.8929,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-015",
+          "center_leveled_m": [
+            66.817,
+            -35.093,
+            -1.294
+          ],
+          "size_m": [
+            0.648,
+            0.172,
+            0.806
+          ],
+          "z_rel_max_m": 1.355,
+          "range_m": 75.483,
+          "speed_mps": 0.112,
+          "model_label": "wire_holder",
+          "model_confidence": 0.9984,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        }
+      ]
+    },
+    {
+      "frame": 75,
+      "time_s": 7.599296,
+      "wire_status": "PREDICTED_RECENT",
+      "objects": [
+        {
+          "object_id": "obj-016",
+          "center_leveled_m": [
+            12.484,
+            -11.153,
+            -1.165
+          ],
+          "size_m": [
+            0.636,
+            0.407,
+            0.788
+          ],
+          "z_rel_max_m": 1.785,
+          "range_m": 16.781,
+          "speed_mps": 2.952,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9997,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-019",
+          "center_leveled_m": [
+            11.665,
+            -12.828,
+            -0.828
+          ],
+          "size_m": [
+            0.253,
+            0.289,
+            0.308
+          ],
+          "z_rel_max_m": 1.643,
+          "range_m": 17.359,
+          "speed_mps": 2.748,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-012",
+          "center_leveled_m": [
+            11.78,
+            -14.697,
+            -1.075
+          ],
+          "size_m": [
+            0.469,
+            0.36,
+            0.704
+          ],
+          "z_rel_max_m": 1.684,
+          "range_m": 18.866,
+          "speed_mps": 4.188,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-002",
+          "center_leveled_m": [
+            19.136,
+            5.256,
+            -1.018
+          ],
+          "size_m": [
+            0.208,
+            0.46,
+            0.492
+          ],
+          "z_rel_max_m": 1.746,
+          "range_m": 19.871,
+          "speed_mps": 1.033,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-007",
+          "center_leveled_m": [
+            19.455,
+            -6.295,
+            -1.106
+          ],
+          "size_m": [
+            0.282,
+            0.426,
+            1.025
+          ],
+          "z_rel_max_m": 1.751,
+          "range_m": 20.478,
+          "speed_mps": 1.428,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-001",
+          "center_leveled_m": [
+            13.613,
+            -15.401,
+            -1.066
+          ],
+          "size_m": [
+            0.36,
+            0.847,
+            0.883
+          ],
+          "z_rel_max_m": 1.644,
+          "range_m": 20.582,
+          "speed_mps": 1.707,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9983,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-013",
+          "center_leveled_m": [
+            14.153,
+            -16.023,
+            -1.194
+          ],
+          "size_m": [
+            0.248,
+            0.238,
+            0.652
+          ],
+          "z_rel_max_m": 1.381,
+          "range_m": 21.412,
+          "speed_mps": 1.52,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-020",
+          "center_leveled_m": [
+            22.37,
+            -5.134,
+            -1.15
+          ],
+          "size_m": [
+            0.339,
+            0.514,
+            1.124
+          ],
+          "z_rel_max_m": 1.676,
+          "range_m": 22.981,
+          "speed_mps": 1.825,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-018",
+          "center_leveled_m": [
+            23.703,
+            1.947,
+            -1.269
+          ],
+          "size_m": [
+            0.266,
+            0.53,
+            0.832
+          ],
+          "z_rel_max_m": 1.738,
+          "range_m": 23.817,
+          "speed_mps": 1.082,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9999,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-005",
+          "center_leveled_m": [
+            15.673,
+            -20.993,
+            -1.474
+          ],
+          "size_m": [
+            0.31,
+            0.394,
+            0.247
+          ],
+          "z_rel_max_m": 0.987,
+          "range_m": 26.24,
+          "speed_mps": 1.942,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9998,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-023",
+          "center_leveled_m": [
+            15.251,
+            -21.795,
+            -0.921
+          ],
+          "size_m": [
+            0.356,
+            0.228,
+            0.788
+          ],
+          "z_rel_max_m": 1.39,
+          "range_m": 26.617,
+          "speed_mps": 2.328,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9999,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-024",
+          "center_leveled_m": [
+            27.767,
+            0.1,
+            -1.266
+          ],
+          "size_m": [
+            0.486,
+            0.52,
+            1.232
+          ],
+          "z_rel_max_m": 1.717,
+          "range_m": 27.796,
+          "speed_mps": 2.695,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-022",
+          "center_leveled_m": [
+            35.584,
+            8.567,
+            -1.887
+          ],
+          "size_m": [
+            0.227,
+            0.05,
+            0.39
+          ],
+          "z_rel_max_m": 0.893,
+          "range_m": 36.649,
+          "speed_mps": 0.514,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-008",
+          "center_leveled_m": [
+            38.019,
+            -4.313,
+            -1.328
+          ],
+          "size_m": [
+            0.299,
+            0.441,
+            0.945
+          ],
+          "z_rel_max_m": 1.477,
+          "range_m": 38.286,
+          "speed_mps": 1.15,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-009",
+          "center_leveled_m": [
+            64.794,
+            9.54,
+            -0.957
+          ],
+          "size_m": [
+            0.197,
+            0.543,
+            0.213
+          ],
+          "z_rel_max_m": 1.353,
+          "range_m": 65.5,
+          "speed_mps": 1.049,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9999,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-021",
+          "center_leveled_m": [
+            65.003,
+            -37.65,
+            -1.528
+          ],
+          "size_m": [
+            0.525,
+            0.206,
+            0.473
+          ],
+          "z_rel_max_m": 0.949,
+          "range_m": 75.135,
+          "speed_mps": 0.194,
+          "model_label": "wire_holder",
+          "model_confidence": 0.8998,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-015",
+          "center_leveled_m": [
+            66.866,
+            -35.118,
+            -1.317
+          ],
+          "size_m": [
+            0.499,
+            0.131,
+            1.013
+          ],
+          "z_rel_max_m": 1.501,
+          "range_m": 75.539,
+          "speed_mps": 0.222,
+          "model_label": "wire_holder",
+          "model_confidence": 0.9988,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        }
+      ]
+    },
+    {
+      "frame": 100,
+      "time_s": 10.098732,
+      "wire_status": "MEASURED_CURRENT",
+      "objects": [
+        {
+          "object_id": "obj-007",
+          "center_leveled_m": [
+            17.335,
+            -9.036,
+            -1.112
+          ],
+          "size_m": [
+            0.329,
+            0.354,
+            0.975
+          ],
+          "z_rel_max_m": 1.739,
+          "range_m": 19.58,
+          "speed_mps": 1.411,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-020",
+          "center_leveled_m": [
+            19.991,
+            -8.858,
+            -1.168
+          ],
+          "size_m": [
+            0.42,
+            0.536,
+            1.096
+          ],
+          "z_rel_max_m": 1.688,
+          "range_m": 21.897,
+          "speed_mps": 1.772,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-018",
+          "center_leveled_m": [
+            21.969,
+            -1.117,
+            -1.21
+          ],
+          "size_m": [
+            0.224,
+            0.46,
+            0.705
+          ],
+          "z_rel_max_m": 1.479,
+          "range_m": 22.031,
+          "speed_mps": 1.432,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-013",
+          "center_leveled_m": [
+            12.299,
+            -18.934,
+            -1.429
+          ],
+          "size_m": [
+            0.199,
+            0.373,
+            0.525
+          ],
+          "z_rel_max_m": 1.416,
+          "range_m": 22.623,
+          "speed_mps": 1.261,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-024",
+          "center_leveled_m": [
+            22.99,
+            -6.548,
+            -1.283
+          ],
+          "size_m": [
+            0.517,
+            0.395,
+            1.166
+          ],
+          "z_rel_max_m": 1.647,
+          "range_m": 23.939,
+          "speed_mps": 3.213,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-026",
+          "center_leveled_m": [
+            23.603,
+            -7.985,
+            -1.355
+          ],
+          "size_m": [
+            0.678,
+            0.388,
+            1.232
+          ],
+          "z_rel_max_m": 1.57,
+          "range_m": 24.954,
+          "speed_mps": 3.734,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-022",
+          "center_leveled_m": [
+            28.935,
+            5.54,
+            -1.042
+          ],
+          "size_m": [
+            1.22,
+            1.503,
+            0.886
+          ],
+          "z_rel_max_m": 1.798,
+          "range_m": 29.479,
+          "speed_mps": 1.44,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-025",
+          "center_leveled_m": [
+            30.535,
+            2.079,
+            -1.607
+          ],
+          "size_m": [
+            0.344,
+            0.372,
+            1.141
+          ],
+          "z_rel_max_m": 1.55,
+          "range_m": 30.648,
+          "speed_mps": 2.607,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-008",
+          "center_leveled_m": [
+            39.895,
+            -2.094,
+            -1.235
+          ],
+          "size_m": [
+            0.259,
+            0.249,
+            0.854
+          ],
+          "z_rel_max_m": 1.568,
+          "range_m": 39.969,
+          "speed_mps": 1.165,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-009",
+          "center_leveled_m": [
+            66.987,
+            12.443,
+            -1.557
+          ],
+          "size_m": [
+            0.235,
+            0.78,
+            0.578
+          ],
+          "z_rel_max_m": 1.122,
+          "range_m": 68.15,
+          "speed_mps": 1.187,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9987,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-002",
+          "center_leveled_m": [
+            23.494,
+            5.089,
+            -0.803
+          ],
+          "size_m": [
+            0.73,
+            0.355,
+            0.654
+          ],
+          "z_rel_max_m": 1.611,
+          "range_m": 24.053,
+          "speed_mps": 0.423,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9999,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-021",
+          "center_leveled_m": [
+            65.415,
+            -37.298,
+            -1.285
+          ],
+          "size_m": [
+            0.306,
+            0.13,
+            0.009
+          ],
+          "z_rel_max_m": 0.857,
+          "range_m": 75.313,
+          "speed_mps": 0.194,
+          "model_label": "wire_holder",
+          "model_confidence": 0.8448,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-015",
+          "center_leveled_m": [
+            67.08,
+            -34.843,
+            -1.166
+          ],
+          "size_m": [
+            0.407,
+            0.153,
+            0.671
+          ],
+          "z_rel_max_m": 1.576,
+          "range_m": 75.598,
+          "speed_mps": 0.151,
+          "model_label": "wire_holder",
+          "model_confidence": 0.9999,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        }
+      ]
+    },
+    {
+      "frame": 125,
+      "time_s": 12.593004,
+      "wire_status": "MEASURED_CURRENT",
+      "objects": [
+        {
+          "object_id": "obj-007",
+          "center_leveled_m": [
+            15.336,
+            -11.817,
+            -1.088
+          ],
+          "size_m": [
+            0.373,
+            0.407,
+            0.897
+          ],
+          "z_rel_max_m": 1.642,
+          "range_m": 19.392,
+          "speed_mps": 1.316,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-018",
+          "center_leveled_m": [
+            20.2,
+            -3.961,
+            -1.106
+          ],
+          "size_m": [
+            0.229,
+            0.441,
+            1.002
+          ],
+          "z_rel_max_m": 1.737,
+          "range_m": 20.614,
+          "speed_mps": 1.394,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-020",
+          "center_leveled_m": [
+            17.71,
+            -12.338,
+            -1.209
+          ],
+          "size_m": [
+            0.407,
+            0.357,
+            0.982
+          ],
+          "z_rel_max_m": 1.533,
+          "range_m": 21.618,
+          "speed_mps": 1.622,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-002",
+          "center_leveled_m": [
+            22.395,
+            3.005,
+            -0.917
+          ],
+          "size_m": [
+            0.257,
+            0.399,
+            0.368
+          ],
+          "z_rel_max_m": 1.703,
+          "range_m": 22.614,
+          "speed_mps": 1.128,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-024",
+          "center_leveled_m": [
+            19.086,
+            -12.254,
+            -1.194
+          ],
+          "size_m": [
+            0.381,
+            0.347,
+            1.311
+          ],
+          "z_rel_max_m": 1.848,
+          "range_m": 22.712,
+          "speed_mps": 2.362,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-026",
+          "center_leveled_m": [
+            19.276,
+            -14.202,
+            -1.296
+          ],
+          "size_m": [
+            0.397,
+            0.373,
+            0.927
+          ],
+          "z_rel_max_m": 1.464,
+          "range_m": 23.978,
+          "speed_mps": 2.599,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-027",
+          "center_leveled_m": [
+            25.406,
+            5.192,
+            -0.66
+          ],
+          "size_m": [
+            0.276,
+            0.345,
+            0.8
+          ],
+          "z_rel_max_m": 1.642,
+          "range_m": 25.94,
+          "speed_mps": 1.121,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-025",
+          "center_leveled_m": [
+            26.609,
+            -3.481,
+            -1.295
+          ],
+          "size_m": [
+            0.403,
+            0.333,
+            1.303
+          ],
+          "z_rel_max_m": 1.711,
+          "range_m": 26.867,
+          "speed_mps": 2.688,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-030",
+          "center_leveled_m": [
+            26.724,
+            2.621,
+            -1.341
+          ],
+          "size_m": [
+            1.181,
+            1.823,
+            1.131
+          ],
+          "z_rel_max_m": 1.72,
+          "range_m": 26.885,
+          "speed_mps": 1.707,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-008",
+          "center_leveled_m": [
+            42.46,
+            -0.129,
+            -1.748
+          ],
+          "size_m": [
+            0.237,
+            0.327,
+            0.244
+          ],
+          "z_rel_max_m": 0.758,
+          "range_m": 42.496,
+          "speed_mps": 1.232,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-009",
+          "center_leveled_m": [
+            67.813,
+            15.592,
+            -1.16
+          ],
+          "size_m": [
+            0.274,
+            0.655,
+            0.543
+          ],
+          "z_rel_max_m": 1.466,
+          "range_m": 69.592,
+          "speed_mps": 1.385,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9995,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-015",
+          "center_leveled_m": [
+            68.156,
+            -33.349,
+            -1.158
+          ],
+          "size_m": [
+            0.521,
+            0.239,
+            1.097
+          ],
+          "z_rel_max_m": 1.621,
+          "range_m": 75.886,
+          "speed_mps": 0.688,
+          "model_label": "wire_holder",
+          "model_confidence": 0.9999,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-021",
+          "center_leveled_m": [
+            66.07,
+            -36.414,
+            -1.382
+          ],
+          "size_m": [
+            0.56,
+            0.333,
+            0.543
+          ],
+          "z_rel_max_m": 1.375,
+          "range_m": 75.453,
+          "speed_mps": 0.202,
+          "model_label": "wire_holder",
+          "model_confidence": 0.9365,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        }
+      ]
+    },
+    {
+      "frame": 150,
+      "time_s": 15.092718,
+      "wire_status": "MEASURED_CURRENT",
+      "objects": [
+        {
+          "object_id": "obj-018",
+          "center_leveled_m": [
+            18.122,
+            -6.73,
+            -1.003
+          ],
+          "size_m": [
+            0.249,
+            0.426,
+            0.899
+          ],
+          "z_rel_max_m": 1.72,
+          "range_m": 19.357,
+          "speed_mps": 1.386,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-007",
+          "center_leveled_m": [
+            13.414,
+            -14.632,
+            -1.055
+          ],
+          "size_m": [
+            0.307,
+            0.335,
+            1.069
+          ],
+          "z_rel_max_m": 1.792,
+          "range_m": 19.879,
+          "speed_mps": 1.444,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-002",
+          "center_leveled_m": [
+            20.282,
+            -0.035,
+            -1.35
+          ],
+          "size_m": [
+            0.345,
+            0.412,
+            0.6
+          ],
+          "z_rel_max_m": 1.527,
+          "range_m": 20.327,
+          "speed_mps": 1.227,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-020",
+          "center_leveled_m": [
+            15.346,
+            -15.449,
+            -1.277
+          ],
+          "size_m": [
+            0.349,
+            0.275,
+            1.104
+          ],
+          "z_rel_max_m": 1.644,
+          "range_m": 21.813,
+          "speed_mps": 1.563,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-024",
+          "center_leveled_m": [
+            15.072,
+            -18.024,
+            -1.323
+          ],
+          "size_m": [
+            0.4,
+            0.29,
+            1.398
+          ],
+          "z_rel_max_m": 1.912,
+          "range_m": 23.533,
+          "speed_mps": 2.821,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-022",
+          "center_leveled_m": [
+            24.142,
+            -0.451,
+            -1.041
+          ],
+          "size_m": [
+            0.367,
+            1.169,
+            0.999
+          ],
+          "z_rel_max_m": 1.656,
+          "range_m": 24.169,
+          "speed_mps": 1.372,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-027",
+          "center_leveled_m": [
+            24.397,
+            2.887,
+            -1.119
+          ],
+          "size_m": [
+            0.31,
+            0.342,
+            0.798
+          ],
+          "z_rel_max_m": 1.603,
+          "range_m": 24.592,
+          "speed_mps": 0.978,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-033",
+          "center_leveled_m": [
+            15.627,
+            -19.782,
+            -0.554
+          ],
+          "size_m": [
+            0.277,
+            0.234,
+            0.654
+          ],
+          "z_rel_max_m": 1.523,
+          "range_m": 25.216,
+          "speed_mps": 1.991,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9914,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-025",
+          "center_leveled_m": [
+            23.559,
+            -9.01,
+            -1.108
+          ],
+          "size_m": [
+            0.439,
+            0.366,
+            1.313
+          ],
+          "z_rel_max_m": 1.684,
+          "range_m": 25.247,
+          "speed_mps": 3.055,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-026",
+          "center_leveled_m": [
+            14.389,
+            -21.114,
+            -1.057
+          ],
+          "size_m": [
+            0.289,
+            0.361,
+            1.299
+          ],
+          "z_rel_max_m": 1.662,
+          "range_m": 25.572,
+          "speed_mps": 2.744,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-030",
+          "center_leveled_m": [
+            25.655,
+            -0.831,
+            -1.41
+          ],
+          "size_m": [
+            0.309,
+            0.999,
+            0.794
+          ],
+          "z_rel_max_m": 1.408,
+          "range_m": 25.707,
+          "speed_mps": 1.266,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-034",
+          "center_leveled_m": [
+            31.18,
+            4.377,
+            -1.187
+          ],
+          "size_m": [
+            0.334,
+            0.336,
+            0.697
+          ],
+          "z_rel_max_m": 1.482,
+          "range_m": 31.508,
+          "speed_mps": 3.54,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9866,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-008",
+          "center_leveled_m": [
+            45.394,
+            1.789,
+            -1.419
+          ],
+          "size_m": [
+            0.163,
+            0.653,
+            0.26
+          ],
+          "z_rel_max_m": 0.812,
+          "range_m": 45.451,
+          "speed_mps": 1.225,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-032",
+          "center_leveled_m": [
+            55.288,
+            11.923,
+            -1.173
+          ],
+          "size_m": [
+            0.262,
+            0.144,
+            0.545
+          ],
+          "z_rel_max_m": 1.297,
+          "range_m": 56.571,
+          "speed_mps": 0.76,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9819,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-009",
+          "center_leveled_m": [
+            69.136,
+            18.234,
+            -1.586
+          ],
+          "size_m": [
+            0.181,
+            0.176,
+            0.331
+          ],
+          "z_rel_max_m": 0.904,
+          "range_m": 71.517,
+          "speed_mps": 1.018,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9999,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-015",
+          "center_leveled_m": [
+            69.044,
+            -31.984,
+            -1.236
+          ],
+          "size_m": [
+            0.565,
+            0.461,
+            1.198
+          ],
+          "z_rel_max_m": 1.684,
+          "range_m": 76.102,
+          "speed_mps": 0.612,
+          "model_label": "wire_holder",
+          "model_confidence": 0.9999,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        }
+      ]
+    },
+    {
+      "frame": 175,
+      "time_s": 17.618773,
+      "wire_status": "MEASURED_CURRENT",
+      "objects": [
+        {
+          "object_id": "obj-035",
+          "center_leveled_m": [
+            16.047,
+            -5.869,
+            -0.998
+          ],
+          "size_m": [
+            0.328,
+            0.417,
+            0.747
+          ],
+          "z_rel_max_m": 1.709,
+          "range_m": 17.116,
+          "speed_mps": 2.884,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9997,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-018",
+          "center_leveled_m": [
+            16.282,
+            -9.635,
+            -1.068
+          ],
+          "size_m": [
+            0.267,
+            0.321,
+            0.969
+          ],
+          "z_rel_max_m": 1.733,
+          "range_m": 18.95,
+          "speed_mps": 1.441,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-039",
+          "center_leveled_m": [
+            20.654,
+            2.612,
+            -0.959
+          ],
+          "size_m": [
+            0.22,
+            0.415,
+            0.534
+          ],
+          "z_rel_max_m": 1.7,
+          "range_m": 20.841,
+          "speed_mps": 2.851,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.967,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-007",
+          "center_leveled_m": [
+            11.518,
+            -17.622,
+            -1.127
+          ],
+          "size_m": [
+            0.632,
+            0.371,
+            0.999
+          ],
+          "z_rel_max_m": 1.807,
+          "range_m": 21.082,
+          "speed_mps": 1.418,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-002",
+          "center_leveled_m": [
+            22.233,
+            -3.261,
+            -1.104
+          ],
+          "size_m": [
+            0.32,
+            0.962,
+            1.047
+          ],
+          "z_rel_max_m": 1.727,
+          "range_m": 22.498,
+          "speed_mps": 1.225,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-027",
+          "center_leveled_m": [
+            23.089,
+            0.691,
+            -1.137
+          ],
+          "size_m": [
+            0.265,
+            0.348,
+            0.666
+          ],
+          "z_rel_max_m": 1.428,
+          "range_m": 23.128,
+          "speed_mps": 1.159,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-020",
+          "center_leveled_m": [
+            12.844,
+            -19.253,
+            -1.156
+          ],
+          "size_m": [
+            0.348,
+            0.228,
+            0.988
+          ],
+          "z_rel_max_m": 1.607,
+          "range_m": 23.173,
+          "speed_mps": 1.823,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-022",
+          "center_leveled_m": [
+            23.739,
+            -3.755,
+            -1.205
+          ],
+          "size_m": [
+            0.259,
+            0.895,
+            0.975
+          ],
+          "z_rel_max_m": 1.499,
+          "range_m": 24.065,
+          "speed_mps": 1.289,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-025",
+          "center_leveled_m": [
+            20.389,
+            -13.828,
+            -1.458
+          ],
+          "size_m": [
+            0.423,
+            0.423,
+            1.327
+          ],
+          "z_rel_max_m": 1.635,
+          "range_m": 24.679,
+          "speed_mps": 2.353,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-034",
+          "center_leveled_m": [
+            25.836,
+            -3.532,
+            -1.084
+          ],
+          "size_m": [
+            0.585,
+            0.433,
+            1.28
+          ],
+          "z_rel_max_m": 1.628,
+          "range_m": 26.099,
+          "speed_mps": 3.314,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9999,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-030",
+          "center_leveled_m": [
+            26.903,
+            -2.199,
+            -1.348
+          ],
+          "size_m": [
+            0.833,
+            0.403,
+            0.979
+          ],
+          "z_rel_max_m": 1.49,
+          "range_m": 27.027,
+          "speed_mps": 1.761,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-037",
+          "center_leveled_m": [
+            27.689,
+            0.355,
+            -1.113
+          ],
+          "size_m": [
+            0.368,
+            0.453,
+            0.944
+          ],
+          "z_rel_max_m": 1.37,
+          "range_m": 27.714,
+          "speed_mps": 2.485,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9985,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-036",
+          "center_leveled_m": [
+            36.868,
+            8.005,
+            -1.49
+          ],
+          "size_m": [
+            0.426,
+            0.618,
+            0.893
+          ],
+          "z_rel_max_m": 1.065,
+          "range_m": 37.756,
+          "speed_mps": 1.239,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9979,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-008",
+          "center_leveled_m": [
+            47.726,
+            3.968,
+            -1.191
+          ],
+          "size_m": [
+            0.291,
+            0.433,
+            0.938
+          ],
+          "z_rel_max_m": 1.565,
+          "range_m": 47.906,
+          "speed_mps": 1.281,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-038",
+          "center_leveled_m": [
+            68.452,
+            -32.648,
+            -1.006
+          ],
+          "size_m": [
+            1.018,
+            0.27,
+            0.929
+          ],
+          "z_rel_max_m": 1.576,
+          "range_m": 75.846,
+          "speed_mps": 0.614,
+          "model_label": "wire_holder",
+          "model_confidence": 0.985,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-015",
+          "center_leveled_m": [
+            69.999,
+            -30.461,
+            -1.154
+          ],
+          "size_m": [
+            0.706,
+            0.329,
+            0.924
+          ],
+          "z_rel_max_m": 1.506,
+          "range_m": 76.348,
+          "speed_mps": 0.712,
+          "model_label": "wire_holder",
+          "model_confidence": 0.9999,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        }
+      ]
+    },
+    {
+      "frame": 200,
+      "time_s": 20.113932,
+      "wire_status": "MEASURED_CURRENT",
+      "objects": [
+        {
+          "object_id": "obj-039",
+          "center_leveled_m": [
+            15.422,
+            -5.056,
+            -0.976
+          ],
+          "size_m": [
+            0.42,
+            0.388,
+            0.559
+          ],
+          "z_rel_max_m": 1.603,
+          "range_m": 16.259,
+          "speed_mps": 3.784,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-035",
+          "center_leveled_m": [
+            12.642,
+            -10.94,
+            -1.065
+          ],
+          "size_m": [
+            0.369,
+            0.323,
+            0.683
+          ],
+          "z_rel_max_m": 1.646,
+          "range_m": 16.752,
+          "speed_mps": 2.356,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-018",
+          "center_leveled_m": [
+            14.313,
+            -12.339,
+            -1.177
+          ],
+          "size_m": [
+            0.285,
+            0.319,
+            0.943
+          ],
+          "z_rel_max_m": 1.699,
+          "range_m": 18.934,
+          "speed_mps": 1.239,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-002",
+          "center_leveled_m": [
+            19.867,
+            -6.082,
+            -1.123
+          ],
+          "size_m": [
+            0.474,
+            0.784,
+            1.054
+          ],
+          "z_rel_max_m": 1.776,
+          "range_m": 20.807,
+          "speed_mps": 1.364,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-027",
+          "center_leveled_m": [
+            21.397,
+            -1.383,
+            -1.094
+          ],
+          "size_m": [
+            0.255,
+            0.378,
+            0.875
+          ],
+          "z_rel_max_m": 1.67,
+          "range_m": 21.47,
+          "speed_mps": 0.959,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-022",
+          "center_leveled_m": [
+            21.072,
+            -6.15,
+            -1.09
+          ],
+          "size_m": [
+            0.647,
+            0.787,
+            1.075
+          ],
+          "z_rel_max_m": 1.722,
+          "range_m": 21.978,
+          "speed_mps": 1.453,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-034",
+          "center_leveled_m": [
+            20.125,
+            -11.196,
+            -1.243
+          ],
+          "size_m": [
+            0.39,
+            0.366,
+            1.254
+          ],
+          "z_rel_max_m": 1.701,
+          "range_m": 23.063,
+          "speed_mps": 3.58,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-037",
+          "center_leveled_m": [
+            23.728,
+            -5.071,
+            -1.233
+          ],
+          "size_m": [
+            0.617,
+            0.337,
+            1.109
+          ],
+          "z_rel_max_m": 1.627,
+          "range_m": 24.296,
+          "speed_mps": 1.943,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9999,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-025",
+          "center_leveled_m": [
+            16.53,
+            -18.968,
+            -1.789
+          ],
+          "size_m": [
+            0.466,
+            0.233,
+            0.444
+          ],
+          "z_rel_max_m": 0.719,
+          "range_m": 25.224,
+          "speed_mps": 2.481,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-042",
+          "center_leveled_m": [
+            33.736,
+            5.861,
+            -1.106
+          ],
+          "size_m": [
+            0.249,
+            0.412,
+            0.255
+          ],
+          "z_rel_max_m": 1.351,
+          "range_m": 34.259,
+          "speed_mps": 1.082,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9998,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-036",
+          "center_leveled_m": [
+            35.661,
+            5.872,
+            -1.297
+          ],
+          "size_m": [
+            0.231,
+            0.417,
+            0.428
+          ],
+          "z_rel_max_m": 1.351,
+          "range_m": 36.165,
+          "speed_mps": 0.907,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-008",
+          "center_leveled_m": [
+            49.613,
+            6.0,
+            -1.238
+          ],
+          "size_m": [
+            0.214,
+            0.461,
+            0.636
+          ],
+          "z_rel_max_m": 1.289,
+          "range_m": 49.989,
+          "speed_mps": 1.293,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-043",
+          "center_leveled_m": [
+            58.012,
+            7.48,
+            -1.789
+          ],
+          "size_m": [
+            0.285,
+            0.221,
+            0.227
+          ],
+          "z_rel_max_m": 0.782,
+          "range_m": 58.52,
+          "speed_mps": 0.693,
+          "model_label": "UNKNOWN_MOVING",
+          "model_confidence": 0.9841,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-038",
+          "center_leveled_m": [
+            69.274,
+            -31.144,
+            -1.261
+          ],
+          "size_m": [
+            0.582,
+            0.403,
+            0.825
+          ],
+          "z_rel_max_m": 1.386,
+          "range_m": 75.963,
+          "speed_mps": 0.762,
+          "model_label": "wire_holder",
+          "model_confidence": 0.9987,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-015",
+          "center_leveled_m": [
+            70.948,
+            -28.572,
+            -1.147
+          ],
+          "size_m": [
+            0.582,
+            0.293,
+            0.937
+          ],
+          "z_rel_max_m": 1.605,
+          "range_m": 76.494,
+          "speed_mps": 0.841,
+          "model_label": "wire_holder",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-041",
+          "center_leveled_m": [
+            55.188,
+            -67.638,
+            -1.515
+          ],
+          "size_m": [
+            0.347,
+            0.409,
+            0.148
+          ],
+          "z_rel_max_m": 1.204,
+          "range_m": 87.31,
+          "speed_mps": 0.617,
+          "model_label": "UNKNOWN_MOVING",
+          "model_confidence": 0.9391,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        }
+      ]
+    },
+    {
+      "frame": 225,
+      "time_s": 22.617044,
+      "wire_status": "MEASURED_CURRENT",
+      "objects": [
+        {
+          "object_id": "obj-039",
+          "center_leveled_m": [
+            11.393,
+            -11.077,
+            -0.726
+          ],
+          "size_m": [
+            0.341,
+            0.432,
+            0.473
+          ],
+          "z_rel_max_m": 1.707,
+          "range_m": 15.907,
+          "speed_mps": 2.759,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-035",
+          "center_leveled_m": [
+            9.031,
+            -16.259,
+            -1.502
+          ],
+          "size_m": [
+            0.26,
+            0.416,
+            0.449
+          ],
+          "z_rel_max_m": 1.4,
+          "range_m": 18.659,
+          "speed_mps": 2.464,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-018",
+          "center_leveled_m": [
+            12.31,
+            -15.166,
+            -1.033
+          ],
+          "size_m": [
+            0.194,
+            0.29,
+            0.553
+          ],
+          "z_rel_max_m": 1.685,
+          "range_m": 19.561,
+          "speed_mps": 1.134,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-002",
+          "center_leveled_m": [
+            17.807,
+            -8.952,
+            -1.082
+          ],
+          "size_m": [
+            0.463,
+            0.812,
+            0.992
+          ],
+          "z_rel_max_m": 1.712,
+          "range_m": 19.96,
+          "speed_mps": 1.405,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-027",
+          "center_leveled_m": [
+            19.754,
+            -3.414,
+            -1.139
+          ],
+          "size_m": [
+            0.361,
+            0.398,
+            0.802
+          ],
+          "z_rel_max_m": 1.628,
+          "range_m": 20.079,
+          "speed_mps": 1.033,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-022",
+          "center_leveled_m": [
+            18.971,
+            -9.055,
+            -1.202
+          ],
+          "size_m": [
+            0.359,
+            0.385,
+            1.095
+          ],
+          "z_rel_max_m": 1.711,
+          "range_m": 21.055,
+          "speed_mps": 1.404,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-048",
+          "center_leveled_m": [
+            21.108,
+            1.739,
+            -0.861
+          ],
+          "size_m": [
+            0.469,
+            1.216,
+            0.712
+          ],
+          "z_rel_max_m": 1.723,
+          "range_m": 21.197,
+          "speed_mps": 3.29,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9988,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-037",
+          "center_leveled_m": [
+            21.048,
+            -9.187,
+            -1.191
+          ],
+          "size_m": [
+            0.434,
+            0.388,
+            1.12
+          ],
+          "z_rel_max_m": 1.647,
+          "range_m": 22.997,
+          "speed_mps": 2.677,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-034",
+          "center_leveled_m": [
+            15.413,
+            -17.883,
+            -1.058
+          ],
+          "size_m": [
+            0.416,
+            0.47,
+            1.11
+          ],
+          "z_rel_max_m": 1.727,
+          "range_m": 23.633,
+          "speed_mps": 2.699,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-042",
+          "center_leveled_m": [
+            31.887,
+            3.116,
+            -1.189
+          ],
+          "size_m": [
+            0.249,
+            0.385,
+            1.121
+          ],
+          "z_rel_max_m": 1.472,
+          "range_m": 32.061,
+          "speed_mps": 1.346,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-036",
+          "center_leveled_m": [
+            34.07,
+            3.752,
+            -1.237
+          ],
+          "size_m": [
+            0.247,
+            0.237,
+            0.735
+          ],
+          "z_rel_max_m": 1.475,
+          "range_m": 34.298,
+          "speed_mps": 1.164,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-038",
+          "center_leveled_m": [
+            70.546,
+            -28.896,
+            -1.154
+          ],
+          "size_m": [
+            0.73,
+            0.398,
+            1.013
+          ],
+          "z_rel_max_m": 1.563,
+          "range_m": 76.243,
+          "speed_mps": 0.98,
+          "model_label": "wire_holder",
+          "model_confidence": 0.999,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-015",
+          "center_leveled_m": [
+            72.378,
+            -26.384,
+            -1.225
+          ],
+          "size_m": [
+            0.57,
+            0.345,
+            1.065
+          ],
+          "z_rel_max_m": 1.588,
+          "range_m": 77.047,
+          "speed_mps": 1.046,
+          "model_label": "wire_holder",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        }
+      ]
+    },
+    {
+      "frame": 250,
+      "time_s": 25.119805,
+      "wire_status": "MEASURED_CURRENT",
+      "objects": [
+        {
+          "object_id": "obj-048",
+          "center_leveled_m": [
+            14.946,
+            -7.324,
+            -0.91
+          ],
+          "size_m": [
+            0.353,
+            0.367,
+            0.874
+          ],
+          "z_rel_max_m": 1.842,
+          "range_m": 16.669,
+          "speed_mps": 4.065,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9999,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-050",
+          "center_leveled_m": [
+            18.841,
+            0.155,
+            -0.874
+          ],
+          "size_m": [
+            0.199,
+            0.142,
+            0.603
+          ],
+          "z_rel_max_m": 1.632,
+          "range_m": 18.862,
+          "speed_mps": 1.541,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9999,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-027",
+          "center_leveled_m": [
+            18.189,
+            -5.861,
+            -1.104
+          ],
+          "size_m": [
+            0.324,
+            0.482,
+            0.82
+          ],
+          "z_rel_max_m": 1.642,
+          "range_m": 19.142,
+          "speed_mps": 1.138,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-002",
+          "center_leveled_m": [
+            15.899,
+            -11.782,
+            -1.128
+          ],
+          "size_m": [
+            0.4,
+            0.837,
+            0.95
+          ],
+          "z_rel_max_m": 1.726,
+          "range_m": 19.821,
+          "speed_mps": 1.321,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-022",
+          "center_leveled_m": [
+            17.18,
+            -14.377,
+            -1.295
+          ],
+          "size_m": [
+            0.496,
+            0.267,
+            1.209
+          ],
+          "z_rel_max_m": 1.633,
+          "range_m": 22.439,
+          "speed_mps": 4.198,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-037",
+          "center_leveled_m": [
+            16.653,
+            -16.108,
+            -1.1
+          ],
+          "size_m": [
+            0.367,
+            0.163,
+            1.063
+          ],
+          "z_rel_max_m": 1.483,
+          "range_m": 23.194,
+          "speed_mps": 3.815,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-042",
+          "center_leveled_m": [
+            30.244,
+            0.383,
+            -0.984
+          ],
+          "size_m": [
+            0.337,
+            0.358,
+            1.12
+          ],
+          "z_rel_max_m": 1.436,
+          "range_m": 30.262,
+          "speed_mps": 1.264,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-036",
+          "center_leveled_m": [
+            32.342,
+            1.454,
+            -1.068
+          ],
+          "size_m": [
+            0.281,
+            0.419,
+            0.162
+          ],
+          "z_rel_max_m": 1.267,
+          "range_m": 32.393,
+          "speed_mps": 1.094,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-052",
+          "center_leveled_m": [
+            33.459,
+            7.772,
+            -1.317
+          ],
+          "size_m": [
+            0.299,
+            0.358,
+            0.856
+          ],
+          "z_rel_max_m": 1.267,
+          "range_m": 34.375,
+          "speed_mps": 0.945,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9798,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-008",
+          "center_leveled_m": [
+            53.141,
+            10.957,
+            -0.779
+          ],
+          "size_m": [
+            0.147,
+            0.454,
+            0.408
+          ],
+          "z_rel_max_m": 1.673,
+          "range_m": 54.264,
+          "speed_mps": 1.698,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-038",
+          "center_leveled_m": [
+            72.203,
+            -26.444,
+            -1.211
+          ],
+          "size_m": [
+            0.747,
+            0.408,
+            1.052
+          ],
+          "z_rel_max_m": 1.58,
+          "range_m": 76.903,
+          "speed_mps": 1.181,
+          "model_label": "wire_holder",
+          "model_confidence": 0.9997,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-015",
+          "center_leveled_m": [
+            73.905,
+            -24.106,
+            -1.159
+          ],
+          "size_m": [
+            0.569,
+            0.354,
+            1.028
+          ],
+          "z_rel_max_m": 1.572,
+          "range_m": 77.746,
+          "speed_mps": 1.151,
+          "model_label": "wire_holder",
+          "model_confidence": 0.9999,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-051",
+          "center_leveled_m": [
+            18.493,
+            -0.964,
+            -1.26
+          ],
+          "size_m": [
+            0.144,
+            0.467,
+            0.069
+          ],
+          "z_rel_max_m": 1.094,
+          "range_m": 18.561,
+          "speed_mps": 0.617,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9957,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        }
+      ]
+    },
+    {
+      "frame": 275,
+      "time_s": 27.611124,
+      "wire_status": "MEASURED_CURRENT",
+      "objects": [
+        {
+          "object_id": "obj-051",
+          "center_leveled_m": [
+            16.218,
+            -3.475,
+            -0.982
+          ],
+          "size_m": [
+            0.351,
+            0.534,
+            0.541
+          ],
+          "z_rel_max_m": 1.575,
+          "range_m": 16.615,
+          "speed_mps": 1.555,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-048",
+          "center_leveled_m": [
+            10.071,
+            -14.503,
+            -0.946
+          ],
+          "size_m": [
+            0.34,
+            0.339,
+            0.644
+          ],
+          "z_rel_max_m": 1.752,
+          "range_m": 17.682,
+          "speed_mps": 3.905,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-027",
+          "center_leveled_m": [
+            17.008,
+            -8.738,
+            -1.121
+          ],
+          "size_m": [
+            0.339,
+            0.307,
+            0.825
+          ],
+          "z_rel_max_m": 1.611,
+          "range_m": 19.154,
+          "speed_mps": 1.298,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-002",
+          "center_leveled_m": [
+            13.751,
+            -14.789,
+            -1.168
+          ],
+          "size_m": [
+            0.489,
+            0.78,
+            0.694
+          ],
+          "z_rel_max_m": 1.508,
+          "range_m": 20.228,
+          "speed_mps": 1.641,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-053",
+          "center_leveled_m": [
+            15.086,
+            -15.247,
+            -1.164
+          ],
+          "size_m": [
+            0.388,
+            0.353,
+            0.806
+          ],
+          "z_rel_max_m": 1.541,
+          "range_m": 21.481,
+          "speed_mps": 1.638,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-037",
+          "center_leveled_m": [
+            12.22,
+            -22.712,
+            -2.223
+          ],
+          "size_m": [
+            0.319,
+            0.392,
+            0.669
+          ],
+          "z_rel_max_m": 1.075,
+          "range_m": 25.886,
+          "speed_mps": 2.709,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-042",
+          "center_leveled_m": [
+            28.232,
+            -2.44,
+            -1.511
+          ],
+          "size_m": [
+            0.366,
+            0.361,
+            1.174
+          ],
+          "z_rel_max_m": 1.472,
+          "range_m": 28.377,
+          "speed_mps": 1.363,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-057",
+          "center_leveled_m": [
+            28.548,
+            5.982,
+            -1.449
+          ],
+          "size_m": [
+            0.389,
+            0.307,
+            0.972
+          ],
+          "z_rel_max_m": 1.605,
+          "range_m": 29.204,
+          "speed_mps": 2.146,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9935,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-036",
+          "center_leveled_m": [
+            30.595,
+            -0.9,
+            -1.486
+          ],
+          "size_m": [
+            0.284,
+            0.441,
+            1.323
+          ],
+          "z_rel_max_m": 1.508,
+          "range_m": 30.645,
+          "speed_mps": 1.119,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-052",
+          "center_leveled_m": [
+            31.293,
+            4.604,
+            -1.095
+          ],
+          "size_m": [
+            0.696,
+            1.03,
+            0.918
+          ],
+          "z_rel_max_m": 1.565,
+          "range_m": 31.649,
+          "speed_mps": 1.441,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-008",
+          "center_leveled_m": [
+            54.768,
+            13.657,
+            -0.811
+          ],
+          "size_m": [
+            0.259,
+            0.342,
+            0.634
+          ],
+          "z_rel_max_m": 1.703,
+          "range_m": 56.451,
+          "speed_mps": 1.564,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9999,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-038",
+          "center_leveled_m": [
+            72.528,
+            -25.981,
+            -1.198
+          ],
+          "size_m": [
+            0.745,
+            0.319,
+            0.904
+          ],
+          "z_rel_max_m": 1.549,
+          "range_m": 77.05,
+          "speed_mps": 0.085,
+          "model_label": "wire_holder",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-015",
+          "center_leveled_m": [
+            74.225,
+            -23.476,
+            -1.175
+          ],
+          "size_m": [
+            0.565,
+            0.274,
+            1.019
+          ],
+          "z_rel_max_m": 1.537,
+          "range_m": 77.858,
+          "speed_mps": 0.184,
+          "model_label": "wire_holder",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-059",
+          "center_leveled_m": [
+            21.561,
+            3.783,
+            -1.074
+          ],
+          "size_m": [
+            0.238,
+            0.344,
+            0.601
+          ],
+          "z_rel_max_m": 1.64,
+          "range_m": 21.916,
+          "speed_mps": 1.255,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9811,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        }
+      ]
+    },
+    {
+      "frame": 300,
+      "time_s": 30.118003,
+      "wire_status": "MEASURED_CURRENT",
+      "objects": [
+        {
+          "object_id": "obj-051",
+          "center_leveled_m": [
+            13.959,
+            -7.066,
+            -1.027
+          ],
+          "size_m": [
+            0.38,
+            0.352,
+            0.538
+          ],
+          "z_rel_max_m": 1.576,
+          "range_m": 15.679,
+          "speed_mps": 1.74,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-059",
+          "center_leveled_m": [
+            17.384,
+            -2.531,
+            -1.072
+          ],
+          "size_m": [
+            0.355,
+            0.324,
+            0.624
+          ],
+          "z_rel_max_m": 1.63,
+          "range_m": 17.6,
+          "speed_mps": 2.695,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-027",
+          "center_leveled_m": [
+            15.256,
+            -11.428,
+            -1.092
+          ],
+          "size_m": [
+            0.459,
+            0.418,
+            0.829
+          ],
+          "z_rel_max_m": 1.621,
+          "range_m": 19.093,
+          "speed_mps": 1.329,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-002",
+          "center_leveled_m": [
+            11.713,
+            -17.636,
+            -1.254
+          ],
+          "size_m": [
+            0.475,
+            0.916,
+            0.929
+          ],
+          "z_rel_max_m": 1.713,
+          "range_m": 21.208,
+          "speed_mps": 1.47,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-053",
+          "center_leveled_m": [
+            12.92,
+            -18.163,
+            -0.893
+          ],
+          "size_m": [
+            0.455,
+            0.928,
+            0.757
+          ],
+          "z_rel_max_m": 1.564,
+          "range_m": 22.307,
+          "speed_mps": 1.347,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-057",
+          "center_leveled_m": [
+            24.552,
+            -0.288,
+            -1.372
+          ],
+          "size_m": [
+            0.348,
+            0.384,
+            0.84
+          ],
+          "z_rel_max_m": 1.601,
+          "range_m": 24.592,
+          "speed_mps": 2.355,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-052",
+          "center_leveled_m": [
+            24.867,
+            -1.139,
+            -1.531
+          ],
+          "size_m": [
+            0.225,
+            0.439,
+            0.708
+          ],
+          "z_rel_max_m": 1.311,
+          "range_m": 24.94,
+          "speed_mps": 2.862,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-063",
+          "center_leveled_m": [
+            25.845,
+            -3.221,
+            -1.224
+          ],
+          "size_m": [
+            0.63,
+            0.37,
+            1.288
+          ],
+          "z_rel_max_m": 1.647,
+          "range_m": 26.074,
+          "speed_mps": 2.935,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9859,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-054",
+          "center_leveled_m": [
+            26.124,
+            0.276,
+            -1.524
+          ],
+          "size_m": [
+            0.342,
+            0.308,
+            1.009
+          ],
+          "z_rel_max_m": 1.588,
+          "range_m": 26.17,
+          "speed_mps": 2.358,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-042",
+          "center_leveled_m": [
+            26.312,
+            -5.022,
+            -1.472
+          ],
+          "size_m": [
+            0.386,
+            0.562,
+            1.163
+          ],
+          "z_rel_max_m": 1.486,
+          "range_m": 26.827,
+          "speed_mps": 1.263,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-061",
+          "center_leveled_m": [
+            28.677,
+            1.724,
+            -1.634
+          ],
+          "size_m": [
+            0.215,
+            0.389,
+            0.834
+          ],
+          "z_rel_max_m": 1.447,
+          "range_m": 28.775,
+          "speed_mps": 0.768,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9996,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-036",
+          "center_leveled_m": [
+            28.933,
+            -3.367,
+            -1.504
+          ],
+          "size_m": [
+            0.326,
+            0.481,
+            1.209
+          ],
+          "z_rel_max_m": 1.476,
+          "range_m": 29.168,
+          "speed_mps": 1.292,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-064",
+          "center_leveled_m": [
+            32.292,
+            7.525,
+            -1.083
+          ],
+          "size_m": [
+            0.385,
+            0.282,
+            1.036
+          ],
+          "z_rel_max_m": 1.507,
+          "range_m": 33.175,
+          "speed_mps": 1.847,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9852,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-055",
+          "center_leveled_m": [
+            59.482,
+            0.51,
+            -1.497
+          ],
+          "size_m": [
+            0.502,
+            0.29,
+            0.513
+          ],
+          "z_rel_max_m": 1.484,
+          "range_m": 59.503,
+          "speed_mps": 0.849,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9992,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-038",
+          "center_leveled_m": [
+            71.413,
+            -27.629,
+            -1.205
+          ],
+          "size_m": [
+            0.848,
+            0.422,
+            0.813
+          ],
+          "z_rel_max_m": 1.467,
+          "range_m": 76.581,
+          "speed_mps": 0.838,
+          "model_label": "wire_holder",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-015",
+          "center_leveled_m": [
+            73.232,
+            -25.237,
+            -1.246
+          ],
+          "size_m": [
+            0.578,
+            0.292,
+            0.929
+          ],
+          "z_rel_max_m": 1.531,
+          "range_m": 77.468,
+          "speed_mps": 0.913,
+          "model_label": "wire_holder",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        }
+      ]
+    },
+    {
+      "frame": 325,
+      "time_s": 32.612632,
+      "wire_status": "MEASURED_CURRENT",
+      "objects": [
+        {
+          "object_id": "obj-051",
+          "center_leveled_m": [
+            11.181,
+            -10.75,
+            -1.04
+          ],
+          "size_m": [
+            0.348,
+            0.297,
+            0.569
+          ],
+          "z_rel_max_m": 1.678,
+          "range_m": 15.545,
+          "speed_mps": 2.167,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-059",
+          "center_leveled_m": [
+            13.549,
+            -9.026,
+            -0.983
+          ],
+          "size_m": [
+            0.424,
+            0.357,
+            0.596
+          ],
+          "z_rel_max_m": 1.651,
+          "range_m": 16.31,
+          "speed_mps": 2.372,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-027",
+          "center_leveled_m": [
+            13.23,
+            -13.803,
+            -1.123
+          ],
+          "size_m": [
+            0.421,
+            0.431,
+            0.745
+          ],
+          "z_rel_max_m": 1.53,
+          "range_m": 19.152,
+          "speed_mps": 1.366,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-066",
+          "center_leveled_m": [
+            21.436,
+            -0.547,
+            -1.147
+          ],
+          "size_m": [
+            0.426,
+            0.352,
+            0.707
+          ],
+          "z_rel_max_m": 1.511,
+          "range_m": 21.473,
+          "speed_mps": 3.772,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-052",
+          "center_leveled_m": [
+            20.534,
+            -7.839,
+            -1.056
+          ],
+          "size_m": [
+            0.34,
+            0.321,
+            1.1
+          ],
+          "z_rel_max_m": 1.713,
+          "range_m": 22.004,
+          "speed_mps": 3.095,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-063",
+          "center_leveled_m": [
+            21.098,
+            -9.69,
+            -1.215
+          ],
+          "size_m": [
+            0.466,
+            0.413,
+            1.166
+          ],
+          "z_rel_max_m": 1.639,
+          "range_m": 23.248,
+          "speed_mps": 2.386,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9999,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-057",
+          "center_leveled_m": [
+            22.329,
+            -7.779,
+            -1.289
+          ],
+          "size_m": [
+            0.405,
+            0.396,
+            1.132
+          ],
+          "z_rel_max_m": 1.606,
+          "range_m": 23.681,
+          "speed_mps": 3.088,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-042",
+          "center_leveled_m": [
+            24.312,
+            -7.72,
+            -1.373
+          ],
+          "size_m": [
+            0.483,
+            0.447,
+            1.135
+          ],
+          "z_rel_max_m": 1.467,
+          "range_m": 25.545,
+          "speed_mps": 1.422,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-054",
+          "center_leveled_m": [
+            25.822,
+            -0.537,
+            -1.422
+          ],
+          "size_m": [
+            0.589,
+            0.272,
+            0.247
+          ],
+          "z_rel_max_m": 0.803,
+          "range_m": 25.867,
+          "speed_mps": 0.848,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-061",
+          "center_leveled_m": [
+            25.86,
+            -1.679,
+            -1.306
+          ],
+          "size_m": [
+            0.563,
+            1.066,
+            0.957
+          ],
+          "z_rel_max_m": 1.513,
+          "range_m": 25.948,
+          "speed_mps": 1.586,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-064",
+          "center_leveled_m": [
+            28.221,
+            -0.06,
+            -1.496
+          ],
+          "size_m": [
+            0.608,
+            0.31,
+            0.77
+          ],
+          "z_rel_max_m": 1.192,
+          "range_m": 28.26,
+          "speed_mps": 3.247,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9996,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-036",
+          "center_leveled_m": [
+            27.65,
+            -5.743,
+            -1.304
+          ],
+          "size_m": [
+            0.374,
+            0.473,
+            0.787
+          ],
+          "z_rel_max_m": 1.426,
+          "range_m": 28.271,
+          "speed_mps": 1.128,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-067",
+          "center_leveled_m": [
+            35.484,
+            6.92,
+            -1.52
+          ],
+          "size_m": [
+            0.335,
+            0.536,
+            0.823
+          ],
+          "z_rel_max_m": 1.361,
+          "range_m": 36.184,
+          "speed_mps": 1.291,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9997,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-055",
+          "center_leveled_m": [
+            61.274,
+            -0.431,
+            -1.217
+          ],
+          "size_m": [
+            0.428,
+            0.604,
+            0.595
+          ],
+          "z_rel_max_m": 1.302,
+          "range_m": 61.287,
+          "speed_mps": 0.682,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9984,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-038",
+          "center_leveled_m": [
+            69.889,
+            -29.682,
+            -1.014
+          ],
+          "size_m": [
+            0.678,
+            0.405,
+            0.901
+          ],
+          "z_rel_max_m": 1.597,
+          "range_m": 75.938,
+          "speed_mps": 0.868,
+          "model_label": "wire_holder",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-015",
+          "center_leveled_m": [
+            71.789,
+            -27.288,
+            -1.353
+          ],
+          "size_m": [
+            0.451,
+            0.34,
+            0.961
+          ],
+          "z_rel_max_m": 1.483,
+          "range_m": 76.812,
+          "speed_mps": 0.932,
+          "model_label": "wire_holder",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        }
+      ]
+    },
+    {
+      "frame": 350,
+      "time_s": 35.113544,
+      "wire_status": "MEASURED_CURRENT",
+      "objects": [
+        {
+          "object_id": "obj-051",
+          "center_leveled_m": [
+            8.956,
+            -14.171,
+            -0.864
+          ],
+          "size_m": [
+            0.337,
+            0.206,
+            0.588
+          ],
+          "z_rel_max_m": 1.644,
+          "range_m": 16.787,
+          "speed_mps": 1.767,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-059",
+          "center_leveled_m": [
+            9.433,
+            -15.644,
+            -0.952
+          ],
+          "size_m": [
+            0.339,
+            0.333,
+            0.646
+          ],
+          "z_rel_max_m": 1.585,
+          "range_m": 18.293,
+          "speed_mps": 2.924,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-066",
+          "center_leveled_m": [
+            16.41,
+            -8.056,
+            -1.034
+          ],
+          "size_m": [
+            0.337,
+            0.308,
+            0.843
+          ],
+          "z_rel_max_m": 1.72,
+          "range_m": 18.31,
+          "speed_mps": 3.557,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-027",
+          "center_leveled_m": [
+            11.323,
+            -16.221,
+            -1.01
+          ],
+          "size_m": [
+            0.189,
+            0.532,
+            0.731
+          ],
+          "z_rel_max_m": 1.61,
+          "range_m": 19.808,
+          "speed_mps": 1.269,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-052",
+          "center_leveled_m": [
+            16.576,
+            -12.974,
+            -1.156
+          ],
+          "size_m": [
+            0.435,
+            0.355,
+            1.038
+          ],
+          "z_rel_max_m": 1.664,
+          "range_m": 21.082,
+          "speed_mps": 2.879,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-061",
+          "center_leveled_m": [
+            19.996,
+            -9.002,
+            -1.259
+          ],
+          "size_m": [
+            0.397,
+            0.366,
+            0.982
+          ],
+          "z_rel_max_m": 1.554,
+          "range_m": 21.965,
+          "speed_mps": 3.768,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-063",
+          "center_leveled_m": [
+            19.259,
+            -12.605,
+            -1.324
+          ],
+          "size_m": [
+            0.435,
+            0.604,
+            1.19
+          ],
+          "z_rel_max_m": 1.695,
+          "range_m": 23.056,
+          "speed_mps": 1.507,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-054",
+          "center_leveled_m": [
+            23.458,
+            -4.767,
+            -1.318
+          ],
+          "size_m": [
+            0.378,
+            0.387,
+            0.909
+          ],
+          "z_rel_max_m": 1.388,
+          "range_m": 23.974,
+          "speed_mps": 1.756,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-057",
+          "center_leveled_m": [
+            19.456,
+            -14.222,
+            -1.352
+          ],
+          "size_m": [
+            0.459,
+            0.298,
+            1.258
+          ],
+          "z_rel_max_m": 1.617,
+          "range_m": 24.138,
+          "speed_mps": 3.028,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-064",
+          "center_leveled_m": [
+            22.447,
+            -8.878,
+            -1.167
+          ],
+          "size_m": [
+            0.408,
+            0.383,
+            1.2
+          ],
+          "z_rel_max_m": 1.636,
+          "range_m": 24.167,
+          "speed_mps": 3.86,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-042",
+          "center_leveled_m": [
+            22.607,
+            -10.522,
+            -1.412
+          ],
+          "size_m": [
+            0.403,
+            0.453,
+            1.094
+          ],
+          "z_rel_max_m": 1.434,
+          "range_m": 24.976,
+          "speed_mps": 1.337,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-036",
+          "center_leveled_m": [
+            25.979,
+            -8.048,
+            -1.322
+          ],
+          "size_m": [
+            0.434,
+            0.423,
+            0.928
+          ],
+          "z_rel_max_m": 1.465,
+          "range_m": 27.229,
+          "speed_mps": 1.253,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-069",
+          "center_leveled_m": [
+            32.653,
+            6.557,
+            -1.797
+          ],
+          "size_m": [
+            0.491,
+            0.506,
+            0.622
+          ],
+          "z_rel_max_m": 0.98,
+          "range_m": 33.353,
+          "speed_mps": 1.372,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9998,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-067",
+          "center_leveled_m": [
+            33.367,
+            3.854,
+            -1.105
+          ],
+          "size_m": [
+            0.458,
+            0.435,
+            1.437
+          ],
+          "z_rel_max_m": 1.662,
+          "range_m": 33.607,
+          "speed_mps": 1.426,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-055",
+          "center_leveled_m": [
+            64.193,
+            -0.62,
+            -1.346
+          ],
+          "size_m": [
+            0.333,
+            0.546,
+            0.859
+          ],
+          "z_rel_max_m": 1.539,
+          "range_m": 64.21,
+          "speed_mps": 1.057,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9993,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-038",
+          "center_leveled_m": [
+            68.295,
+            -31.788,
+            -1.176
+          ],
+          "size_m": [
+            0.72,
+            0.311,
+            0.997
+          ],
+          "z_rel_max_m": 1.601,
+          "range_m": 75.34,
+          "speed_mps": 1.152,
+          "model_label": "wire_holder",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-068",
+          "center_leveled_m": [
+            57.661,
+            -48.632,
+            -1.08
+          ],
+          "size_m": [
+            0.352,
+            0.534,
+            0.332
+          ],
+          "z_rel_max_m": 1.133,
+          "range_m": 75.439,
+          "speed_mps": 0.735,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9377,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-015",
+          "center_leveled_m": [
+            70.204,
+            -29.275,
+            -1.213
+          ],
+          "size_m": [
+            0.451,
+            0.309,
+            1.043
+          ],
+          "z_rel_max_m": 1.625,
+          "range_m": 76.073,
+          "speed_mps": 0.971,
+          "model_label": "wire_holder",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        }
+      ]
+    },
+    {
+      "frame": 375,
+      "time_s": 37.619749,
+      "wire_status": "MEASURED_CURRENT",
+      "objects": [
+        {
+          "object_id": "obj-061",
+          "center_leveled_m": [
+            9.489,
+            -14.724,
+            -0.346
+          ],
+          "size_m": [
+            0.281,
+            0.378,
+            1.022
+          ],
+          "z_rel_max_m": 1.639,
+          "range_m": 17.521,
+          "speed_mps": 4.853,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-066",
+          "center_leveled_m": [
+            11.961,
+            -14.398,
+            -0.904
+          ],
+          "size_m": [
+            0.444,
+            0.297,
+            0.467
+          ],
+          "z_rel_max_m": 1.525,
+          "range_m": 18.74,
+          "speed_mps": 2.808,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-074",
+          "center_leveled_m": [
+            20.749,
+            2.844,
+            -0.879
+          ],
+          "size_m": [
+            0.316,
+            0.445,
+            0.496
+          ],
+          "z_rel_max_m": 1.539,
+          "range_m": 20.962,
+          "speed_mps": 1.744,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9997,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-072",
+          "center_leveled_m": [
+            16.173,
+            -13.92,
+            -1.778
+          ],
+          "size_m": [
+            0.333,
+            0.649,
+            0.799
+          ],
+          "z_rel_max_m": 1.336,
+          "range_m": 21.413,
+          "speed_mps": 1.009,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9853,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-073",
+          "center_leveled_m": [
+            15.771,
+            -15.171,
+            -1.192
+          ],
+          "size_m": [
+            0.454,
+            0.343,
+            0.46
+          ],
+          "z_rel_max_m": 1.441,
+          "range_m": 21.916,
+          "speed_mps": 0.774,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9986,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-054",
+          "center_leveled_m": [
+            21.456,
+            -7.794,
+            -1.207
+          ],
+          "size_m": [
+            0.356,
+            0.402,
+            0.974
+          ],
+          "z_rel_max_m": 1.541,
+          "range_m": 22.859,
+          "speed_mps": 1.51,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-063",
+          "center_leveled_m": [
+            17.379,
+            -15.618,
+            -1.107
+          ],
+          "size_m": [
+            0.396,
+            0.332,
+            1.149
+          ],
+          "z_rel_max_m": 1.654,
+          "range_m": 23.392,
+          "speed_mps": 1.278,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-052",
+          "center_leveled_m": [
+            12.62,
+            -20.112,
+            -0.557
+          ],
+          "size_m": [
+            0.388,
+            0.496,
+            1.021
+          ],
+          "z_rel_max_m": 1.675,
+          "range_m": 23.75,
+          "speed_mps": 3.167,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-064",
+          "center_leveled_m": [
+            17.603,
+            -16.66,
+            -1.142
+          ],
+          "size_m": [
+            0.413,
+            0.272,
+            1.105
+          ],
+          "z_rel_max_m": 1.543,
+          "range_m": 24.264,
+          "speed_mps": 3.719,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-042",
+          "center_leveled_m": [
+            20.789,
+            -13.382,
+            -1.54
+          ],
+          "size_m": [
+            0.345,
+            0.376,
+            1.135
+          ],
+          "z_rel_max_m": 1.499,
+          "range_m": 24.771,
+          "speed_mps": 1.306,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-057",
+          "center_leveled_m": [
+            14.543,
+            -20.896,
+            -1.267
+          ],
+          "size_m": [
+            0.443,
+            0.377,
+            0.967
+          ],
+          "z_rel_max_m": 1.42,
+          "range_m": 25.49,
+          "speed_mps": 3.135,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-036",
+          "center_leveled_m": [
+            24.326,
+            -10.274,
+            -1.409
+          ],
+          "size_m": [
+            0.433,
+            0.427,
+            1.238
+          ],
+          "z_rel_max_m": 1.459,
+          "range_m": 26.444,
+          "speed_mps": 1.13,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-069",
+          "center_leveled_m": [
+            27.865,
+            0.914,
+            -0.838
+          ],
+          "size_m": [
+            0.409,
+            0.354,
+            0.897
+          ],
+          "z_rel_max_m": 1.683,
+          "range_m": 27.893,
+          "speed_mps": 3.755,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-067",
+          "center_leveled_m": [
+            31.375,
+            0.958,
+            -1.092
+          ],
+          "size_m": [
+            0.476,
+            0.281,
+            1.285
+          ],
+          "z_rel_max_m": 1.563,
+          "range_m": 31.408,
+          "speed_mps": 1.759,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-055",
+          "center_leveled_m": [
+            66.643,
+            -0.871,
+            -1.481
+          ],
+          "size_m": [
+            0.14,
+            0.602,
+            0.387
+          ],
+          "z_rel_max_m": 1.152,
+          "range_m": 66.666,
+          "speed_mps": 0.949,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9998,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-068",
+          "center_leveled_m": [
+            58.325,
+            -45.113,
+            -1.194
+          ],
+          "size_m": [
+            0.359,
+            0.502,
+            0.511
+          ],
+          "z_rel_max_m": 1.383,
+          "range_m": 73.746,
+          "speed_mps": 0.903,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.982,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-038",
+          "center_leveled_m": [
+            66.69,
+            -33.824,
+            -1.235
+          ],
+          "size_m": [
+            0.793,
+            0.251,
+            0.679
+          ],
+          "z_rel_max_m": 1.445,
+          "range_m": 74.787,
+          "speed_mps": 0.831,
+          "model_label": "wire_holder",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-015",
+          "center_leveled_m": [
+            68.451,
+            -31.46,
+            -1.295
+          ],
+          "size_m": [
+            0.561,
+            0.258,
+            1.23
+          ],
+          "z_rel_max_m": 1.717,
+          "range_m": 75.345,
+          "speed_mps": 1.199,
+          "model_label": "wire_holder",
+          "model_confidence": 0.9999,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-075",
+          "center_leveled_m": [
+            30.542,
+            3.17,
+            -0.956
+          ],
+          "size_m": [
+            0.41,
+            0.297,
+            1.264
+          ],
+          "z_rel_max_m": 1.604,
+          "range_m": 30.721,
+          "speed_mps": 1.383,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9956,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        }
+      ]
+    },
+    {
+      "frame": 400,
+      "time_s": 40.121442,
+      "wire_status": "MEASURED_CURRENT",
+      "objects": [
+        {
+          "object_id": "obj-074",
+          "center_leveled_m": [
+            18.427,
+            -0.773,
+            -0.953
+          ],
+          "size_m": [
+            0.358,
+            0.567,
+            0.554
+          ],
+          "z_rel_max_m": 1.676,
+          "range_m": 18.468,
+          "speed_mps": 1.646,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-054",
+          "center_leveled_m": [
+            19.636,
+            -10.949,
+            -1.382
+          ],
+          "size_m": [
+            0.426,
+            0.405,
+            0.834
+          ],
+          "z_rel_max_m": 1.302,
+          "range_m": 22.525,
+          "speed_mps": 1.438,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-069",
+          "center_leveled_m": [
+            22.334,
+            -8.668,
+            -1.222
+          ],
+          "size_m": [
+            0.383,
+            0.342,
+            1.231
+          ],
+          "z_rel_max_m": 1.669,
+          "range_m": 23.988,
+          "speed_mps": 4.071,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-063",
+          "center_leveled_m": [
+            15.42,
+            -18.976,
+            -1.343
+          ],
+          "size_m": [
+            0.457,
+            0.352,
+            1.062
+          ],
+          "z_rel_max_m": 1.564,
+          "range_m": 24.488,
+          "speed_mps": 1.469,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-042",
+          "center_leveled_m": [
+            19.071,
+            -16.087,
+            -1.333
+          ],
+          "size_m": [
+            0.383,
+            0.334,
+            1.11
+          ],
+          "z_rel_max_m": 1.382,
+          "range_m": 24.986,
+          "speed_mps": 1.247,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-036",
+          "center_leveled_m": [
+            22.55,
+            -12.892,
+            -1.313
+          ],
+          "size_m": [
+            0.47,
+            0.432,
+            0.863
+          ],
+          "z_rel_max_m": 1.435,
+          "range_m": 26.008,
+          "speed_mps": 1.257,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-075",
+          "center_leveled_m": [
+            28.057,
+            -0.41,
+            -1.344
+          ],
+          "size_m": [
+            0.356,
+            0.411,
+            0.868
+          ],
+          "z_rel_max_m": 1.394,
+          "range_m": 28.092,
+          "speed_mps": 1.571,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-067",
+          "center_leveled_m": [
+            29.302,
+            -1.901,
+            -1.473
+          ],
+          "size_m": [
+            0.44,
+            0.355,
+            1.437
+          ],
+          "z_rel_max_m": 1.609,
+          "range_m": 29.4,
+          "speed_mps": 1.297,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-077",
+          "center_leveled_m": [
+            33.68,
+            7.363,
+            -1.655
+          ],
+          "size_m": [
+            0.662,
+            0.377,
+            1.304
+          ],
+          "z_rel_max_m": 1.681,
+          "range_m": 34.515,
+          "speed_mps": 1.411,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9946,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-055",
+          "center_leveled_m": [
+            69.421,
+            -1.457,
+            -1.252
+          ],
+          "size_m": [
+            0.262,
+            0.564,
+            0.943
+          ],
+          "z_rel_max_m": 1.655,
+          "range_m": 69.448,
+          "speed_mps": 1.03,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9997,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-038",
+          "center_leveled_m": [
+            64.96,
+            -36.041,
+            -1.292
+          ],
+          "size_m": [
+            0.398,
+            0.331,
+            1.008
+          ],
+          "z_rel_max_m": 1.472,
+          "range_m": 74.3,
+          "speed_mps": 0.958,
+          "model_label": "wire_holder",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-015",
+          "center_leveled_m": [
+            66.983,
+            -33.643,
+            -1.14
+          ],
+          "size_m": [
+            0.332,
+            0.287,
+            0.859
+          ],
+          "z_rel_max_m": 1.64,
+          "range_m": 74.966,
+          "speed_mps": 0.975,
+          "model_label": "wire_holder",
+          "model_confidence": 0.9997,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        }
+      ]
+    },
+    {
+      "frame": 425,
+      "time_s": 42.617912,
+      "wire_status": "MEASURED_CURRENT",
+      "objects": [
+        {
+          "object_id": "obj-074",
+          "center_leveled_m": [
+            15.88,
+            -4.479,
+            -0.943
+          ],
+          "size_m": [
+            0.286,
+            0.366,
+            0.709
+          ],
+          "z_rel_max_m": 1.724,
+          "range_m": 16.527,
+          "speed_mps": 1.754,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-054",
+          "center_leveled_m": [
+            17.7,
+            -13.877,
+            -1.276
+          ],
+          "size_m": [
+            0.359,
+            0.434,
+            0.972
+          ],
+          "z_rel_max_m": 1.422,
+          "range_m": 22.527,
+          "speed_mps": 1.362,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-069",
+          "center_leveled_m": [
+            18.296,
+            -15.378,
+            -1.136
+          ],
+          "size_m": [
+            0.414,
+            0.308,
+            1.327
+          ],
+          "z_rel_max_m": 1.722,
+          "range_m": 23.928,
+          "speed_mps": 3.336,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-075",
+          "center_leveled_m": [
+            25.501,
+            -4.098,
+            -1.326
+          ],
+          "size_m": [
+            0.404,
+            0.46,
+            1.203
+          ],
+          "z_rel_max_m": 1.589,
+          "range_m": 25.863,
+          "speed_mps": 1.797,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-036",
+          "center_leveled_m": [
+            20.896,
+            -15.281,
+            -1.43
+          ],
+          "size_m": [
+            0.444,
+            0.383,
+            1.199
+          ],
+          "z_rel_max_m": 1.487,
+          "range_m": 25.927,
+          "speed_mps": 1.145,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-042",
+          "center_leveled_m": [
+            19.016,
+            -18.606,
+            -1.514
+          ],
+          "size_m": [
+            0.309,
+            0.44,
+            1.149
+          ],
+          "z_rel_max_m": 1.457,
+          "range_m": 26.648,
+          "speed_mps": 1.121,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-067",
+          "center_leveled_m": [
+            27.161,
+            -4.949,
+            -1.493
+          ],
+          "size_m": [
+            0.449,
+            0.348,
+            1.295
+          ],
+          "z_rel_max_m": 1.549,
+          "range_m": 27.648,
+          "speed_mps": 1.526,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-078",
+          "center_leveled_m": [
+            27.371,
+            6.006,
+            -1.049
+          ],
+          "size_m": [
+            0.275,
+            0.452,
+            0.578
+          ],
+          "z_rel_max_m": 1.285,
+          "range_m": 28.042,
+          "speed_mps": 1.454,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9998,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-077",
+          "center_leveled_m": [
+            31.075,
+            3.759,
+            -1.385
+          ],
+          "size_m": [
+            0.361,
+            0.578,
+            0.865
+          ],
+          "z_rel_max_m": 1.232,
+          "range_m": 31.333,
+          "speed_mps": 1.5,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-081",
+          "center_leveled_m": [
+            31.503,
+            6.732,
+            -0.916
+          ],
+          "size_m": [
+            0.553,
+            1.028,
+            0.843
+          ],
+          "z_rel_max_m": 1.754,
+          "range_m": 32.227,
+          "speed_mps": 1.464,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9628,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-055",
+          "center_leveled_m": [
+            71.746,
+            -2.116,
+            -1.467
+          ],
+          "size_m": [
+            0.145,
+            0.532,
+            0.496
+          ],
+          "z_rel_max_m": 1.255,
+          "range_m": 71.792,
+          "speed_mps": 0.883,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9999,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-038",
+          "center_leveled_m": [
+            63.624,
+            -38.019,
+            -1.537
+          ],
+          "size_m": [
+            0.343,
+            0.102,
+            0.009
+          ],
+          "z_rel_max_m": 0.787,
+          "range_m": 74.134,
+          "speed_mps": 0.858,
+          "model_label": "wire_holder",
+          "model_confidence": 0.9997,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        }
+      ]
+    },
+    {
+      "frame": 450,
+      "time_s": 45.112005,
+      "wire_status": "MEASURED_CURRENT",
+      "objects": [
+        {
+          "object_id": "obj-074",
+          "center_leveled_m": [
+            13.526,
+            -8.008,
+            -0.947
+          ],
+          "size_m": [
+            0.28,
+            0.364,
+            0.57
+          ],
+          "z_rel_max_m": 1.67,
+          "range_m": 15.748,
+          "speed_mps": 1.756,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-082",
+          "center_leveled_m": [
+            20.29,
+            2.345,
+            -0.902
+          ],
+          "size_m": [
+            0.221,
+            0.361,
+            0.271
+          ],
+          "z_rel_max_m": 1.61,
+          "range_m": 20.445,
+          "speed_mps": 1.518,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-086",
+          "center_leveled_m": [
+            15.485,
+            -16.607,
+            -1.397
+          ],
+          "size_m": [
+            0.336,
+            0.315,
+            0.883
+          ],
+          "z_rel_max_m": 1.39,
+          "range_m": 22.749,
+          "speed_mps": 1.499,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9568,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-054",
+          "center_leveled_m": [
+            15.241,
+            -17.003,
+            -0.636
+          ],
+          "size_m": [
+            0.365,
+            0.395,
+            0.975
+          ],
+          "z_rel_max_m": 1.553,
+          "range_m": 22.843,
+          "speed_mps": 1.456,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-075",
+          "center_leveled_m": [
+            22.98,
+            -7.795,
+            -1.226
+          ],
+          "size_m": [
+            0.385,
+            0.465,
+            1.155
+          ],
+          "z_rel_max_m": 1.631,
+          "range_m": 24.297,
+          "speed_mps": 1.805,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-078",
+          "center_leveled_m": [
+            25.005,
+            3.856,
+            -1.318
+          ],
+          "size_m": [
+            0.227,
+            0.395,
+            0.795
+          ],
+          "z_rel_max_m": 1.571,
+          "range_m": 25.335,
+          "speed_mps": 1.416,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-036",
+          "center_leveled_m": [
+            19.318,
+            -17.494,
+            -1.322
+          ],
+          "size_m": [
+            0.459,
+            0.235,
+            0.726
+          ],
+          "z_rel_max_m": 1.429,
+          "range_m": 26.096,
+          "speed_mps": 1.108,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-067",
+          "center_leveled_m": [
+            25.031,
+            -7.98,
+            -1.371
+          ],
+          "size_m": [
+            0.287,
+            0.319,
+            1.223
+          ],
+          "z_rel_max_m": 1.551,
+          "range_m": 26.308,
+          "speed_mps": 1.581,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-069",
+          "center_leveled_m": [
+            13.541,
+            -22.583,
+            -0.778
+          ],
+          "size_m": [
+            0.473,
+            0.204,
+            0.884
+          ],
+          "z_rel_max_m": 1.568,
+          "range_m": 26.343,
+          "speed_mps": 2.938,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-077",
+          "center_leveled_m": [
+            28.545,
+            0.288,
+            -1.26
+          ],
+          "size_m": [
+            0.283,
+            0.404,
+            1.288
+          ],
+          "z_rel_max_m": 1.619,
+          "range_m": 28.574,
+          "speed_mps": 1.918,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-042",
+          "center_leveled_m": [
+            21.607,
+            -20.475,
+            -1.311
+          ],
+          "size_m": [
+            0.082,
+            0.459,
+            0.415
+          ],
+          "z_rel_max_m": 1.256,
+          "range_m": 29.796,
+          "speed_mps": 1.14,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-081",
+          "center_leveled_m": [
+            29.487,
+            4.348,
+            -1.398
+          ],
+          "size_m": [
+            0.853,
+            0.861,
+            1.016
+          ],
+          "z_rel_max_m": 1.588,
+          "range_m": 29.838,
+          "speed_mps": 1.563,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9998,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-079",
+          "center_leveled_m": [
+            30.093,
+            7.28,
+            -1.383
+          ],
+          "size_m": [
+            0.431,
+            0.225,
+            0.789
+          ],
+          "z_rel_max_m": 1.367,
+          "range_m": 30.992,
+          "speed_mps": 0.628,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9998,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-038",
+          "center_leveled_m": [
+            58.904,
+            -37.42,
+            -1.141
+          ],
+          "size_m": [
+            0.467,
+            0.438,
+            1.012
+          ],
+          "z_rel_max_m": 1.568,
+          "range_m": 69.794,
+          "speed_mps": 1.142,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9998,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-055",
+          "center_leveled_m": [
+            73.957,
+            -3.553,
+            -1.545
+          ],
+          "size_m": [
+            0.132,
+            0.492,
+            0.274
+          ],
+          "z_rel_max_m": 0.951,
+          "range_m": 74.059,
+          "speed_mps": 0.827,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-083",
+          "center_leveled_m": [
+            65.623,
+            -35.102,
+            -1.154
+          ],
+          "size_m": [
+            0.754,
+            0.152,
+            1.032
+          ],
+          "z_rel_max_m": 1.531,
+          "range_m": 74.431,
+          "speed_mps": 0.277,
+          "model_label": "wire_holder",
+          "model_confidence": 0.9944,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        }
+      ]
+    },
+    {
+      "frame": 475,
+      "time_s": 47.616256,
+      "wire_status": "MEASURED_CURRENT",
+      "objects": [
+        {
+          "object_id": "obj-074",
+          "center_leveled_m": [
+            11.089,
+            -11.567,
+            -1.016
+          ],
+          "size_m": [
+            0.302,
+            0.291,
+            0.616
+          ],
+          "z_rel_max_m": 1.723,
+          "range_m": 16.055,
+          "speed_mps": 1.671,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-082",
+          "center_leveled_m": [
+            18.46,
+            -0.374,
+            -0.968
+          ],
+          "size_m": [
+            0.287,
+            0.406,
+            0.421
+          ],
+          "z_rel_max_m": 1.59,
+          "range_m": 18.49,
+          "speed_mps": 1.338,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-078",
+          "center_leveled_m": [
+            22.984,
+            1.434,
+            -1.27
+          ],
+          "size_m": [
+            0.375,
+            0.441,
+            0.743
+          ],
+          "z_rel_max_m": 1.562,
+          "range_m": 23.064,
+          "speed_mps": 1.301,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-075",
+          "center_leveled_m": [
+            20.764,
+            -11.302,
+            -1.345
+          ],
+          "size_m": [
+            0.396,
+            0.393,
+            1.193
+          ],
+          "z_rel_max_m": 1.589,
+          "range_m": 23.679,
+          "speed_mps": 1.657,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-086",
+          "center_leveled_m": [
+            13.601,
+            -20.009,
+            -1.132
+          ],
+          "size_m": [
+            0.322,
+            0.269,
+            1.038
+          ],
+          "z_rel_max_m": 1.51,
+          "range_m": 24.221,
+          "speed_mps": 1.477,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9994,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-088",
+          "center_leveled_m": [
+            25.324,
+            0.937,
+            -1.131
+          ],
+          "size_m": [
+            0.219,
+            0.143,
+            0.679
+          ],
+          "z_rel_max_m": 1.506,
+          "range_m": 25.367,
+          "speed_mps": 3.355,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9998,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-067",
+          "center_leveled_m": [
+            23.05,
+            -10.944,
+            -1.471
+          ],
+          "size_m": [
+            0.464,
+            0.314,
+            1.288
+          ],
+          "z_rel_max_m": 1.545,
+          "range_m": 25.559,
+          "speed_mps": 1.374,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-077",
+          "center_leveled_m": [
+            25.973,
+            -3.207,
+            -1.21
+          ],
+          "size_m": [
+            0.288,
+            0.378,
+            1.092
+          ],
+          "z_rel_max_m": 1.652,
+          "range_m": 26.198,
+          "speed_mps": 1.719,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-079",
+          "center_leveled_m": [
+            26.149,
+            3.481,
+            -0.806
+          ],
+          "size_m": [
+            0.204,
+            0.4,
+            0.414
+          ],
+          "z_rel_max_m": 1.723,
+          "range_m": 26.392,
+          "speed_mps": 2.718,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-087",
+          "center_leveled_m": [
+            26.807,
+            4.402,
+            -1.235
+          ],
+          "size_m": [
+            0.304,
+            0.546,
+            0.342
+          ],
+          "z_rel_max_m": 1.203,
+          "range_m": 27.194,
+          "speed_mps": 1.635,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9999,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-036",
+          "center_leveled_m": [
+            16.639,
+            -22.131,
+            -1.295
+          ],
+          "size_m": [
+            0.551,
+            0.433,
+            0.559
+          ],
+          "z_rel_max_m": 1.253,
+          "range_m": 27.719,
+          "speed_mps": 2.373,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-081",
+          "center_leveled_m": [
+            28.007,
+            1.206,
+            -1.34
+          ],
+          "size_m": [
+            0.414,
+            1.694,
+            1.029
+          ],
+          "z_rel_max_m": 1.641,
+          "range_m": 28.065,
+          "speed_mps": 1.294,
+          "model_label": "UNKNOWN_MOVING",
+          "model_confidence": 1.0,
+          "model_size_tier": "ELONGATED",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-042",
+          "center_leveled_m": [
+            24.49,
+            -22.262,
+            -1.114
+          ],
+          "size_m": [
+            0.181,
+            0.532,
+            0.475
+          ],
+          "z_rel_max_m": 1.507,
+          "range_m": 33.115,
+          "speed_mps": 1.219,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-038",
+          "center_leveled_m": [
+            60.408,
+            -32.267,
+            -1.119
+          ],
+          "size_m": [
+            0.371,
+            0.444,
+            0.806
+          ],
+          "z_rel_max_m": 1.697,
+          "range_m": 68.495,
+          "speed_mps": 1.261,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9999,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-055",
+          "center_leveled_m": [
+            76.173,
+            -5.347,
+            -1.446
+          ],
+          "size_m": [
+            0.317,
+            0.681,
+            0.343
+          ],
+          "z_rel_max_m": 1.115,
+          "range_m": 76.374,
+          "speed_mps": 0.79,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9994,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-090",
+          "center_leveled_m": [
+            63.657,
+            -37.915,
+            -1.302
+          ],
+          "size_m": [
+            0.609,
+            0.182,
+            0.817
+          ],
+          "z_rel_max_m": 1.613,
+          "range_m": 74.104,
+          "speed_mps": 0.176,
+          "model_label": "wire_holder",
+          "model_confidence": 0.9644,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-083",
+          "center_leveled_m": [
+            65.826,
+            -34.968,
+            -1.253
+          ],
+          "size_m": [
+            0.424,
+            0.384,
+            0.763
+          ],
+          "z_rel_max_m": 1.498,
+          "range_m": 74.548,
+          "speed_mps": 0.2,
+          "model_label": "wire_holder",
+          "model_confidence": 0.9949,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        }
+      ]
+    },
+    {
+      "frame": 500,
+      "time_s": 50.118915,
+      "wire_status": "MEASURED_CURRENT",
+      "objects": [
+        {
+          "object_id": "obj-082",
+          "center_leveled_m": [
+            16.354,
+            -3.292,
+            -1.012
+          ],
+          "size_m": [
+            0.262,
+            0.396,
+            0.573
+          ],
+          "z_rel_max_m": 1.617,
+          "range_m": 16.713,
+          "speed_mps": 1.34,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-078",
+          "center_leveled_m": [
+            17.279,
+            -5.858,
+            -1.083
+          ],
+          "size_m": [
+            0.283,
+            0.326,
+            0.703
+          ],
+          "z_rel_max_m": 1.591,
+          "range_m": 18.277,
+          "speed_mps": 4.47,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-088",
+          "center_leveled_m": [
+            20.659,
+            -5.67,
+            -1.226
+          ],
+          "size_m": [
+            0.392,
+            0.365,
+            0.95
+          ],
+          "z_rel_max_m": 1.613,
+          "range_m": 21.458,
+          "speed_mps": 3.483,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-079",
+          "center_leveled_m": [
+            22.098,
+            -3.065,
+            -1.232
+          ],
+          "size_m": [
+            0.479,
+            0.695,
+            1.01
+          ],
+          "z_rel_max_m": 1.701,
+          "range_m": 22.344,
+          "speed_mps": 2.321,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-075",
+          "center_leveled_m": [
+            18.682,
+            -14.94,
+            -1.304
+          ],
+          "size_m": [
+            0.396,
+            0.304,
+            1.302
+          ],
+          "z_rel_max_m": 1.664,
+          "range_m": 23.957,
+          "speed_mps": 1.649,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-077",
+          "center_leveled_m": [
+            23.366,
+            -6.924,
+            -1.348
+          ],
+          "size_m": [
+            0.383,
+            0.377,
+            1.169
+          ],
+          "z_rel_max_m": 1.612,
+          "range_m": 24.408,
+          "speed_mps": 1.831,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-067",
+          "center_leveled_m": [
+            20.961,
+            -13.874,
+            -1.418
+          ],
+          "size_m": [
+            0.376,
+            0.502,
+            1.102
+          ],
+          "z_rel_max_m": 1.501,
+          "range_m": 25.177,
+          "speed_mps": 1.418,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-087",
+          "center_leveled_m": [
+            25.69,
+            -1.878,
+            -1.107
+          ],
+          "size_m": [
+            0.772,
+            1.007,
+            1.051
+          ],
+          "z_rel_max_m": 1.798,
+          "range_m": 25.783,
+          "speed_mps": 2.139,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-081",
+          "center_leveled_m": [
+            26.074,
+            -1.49,
+            -1.303
+          ],
+          "size_m": [
+            0.328,
+            1.876,
+            1.097
+          ],
+          "z_rel_max_m": 1.633,
+          "range_m": 26.149,
+          "speed_mps": 1.227,
+          "model_label": "UNKNOWN_MOVING",
+          "model_confidence": 1.0,
+          "model_size_tier": "ELONGATED",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-042",
+          "center_leveled_m": [
+            27.017,
+            -24.076,
+            -1.409
+          ],
+          "size_m": [
+            0.244,
+            0.441,
+            0.933
+          ],
+          "z_rel_max_m": 1.434,
+          "range_m": 36.216,
+          "speed_mps": 1.099,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-038",
+          "center_leveled_m": [
+            61.313,
+            -28.97,
+            -1.183
+          ],
+          "size_m": [
+            0.557,
+            0.419,
+            0.977
+          ],
+          "z_rel_max_m": 1.611,
+          "range_m": 67.822,
+          "speed_mps": 1.325,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 0.9999,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-090",
+          "center_leveled_m": [
+            63.792,
+            -37.716,
+            -1.032
+          ],
+          "size_m": [
+            0.666,
+            0.314,
+            0.698
+          ],
+          "z_rel_max_m": 1.581,
+          "range_m": 74.114,
+          "speed_mps": 0.105,
+          "model_label": "wire_holder",
+          "model_confidence": 0.9883,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-083",
+          "center_leveled_m": [
+            65.676,
+            -35.106,
+            -1.247
+          ],
+          "size_m": [
+            0.459,
+            0.232,
+            0.928
+          ],
+          "z_rel_max_m": 1.566,
+          "range_m": 74.48,
+          "speed_mps": 0.128,
+          "model_label": "wire_holder",
+          "model_confidence": 0.9999,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        }
+      ]
+    },
+    {
+      "frame": 525,
+      "time_s": 52.616145,
+      "wire_status": "MEASURED_CURRENT",
+      "objects": [
+        {
+          "object_id": "obj-078",
+          "center_leveled_m": [
+            10.734,
+            -14.541,
+            -0.841
+          ],
+          "size_m": [
+            0.288,
+            0.208,
+            0.298
+          ],
+          "z_rel_max_m": 1.63,
+          "range_m": 18.093,
+          "speed_mps": 3.577,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-079",
+          "center_leveled_m": [
+            16.91,
+            -10.187,
+            -1.15
+          ],
+          "size_m": [
+            0.34,
+            0.33,
+            1.012
+          ],
+          "z_rel_max_m": 1.727,
+          "range_m": 19.774,
+          "speed_mps": 3.313,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-088",
+          "center_leveled_m": [
+            17.11,
+            -11.216,
+            -1.182
+          ],
+          "size_m": [
+            0.338,
+            0.415,
+            0.842
+          ],
+          "z_rel_max_m": 1.477,
+          "range_m": 20.493,
+          "speed_mps": 2.716,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-077",
+          "center_leveled_m": [
+            20.693,
+            -10.8,
+            -1.336
+          ],
+          "size_m": [
+            0.364,
+            0.341,
+            1.198
+          ],
+          "z_rel_max_m": 1.622,
+          "range_m": 23.38,
+          "speed_mps": 1.962,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-081",
+          "center_leveled_m": [
+            23.428,
+            -3.548,
+            -1.207
+          ],
+          "size_m": [
+            0.279,
+            0.496,
+            1.034
+          ],
+          "z_rel_max_m": 1.725,
+          "range_m": 23.726,
+          "speed_mps": 1.253,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-075",
+          "center_leveled_m": [
+            16.114,
+            -18.267,
+            -1.403
+          ],
+          "size_m": [
+            0.404,
+            0.404,
+            1.17
+          ],
+          "z_rel_max_m": 1.685,
+          "range_m": 24.399,
+          "speed_mps": 1.593,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-087",
+          "center_leveled_m": [
+            24.368,
+            -4.395,
+            -1.288
+          ],
+          "size_m": [
+            0.537,
+            0.823,
+            1.167
+          ],
+          "z_rel_max_m": 1.612,
+          "range_m": 24.795,
+          "speed_mps": 1.302,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-067",
+          "center_leveled_m": [
+            19.007,
+            -16.754,
+            -1.483
+          ],
+          "size_m": [
+            0.385,
+            0.38,
+            0.948
+          ],
+          "z_rel_max_m": 1.489,
+          "range_m": 25.381,
+          "speed_mps": 1.349,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-094",
+          "center_leveled_m": [
+            32.588,
+            5.077,
+            -0.886
+          ],
+          "size_m": [
+            0.377,
+            0.334,
+            0.803
+          ],
+          "z_rel_max_m": 1.532,
+          "range_m": 32.993,
+          "speed_mps": 2.12,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-042",
+          "center_leveled_m": [
+            29.882,
+            -26.248,
+            -1.415
+          ],
+          "size_m": [
+            0.099,
+            0.434,
+            0.517
+          ],
+          "z_rel_max_m": 1.287,
+          "range_m": 39.798,
+          "speed_mps": 1.287,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-038",
+          "center_leveled_m": [
+            62.269,
+            -25.792,
+            -1.289
+          ],
+          "size_m": [
+            0.596,
+            0.499,
+            1.028
+          ],
+          "z_rel_max_m": 1.615,
+          "range_m": 67.411,
+          "speed_mps": 1.331,
+          "model_label": "pedestrian_runner",
+          "model_confidence": 1.0,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-090",
+          "center_leveled_m": [
+            63.707,
+            -37.843,
+            -0.927
+          ],
+          "size_m": [
+            0.712,
+            0.243,
+            0.975
+          ],
+          "z_rel_max_m": 1.521,
+          "range_m": 74.105,
+          "speed_mps": 0.139,
+          "model_label": "wire_holder",
+          "model_confidence": 0.9907,
+          "model_size_tier": "MEDIUM_UPRIGHT",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        },
+        {
+          "object_id": "obj-083",
+          "center_leveled_m": [
+            65.629,
+            -35.143,
+            -1.175
+          ],
+          "size_m": [
+            0.542,
+            0.163,
+            0.323
+          ],
+          "z_rel_max_m": 1.346,
+          "range_m": 74.455,
+          "speed_mps": 0.027,
+          "model_label": "wire_holder",
+          "model_confidence": 0.9998,
+          "model_size_tier": "SMALL",
+          "human_verified_label": null,
+          "human_verified_is_human": null,
+          "reviewer_notes": ""
+        }
+      ]
+    }
+  ]
+}
