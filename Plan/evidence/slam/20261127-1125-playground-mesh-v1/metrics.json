@@ -1,0 +1,2200 @@
+{
+  "schema": "na70-playground-mesh-model-v1",
+  "status": "REAL_PCAP_MESH_WITH_EXPLICIT_COMPLETION",
+  "config_version": "na70-playground-mesh-v1",
+  "config_sha256": "d43cd7d0990109420eafa1a6ec2734819b725d25ce32991b8ebd7164fda35aee",
+  "source_points": 4838821,
+  "stadium_frame": {
+    "status": "FITTED_FROM_GOALS_AND_PERIMETER",
+    "center_xy_m": [
+      59.56,
+      -15.278
+    ],
+    "yaw_deg": -19.834,
+    "half_straight_m": 42.251,
+    "track_inner_radius_m": 36.5,
+    "track_outer_radius_m": 46.882,
+    "pitch_half_width_m": 34.0,
+    "pitch_half_length_m": 52.5,
+    "east_apron_u_max_m": 54.992,
+    "guardrail_fit_p50_m": 0.318,
+    "goal_symmetry_diff_m": 0.003,
+    "detected_goal_slots": [
+      "east_north_small",
+      "east_south_small",
+      "north_main",
+      "south_main",
+      "west_north_small",
+      "west_south_small"
+    ]
+  },
+  "ground_coverage": {
+    "stadium_oval_area_m2": 14852.0,
+    "stadium_oval_measured_area_m2": 11723.0,
+    "stadium_oval_completed_area_m2": 3129.0,
+    "stadium_oval_measured_fraction": 0.7893,
+    "infield_measured_fraction": 0.8615,
+    "track_oval_measured_fraction": 0.6191,
+    "surrounding_measured_area_m2": 4704.0
+  },
+  "goals": [
+    {
+      "name": "north_main_goal",
+      "observation_status": "MEASURED_FULL",
+      "measured_points": 13174,
+      "mouth_center_xy_m": [
+        78.09,
+        35.21
+      ],
+      "stadium_uv_m": [
+        0.3,
+        53.78
+      ],
+      "width_m": 7.32,
+      "height_m": 2.56,
+      "depth_m": 2.4
+    },
+    {
+      "name": "south_main_goal",
+      "observation_status": "MEASURED_PARTIAL_COMPLETED",
+      "measured_points": 3271,
+      "mouth_center_xy_m": [
+        41.58,
+        -65.13
+      ],
+      "stadium_uv_m": [
+        0.0,
+        -53.0
+      ],
+      "width_m": 7.32,
+      "height_m": 2.58,
+      "depth_m": 2.4
+    },
+    {
+      "name": "east_north_small_goal",
+      "observation_status": "MEASURED_FULL",
+      "measured_points": 4822,
+      "mouth_center_xy_m": [
+        101.21,
+        -0.23
+      ],
+      "stadium_uv_m": [
+        34.08,
+        28.29
+      ],
+      "width_m": 5.4,
+      "height_m": 1.96,
+      "depth_m": 1.5
+    },
+    {
+      "name": "west_north_small_goal",
+      "observation_status": "MEASURED_FULL",
+      "measured_points": 4899,
+      "mouth_center_xy_m": [
+        37.22,
+        22.84
+      ],
+      "stadium_uv_m": [
+        -33.95,
+        28.28
+      ],
+      "width_m": 5.4,
+      "height_m": 1.99,
+      "depth_m": 1.5
+    },
+    {
+      "name": "east_south_small_goal",
+      "observation_status": "MEASURED_FULL",
+      "measured_points": 4287,
+      "mouth_center_xy_m": [
+        82.41,
+        -52.19
+      ],
+      "stadium_uv_m": [
+        34.02,
+        -26.97
+      ],
+      "width_m": 5.4,
+      "height_m": 1.98,
+      "depth_m": 1.5
+    },
+    {
+      "name": "west_south_small_goal",
+      "observation_status": "MEASURED_PARTIAL_COMPLETED",
+      "measured_points": 1415,
+      "mouth_center_xy_m": [
+        18.09,
+        -30.09
+      ],
+      "stadium_uv_m": [
+        -33.99,
+        -28.0
+      ],
+      "width_m": 5.4,
+      "height_m": 1.93,
+      "depth_m": 1.5
+    }
+  ],
+  "perimeter_fence": {
+    "measured_bins": 117,
+    "total_bins": 180,
+    "measured_fraction": 0.65,
+    "measured_length_m": 326.8,
+    "completed_length_m": 181.6,
+    "median_fence_height_m": 2.06
+  },
+  "stands_and_foliage": {
+    "west_canopy_measured_points": 70745,
+    "perimeter_foliage_measured_points": 1627931
+  },
+  "building_facades": {
+    "patch_count": 91,
+    "total_area_m2": 16877.9,
+    "patches": [
+      {
+        "patch_id": "facade_01",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 490,
+        "area_m2": 765.6,
+        "inlier_voxels": 3024,
+        "residual_p50_m": 0.2,
+        "residual_p95_m": 0.377,
+        "range_median_m": 299.5,
+        "z_range_m": [
+          17.3,
+          49.2
+        ],
+        "centroid_m": [
+          198.9,
+          -223.3,
+          29.8
+        ]
+      },
+      {
+        "patch_id": "facade_02",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 462,
+        "area_m2": 721.9,
+        "inlier_voxels": 2106,
+        "residual_p50_m": 0.164,
+        "residual_p95_m": 0.349,
+        "range_median_m": 300.4,
+        "z_range_m": [
+          16.5,
+          49.6
+        ],
+        "centroid_m": [
+          199.5,
+          -223.6,
+          30.5
+        ]
+      },
+      {
+        "patch_id": "facade_03",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 361,
+        "area_m2": 564.1,
+        "inlier_voxels": 1844,
+        "residual_p50_m": 0.179,
+        "residual_p95_m": 0.378,
+        "range_median_m": 292.1,
+        "z_range_m": [
+          16.9,
+          50.0
+        ],
+        "centroid_m": [
+          217.7,
+          -204.3,
+          32.0
+        ]
+      },
+      {
+        "patch_id": "facade_04",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 239,
+        "area_m2": 373.4,
+        "inlier_voxels": 1720,
+        "residual_p50_m": 0.164,
+        "residual_p95_m": 0.359,
+        "range_median_m": 287.2,
+        "z_range_m": [
+          16.7,
+          49.9
+        ],
+        "centroid_m": [
+          202.0,
+          -205.4,
+          33.7
+        ]
+      },
+      {
+        "patch_id": "facade_05",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 310,
+        "area_m2": 484.4,
+        "inlier_voxels": 1525,
+        "residual_p50_m": 0.201,
+        "residual_p95_m": 0.381,
+        "range_median_m": 220.9,
+        "z_range_m": [
+          12.1,
+          20.6
+        ],
+        "centroid_m": [
+          225.0,
+          -7.6,
+          17.8
+        ]
+      },
+      {
+        "patch_id": "facade_06",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 247,
+        "area_m2": 385.9,
+        "inlier_voxels": 935,
+        "residual_p50_m": 0.187,
+        "residual_p95_m": 0.377,
+        "range_median_m": 213.2,
+        "z_range_m": [
+          12.5,
+          20.1
+        ],
+        "centroid_m": [
+          220.1,
+          -7.1,
+          18.0
+        ]
+      },
+      {
+        "patch_id": "facade_07",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 163,
+        "area_m2": 254.7,
+        "inlier_voxels": 1019,
+        "residual_p50_m": 0.171,
+        "residual_p95_m": 0.38,
+        "range_median_m": 196.3,
+        "z_range_m": [
+          9.0,
+          24.6
+        ],
+        "centroid_m": [
+          196.0,
+          13.9,
+          16.5
+        ]
+      },
+      {
+        "patch_id": "facade_08",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 262,
+        "area_m2": 409.4,
+        "inlier_voxels": 789,
+        "residual_p50_m": 0.12,
+        "residual_p95_m": 0.347,
+        "range_median_m": 227.0,
+        "z_range_m": [
+          12.3,
+          21.0
+        ],
+        "centroid_m": [
+          229.6,
+          -8.6,
+          18.5
+        ]
+      },
+      {
+        "patch_id": "roof_09",
+        "kind": "HORIZONTAL_ROOF",
+        "supported_cells": 876,
+        "area_m2": 1368.8,
+        "inlier_voxels": 4530,
+        "residual_p50_m": 0.198,
+        "residual_p95_m": 0.373,
+        "range_median_m": 239.0,
+        "z_range_m": [
+          18.8,
+          28.9
+        ],
+        "centroid_m": [
+          241.6,
+          -7.1,
+          22.4
+        ]
+      },
+      {
+        "patch_id": "facade_10",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 178,
+        "area_m2": 278.1,
+        "inlier_voxels": 988,
+        "residual_p50_m": 0.144,
+        "residual_p95_m": 0.369,
+        "range_median_m": 227.8,
+        "z_range_m": [
+          10.5,
+          24.2
+        ],
+        "centroid_m": [
+          89.9,
+          -211.3,
+          18.4
+        ]
+      },
+      {
+        "patch_id": "facade_11",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 177,
+        "area_m2": 276.6,
+        "inlier_voxels": 754,
+        "residual_p50_m": 0.197,
+        "residual_p95_m": 0.384,
+        "range_median_m": 229.8,
+        "z_range_m": [
+          12.7,
+          24.2
+        ],
+        "centroid_m": [
+          89.7,
+          -213.1,
+          19.3
+        ]
+      },
+      {
+        "patch_id": "facade_12",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 92,
+        "area_m2": 143.8,
+        "inlier_voxels": 512,
+        "residual_p50_m": 0.157,
+        "residual_p95_m": 0.364,
+        "range_median_m": 245.5,
+        "z_range_m": [
+          13.5,
+          24.9
+        ],
+        "centroid_m": [
+          95.8,
+          -224.1,
+          22.4
+        ]
+      },
+      {
+        "patch_id": "facade_13",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 156,
+        "area_m2": 243.8,
+        "inlier_voxels": 565,
+        "residual_p50_m": 0.184,
+        "residual_p95_m": 0.363,
+        "range_median_m": 229.9,
+        "z_range_m": [
+          10.5,
+          24.1
+        ],
+        "centroid_m": [
+          90.2,
+          -212.2,
+          19.1
+        ]
+      },
+      {
+        "patch_id": "roof_14",
+        "kind": "HORIZONTAL_ROOF",
+        "supported_cells": 410,
+        "area_m2": 640.6,
+        "inlier_voxels": 1801,
+        "residual_p50_m": 0.205,
+        "residual_p95_m": 0.38,
+        "range_median_m": 241.9,
+        "z_range_m": [
+          11.8,
+          24.5
+        ],
+        "centroid_m": [
+          99.5,
+          -218.9,
+          21.2
+        ]
+      },
+      {
+        "patch_id": "facade_15",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 117,
+        "area_m2": 182.8,
+        "inlier_voxels": 494,
+        "residual_p50_m": 0.196,
+        "residual_p95_m": 0.379,
+        "range_median_m": 248.8,
+        "z_range_m": [
+          11.6,
+          22.3
+        ],
+        "centroid_m": [
+          62.4,
+          -241.8,
+          17.2
+        ]
+      },
+      {
+        "patch_id": "facade_16",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 117,
+        "area_m2": 182.8,
+        "inlier_voxels": 465,
+        "residual_p50_m": 0.192,
+        "residual_p95_m": 0.386,
+        "range_median_m": 249.9,
+        "z_range_m": [
+          12.2,
+          22.4
+        ],
+        "centroid_m": [
+          62.7,
+          -242.7,
+          17.8
+        ]
+      },
+      {
+        "patch_id": "facade_17",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 104,
+        "area_m2": 162.5,
+        "inlier_voxels": 420,
+        "residual_p50_m": 0.208,
+        "residual_p95_m": 0.366,
+        "range_median_m": 256.5,
+        "z_range_m": [
+          14.4,
+          23.2
+        ],
+        "centroid_m": [
+          63.8,
+          -249.0,
+          19.7
+        ]
+      },
+      {
+        "patch_id": "facade_18",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 100,
+        "area_m2": 156.2,
+        "inlier_voxels": 374,
+        "residual_p50_m": 0.192,
+        "residual_p95_m": 0.374,
+        "range_median_m": 257.4,
+        "z_range_m": [
+          14.9,
+          23.2
+        ],
+        "centroid_m": [
+          63.6,
+          -250.1,
+          20.0
+        ]
+      },
+      {
+        "patch_id": "roof_19",
+        "kind": "HORIZONTAL_ROOF",
+        "supported_cells": 226,
+        "area_m2": 353.1,
+        "inlier_voxels": 908,
+        "residual_p50_m": 0.19,
+        "residual_p95_m": 0.375,
+        "range_median_m": 256.0,
+        "z_range_m": [
+          17.9,
+          23.2
+        ],
+        "centroid_m": [
+          68.4,
+          -248.2,
+          20.9
+        ]
+      },
+      {
+        "patch_id": "facade_20",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 149,
+        "area_m2": 232.8,
+        "inlier_voxels": 686,
+        "residual_p50_m": 0.204,
+        "residual_p95_m": 0.382,
+        "range_median_m": 144.3,
+        "z_range_m": [
+          3.5,
+          11.1
+        ],
+        "centroid_m": [
+          48.8,
+          -135.9,
+          6.8
+        ]
+      },
+      {
+        "patch_id": "facade_21",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 143,
+        "area_m2": 223.4,
+        "inlier_voxels": 658,
+        "residual_p50_m": 0.205,
+        "residual_p95_m": 0.379,
+        "range_median_m": 145.4,
+        "z_range_m": [
+          3.5,
+          11.4
+        ],
+        "centroid_m": [
+          48.8,
+          -137.3,
+          6.9
+        ]
+      },
+      {
+        "patch_id": "facade_22",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 133,
+        "area_m2": 207.8,
+        "inlier_voxels": 605,
+        "residual_p50_m": 0.2,
+        "residual_p95_m": 0.376,
+        "range_median_m": 143.7,
+        "z_range_m": [
+          3.5,
+          11.1
+        ],
+        "centroid_m": [
+          49.7,
+          -135.3,
+          6.8
+        ]
+      },
+      {
+        "patch_id": "facade_23",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 136,
+        "area_m2": 212.5,
+        "inlier_voxels": 517,
+        "residual_p50_m": 0.199,
+        "residual_p95_m": 0.382,
+        "range_median_m": 145.4,
+        "z_range_m": [
+          3.5,
+          11.4
+        ],
+        "centroid_m": [
+          47.8,
+          -138.3,
+          7.0
+        ]
+      },
+      {
+        "patch_id": "roof_24",
+        "kind": "HORIZONTAL_ROOF",
+        "supported_cells": 207,
+        "area_m2": 323.4,
+        "inlier_voxels": 574,
+        "residual_p50_m": 0.19,
+        "residual_p95_m": 0.371,
+        "range_median_m": 147.7,
+        "z_range_m": [
+          3.5,
+          8.6
+        ],
+        "centroid_m": [
+          51.0,
+          -139.8,
+          6.4
+        ]
+      },
+      {
+        "patch_id": "facade_25",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 253,
+        "area_m2": 395.3,
+        "inlier_voxels": 1652,
+        "residual_p50_m": 0.207,
+        "residual_p95_m": 0.371,
+        "range_median_m": 190.5,
+        "z_range_m": [
+          8.7,
+          20.1
+        ],
+        "centroid_m": [
+          190.9,
+          -35.8,
+          16.1
+        ]
+      },
+      {
+        "patch_id": "facade_26",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 137,
+        "area_m2": 214.1,
+        "inlier_voxels": 735,
+        "residual_p50_m": 0.147,
+        "residual_p95_m": 0.331,
+        "range_median_m": 184.8,
+        "z_range_m": [
+          3.5,
+          19.6
+        ],
+        "centroid_m": [
+          179.4,
+          -44.0,
+          10.5
+        ]
+      },
+      {
+        "patch_id": "facade_27",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 112,
+        "area_m2": 175.0,
+        "inlier_voxels": 713,
+        "residual_p50_m": 0.111,
+        "residual_p95_m": 0.271,
+        "range_median_m": 171.3,
+        "z_range_m": [
+          3.9,
+          20.5
+        ],
+        "centroid_m": [
+          169.9,
+          -21.7,
+          14.3
+        ]
+      },
+      {
+        "patch_id": "facade_28",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 195,
+        "area_m2": 304.7,
+        "inlier_voxels": 454,
+        "residual_p50_m": 0.12,
+        "residual_p95_m": 0.326,
+        "range_median_m": 189.1,
+        "z_range_m": [
+          10.1,
+          20.5
+        ],
+        "centroid_m": [
+          190.4,
+          -35.0,
+          17.0
+        ]
+      },
+      {
+        "patch_id": "roof_29",
+        "kind": "HORIZONTAL_ROOF",
+        "supported_cells": 161,
+        "area_m2": 251.6,
+        "inlier_voxels": 639,
+        "residual_p50_m": 0.118,
+        "residual_p95_m": 0.342,
+        "range_median_m": 208.3,
+        "z_range_m": [
+          18.7,
+          19.6
+        ],
+        "centroid_m": [
+          201.2,
+          -38.6,
+          19.2
+        ]
+      },
+      {
+        "patch_id": "facade_30",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 180,
+        "area_m2": 281.2,
+        "inlier_voxels": 1307,
+        "residual_p50_m": 0.197,
+        "residual_p95_m": 0.357,
+        "range_median_m": 214.5,
+        "z_range_m": [
+          3.5,
+          21.7
+        ],
+        "centroid_m": [
+          139.7,
+          162.7,
+          12.7
+        ]
+      },
+      {
+        "patch_id": "facade_31",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 174,
+        "area_m2": 271.9,
+        "inlier_voxels": 934,
+        "residual_p50_m": 0.19,
+        "residual_p95_m": 0.368,
+        "range_median_m": 214.4,
+        "z_range_m": [
+          3.5,
+          21.7
+        ],
+        "centroid_m": [
+          140.4,
+          161.9,
+          13.0
+        ]
+      },
+      {
+        "patch_id": "facade_32",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 69,
+        "area_m2": 107.8,
+        "inlier_voxels": 286,
+        "residual_p50_m": 0.174,
+        "residual_p95_m": 0.368,
+        "range_median_m": 209.9,
+        "z_range_m": [
+          3.5,
+          22.2
+        ],
+        "centroid_m": [
+          143.4,
+          153.8,
+          14.6
+        ]
+      },
+      {
+        "patch_id": "facade_33",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 66,
+        "area_m2": 103.1,
+        "inlier_voxels": 204,
+        "residual_p50_m": 0.181,
+        "residual_p95_m": 0.367,
+        "range_median_m": 210.7,
+        "z_range_m": [
+          3.5,
+          22.3
+        ],
+        "centroid_m": [
+          142.5,
+          155.5,
+          14.0
+        ]
+      },
+      {
+        "patch_id": "roof_34",
+        "kind": "HORIZONTAL_ROOF",
+        "supported_cells": 70,
+        "area_m2": 109.4,
+        "inlier_voxels": 322,
+        "residual_p50_m": 0.151,
+        "residual_p95_m": 0.338,
+        "range_median_m": 213.8,
+        "z_range_m": [
+          19.6,
+          21.8
+        ],
+        "centroid_m": [
+          147.8,
+          156.1,
+          20.8
+        ]
+      },
+      {
+        "patch_id": "facade_35",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 95,
+        "area_m2": 148.4,
+        "inlier_voxels": 554,
+        "residual_p50_m": 0.158,
+        "residual_p95_m": 0.371,
+        "range_median_m": 180.9,
+        "z_range_m": [
+          10.7,
+          20.5
+        ],
+        "centroid_m": [
+          156.7,
+          -90.9,
+          15.0
+        ]
+      },
+      {
+        "patch_id": "facade_36",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 77,
+        "area_m2": 120.3,
+        "inlier_voxels": 426,
+        "residual_p50_m": 0.134,
+        "residual_p95_m": 0.337,
+        "range_median_m": 175.3,
+        "z_range_m": [
+          11.2,
+          20.5
+        ],
+        "centroid_m": [
+          147.5,
+          -94.7,
+          15.5
+        ]
+      },
+      {
+        "patch_id": "facade_37",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 73,
+        "area_m2": 114.1,
+        "inlier_voxels": 346,
+        "residual_p50_m": 0.192,
+        "residual_p95_m": 0.382,
+        "range_median_m": 190.6,
+        "z_range_m": [
+          13.4,
+          20.6
+        ],
+        "centroid_m": [
+          170.2,
+          -85.6,
+          17.2
+        ]
+      },
+      {
+        "patch_id": "facade_38",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 77,
+        "area_m2": 120.3,
+        "inlier_voxels": 307,
+        "residual_p50_m": 0.187,
+        "residual_p95_m": 0.375,
+        "range_median_m": 189.4,
+        "z_range_m": [
+          11.3,
+          20.6
+        ],
+        "centroid_m": [
+          163.4,
+          -88.6,
+          17.5
+        ]
+      },
+      {
+        "patch_id": "roof_39",
+        "kind": "HORIZONTAL_ROOF",
+        "supported_cells": 89,
+        "area_m2": 139.1,
+        "inlier_voxels": 337,
+        "residual_p50_m": 0.193,
+        "residual_p95_m": 0.376,
+        "range_median_m": 192.3,
+        "z_range_m": [
+          13.9,
+          19.3
+        ],
+        "centroid_m": [
+          167.1,
+          -88.4,
+          16.0
+        ]
+      },
+      {
+        "patch_id": "facade_40",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 101,
+        "area_m2": 157.8,
+        "inlier_voxels": 434,
+        "residual_p50_m": 0.191,
+        "residual_p95_m": 0.359,
+        "range_median_m": 280.1,
+        "z_range_m": [
+          14.3,
+          23.5
+        ],
+        "centroid_m": [
+          58.3,
+          -273.8,
+          19.0
+        ]
+      },
+      {
+        "patch_id": "facade_41",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 109,
+        "area_m2": 170.3,
+        "inlier_voxels": 417,
+        "residual_p50_m": 0.189,
+        "residual_p95_m": 0.381,
+        "range_median_m": 282.0,
+        "z_range_m": [
+          14.7,
+          23.5
+        ],
+        "centroid_m": [
+          55.5,
+          -275.9,
+          18.9
+        ]
+      },
+      {
+        "patch_id": "facade_42",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 102,
+        "area_m2": 159.4,
+        "inlier_voxels": 322,
+        "residual_p50_m": 0.195,
+        "residual_p95_m": 0.381,
+        "range_median_m": 283.8,
+        "z_range_m": [
+          14.3,
+          23.3
+        ],
+        "centroid_m": [
+          55.0,
+          -277.6,
+          19.1
+        ]
+      },
+      {
+        "patch_id": "facade_43",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 98,
+        "area_m2": 153.1,
+        "inlier_voxels": 318,
+        "residual_p50_m": 0.196,
+        "residual_p95_m": 0.371,
+        "range_median_m": 281.5,
+        "z_range_m": [
+          14.9,
+          23.5
+        ],
+        "centroid_m": [
+          55.2,
+          -275.2,
+          19.2
+        ]
+      },
+      {
+        "patch_id": "roof_44",
+        "kind": "HORIZONTAL_ROOF",
+        "supported_cells": 95,
+        "area_m2": 148.4,
+        "inlier_voxels": 240,
+        "residual_p50_m": 0.202,
+        "residual_p95_m": 0.378,
+        "range_median_m": 283.6,
+        "z_range_m": [
+          17.6,
+          21.1
+        ],
+        "centroid_m": [
+          62.9,
+          -274.5,
+          19.4
+        ]
+      },
+      {
+        "patch_id": "facade_45",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 83,
+        "area_m2": 129.7,
+        "inlier_voxels": 460,
+        "residual_p50_m": 0.045,
+        "residual_p95_m": 0.223,
+        "range_median_m": 162.9,
+        "z_range_m": [
+          10.5,
+          21.7
+        ],
+        "centroid_m": [
+          152.1,
+          -58.3,
+          16.5
+        ]
+      },
+      {
+        "patch_id": "facade_46",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 97,
+        "area_m2": 151.6,
+        "inlier_voxels": 330,
+        "residual_p50_m": 0.193,
+        "residual_p95_m": 0.364,
+        "range_median_m": 188.4,
+        "z_range_m": [
+          9.5,
+          20.1
+        ],
+        "centroid_m": [
+          175.5,
+          -60.1,
+          17.9
+        ]
+      },
+      {
+        "patch_id": "facade_47",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 37,
+        "area_m2": 57.8,
+        "inlier_voxels": 185,
+        "residual_p50_m": 0.201,
+        "residual_p95_m": 0.377,
+        "range_median_m": 191.2,
+        "z_range_m": [
+          13.1,
+          19.2
+        ],
+        "centroid_m": [
+          182.3,
+          -57.9,
+          15.8
+        ]
+      },
+      {
+        "patch_id": "facade_48",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 36,
+        "area_m2": 56.2,
+        "inlier_voxels": 168,
+        "residual_p50_m": 0.182,
+        "residual_p95_m": 0.379,
+        "range_median_m": 159.9,
+        "z_range_m": [
+          9.2,
+          14.5
+        ],
+        "centroid_m": [
+          148.7,
+          -58.6,
+          12.2
+        ]
+      },
+      {
+        "patch_id": "roof_49",
+        "kind": "HORIZONTAL_ROOF",
+        "supported_cells": 74,
+        "area_m2": 115.6,
+        "inlier_voxels": 299,
+        "residual_p50_m": 0.202,
+        "residual_p95_m": 0.376,
+        "range_median_m": 191.1,
+        "z_range_m": [
+          10.1,
+          15.2
+        ],
+        "centroid_m": [
+          169.6,
+          -57.4,
+          12.8
+        ]
+      },
+      {
+        "patch_id": "facade_50",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 124,
+        "area_m2": 193.8,
+        "inlier_voxels": 741,
+        "residual_p50_m": 0.183,
+        "residual_p95_m": 0.368,
+        "range_median_m": 135.7,
+        "z_range_m": [
+          9.0,
+          21.1
+        ],
+        "centroid_m": [
+          13.2,
+          -134.9,
+          15.9
+        ]
+      },
+      {
+        "patch_id": "facade_51",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 110,
+        "area_m2": 171.9,
+        "inlier_voxels": 530,
+        "residual_p50_m": 0.183,
+        "residual_p95_m": 0.37,
+        "range_median_m": 135.9,
+        "z_range_m": [
+          9.0,
+          20.9
+        ],
+        "centroid_m": [
+          14.6,
+          -134.5,
+          16.1
+        ]
+      },
+      {
+        "patch_id": "facade_52",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 76,
+        "area_m2": 118.8,
+        "inlier_voxels": 317,
+        "residual_p50_m": 0.208,
+        "residual_p95_m": 0.377,
+        "range_median_m": 136.0,
+        "z_range_m": [
+          9.0,
+          21.2
+        ],
+        "centroid_m": [
+          11.2,
+          -135.1,
+          15.4
+        ]
+      },
+      {
+        "patch_id": "facade_53",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 69,
+        "area_m2": 107.8,
+        "inlier_voxels": 169,
+        "residual_p50_m": 0.094,
+        "residual_p95_m": 0.213,
+        "range_median_m": 136.2,
+        "z_range_m": [
+          9.2,
+          20.8
+        ],
+        "centroid_m": [
+          16.3,
+          -134.4,
+          16.9
+        ]
+      },
+      {
+        "patch_id": "facade_54",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 42,
+        "area_m2": 65.6,
+        "inlier_voxels": 245,
+        "residual_p50_m": 0.186,
+        "residual_p95_m": 0.358,
+        "range_median_m": 166.7,
+        "z_range_m": [
+          12.4,
+          14.7
+        ],
+        "centroid_m": [
+          137.3,
+          94.6,
+          13.5
+        ]
+      },
+      {
+        "patch_id": "facade_55",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 41,
+        "area_m2": 64.1,
+        "inlier_voxels": 192,
+        "residual_p50_m": 0.199,
+        "residual_p95_m": 0.367,
+        "range_median_m": 163.3,
+        "z_range_m": [
+          13.1,
+          17.4
+        ],
+        "centroid_m": [
+          142.9,
+          80.6,
+          15.6
+        ]
+      },
+      {
+        "patch_id": "facade_56",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 35,
+        "area_m2": 54.7,
+        "inlier_voxels": 132,
+        "residual_p50_m": 0.194,
+        "residual_p95_m": 0.364,
+        "range_median_m": 161.6,
+        "z_range_m": [
+          10.8,
+          17.4
+        ],
+        "centroid_m": [
+          139.8,
+          78.0,
+          14.1
+        ]
+      },
+      {
+        "patch_id": "facade_57",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 41,
+        "area_m2": 64.1,
+        "inlier_voxels": 128,
+        "residual_p50_m": 0.123,
+        "residual_p95_m": 0.298,
+        "range_median_m": 166.0,
+        "z_range_m": [
+          12.4,
+          14.5
+        ],
+        "centroid_m": [
+          137.6,
+          93.4,
+          13.5
+        ]
+      },
+      {
+        "patch_id": "roof_58",
+        "kind": "HORIZONTAL_ROOF",
+        "supported_cells": 125,
+        "area_m2": 195.3,
+        "inlier_voxels": 414,
+        "residual_p50_m": 0.204,
+        "residual_p95_m": 0.373,
+        "range_median_m": 166.4,
+        "z_range_m": [
+          10.9,
+          16.0
+        ],
+        "centroid_m": [
+          138.8,
+          90.6,
+          13.9
+        ]
+      },
+      {
+        "patch_id": "facade_59",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 58,
+        "area_m2": 90.6,
+        "inlier_voxels": 329,
+        "residual_p50_m": 0.163,
+        "residual_p95_m": 0.366,
+        "range_median_m": 245.2,
+        "z_range_m": [
+          6.9,
+          22.2
+        ],
+        "centroid_m": [
+          156.3,
+          188.5,
+          15.8
+        ]
+      },
+      {
+        "patch_id": "facade_60",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 47,
+        "area_m2": 73.4,
+        "inlier_voxels": 191,
+        "residual_p50_m": 0.172,
+        "residual_p95_m": 0.375,
+        "range_median_m": 245.9,
+        "z_range_m": [
+          7.0,
+          22.2
+        ],
+        "centroid_m": [
+          156.3,
+          189.6,
+          16.3
+        ]
+      },
+      {
+        "patch_id": "facade_61",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 43,
+        "area_m2": 67.2,
+        "inlier_voxels": 132,
+        "residual_p50_m": 0.124,
+        "residual_p95_m": 0.365,
+        "range_median_m": 246.8,
+        "z_range_m": [
+          6.3,
+          22.2
+        ],
+        "centroid_m": [
+          156.9,
+          190.5,
+          16.4
+        ]
+      },
+      {
+        "patch_id": "facade_62",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 38,
+        "area_m2": 59.4,
+        "inlier_voxels": 93,
+        "residual_p50_m": 0.186,
+        "residual_p95_m": 0.349,
+        "range_median_m": 243.9,
+        "z_range_m": [
+          7.1,
+          22.0
+        ],
+        "centroid_m": [
+          154.5,
+          189.1,
+          16.2
+        ]
+      },
+      {
+        "patch_id": "roof_63",
+        "kind": "HORIZONTAL_ROOF",
+        "supported_cells": 42,
+        "area_m2": 65.6,
+        "inlier_voxels": 181,
+        "residual_p50_m": 0.112,
+        "residual_p95_m": 0.329,
+        "range_median_m": 247.7,
+        "z_range_m": [
+          19.5,
+          22.2
+        ],
+        "centroid_m": [
+          156.0,
+          191.4,
+          20.8
+        ]
+      },
+      {
+        "patch_id": "facade_64",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 39,
+        "area_m2": 60.9,
+        "inlier_voxels": 183,
+        "residual_p50_m": 0.18,
+        "residual_p95_m": 0.346,
+        "range_median_m": 151.8,
+        "z_range_m": [
+          3.5,
+          10.4
+        ],
+        "centroid_m": [
+          146.3,
+          40.4,
+          7.7
+        ]
+      },
+      {
+        "patch_id": "facade_65",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 34,
+        "area_m2": 53.1,
+        "inlier_voxels": 127,
+        "residual_p50_m": 0.17,
+        "residual_p95_m": 0.374,
+        "range_median_m": 153.7,
+        "z_range_m": [
+          3.5,
+          11.0
+        ],
+        "centroid_m": [
+          148.3,
+          40.5,
+          8.7
+        ]
+      },
+      {
+        "patch_id": "facade_66",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 37,
+        "area_m2": 57.8,
+        "inlier_voxels": 105,
+        "residual_p50_m": 0.173,
+        "residual_p95_m": 0.359,
+        "range_median_m": 156.8,
+        "z_range_m": [
+          4.8,
+          10.8
+        ],
+        "centroid_m": [
+          152.2,
+          42.9,
+          7.1
+        ]
+      },
+      {
+        "patch_id": "facade_67",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 29,
+        "area_m2": 45.3,
+        "inlier_voxels": 96,
+        "residual_p50_m": 0.217,
+        "residual_p95_m": 0.376,
+        "range_median_m": 156.5,
+        "z_range_m": [
+          5.2,
+          10.9
+        ],
+        "centroid_m": [
+          151.1,
+          39.8,
+          8.8
+        ]
+      },
+      {
+        "patch_id": "roof_68",
+        "kind": "HORIZONTAL_ROOF",
+        "supported_cells": 55,
+        "area_m2": 85.9,
+        "inlier_voxels": 151,
+        "residual_p50_m": 0.187,
+        "residual_p95_m": 0.35,
+        "range_median_m": 156.8,
+        "z_range_m": [
+          3.6,
+          9.3
+        ],
+        "centroid_m": [
+          151.8,
+          41.5,
+          7.0
+        ]
+      },
+      {
+        "patch_id": "facade_69",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 31,
+        "area_m2": 48.4,
+        "inlier_voxels": 176,
+        "residual_p50_m": 0.212,
+        "residual_p95_m": 0.354,
+        "range_median_m": 179.1,
+        "z_range_m": [
+          3.5,
+          7.0
+        ],
+        "centroid_m": [
+          155.4,
+          -90.2,
+          4.5
+        ]
+      },
+      {
+        "patch_id": "facade_70",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 40,
+        "area_m2": 62.5,
+        "inlier_voxels": 142,
+        "residual_p50_m": 0.152,
+        "residual_p95_m": 0.305,
+        "range_median_m": 184.8,
+        "z_range_m": [
+          3.5,
+          13.4
+        ],
+        "centroid_m": [
+          165.4,
+          -82.8,
+          9.9
+        ]
+      },
+      {
+        "patch_id": "facade_71",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 30,
+        "area_m2": 46.9,
+        "inlier_voxels": 98,
+        "residual_p50_m": 0.195,
+        "residual_p95_m": 0.374,
+        "range_median_m": 180.8,
+        "z_range_m": [
+          3.5,
+          6.2
+        ],
+        "centroid_m": [
+          154.1,
+          -90.9,
+          4.3
+        ]
+      },
+      {
+        "patch_id": "roof_72",
+        "kind": "HORIZONTAL_ROOF",
+        "supported_cells": 116,
+        "area_m2": 181.2,
+        "inlier_voxels": 413,
+        "residual_p50_m": 0.153,
+        "residual_p95_m": 0.342,
+        "range_median_m": 176.6,
+        "z_range_m": [
+          3.5,
+          4.3
+        ],
+        "centroid_m": [
+          149.6,
+          -92.5,
+          3.8
+        ]
+      },
+      {
+        "patch_id": "facade_73",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 29,
+        "area_m2": 45.3,
+        "inlier_voxels": 101,
+        "residual_p50_m": 0.181,
+        "residual_p95_m": 0.374,
+        "range_median_m": 148.8,
+        "z_range_m": [
+          3.5,
+          6.7
+        ],
+        "centroid_m": [
+          123.8,
+          84.1,
+          4.0
+        ]
+      },
+      {
+        "patch_id": "roof_74",
+        "kind": "HORIZONTAL_ROOF",
+        "supported_cells": 133,
+        "area_m2": 207.8,
+        "inlier_voxels": 452,
+        "residual_p50_m": 0.119,
+        "residual_p95_m": 0.325,
+        "range_median_m": 156.8,
+        "z_range_m": [
+          3.5,
+          4.2
+        ],
+        "centroid_m": [
+          128.7,
+          89.6,
+          3.7
+        ]
+      },
+      {
+        "patch_id": "facade_75",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 31,
+        "area_m2": 48.4,
+        "inlier_voxels": 114,
+        "residual_p50_m": 0.177,
+        "residual_p95_m": 0.352,
+        "range_median_m": 296.3,
+        "z_range_m": [
+          16.6,
+          19.9
+        ],
+        "centroid_m": [
+          49.5,
+          -292.2,
+          18.1
+        ]
+      },
+      {
+        "patch_id": "roof_76",
+        "kind": "HORIZONTAL_ROOF",
+        "supported_cells": 80,
+        "area_m2": 125.0,
+        "inlier_voxels": 366,
+        "residual_p50_m": 0.213,
+        "residual_p95_m": 0.374,
+        "range_median_m": 299.7,
+        "z_range_m": [
+          18.0,
+          22.0
+        ],
+        "centroid_m": [
+          49.7,
+          -295.4,
+          20.2
+        ]
+      },
+      {
+        "patch_id": "facade_77",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 32,
+        "area_m2": 50.0,
+        "inlier_voxels": 188,
+        "residual_p50_m": 0.214,
+        "residual_p95_m": 0.372,
+        "range_median_m": 228.2,
+        "z_range_m": [
+          17.4,
+          22.3
+        ],
+        "centroid_m": [
+          177.7,
+          143.6,
+          20.5
+        ]
+      },
+      {
+        "patch_id": "facade_78",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 31,
+        "area_m2": 48.4,
+        "inlier_voxels": 119,
+        "residual_p50_m": 0.162,
+        "residual_p95_m": 0.333,
+        "range_median_m": 229.5,
+        "z_range_m": [
+          17.4,
+          22.3
+        ],
+        "centroid_m": [
+          178.9,
+          144.1,
+          20.2
+        ]
+      },
+      {
+        "patch_id": "roof_79",
+        "kind": "HORIZONTAL_ROOF",
+        "supported_cells": 59,
+        "area_m2": 92.2,
+        "inlier_voxels": 275,
+        "residual_p50_m": 0.158,
+        "residual_p95_m": 0.327,
+        "range_median_m": 233.0,
+        "z_range_m": [
+          19.5,
+          22.4
+        ],
+        "centroid_m": [
+          180.6,
+          146.6,
+          21.0
+        ]
+      },
+      {
+        "patch_id": "facade_80",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 22,
+        "area_m2": 34.4,
+        "inlier_voxels": 113,
+        "residual_p50_m": 0.169,
+        "residual_p95_m": 0.377,
+        "range_median_m": 248.7,
+        "z_range_m": [
+          19.5,
+          21.7
+        ],
+        "centroid_m": [
+          203.1,
+          144.4,
+          20.6
+        ]
+      },
+      {
+        "patch_id": "facade_81",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 21,
+        "area_m2": 32.8,
+        "inlier_voxels": 91,
+        "residual_p50_m": 0.2,
+        "residual_p95_m": 0.382,
+        "range_median_m": 248.4,
+        "z_range_m": [
+          20.1,
+          22.2
+        ],
+        "centroid_m": [
+          206.6,
+          139.5,
+          21.2
+        ]
+      },
+      {
+        "patch_id": "roof_82",
+        "kind": "HORIZONTAL_ROOF",
+        "supported_cells": 66,
+        "area_m2": 103.1,
+        "inlier_voxels": 255,
+        "residual_p50_m": 0.182,
+        "residual_p95_m": 0.372,
+        "range_median_m": 249.1,
+        "z_range_m": [
+          20.3,
+          21.9
+        ],
+        "centroid_m": [
+          207.8,
+          137.7,
+          21.2
+        ]
+      },
+      {
+        "patch_id": "roof_83",
+        "kind": "HORIZONTAL_ROOF",
+        "supported_cells": 111,
+        "area_m2": 173.4,
+        "inlier_voxels": 385,
+        "residual_p50_m": 0.159,
+        "residual_p95_m": 0.355,
+        "range_median_m": 220.0,
+        "z_range_m": [
+          3.5,
+          4.6
+        ],
+        "centroid_m": [
+          67.8,
+          -207.1,
+          3.9
+        ]
+      },
+      {
+        "patch_id": "facade_84",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 19,
+        "area_m2": 29.7,
+        "inlier_voxels": 94,
+        "residual_p50_m": 0.197,
+        "residual_p95_m": 0.366,
+        "range_median_m": 193.5,
+        "z_range_m": [
+          3.5,
+          6.3
+        ],
+        "centroid_m": [
+          191.9,
+          24.1,
+          4.2
+        ]
+      },
+      {
+        "patch_id": "roof_85",
+        "kind": "HORIZONTAL_ROOF",
+        "supported_cells": 87,
+        "area_m2": 135.9,
+        "inlier_voxels": 280,
+        "residual_p50_m": 0.116,
+        "residual_p95_m": 0.335,
+        "range_median_m": 194.8,
+        "z_range_m": [
+          3.5,
+          4.1
+        ],
+        "centroid_m": [
+          195.2,
+          23.4,
+          3.7
+        ]
+      },
+      {
+        "patch_id": "facade_86",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 51,
+        "area_m2": 79.7,
+        "inlier_voxels": 402,
+        "residual_p50_m": 0.154,
+        "residual_p95_m": 0.358,
+        "range_median_m": 182.9,
+        "z_range_m": [
+          10.2,
+          14.1
+        ],
+        "centroid_m": [
+          168.0,
+          73.1,
+          12.9
+        ]
+      },
+      {
+        "patch_id": "roof_87",
+        "kind": "HORIZONTAL_ROOF",
+        "supported_cells": 52,
+        "area_m2": 81.2,
+        "inlier_voxels": 116,
+        "residual_p50_m": 0.2,
+        "residual_p95_m": 0.354,
+        "range_median_m": 187.4,
+        "z_range_m": [
+          12.9,
+          14.5
+        ],
+        "centroid_m": [
+          170.7,
+          75.2,
+          14.1
+        ]
+      },
+      {
+        "patch_id": "facade_88",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 25,
+        "area_m2": 39.1,
+        "inlier_voxels": 124,
+        "residual_p50_m": 0.171,
+        "residual_p95_m": 0.379,
+        "range_median_m": 159.7,
+        "z_range_m": [
+          3.5,
+          8.5
+        ],
+        "centroid_m": [
+          157.1,
+          -28.4,
+          5.6
+        ]
+      },
+      {
+        "patch_id": "facade_89",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 30,
+        "area_m2": 46.9,
+        "inlier_voxels": 104,
+        "residual_p50_m": 0.223,
+        "residual_p95_m": 0.358,
+        "range_median_m": 160.2,
+        "z_range_m": [
+          3.5,
+          9.2
+        ],
+        "centroid_m": [
+          157.8,
+          -27.3,
+          6.3
+        ]
+      },
+      {
+        "patch_id": "facade_90",
+        "kind": "VERTICAL_FACADE",
+        "supported_cells": 33,
+        "area_m2": 51.6,
+        "inlier_voxels": 95,
+        "residual_p50_m": 0.211,
+        "residual_p95_m": 0.373,
+        "range_median_m": 145.0,
+        "z_range_m": [
+          3.5,
+          7.6
+        ],
+        "centroid_m": [
+          116.6,
+          -86.8,
+          4.8
+        ]
+      },
+      {
+        "patch_id": "roof_91",
+        "kind": "HORIZONTAL_ROOF",
+        "supported_cells": 73,
+        "area_m2": 114.1,
+        "inlier_voxels": 224,
+        "residual_p50_m": 0.203,
+        "residual_p95_m": 0.383,
+        "range_median_m": 146.9,
+        "z_range_m": [
+          3.5,
+          5.1
+        ],
+        "centroid_m": [
+          116.8,
+          -88.2,
+          4.1
+        ]
+      }
+    ]
+  },
+  "layers": [
+    {
+      "name": "measured_ground_infield",
+      "label": "实测草坪地面",
+      "provenance": "MEASURED",
+      "vertices": 9477,
+      "triangles": 17968,
+      "metadata": {
+        "cells": 8984,
+        "area_m2": 8984.0
+      }
+    },
+    {
+      "name": "measured_ground_track",
+      "label": "实测塑胶跑道",
+      "provenance": "MEASURED",
+      "vertices": 3944,
+      "triangles": 6982,
+      "metadata": {
+        "cells": 3491,
+        "area_m2": 3491.0
+      }
+    },
+    {
+      "name": "measured_ground_surrounding",
+      "label": "实测周边地面",
+      "provenance": "MEASURED",
+      "vertices": 1900,
+      "triangles": 2352,
+      "metadata": {
+        "cells": 1176,
+        "area_m2": 4704.0
+      }
+    },
+    {
+      "name": "measured_goals",
+      "label": "实测球门表面",
+      "provenance": "MEASURED",
+      "vertices": 6325,
+      "triangles": 12796,
+      "metadata": {
+        "observed_goals": 6
+      }
+    },
+    {
+      "name": "measured_perimeter_fence",
+      "label": "实测周边护栏",
+      "provenance": "MEASURED",
+      "vertices": 904,
+      "triangles": 1356,
+      "metadata": {
+        "measured_bins": 117,
+        "total_bins": 180,
+        "length_m": 326.8
+      }
+    },
+    {
+      "name": "measured_west_canopy",
+      "label": "实测西侧看台/雨棚",
+      "provenance": "MEASURED",
+      "vertices": 2704,
+      "triangles": 5392,
+      "metadata": {
+        "source_points": 70745
+      }
+    },
+    {
+      "name": "measured_perimeter_foliage_stands",
+      "label": "实测周边看台与树冠",
+      "provenance": "MEASURED",
+      "vertices": 20657,
+      "triangles": 42560,
+      "metadata": {
+        "source_points": 1627931
+      }
+    },
+    {
+      "name": "measured_building_facades",
+      "label": "实测远处建筑立面",
+      "provenance": "MEASURED",
+      "vertices": 31790,
+      "triangles": 43208,
+      "metadata": {
+        "patch_count": 91,
+        "total_area_m2": 16877.9
+      }
+    },
+    {
+      "name": "completed_ground_infield",
+      "label": "补全草坪盲区（拟合）",
+      "provenance": "FITTED_COMPLETION",
+      "vertices": 1899,
+      "triangles": 2888,
+      "metadata": {
+        "cells": 1444,
+        "area_m2": 1444.0
+      }
+    },
+    {
+      "name": "completed_ground_track",
+      "label": "补全跑道盲区（拟合）",
+      "provenance": "FITTED_COMPLETION",
+      "vertices": 1978,
+      "triangles": 3370,
+      "metadata": {
+        "cells": 1685,
+        "area_m2": 1685.0
+      }
+    },
+    {
+      "name": "completed_pitch_markings",
+      "label": "拟合跑道与球场标线",
+      "provenance": "FITTED_COMPLETION",
+      "vertices": 4100,
+      "triangles": 4068,
+      "metadata": {
+        "track_lanes": 8,
+        "pitch_m": [
+          68.0,
+          105.0
+        ]
+      }
+    },
+    {
+      "name": "completed_goal_frames",
+      "label": "参数化球门框架（拟合）",
+      "provenance": "FITTED_COMPLETION",
+      "vertices": 996,
+      "triangles": 1728,
+      "metadata": {
+        "total_frames": 6
+      }
+    },
+    {
+      "name": "completed_perimeter_fence",
+      "label": "补全盲区护栏（拟合）",
+      "provenance": "FITTED_COMPLETION",
+      "vertices": 536,
+      "triangles": 804,
+      "metadata": {
+        "completed_bins": 63,
+        "length_m": 181.6
+      }
+    },
+    {
+      "name": "completed_west_grandstand",
+      "label": "西看台盲区示意包络（拟合）",
+      "provenance": "FITTED_COMPLETION",
+      "vertices": 80,
+      "triangles": 120,
+      "metadata": {
+        "note": "CONSERVATIVE_ENVELOPE_BEHIND_STATION_UNOBSERVED"
+      }
+    }
+  ],
+  "totals": {
+    "measured_vertices": 77701,
+    "measured_triangles": 132614,
+    "completed_vertices": 9589,
+    "completed_triangles": 12978,
+    "total_vertices": 87290,
+    "total_triangles": 145592
+  },
+  "evaluation": {
+    "kind": "INTERNAL_CLOUD_TO_MESH_CONSISTENCY",
+    "absolute_accuracy": "NOT_EVALUATED",
+    "stadium_ground_vertical_residual": {
+      "status": "EVALUATED",
+      "sample_points": 40000,
+      "p50_m": 0.034,
+      "p95_m": 0.1488,
+      "within_0_15m": 0.9511
+    },
+    "stadium_ground_3d_proxy": {
+      "status": "EVALUATED",
+      "sample_points": 40000,
+      "p50_m": 0.2403,
+      "p95_m": 0.3711,
+      "within_gate_fraction": 0.1764,
+      "gate_m": 0.15
+    },
+    "perimeter_fence_proxy": {
+      "status": "EVALUATED",
+      "sample_points": 34704,
+      "matched_fraction_of_ring": 0.8676,
+      "p50_m": 0.3765,
+      "p95_m": 0.86,
+      "within_gate_fraction": 0.5574,
+      "gate_m": 0.4
+    },
+    "building_facades_matched_proxy": {
+      "status": "EVALUATED",
+      "matched_points_within_1_2m": 27893,
+      "matched_fraction_of_far_tall": 0.6973,
+      "p50_m": 0.3477,
+      "p95_m": 0.8069,
+      "within_gate_fraction": 0.6346,
+      "gate_m": 0.4
+    }
+  },
+  "claims": {
+    "absolute_accuracy": "NOT_EVALUATED",
+    "hardware_time_sync": "NOT_EVALUATED",
+    "frozen_calibration": "NOT_EVALUATED",
+    "completion_separated_from_measured": true,
+    "synthetic_data": false
+  },
+  "limitations": [
+    "模型由单固定站位七朝向点云重建，站位背后及遮挡背面缺乏真实回波",
+    "所有盲区补全表面显式标记为 FITTED_COMPLETION 并与纯实测面 MEASURED 物理分层，不冒充真实雷达观测",
+    "跑道标线、球门参数框架与西看台包络为基于实测几何拟合的结构补全，非测绘竣工图纸",
+    "点到网格残差衡量模型与输入点云的内部几何贴合度，绝对三维测绘精度保持 NOT_EVALUATED",
+    "输入点云源自主机接收时间等级 C 与候选外参 R_IL，尚未经独立硬件同步或冻结标定验证"
+  ],
+  "input": {
+    "path": "D:\\Code\\radar\\Plan\\evidence\\slam\\20261126-1125-seven-heading-v1\\merged_playground.npz",
+    "sha256": "917123eab69fed13f1355637f752c7ab694dbd0e6fcab289f8a5435e867bf635",
+    "points": 4838821
+  },
+  "exports": {
+    "complete_obj": {
+      "obj_path": "playground_complete.obj",
+      "mtl_path": "playground_complete.mtl",
+      "vertices": 87290,
+      "triangles": 145592,
+      "obj_bytes": 10365214
+    },
+    "measured_obj": {
+      "obj_path": "playground_measured_only.obj",
+      "mtl_path": "playground_measured_only.mtl",
+      "vertices": 77701,
+      "triangles": 132614,
+      "obj_bytes": 9344933
+    },
+    "complete_glb": {
+      "glb_path": "playground_complete.glb",
+      "nodes": 14,
+      "vertices": 87290,
+      "triangles": 145592,
+      "glb_bytes": 3857500,
+      "y_up_gltf": true
+    },
+    "measured_glb": {
+      "glb_path": "playground_measured_only.glb",
+      "nodes": 8,
+      "vertices": 77701,
+      "triangles": 132614,
+      "glb_bytes": 3465000,
+      "y_up_gltf": true
+    }
+  },
+  "verification": {
+    "glb_complete_header": {
+      "version": 2,
+      "bytes": 3857500,
+      "bin_bytes": 3842064,
+      "nodes": [
+        "measured_ground_infield",
+        "measured_ground_track",
+        "measured_ground_surrounding",
+        "measured_goals",
+        "measured_perimeter_fence",
+        "measured_west_canopy",
+        "measured_perimeter_foliage_stands",
+        "measured_building_facades",
+        "completed_ground_infield",
+        "completed_ground_track",
+        "completed_pitch_markings",
+        "completed_goal_frames",
+        "completed_perimeter_fence",
+        "completed_west_grandstand"
+      ],
+      "vertices": 87290,
+      "triangles": 145592
+    },
+    "glb_measured_header": {
+      "version": 2,
+      "bytes": 3465000,
+      "bin_bytes": 3456192,
+      "nodes": [
+        "measured_ground_infield",
+        "measured_ground_track",
+        "measured_ground_surrounding",
+        "measured_goals",
+        "measured_perimeter_fence",
+        "measured_west_canopy",
+        "measured_perimeter_foliage_stands",
+        "measured_building_facades"
+      ],
+      "vertices": 77701,
+      "triangles": 132614
+    },
+    "open3d_obj_readback": {
+      "vertices": 87290,
+      "triangles": 145592,
+      "has_normals": true,
+      "finite": true
+    },
+    "open3d_glb_readback": {
+      "vertices": 87290,
+      "triangles": 145592,
+      "finite": true
+    }
+  },
+  "figures": [
+    "mesh_provenance_bev.png",
+    "mesh_3d_views.png",
+    "mesh_residual_audit.png"
+  ],
+  "viewer": {
+    "path": "viewer.html",
+    "bytes": 5077825,
+    "mesh_layers": 14,
+    "overlay_points": 105000
+  }
+}

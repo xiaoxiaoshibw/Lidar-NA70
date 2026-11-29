@@ -202,9 +202,10 @@ def main() -> None:
     if archive.is_file():
         with zipfile.ZipFile(archive) as source:
             archive_info.update(member_count=len(source.namelist()), ply_members=[name for name in source.namelist() if name.lower().endswith(".ply")])
-    source_paths = [Path(__file__), repository / "build_lidar_slam.py", repository / "web/backend/decoder.py",
+    source_paths = [p for p in (
+                    Path(__file__), repository / "build_lidar_slam.py", repository / "web/backend/decoder.py",
                     repository / "packages/na70_core/na70_core/geometry.py",
-                    repository / "ROS2/src/double_wedge_driver/src/inno_device_lidar_node.cpp"]
+                    repository / "ROS2/src/double_wedge_driver/src/inno_device_lidar_node.cpp") if p.is_file()]
     try:
         import psutil
         memory = psutil.Process().memory_info()

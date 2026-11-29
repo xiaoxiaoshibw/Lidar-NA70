@@ -17,7 +17,45 @@ from fastapi.responses import Response
 
 
 SCHEMA_ID = "na70-seven-heading-playground-v1"
+MESH_SCHEMA_ID = "na70-playground-mesh-model-v1"
 SAFE_EXTENSIONS = {".png", ".html", ".json", ".md"}
+MESH_SAFE_EXTENSIONS = {".png", ".html", ".json", ".md", ".glb", ".obj", ".mtl"}
+
+
+def _discover_mesh_models(repo_root: Path) -> list[dict]:
+    slam_dir = Path(repo_root) / "Plan" / "evidence" / "slam"
+    if not slam_dir.is_dir():
+        return []
+    found = []
+    for folder in sorted(slam_dir.iterdir(), reverse=True):
+        if not folder.is_dir():
+            continue
+        metrics_path = folder / "metrics.json"
+        if not metrics_path.is_file():
+            continue
+        try:
+            metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if metrics.get("schema") != MESH_SCHEMA_ID:
+            continue
+        found.append({
+            "run_id": folder.name,
+            "status": metrics.get("status", "REAL_PCAP_MESH_WITH_EXPLICIT_COMPLETION"),
+            "config_version": metrics.get("config_version"),
+            "source_points": metrics.get("source_points", 0),
+            "ground_coverage": metrics.get("ground_coverage", {}),
+            "totals": metrics.get("totals", {}),
+            "evaluation": metrics.get("evaluation", {}),
+            "exports": metrics.get("exports", {}),
+            "figures": metrics.get("figures", []),
+            "has_viewer_html": (folder / "viewer.html").is_file(),
+            "has_complete_glb": (folder / "playground_complete.glb").is_file(),
+            "has_measured_glb": (folder / "playground_measured_only.glb").is_file(),
+            "has_complete_obj": (folder / "playground_complete.obj").is_file(),
+            "claims": metrics.get("claims", {}),
+        })
+    return found
 
 
 def _discover_runs(repo_root: Path) -> list[dict]:
@@ -179,6 +217,66 @@ def create_station_multiview_router(repo_root: Path) -> APIRouter:
             path.read_bytes(),
             media_type=media_map[path.suffix.lower()],
             headers={"Cache-Control": "no-store"},
+        )
+
+    def _mesh_dir(run_id: str) -> Path:
+        safe_id = Path(run_id).name
+        if safe_id != run_id or safe_id in ("", ".", ".."):
+            raise HTTPException(400, "非法模型目录编号")
+        candidate = (slam_dir / safe_id).resolve()
+        if not candidate.is_relative_to(slam_dir) or not (candidate / "metrics.json").is_file():
+            raise HTTPException(404, "未找到操场三维网格模型结果")
+        try:
+            metrics = json.loads((candidate / "metrics.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            raise HTTPException(500, f"读取模型指标失败: {exc}") from exc
+        if metrics.get("schema") != MESH_SCHEMA_ID:
+            raise HTTPException(404, "目录不是操场三维网格模型证据包")
+        return candidate
+
+    @router.get("/mesh-models")
+    def list_mesh_models():
+        models = _discover_mesh_models(repo_root)
+        return {"models": models, "latest": models[0]["run_id"] if models else None}
+
+    @router.get("/mesh-models/{run_id}")
+    def get_mesh_model(run_id: str):
+        folder = _mesh_dir(run_id)
+        metrics = json.loads((folder / "metrics.json").read_text(encoding="utf-8"))
+        manifest_path = folder / "manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {}
+        return {
+            "run_id": folder.name,
+            **metrics,
+            "elapsed_seconds": manifest.get("elapsed_seconds"),
+            "peak_memory_mb": manifest.get("peak_memory_mb"),
+        }
+
+    @router.get("/mesh-models/{run_id}/artifacts/{name}")
+    def get_mesh_artifact(run_id: str, name: str):
+        folder = _mesh_dir(run_id)
+        safe_name = Path(name).name
+        if safe_name != name:
+            raise HTTPException(400, "非法模型产物文件名")
+        path = (folder / safe_name).resolve()
+        if not path.is_relative_to(folder) or not path.is_file() or path.suffix.lower() not in MESH_SAFE_EXTENSIONS:
+            raise HTTPException(404, "模型产物不存在或不允许下载")
+        media_map = {
+            ".png": "image/png",
+            ".html": "text/html; charset=utf-8",
+            ".json": "application/json; charset=utf-8",
+            ".md": "text/markdown; charset=utf-8",
+            ".glb": "model/gltf-binary",
+            ".obj": "text/plain; charset=utf-8",
+            ".mtl": "text/plain; charset=utf-8",
+        }
+        headers = {"Cache-Control": "no-store"}
+        if path.suffix.lower() in {".glb", ".obj", ".mtl"}:
+            headers["Content-Disposition"] = f'attachment; filename="{safe_name}"'
+        return Response(
+            path.read_bytes(),
+            media_type=media_map[path.suffix.lower()],
+            headers=headers,
         )
 
     return router
