@@ -1,0 +1,719 @@
+{
+  "schema_version": "na70-semantics-loso-report-v1",
+  "evidence_label": "PSEUDO_LABELED",
+  "data_kind": "REAL_PCAP_DIAGNOSTIC",
+  "human_review_status": "NOT_EVALUATED",
+  "foreground_7class": {
+    "task": "foreground_7class",
+    "evidence_label": "PSEUDO_LABELED",
+    "data_kind": "REAL_PCAP_DIAGNOSTIC",
+    "human_review_status": "NOT_EVALUATED",
+    "n_samples": 7362,
+    "n_loso_folds": 12,
+    "loso_sessions": [
+      "1116_S1",
+      "1116_S2",
+      "1116_S3",
+      "1116_S4",
+      "1116_S5",
+      "1116_S6",
+      "1116_S7",
+      "1116_S8",
+      "1116_S9",
+      "1125_S1_静止",
+      "1125_S2_往远处走",
+      "1125_S3_左右"
+    ],
+    "gbdt_loso_metrics": {
+      "n_samples": 7362,
+      "accuracy": 0.964,
+      "macro_f1": 0.8177,
+      "weighted_f1": 0.9617,
+      "per_class": {
+        "thin_wire": {
+          "precision": 0.9876,
+          "recall": 0.9374,
+          "f1": 0.9619,
+          "support": 767
+        },
+        "wire_holder": {
+          "precision": 0.9914,
+          "recall": 0.9895,
+          "f1": 0.9904,
+          "support": 1043
+        },
+        "pedestrian_runner": {
+          "precision": 0.984,
+          "recall": 0.9887,
+          "f1": 0.9863,
+          "support": 3349
+        },
+        "goal_pole_frame": {
+          "precision": 0.8117,
+          "recall": 0.9162,
+          "f1": 0.8608,
+          "support": 334
+        },
+        "fence_wall_edge": {
+          "precision": 0.8671,
+          "recall": 0.9084,
+          "f1": 0.8873,
+          "support": 273
+        },
+        "foliage_branch": {
+          "precision": 0.1875,
+          "recall": 0.05,
+          "f1": 0.0789,
+          "support": 60
+        },
+        "clutter_noise": {
+          "precision": 0.9542,
+          "recall": 0.9622,
+          "f1": 0.9582,
+          "support": 1536
+        }
+      },
+      "class_names": [
+        "thin_wire",
+        "wire_holder",
+        "pedestrian_runner",
+        "goal_pole_frame",
+        "fence_wall_edge",
+        "foliage_branch",
+        "clutter_noise"
+      ],
+      "confusion_matrix": [
+        [
+          719,
+          9,
+          7,
+          0,
+          0,
+          0,
+          32
+        ],
+        [
+          8,
+          1032,
+          3,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          3311,
+          14,
+          11,
+          1,
+          12
+        ],
+        [
+          0,
+          0,
+          4,
+          306,
+          11,
+          8,
+          5
+        ],
+        [
+          0,
+          0,
+          1,
+          14,
+          248,
+          2,
+          8
+        ],
+        [
+          0,
+          0,
+          0,
+          40,
+          3,
+          3,
+          14
+        ],
+        [
+          1,
+          0,
+          39,
+          3,
+          13,
+          2,
+          1478
+        ]
+      ]
+    },
+    "rule_baseline_metrics": {
+      "n_samples": 7362,
+      "accuracy": 0.824,
+      "macro_f1": 0.5953,
+      "weighted_f1": 0.8103,
+      "per_class": {
+        "thin_wire": {
+          "precision": 0.5961,
+          "recall": 0.6428,
+          "f1": 0.6186,
+          "support": 767
+        },
+        "wire_holder": {
+          "precision": 0.7834,
+          "recall": 0.9118,
+          "f1": 0.8427,
+          "support": 1043
+        },
+        "pedestrian_runner": {
+          "precision": 0.9567,
+          "recall": 0.9698,
+          "f1": 0.9632,
+          "support": 3349
+        },
+        "goal_pole_frame": {
+          "precision": 0.8638,
+          "recall": 0.8922,
+          "f1": 0.8778,
+          "support": 334
+        },
+        "fence_wall_edge": {
+          "precision": 1.0,
+          "recall": 0.1026,
+          "f1": 0.186,
+          "support": 273
+        },
+        "foliage_branch": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 60
+        },
+        "clutter_noise": {
+          "precision": 0.6748,
+          "recall": 0.6823,
+          "f1": 0.6785,
+          "support": 1536
+        }
+      },
+      "class_names": [
+        "thin_wire",
+        "wire_holder",
+        "pedestrian_runner",
+        "goal_pole_frame",
+        "fence_wall_edge",
+        "foliage_branch",
+        "clutter_noise"
+      ],
+      "confusion_matrix": [
+        [
+          493,
+          64,
+          83,
+          0,
+          0,
+          0,
+          127
+        ],
+        [
+          6,
+          951,
+          1,
+          0,
+          0,
+          0,
+          85
+        ],
+        [
+          5,
+          65,
+          3248,
+          0,
+          0,
+          0,
+          31
+        ],
+        [
+          0,
+          1,
+          10,
+          298,
+          0,
+          0,
+          25
+        ],
+        [
+          0,
+          0,
+          21,
+          0,
+          28,
+          0,
+          224
+        ],
+        [
+          0,
+          0,
+          0,
+          47,
+          0,
+          0,
+          13
+        ],
+        [
+          323,
+          133,
+          32,
+          0,
+          0,
+          0,
+          1048
+        ]
+      ]
+    },
+    "macro_f1_gain": 0.2224,
+    "accuracy_gain": 0.14,
+    "calibration": {
+      "oof_temperature": 0.8642,
+      "before": {
+        "nll": 0.126,
+        "ece": 0.0118
+      },
+      "after": {
+        "nll": 0.1217,
+        "ece": 0.0044
+      }
+    },
+    "unknown_rejection": {
+      "conf_threshold": 0.45,
+      "max_entropy": 0.78,
+      "unknown_count": 8,
+      "unknown_rate": 0.0011,
+      "selective_accuracy_known": 0.9649
+    },
+    "inference_cpu_benchmark": {
+      "batch_size": 40,
+      "p50_ms": 0.9137,
+      "p95_ms": 1.1832,
+      "mean_ms": 0.9537,
+      "max_ms": 1.6326
+    },
+    "per_fold_summaries": [
+      {
+        "holdout_session": "1116_S1",
+        "n_val": 437,
+        "accuracy": 0.9771,
+        "macro_f1_present_classes": 0.9462
+      },
+      {
+        "holdout_session": "1116_S2",
+        "n_val": 410,
+        "accuracy": 0.9854,
+        "macro_f1_present_classes": 0.9849
+      },
+      {
+        "holdout_session": "1116_S3",
+        "n_val": 381,
+        "accuracy": 0.9843,
+        "macro_f1_present_classes": 0.839
+      },
+      {
+        "holdout_session": "1116_S4",
+        "n_val": 420,
+        "accuracy": 0.9905,
+        "macro_f1_present_classes": 0.9664
+      },
+      {
+        "holdout_session": "1116_S5",
+        "n_val": 424,
+        "accuracy": 0.9623,
+        "macro_f1_present_classes": 0.952
+      },
+      {
+        "holdout_session": "1116_S6",
+        "n_val": 439,
+        "accuracy": 0.9544,
+        "macro_f1_present_classes": 0.9396
+      },
+      {
+        "holdout_session": "1116_S7",
+        "n_val": 464,
+        "accuracy": 0.9569,
+        "macro_f1_present_classes": 0.7983
+      },
+      {
+        "holdout_session": "1116_S8",
+        "n_val": 454,
+        "accuracy": 0.989,
+        "macro_f1_present_classes": 0.8338
+      },
+      {
+        "holdout_session": "1116_S9",
+        "n_val": 661,
+        "accuracy": 0.9425,
+        "macro_f1_present_classes": 0.8154
+      },
+      {
+        "holdout_session": "1125_S1_静止",
+        "n_val": 1236,
+        "accuracy": 0.9377,
+        "macro_f1_present_classes": 0.7681
+      },
+      {
+        "holdout_session": "1125_S2_往远处走",
+        "n_val": 965,
+        "accuracy": 0.9679,
+        "macro_f1_present_classes": 0.9008
+      },
+      {
+        "holdout_session": "1125_S3_左右",
+        "n_val": 1071,
+        "accuracy": 0.9701,
+        "macro_f1_present_classes": 0.9303
+      }
+    ],
+    "elapsed_s": 45.03,
+    "model_path": "D:\\Code\\radar\\packages\\na70_core\\na70_core\\semantics\\models\\fg_gbdt_v1.npz",
+    "model_bytes": 30108
+  },
+  "static_7class": {
+    "task": "static_7class",
+    "evidence_label": "PSEUDO_LABELED",
+    "data_kind": "REAL_PCAP_DIAGNOSTIC",
+    "human_review_status": "NOT_EVALUATED",
+    "n_samples": 11290,
+    "n_loso_folds": 7,
+    "loso_sessions": [
+      "1125_heading_0",
+      "1125_heading_1",
+      "1125_heading_2",
+      "1125_heading_3",
+      "1125_heading_4",
+      "1125_heading_5",
+      "1125_heading_6"
+    ],
+    "gbdt_loso_metrics": {
+      "n_samples": 11290,
+      "accuracy": 0.8812,
+      "macro_f1": 0.8211,
+      "weighted_f1": 0.881,
+      "per_class": {
+        "grass_infield": {
+          "precision": 0.9376,
+          "recall": 0.9667,
+          "f1": 0.9519,
+          "support": 2765
+        },
+        "track_apron": {
+          "precision": 0.8347,
+          "recall": 0.7783,
+          "f1": 0.8055,
+          "support": 902
+        },
+        "goal_structure": {
+          "precision": 0.4286,
+          "recall": 0.6486,
+          "f1": 0.5161,
+          "support": 37
+        },
+        "perimeter_fence": {
+          "precision": 0.8568,
+          "recall": 0.8573,
+          "f1": 0.8571,
+          "support": 1738
+        },
+        "stand_canopy": {
+          "precision": 0.8354,
+          "recall": 0.8552,
+          "f1": 0.8452,
+          "support": 1810
+        },
+        "foliage_tree": {
+          "precision": 0.8915,
+          "recall": 0.8482,
+          "f1": 0.8693,
+          "support": 2859
+        },
+        "building_facade": {
+          "precision": 0.8837,
+          "recall": 0.922,
+          "f1": 0.9024,
+          "support": 1179
+        }
+      },
+      "class_names": [
+        "grass_infield",
+        "track_apron",
+        "goal_structure",
+        "perimeter_fence",
+        "stand_canopy",
+        "foliage_tree",
+        "building_facade"
+      ],
+      "confusion_matrix": [
+        [
+          2673,
+          84,
+          4,
+          4,
+          0,
+          0,
+          0
+        ],
+        [
+          173,
+          702,
+          1,
+          22,
+          0,
+          3,
+          1
+        ],
+        [
+          0,
+          0,
+          24,
+          13,
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          37,
+          13,
+          1490,
+          83,
+          86,
+          26
+        ],
+        [
+          0,
+          0,
+          14,
+          13,
+          1548,
+          179,
+          56
+        ],
+        [
+          0,
+          11,
+          0,
+          157,
+          206,
+          2425,
+          60
+        ],
+        [
+          2,
+          7,
+          0,
+          40,
+          16,
+          27,
+          1087
+        ]
+      ]
+    },
+    "rule_baseline_metrics": {
+      "n_samples": 11290,
+      "accuracy": 0.3352,
+      "macro_f1": 0.267,
+      "weighted_f1": 0.2856,
+      "per_class": {
+        "grass_infield": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 2765
+        },
+        "track_apron": {
+          "precision": 0.1715,
+          "recall": 0.6197,
+          "f1": 0.2687,
+          "support": 902
+        },
+        "goal_structure": {
+          "precision": 0.0147,
+          "recall": 0.2432,
+          "f1": 0.0277,
+          "support": 37
+        },
+        "perimeter_fence": {
+          "precision": 0.7215,
+          "recall": 0.1565,
+          "f1": 0.2572,
+          "support": 1738
+        },
+        "stand_canopy": {
+          "precision": 0.4083,
+          "recall": 0.2166,
+          "f1": 0.283,
+          "support": 1810
+        },
+        "foliage_tree": {
+          "precision": 0.4196,
+          "recall": 0.5589,
+          "f1": 0.4794,
+          "support": 2859
+        },
+        "building_facade": {
+          "precision": 0.4197,
+          "recall": 0.8092,
+          "f1": 0.5527,
+          "support": 1179
+        }
+      },
+      "class_names": [
+        "grass_infield",
+        "track_apron",
+        "goal_structure",
+        "perimeter_fence",
+        "stand_canopy",
+        "foliage_tree",
+        "building_facade"
+      ],
+      "confusion_matrix": [
+        [
+          0,
+          2694,
+          12,
+          2,
+          0,
+          11,
+          46
+        ],
+        [
+          0,
+          559,
+          65,
+          3,
+          0,
+          126,
+          149
+        ],
+        [
+          0,
+          0,
+          9,
+          16,
+          0,
+          10,
+          2
+        ],
+        [
+          0,
+          4,
+          281,
+          272,
+          109,
+          894,
+          178
+        ],
+        [
+          0,
+          0,
+          16,
+          3,
+          392,
+          1169,
+          230
+        ],
+        [
+          0,
+          0,
+          142,
+          36,
+          369,
+          1598,
+          714
+        ],
+        [
+          0,
+          2,
+          88,
+          45,
+          90,
+          0,
+          954
+        ]
+      ]
+    },
+    "macro_f1_gain": 0.5541,
+    "accuracy_gain": 0.546,
+    "calibration": {
+      "oof_temperature": 0.8506,
+      "before": {
+        "nll": 0.306,
+        "ece": 0.0186
+      },
+      "after": {
+        "nll": 0.2989,
+        "ece": 0.0142
+      }
+    },
+    "unknown_rejection": {
+      "conf_threshold": 0.45,
+      "max_entropy": 0.78,
+      "unknown_count": 82,
+      "unknown_rate": 0.0073,
+      "selective_accuracy_known": 0.8849
+    },
+    "inference_cpu_benchmark": {
+      "batch_size": 40,
+      "p50_ms": 0.8928,
+      "p95_ms": 1.1647,
+      "mean_ms": 0.95,
+      "max_ms": 1.6523
+    },
+    "per_fold_summaries": [
+      {
+        "holdout_session": "1125_heading_0",
+        "n_val": 1927,
+        "accuracy": 0.8516,
+        "macro_f1_present_classes": 0.7728
+      },
+      {
+        "holdout_session": "1125_heading_1",
+        "n_val": 1830,
+        "accuracy": 0.8732,
+        "macro_f1_present_classes": 0.8449
+      },
+      {
+        "holdout_session": "1125_heading_2",
+        "n_val": 2132,
+        "accuracy": 0.8818,
+        "macro_f1_present_classes": 0.8225
+      },
+      {
+        "holdout_session": "1125_heading_3",
+        "n_val": 1837,
+        "accuracy": 0.9026,
+        "macro_f1_present_classes": 0.8396
+      },
+      {
+        "holdout_session": "1125_heading_4",
+        "n_val": 1997,
+        "accuracy": 0.9209,
+        "macro_f1_present_classes": 0.9054
+      },
+      {
+        "holdout_session": "1125_heading_5",
+        "n_val": 985,
+        "accuracy": 0.9036,
+        "macro_f1_present_classes": 0.8883
+      },
+      {
+        "holdout_session": "1125_heading_6",
+        "n_val": 582,
+        "accuracy": 0.7612,
+        "macro_f1_present_classes": 0.6577
+      }
+    ],
+    "elapsed_s": 36.35,
+    "model_path": "D:\\Code\\radar\\packages\\na70_core\\na70_core\\semantics\\models\\static_gbdt_v1.npz",
+    "model_bytes": 33949
+  }
+}

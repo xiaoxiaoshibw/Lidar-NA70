@@ -1,0 +1,31 @@
+{
+  "evidence_label": "PSEUDO_LABELED",
+  "data_kind": "REAL_PCAP_DIAGNOSTIC",
+  "static": {
+    "evidence_label": "PSEUDO_LABELED",
+    "data_kind": "REAL_PCAP_DIAGNOSTIC",
+    "human_review_status": "NOT_EVALUATED",
+    "n_patches": 11290,
+    "n_features": 30,
+    "radiometry_gamma": 0.2702,
+    "class_distribution": {
+      "grass_infield": 1669,
+      "track_apron": 1998,
+      "goal_structure": 37,
+      "perimeter_fence": 1738,
+      "stand_canopy": 1810,
+      "foliage_tree": 2859,
+      "building_facade": 1179
+    },
+    "heading_distribution": {
+      "1125_heading_0": 1927,
+      "1125_heading_1": 1830,
+      "1125_heading_2": 2132,
+      "1125_heading_3": 1837,
+      "1125_heading_4": 1997,
+      "1125_heading_5": 985,
+      "1125_heading_6": 582
+    },
+    "elapsed_s": 2.31
+  }
+}

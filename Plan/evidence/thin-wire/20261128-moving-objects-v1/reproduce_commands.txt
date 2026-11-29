@@ -1,0 +1,4 @@
+# Reproduce full S1 + S2 + S3 moving-objects verification from repository root (PowerShell):
+Push-Location web; .\.venv\Scripts\python.exe -m pytest tests -q; Pop-Location
+.\web\.venv\Scripts\python.exe tools\eval_moving_objects_v1.py
+.\web\.venv\Scripts\python.exe tools\render_moving_objects_demo_mp4.py

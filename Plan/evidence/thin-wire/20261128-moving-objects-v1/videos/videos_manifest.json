@@ -1,0 +1,101 @@
+[
+  {
+    "scenario": "1125_s2_mode_m",
+    "evidence_label": "REAL_PCAP_DIAGNOSTIC / PSEUDO_LABELED / NOT_EVALUATED",
+    "out_mp4": "D:\\Code\\radar\\Plan\\evidence\\thin-wire\\20261128-moving-objects-v1\\videos\\1125_s2_mode_m_scene_moving_objects.mp4",
+    "mp4_mb": 4.84,
+    "preview_png": "D:\\Code\\radar\\Plan\\evidence\\thin-wire\\20261128-moving-objects-v1\\videos\\preview_1125_s2_mode_m.png",
+    "preview_frame": 200,
+    "summary_png": "D:\\Code\\radar\\Plan\\evidence\\thin-wire\\20261128-moving-objects-v1\\videos\\preview_1125_s2_mode_m_summary.png",
+    "frames": 559,
+    "duration_s": 55.9,
+    "stats": {
+      "wire_upd": 106,
+      "wire_m": 86,
+      "wire_p": 16,
+      "wire_l": 0,
+      "wire_fp": 0,
+      "wire_cont_pct": 96.2,
+      "unique_tracks_total": 42,
+      "unique_nh_moving_tracks": 39,
+      "mean_nh_span_f": 92.2,
+      "max_nh_span_f": 211,
+      "obs_class_counts": {
+        "pedestrian_runner": 357,
+        "UNKNOWN_MOVING": 414,
+        "wire_holder": 122
+      },
+      "unk_ratio_nh_mov_pct": 54.3,
+      "speed_p50": 1.5,
+      "speed_p95": 3.28,
+      "scene_p50_ms": 3.66,
+      "scene_p95_ms": 5.0
+    }
+  },
+  {
+    "scenario": "1125_s3_mode_m",
+    "evidence_label": "REAL_PCAP_DIAGNOSTIC / PSEUDO_LABELED / NOT_EVALUATED",
+    "out_mp4": "D:\\Code\\radar\\Plan\\evidence\\thin-wire\\20261128-moving-objects-v1\\videos\\1125_s3_mode_m_scene_moving_objects.mp4",
+    "mp4_mb": 6.18,
+    "preview_png": "D:\\Code\\radar\\Plan\\evidence\\thin-wire\\20261128-moving-objects-v1\\videos\\preview_1125_s3_mode_m.png",
+    "preview_frame": 345,
+    "summary_png": "D:\\Code\\radar\\Plan\\evidence\\thin-wire\\20261128-moving-objects-v1\\videos\\preview_1125_s3_mode_m_summary.png",
+    "frames": 580,
+    "duration_s": 58.0,
+    "stats": {
+      "wire_upd": 110,
+      "wire_m": 103,
+      "wire_p": 5,
+      "wire_l": 0,
+      "wire_fp": 0,
+      "wire_cont_pct": 98.2,
+      "unique_tracks_total": 64,
+      "unique_nh_moving_tracks": 60,
+      "mean_nh_span_f": 96.1,
+      "max_nh_span_f": 356,
+      "obs_class_counts": {
+        "pedestrian_runner": 628,
+        "UNKNOWN_MOVING": 573,
+        "wire_holder": 76
+      },
+      "unk_ratio_nh_mov_pct": 48.3,
+      "speed_p50": 1.51,
+      "speed_p95": 3.89,
+      "scene_p50_ms": 4.31,
+      "scene_p95_ms": 6.33
+    }
+  },
+  {
+    "scenario": "20261116_s9_running",
+    "evidence_label": "REAL_PCAP_DIAGNOSTIC / PSEUDO_LABELED / NOT_EVALUATED",
+    "out_mp4": "D:\\Code\\radar\\Plan\\evidence\\thin-wire\\20261128-moving-objects-v1\\videos\\20261116_s9_running_scene_moving_objects.mp4",
+    "mp4_mb": 2.7,
+    "preview_png": "D:\\Code\\radar\\Plan\\evidence\\thin-wire\\20261128-moving-objects-v1\\videos\\preview_20261116_s9_running.png",
+    "preview_frame": 260,
+    "summary_png": "D:\\Code\\radar\\Plan\\evidence\\thin-wire\\20261128-moving-objects-v1\\videos\\preview_20261116_s9_running_summary.png",
+    "frames": 493,
+    "duration_s": 49.3,
+    "stats": {
+      "wire_upd": 93,
+      "wire_m": 89,
+      "wire_p": 2,
+      "wire_l": 0,
+      "wire_fp": 0,
+      "wire_cont_pct": 97.8,
+      "unique_tracks_total": 31,
+      "unique_nh_moving_tracks": 28,
+      "mean_nh_span_f": 85.6,
+      "max_nh_span_f": 331,
+      "obs_class_counts": {
+        "UNKNOWN_MOVING": 260,
+        "pedestrian_runner": 140,
+        "wire_holder": 92
+      },
+      "unk_ratio_nh_mov_pct": 69.2,
+      "speed_p50": 1.03,
+      "speed_p95": 2.64,
+      "scene_p50_ms": 3.73,
+      "scene_p95_ms": 5.14
+    }
+  }
+]

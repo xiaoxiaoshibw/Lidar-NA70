@@ -18,10 +18,10 @@ Pop-Location
 
 # 4. 38 维 SE(2) 不变数据集重建 + 12-Fold LOSO fg_gbdt_v2.npz 重训（可选，仓库已附带训练产物）
 # $env:OPENBLAS_NUM_THREADS="1"; $env:OMP_NUM_THREADS="1"
-# .\web\.venv\Scripts\python.exe tools\build_human_3d_dataset.py --out Plan\evidence\thin-wire\20261128-human-3d-delivery\human_3d_dataset_v2.npz
-# .\web\.venv\Scripts\python.exe tools\train_human_gbdt_v2.py --dataset Plan\evidence\thin-wire\20261128-human-3d-delivery\human_3d_dataset_v2.npz --out packages\na70_core\na70_core\semantics\models\fg_gbdt_v2.npz
+# .\web\.venv\Scripts\python.exe tools\build_human_3d_dataset.py --out-npz Plan\evidence\thin-wire\20261128-human-3d-delivery\datasets\fg_human_38d_v2_dataset.npz
+# .\web\.venv\Scripts\python.exe tools\train_human_gbdt_v2.py --dataset-npz Plan\evidence\thin-wire\20261128-human-3d-delivery\datasets\fg_human_38d_v2_dataset.npz --out-model packages\na70_core\na70_core\semantics\models\fg_gbdt_v2.npz
 
-# 5. 12 段全模式实测 + 8 场景合成 MOT 防作弊统一评测（输出 metrics + Top-10 失败案例 + 待人工复核模板）
+# 5. 12 段全模式实测 + 8 场景合成 MOT 防作弊统一评测（输出 eval_human_metrics.json [归档为 metrics.json] + Top-10 失败案例 + 待人工复核模板）
 $env:OPENBLAS_NUM_THREADS="1"; $env:OMP_NUM_THREADS="1"
 .\web\.venv\Scripts\python.exe tools\eval_human_perception.py --label final_delivery --out-dir Plan\evidence\thin-wire\20261128-human-3d-delivery --export-failures --export-review-templates
 

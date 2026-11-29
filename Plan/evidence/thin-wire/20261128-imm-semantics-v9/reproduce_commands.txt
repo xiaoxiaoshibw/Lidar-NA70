@@ -1,0 +1,5 @@
+# Reproduce full M0 + M1 + M2 v9 pipeline from repository root (PowerShell):
+.\web\.venv\Scripts\python.exe tools\build_semantic_weak_dataset.py
+.\web\.venv\Scripts\python.exe tools\train_semantic_gbdt.py
+.\web\.venv\Scripts\python.exe tools\eval_v9_imm_semantics.py
+cd web; .\.venv\Scripts\python.exe -m pytest tests -q

@@ -1,0 +1,1408 @@
+{
+  "evidence_label": "PSEUDO_LABELED",
+  "purpose": "Top-50 highest-entropy OOF samples prioritized for future human semantic review",
+  "foreground_uncertain_top50": [
+    {
+      "session_id": "1125_S3_左右",
+      "pseudo_label": "thin_wire",
+      "pred_label": "wire_holder",
+      "is_unknown": true,
+      "confidence": 0.3083,
+      "entropy_norm": 0.7727,
+      "frame": 170,
+      "centroid_m": [
+        63.832,
+        -32.734,
+        24.873
+      ],
+      "range_m": 75.93
+    },
+    {
+      "session_id": "1116_S9",
+      "pseudo_label": "wire_holder",
+      "pred_label": "pedestrian_runner",
+      "is_unknown": true,
+      "confidence": 0.3612,
+      "entropy_norm": 0.7366,
+      "frame": 340,
+      "centroid_m": [
+        46.746,
+        -7.328,
+        16.743
+      ],
+      "range_m": 50.19
+    },
+    {
+      "session_id": "1116_S3",
+      "pseudo_label": "fence_wall_edge",
+      "pred_label": "clutter_noise",
+      "is_unknown": true,
+      "confidence": 0.412,
+      "entropy_norm": 0.7022,
+      "frame": 190,
+      "centroid_m": [
+        21.28,
+        -31.472,
+        6.918
+      ],
+      "range_m": 38.62
+    },
+    {
+      "session_id": "1125_S1_静止",
+      "pseudo_label": "clutter_noise",
+      "pred_label": "clutter_noise",
+      "is_unknown": false,
+      "confidence": 0.4694,
+      "entropy_norm": 0.6856,
+      "frame": 345,
+      "centroid_m": [
+        19.635,
+        -8.931,
+        6.7
+      ],
+      "range_m": 22.59
+    },
+    {
+      "session_id": "1116_S7",
+      "pseudo_label": "clutter_noise",
+      "pred_label": "clutter_noise",
+      "is_unknown": false,
+      "confidence": 0.4695,
+      "entropy_norm": 0.6818,
+      "frame": 180,
+      "centroid_m": [
+        5.758,
+        -7.68,
+        1.219
+      ],
+      "range_m": 9.68
+    },
+    {
+      "session_id": "1116_S9",
+      "pseudo_label": "wire_holder",
+      "pred_label": "pedestrian_runner",
+      "is_unknown": false,
+      "confidence": 0.4714,
+      "entropy_norm": 0.6617,
+      "frame": 305,
+      "centroid_m": [
+        51.065,
+        -9.211,
+        19.287
+      ],
+      "range_m": 55.36
+    },
+    {
+      "session_id": "1116_S9",
+      "pseudo_label": "wire_holder",
+      "pred_label": "pedestrian_runner",
+      "is_unknown": false,
+      "confidence": 0.5873,
+      "entropy_norm": 0.6516,
+      "frame": 415,
+      "centroid_m": [
+        35.239,
+        -3.275,
+        12.829
+      ],
+      "range_m": 37.64
+    },
+    {
+      "session_id": "1116_S2",
+      "pseudo_label": "clutter_noise",
+      "pred_label": "clutter_noise",
+      "is_unknown": false,
+      "confidence": 0.5771,
+      "entropy_norm": 0.6451,
+      "frame": 255,
+      "centroid_m": [
+        20.547,
+        -18.484,
+        6.013
+      ],
+      "range_m": 28.28
+    },
+    {
+      "session_id": "1125_S2_往远处走",
+      "pseudo_label": "clutter_noise",
+      "pred_label": "clutter_noise",
+      "is_unknown": false,
+      "confidence": 0.527,
+      "entropy_norm": 0.6439,
+      "frame": 215,
+      "centroid_m": [
+        18.497,
+        1.278,
+        6.478
+      ],
+      "range_m": 19.64
+    },
+    {
+      "session_id": "1116_S8",
+      "pseudo_label": "goal_pole_frame",
+      "pred_label": "goal_pole_frame",
+      "is_unknown": false,
+      "confidence": 0.4772,
+      "entropy_norm": 0.641,
+      "frame": 260,
+      "centroid_m": [
+        4.986,
+        -6.399,
+        1.208
+      ],
+      "range_m": 8.2
+    },
+    {
+      "session_id": "1116_S6",
+      "pseudo_label": "clutter_noise",
+      "pred_label": "clutter_noise",
+      "is_unknown": false,
+      "confidence": 0.5757,
+      "entropy_norm": 0.6347,
+      "frame": 25,
+      "centroid_m": [
+        28.045,
+        -16.759,
+        9.319
+      ],
+      "range_m": 33.97
+    },
+    {
+      "session_id": "1116_S9",
+      "pseudo_label": "wire_holder",
+      "pred_label": "wire_holder",
+      "is_unknown": false,
+      "confidence": 0.4606,
+      "entropy_norm": 0.6331,
+      "frame": 190,
+      "centroid_m": [
+        62.239,
+        -13.674,
+        22.575
+      ],
+      "range_m": 67.6
+    },
+    {
+      "session_id": "1125_S3_左右",
+      "pseudo_label": "thin_wire",
+      "pred_label": "thin_wire",
+      "is_unknown": false,
+      "confidence": 0.5632,
+      "entropy_norm": 0.6312,
+      "frame": 540,
+      "centroid_m": [
+        61.025,
+        -35.438,
+        23.666
+      ],
+      "range_m": 74.43
+    },
+    {
+      "session_id": "1116_S2",
+      "pseudo_label": "clutter_noise",
+      "pred_label": "clutter_noise",
+      "is_unknown": false,
+      "confidence": 0.5969,
+      "entropy_norm": 0.6227,
+      "frame": 10,
+      "centroid_m": [
+        18.353,
+        -17.466,
+        5.451
+      ],
+      "range_m": 25.92
+    },
+    {
+      "session_id": "1125_S1_静止",
+      "pseudo_label": "clutter_noise",
+      "pred_label": "clutter_noise",
+      "is_unknown": false,
+      "confidence": 0.4881,
+      "entropy_norm": 0.6184,
+      "frame": 95,
+      "centroid_m": [
+        9.004,
+        -13.366,
+        3.007
+      ],
+      "range_m": 16.39
+    },
+    {
+      "session_id": "1116_S7",
+      "pseudo_label": "fence_wall_edge",
+      "pred_label": "clutter_noise",
+      "is_unknown": true,
+      "confidence": 0.4387,
+      "entropy_norm": 0.6157,
+      "frame": 265,
+      "centroid_m": [
+        19.875,
+        -9.563,
+        6.24
+      ],
+      "range_m": 22.92
+    },
+    {
+      "session_id": "1125_S1_静止",
+      "pseudo_label": "foliage_branch",
+      "pred_label": "clutter_noise",
+      "is_unknown": true,
+      "confidence": 0.4234,
+      "entropy_norm": 0.608,
+      "frame": 45,
+      "centroid_m": [
+        7.454,
+        2.033,
+        3.18
+      ],
+      "range_m": 8.35
+    },
+    {
+      "session_id": "1116_S9",
+      "pseudo_label": "wire_holder",
+      "pred_label": "thin_wire",
+      "is_unknown": false,
+      "confidence": 0.6271,
+      "entropy_norm": 0.6042,
+      "frame": 330,
+      "centroid_m": [
+        47.918,
+        -7.862,
+        18.03
+      ],
+      "range_m": 51.8
+    },
+    {
+      "session_id": "1125_S3_左右",
+      "pseudo_label": "clutter_noise",
+      "pred_label": "fence_wall_edge",
+      "is_unknown": false,
+      "confidence": 0.5304,
+      "entropy_norm": 0.6027,
+      "frame": 545,
+      "centroid_m": [
+        25.143,
+        6.165,
+        8.961
+      ],
+      "range_m": 27.39
+    },
+    {
+      "session_id": "1116_S5",
+      "pseudo_label": "fence_wall_edge",
+      "pred_label": "fence_wall_edge",
+      "is_unknown": false,
+      "confidence": 0.4723,
+      "entropy_norm": 0.5903,
+      "frame": 275,
+      "centroid_m": [
+        28.102,
+        -20.216,
+        9.471
+      ],
+      "range_m": 35.89
+    },
+    {
+      "session_id": "1116_S6",
+      "pseudo_label": "goal_pole_frame",
+      "pred_label": "fence_wall_edge",
+      "is_unknown": true,
+      "confidence": 0.4132,
+      "entropy_norm": 0.5873,
+      "frame": 290,
+      "centroid_m": [
+        38.601,
+        9.52,
+        14.288
+      ],
+      "range_m": 42.25
+    },
+    {
+      "session_id": "1116_S5",
+      "pseudo_label": "fence_wall_edge",
+      "pred_label": "goal_pole_frame",
+      "is_unknown": false,
+      "confidence": 0.4779,
+      "entropy_norm": 0.5834,
+      "frame": 200,
+      "centroid_m": [
+        23.217,
+        -34.275,
+        6.901
+      ],
+      "range_m": 41.97
+    },
+    {
+      "session_id": "1116_S6",
+      "pseudo_label": "pedestrian_runner",
+      "pred_label": "goal_pole_frame",
+      "is_unknown": true,
+      "confidence": 0.4232,
+      "entropy_norm": 0.5831,
+      "frame": 300,
+      "centroid_m": [
+        20.776,
+        -26.71,
+        6.262
+      ],
+      "range_m": 34.41
+    },
+    {
+      "session_id": "1116_S9",
+      "pseudo_label": "wire_holder",
+      "pred_label": "thin_wire",
+      "is_unknown": false,
+      "confidence": 0.5686,
+      "entropy_norm": 0.5797,
+      "frame": 220,
+      "centroid_m": [
+        59.572,
+        -12.637,
+        21.823
+      ],
+      "range_m": 64.69
+    },
+    {
+      "session_id": "1116_S6",
+      "pseudo_label": "clutter_noise",
+      "pred_label": "clutter_noise",
+      "is_unknown": false,
+      "confidence": 0.5808,
+      "entropy_norm": 0.5732,
+      "frame": 20,
+      "centroid_m": [
+        28.258,
+        -17.127,
+        9.42
+      ],
+      "range_m": 34.36
+    },
+    {
+      "session_id": "1116_S4",
+      "pseudo_label": "fence_wall_edge",
+      "pred_label": "pedestrian_runner",
+      "is_unknown": false,
+      "confidence": 0.473,
+      "entropy_norm": 0.5725,
+      "frame": 235,
+      "centroid_m": [
+        19.451,
+        -15.914,
+        5.691
+      ],
+      "range_m": 25.77
+    },
+    {
+      "session_id": "1116_S9",
+      "pseudo_label": "clutter_noise",
+      "pred_label": "clutter_noise",
+      "is_unknown": false,
+      "confidence": 0.6584,
+      "entropy_norm": 0.5704,
+      "frame": 210,
+      "centroid_m": [
+        18.162,
+        -17.263,
+        5.437
+      ],
+      "range_m": 25.64
+    },
+    {
+      "session_id": "1116_S5",
+      "pseudo_label": "goal_pole_frame",
+      "pred_label": "pedestrian_runner",
+      "is_unknown": false,
+      "confidence": 0.582,
+      "entropy_norm": 0.5695,
+      "frame": 30,
+      "centroid_m": [
+        29.064,
+        -23.569,
+        9.534
+      ],
+      "range_m": 38.62
+    },
+    {
+      "session_id": "1116_S9",
+      "pseudo_label": "wire_holder",
+      "pred_label": "thin_wire",
+      "is_unknown": false,
+      "confidence": 0.5022,
+      "entropy_norm": 0.5677,
+      "frame": 275,
+      "centroid_m": [
+        53.928,
+        -10.473,
+        20.036
+      ],
+      "range_m": 58.47
+    },
+    {
+      "session_id": "1125_S3_左右",
+      "pseudo_label": "goal_pole_frame",
+      "pred_label": "fence_wall_edge",
+      "is_unknown": false,
+      "confidence": 0.6216,
+      "entropy_norm": 0.5646,
+      "frame": 95,
+      "centroid_m": [
+        77.001,
+        16.556,
+        31.076
+      ],
+      "range_m": 84.67
+    },
+    {
+      "session_id": "1116_S9",
+      "pseudo_label": "wire_holder",
+      "pred_label": "thin_wire",
+      "is_unknown": false,
+      "confidence": 0.6546,
+      "entropy_norm": 0.5618,
+      "frame": 345,
+      "centroid_m": [
+        45.975,
+        -6.966,
+        16.443
+      ],
+      "range_m": 49.32
+    },
+    {
+      "session_id": "1116_S8",
+      "pseudo_label": "pedestrian_runner",
+      "pred_label": "pedestrian_runner",
+      "is_unknown": false,
+      "confidence": 0.5609,
+      "entropy_norm": 0.553,
+      "frame": 300,
+      "centroid_m": [
+        17.359,
+        -17.394,
+        5.007
+      ],
+      "range_m": 25.08
+    },
+    {
+      "session_id": "1116_S9",
+      "pseudo_label": "wire_holder",
+      "pred_label": "thin_wire",
+      "is_unknown": false,
+      "confidence": 0.5374,
+      "entropy_norm": 0.5478,
+      "frame": 95,
+      "centroid_m": [
+        69.115,
+        -16.45,
+        25.254
+      ],
+      "range_m": 75.4
+    },
+    {
+      "session_id": "1116_S5",
+      "pseudo_label": "pedestrian_runner",
+      "pred_label": "pedestrian_runner",
+      "is_unknown": false,
+      "confidence": 0.5116,
+      "entropy_norm": 0.5449,
+      "frame": 25,
+      "centroid_m": [
+        29.017,
+        -23.459,
+        9.472
+      ],
+      "range_m": 38.5
+    },
+    {
+      "session_id": "1125_S1_静止",
+      "pseudo_label": "goal_pole_frame",
+      "pred_label": "goal_pole_frame",
+      "is_unknown": true,
+      "confidence": 0.4465,
+      "entropy_norm": 0.5429,
+      "frame": 55,
+      "centroid_m": [
+        11.672,
+        -8.47,
+        3.91
+      ],
+      "range_m": 14.94
+    },
+    {
+      "session_id": "1116_S7",
+      "pseudo_label": "foliage_branch",
+      "pred_label": "clutter_noise",
+      "is_unknown": false,
+      "confidence": 0.7028,
+      "entropy_norm": 0.5418,
+      "frame": 290,
+      "centroid_m": [
+        5.058,
+        -6.428,
+        1.203
+      ],
+      "range_m": 8.27
+    },
+    {
+      "session_id": "1125_S3_左右",
+      "pseudo_label": "fence_wall_edge",
+      "pred_label": "fence_wall_edge",
+      "is_unknown": false,
+      "confidence": 0.5556,
+      "entropy_norm": 0.5384,
+      "frame": 55,
+      "centroid_m": [
+        16.57,
+        3.418,
+        5.754
+      ],
+      "range_m": 17.87
+    },
+    {
+      "session_id": "1116_S6",
+      "pseudo_label": "clutter_noise",
+      "pred_label": "clutter_noise",
+      "is_unknown": false,
+      "confidence": 0.6208,
+      "entropy_norm": 0.5348,
+      "frame": 40,
+      "centroid_m": [
+        24.429,
+        -14.088,
+        7.903
+      ],
+      "range_m": 29.29
+    },
+    {
+      "session_id": "1116_S2",
+      "pseudo_label": "fence_wall_edge",
+      "pred_label": "fence_wall_edge",
+      "is_unknown": false,
+      "confidence": 0.5696,
+      "entropy_norm": 0.5336,
+      "frame": 5,
+      "centroid_m": [
+        18.47,
+        -16.923,
+        5.505
+      ],
+      "range_m": 25.65
+    },
+    {
+      "session_id": "1116_S9",
+      "pseudo_label": "fence_wall_edge",
+      "pred_label": "goal_pole_frame",
+      "is_unknown": false,
+      "confidence": 0.6103,
+      "entropy_norm": 0.5335,
+      "frame": 25,
+      "centroid_m": [
+        4.959,
+        -6.527,
+        1.253
+      ],
+      "range_m": 8.29
+    },
+    {
+      "session_id": "1116_S2",
+      "pseudo_label": "clutter_noise",
+      "pred_label": "pedestrian_runner",
+      "is_unknown": false,
+      "confidence": 0.4823,
+      "entropy_norm": 0.532,
+      "frame": 75,
+      "centroid_m": [
+        27.598,
+        -20.944,
+        9.098
+      ],
+      "range_m": 35.82
+    },
+    {
+      "session_id": "1116_S2",
+      "pseudo_label": "clutter_noise",
+      "pred_label": "clutter_noise",
+      "is_unknown": false,
+      "confidence": 0.5178,
+      "entropy_norm": 0.5296,
+      "frame": 240,
+      "centroid_m": [
+        21.376,
+        -30.381,
+        6.977
+      ],
+      "range_m": 37.8
+    },
+    {
+      "session_id": "1125_S1_静止",
+      "pseudo_label": "pedestrian_runner",
+      "pred_label": "fence_wall_edge",
+      "is_unknown": false,
+      "confidence": 0.6727,
+      "entropy_norm": 0.5281,
+      "frame": 465,
+      "centroid_m": [
+        14.934,
+        -6.097,
+        5.106
+      ],
+      "range_m": 16.92
+    },
+    {
+      "session_id": "1116_S9",
+      "pseudo_label": "goal_pole_frame",
+      "pred_label": "goal_pole_frame",
+      "is_unknown": false,
+      "confidence": 0.5577,
+      "entropy_norm": 0.5242,
+      "frame": 350,
+      "centroid_m": [
+        18.527,
+        -28.108,
+        5.872
+      ],
+      "range_m": 34.17
+    },
+    {
+      "session_id": "1125_S1_静止",
+      "pseudo_label": "wire_holder",
+      "pred_label": "wire_holder",
+      "is_unknown": false,
+      "confidence": 0.7008,
+      "entropy_norm": 0.5222,
+      "frame": 460,
+      "centroid_m": [
+        31.876,
+        -12.935,
+        11.852
+      ],
+      "range_m": 36.39
+    },
+    {
+      "session_id": "1116_S7",
+      "pseudo_label": "clutter_noise",
+      "pred_label": "clutter_noise",
+      "is_unknown": false,
+      "confidence": 0.7147,
+      "entropy_norm": 0.5169,
+      "frame": 260,
+      "centroid_m": [
+        20.07,
+        -8.877,
+        6.342
+      ],
+      "range_m": 22.84
+    },
+    {
+      "session_id": "1116_S6",
+      "pseudo_label": "pedestrian_runner",
+      "pred_label": "pedestrian_runner",
+      "is_unknown": false,
+      "confidence": 0.5178,
+      "entropy_norm": 0.515,
+      "frame": 20,
+      "centroid_m": [
+        14.422,
+        -20.052,
+        3.545
+      ],
+      "range_m": 24.95
+    },
+    {
+      "session_id": "1125_S1_静止",
+      "pseudo_label": "foliage_branch",
+      "pred_label": "fence_wall_edge",
+      "is_unknown": false,
+      "confidence": 0.5754,
+      "entropy_norm": 0.5148,
+      "frame": 120,
+      "centroid_m": [
+        7.352,
+        2.052,
+        3.316
+      ],
+      "range_m": 8.32
+    },
+    {
+      "session_id": "1116_S5",
+      "pseudo_label": "goal_pole_frame",
+      "pred_label": "pedestrian_runner",
+      "is_unknown": false,
+      "confidence": 0.5124,
+      "entropy_norm": 0.5132,
+      "frame": 15,
+      "centroid_m": [
+        29.913,
+        -21.236,
+        9.926
+      ],
+      "range_m": 38.0
+    },
+    {
+      "session_id": "1116_S9",
+      "pseudo_label": "wire_holder",
+      "pred_label": "thin_wire",
+      "is_unknown": false,
+      "confidence": 0.6746,
+      "entropy_norm": 0.509,
+      "frame": 435,
+      "centroid_m": [
+        32.73,
+        -2.022,
+        11.161
+      ],
+      "range_m": 34.64
+    }
+  ],
+  "static_uncertain_top50": [
+    {
+      "session_id": "1125_heading_6",
+      "pseudo_label": "perimeter_fence",
+      "pred_label": "perimeter_fence",
+      "is_unknown": true,
+      "confidence": 0.241,
+      "entropy_norm": 0.8381,
+      "centroid_m": [
+        -20.83,
+        -34.533,
+        4.859
+      ]
+    },
+    {
+      "session_id": "1125_heading_4",
+      "pseudo_label": "building_facade",
+      "pred_label": "building_facade",
+      "is_unknown": true,
+      "confidence": 0.2562,
+      "entropy_norm": 0.8359,
+      "centroid_m": [
+        116.611,
+        -113.903,
+        0.369
+      ]
+    },
+    {
+      "session_id": "1125_heading_6",
+      "pseudo_label": "perimeter_fence",
+      "pred_label": "stand_canopy",
+      "is_unknown": true,
+      "confidence": 0.3154,
+      "entropy_norm": 0.8287,
+      "centroid_m": [
+        -30.559,
+        -56.251,
+        4.529
+      ]
+    },
+    {
+      "session_id": "1125_heading_6",
+      "pseudo_label": "perimeter_fence",
+      "pred_label": "grass_infield",
+      "is_unknown": true,
+      "confidence": 0.4302,
+      "entropy_norm": 0.7885,
+      "centroid_m": [
+        -32.293,
+        -54.896,
+        0.307
+      ]
+    },
+    {
+      "session_id": "1125_heading_6",
+      "pseudo_label": "perimeter_fence",
+      "pred_label": "foliage_tree",
+      "is_unknown": true,
+      "confidence": 0.365,
+      "entropy_norm": 0.7865,
+      "centroid_m": [
+        -32.149,
+        -57.982,
+        3.57
+      ]
+    },
+    {
+      "session_id": "1125_heading_4",
+      "pseudo_label": "foliage_tree",
+      "pred_label": "perimeter_fence",
+      "is_unknown": true,
+      "confidence": 0.3049,
+      "entropy_norm": 0.7738,
+      "centroid_m": [
+        141.958,
+        -131.855,
+        0.448
+      ]
+    },
+    {
+      "session_id": "1125_heading_4",
+      "pseudo_label": "building_facade",
+      "pred_label": "building_facade",
+      "is_unknown": true,
+      "confidence": 0.344,
+      "entropy_norm": 0.7682,
+      "centroid_m": [
+        118.293,
+        -115.664,
+        0.457
+      ]
+    },
+    {
+      "session_id": "1125_heading_4",
+      "pseudo_label": "building_facade",
+      "pred_label": "perimeter_fence",
+      "is_unknown": true,
+      "confidence": 0.3954,
+      "entropy_norm": 0.7642,
+      "centroid_m": [
+        115.078,
+        -112.292,
+        0.299
+      ]
+    },
+    {
+      "session_id": "1125_heading_4",
+      "pseudo_label": "foliage_tree",
+      "pred_label": "perimeter_fence",
+      "is_unknown": true,
+      "confidence": 0.4375,
+      "entropy_norm": 0.7619,
+      "centroid_m": [
+        117.932,
+        -112.709,
+        0.387
+      ]
+    },
+    {
+      "session_id": "1125_heading_4",
+      "pseudo_label": "building_facade",
+      "pred_label": "track_apron",
+      "is_unknown": true,
+      "confidence": 0.3617,
+      "entropy_norm": 0.7602,
+      "centroid_m": [
+        118.377,
+        -82.201,
+        0.393
+      ]
+    },
+    {
+      "session_id": "1125_heading_6",
+      "pseudo_label": "perimeter_fence",
+      "pred_label": "track_apron",
+      "is_unknown": false,
+      "confidence": 0.4662,
+      "entropy_norm": 0.7578,
+      "centroid_m": [
+        -28.778,
+        -47.217,
+        0.331
+      ]
+    },
+    {
+      "session_id": "1125_heading_3",
+      "pseudo_label": "goal_structure",
+      "pred_label": "perimeter_fence",
+      "is_unknown": true,
+      "confidence": 0.3196,
+      "entropy_norm": 0.7538,
+      "centroid_m": [
+        82.652,
+        -53.22,
+        0.413
+      ]
+    },
+    {
+      "session_id": "1125_heading_6",
+      "pseudo_label": "perimeter_fence",
+      "pred_label": "perimeter_fence",
+      "is_unknown": false,
+      "confidence": 0.4858,
+      "entropy_norm": 0.7505,
+      "centroid_m": [
+        17.485,
+        -30.994,
+        1.617
+      ]
+    },
+    {
+      "session_id": "1125_heading_6",
+      "pseudo_label": "perimeter_fence",
+      "pred_label": "foliage_tree",
+      "is_unknown": true,
+      "confidence": 0.4224,
+      "entropy_norm": 0.7385,
+      "centroid_m": [
+        -30.434,
+        -54.903,
+        3.841
+      ]
+    },
+    {
+      "session_id": "1125_heading_4",
+      "pseudo_label": "foliage_tree",
+      "pred_label": "perimeter_fence",
+      "is_unknown": true,
+      "confidence": 0.3388,
+      "entropy_norm": 0.7361,
+      "centroid_m": [
+        111.172,
+        -107.446,
+        0.348
+      ]
+    },
+    {
+      "session_id": "1125_heading_2",
+      "pseudo_label": "building_facade",
+      "pred_label": "building_facade",
+      "is_unknown": true,
+      "confidence": 0.3816,
+      "entropy_norm": 0.7266,
+      "centroid_m": [
+        172.522,
+        26.794,
+        0.436
+      ]
+    },
+    {
+      "session_id": "1125_heading_0",
+      "pseudo_label": "building_facade",
+      "pred_label": "building_facade",
+      "is_unknown": false,
+      "confidence": 0.4909,
+      "entropy_norm": 0.723,
+      "centroid_m": [
+        81.149,
+        58.627,
+        13.293
+      ]
+    },
+    {
+      "session_id": "1125_heading_2",
+      "pseudo_label": "building_facade",
+      "pred_label": "foliage_tree",
+      "is_unknown": true,
+      "confidence": 0.3392,
+      "entropy_norm": 0.7212,
+      "centroid_m": [
+        188.567,
+        25.418,
+        5.041
+      ]
+    },
+    {
+      "session_id": "1125_heading_4",
+      "pseudo_label": "building_facade",
+      "pred_label": "building_facade",
+      "is_unknown": false,
+      "confidence": 0.4876,
+      "entropy_norm": 0.7202,
+      "centroid_m": [
+        106.702,
+        -120.18,
+        0.399
+      ]
+    },
+    {
+      "session_id": "1125_heading_3",
+      "pseudo_label": "building_facade",
+      "pred_label": "perimeter_fence",
+      "is_unknown": true,
+      "confidence": 0.4301,
+      "entropy_norm": 0.7197,
+      "centroid_m": [
+        131.052,
+        -53.274,
+        1.115
+      ]
+    },
+    {
+      "session_id": "1125_heading_6",
+      "pseudo_label": "stand_canopy",
+      "pred_label": "perimeter_fence",
+      "is_unknown": false,
+      "confidence": 0.5207,
+      "entropy_norm": 0.7184,
+      "centroid_m": [
+        -22.685,
+        -42.017,
+        4.941
+      ]
+    },
+    {
+      "session_id": "1125_heading_2",
+      "pseudo_label": "grass_infield",
+      "pred_label": "perimeter_fence",
+      "is_unknown": false,
+      "confidence": 0.4537,
+      "entropy_norm": 0.7172,
+      "centroid_m": [
+        102.145,
+        2.485,
+        0.261
+      ]
+    },
+    {
+      "session_id": "1125_heading_6",
+      "pseudo_label": "perimeter_fence",
+      "pred_label": "foliage_tree",
+      "is_unknown": true,
+      "confidence": 0.4108,
+      "entropy_norm": 0.7149,
+      "centroid_m": [
+        -28.766,
+        -47.186,
+        3.444
+      ]
+    },
+    {
+      "session_id": "1125_heading_3",
+      "pseudo_label": "building_facade",
+      "pred_label": "building_facade",
+      "is_unknown": true,
+      "confidence": 0.3656,
+      "entropy_norm": 0.7109,
+      "centroid_m": [
+        130.582,
+        -53.295,
+        0.92
+      ]
+    },
+    {
+      "session_id": "1125_heading_2",
+      "pseudo_label": "building_facade",
+      "pred_label": "perimeter_fence",
+      "is_unknown": true,
+      "confidence": 0.3374,
+      "entropy_norm": 0.7095,
+      "centroid_m": [
+        184.953,
+        20.085,
+        0.358
+      ]
+    },
+    {
+      "session_id": "1125_heading_6",
+      "pseudo_label": "perimeter_fence",
+      "pred_label": "perimeter_fence",
+      "is_unknown": true,
+      "confidence": 0.4275,
+      "entropy_norm": 0.708,
+      "centroid_m": [
+        -37.025,
+        -64.285,
+        0.39
+      ]
+    },
+    {
+      "session_id": "1125_heading_3",
+      "pseudo_label": "building_facade",
+      "pred_label": "perimeter_fence",
+      "is_unknown": true,
+      "confidence": 0.383,
+      "entropy_norm": 0.7042,
+      "centroid_m": [
+        130.828,
+        -45.189,
+        0.846
+      ]
+    },
+    {
+      "session_id": "1125_heading_6",
+      "pseudo_label": "perimeter_fence",
+      "pred_label": "grass_infield",
+      "is_unknown": true,
+      "confidence": 0.4312,
+      "entropy_norm": 0.7036,
+      "centroid_m": [
+        -21.461,
+        -38.801,
+        4.896
+      ]
+    },
+    {
+      "session_id": "1125_heading_6",
+      "pseudo_label": "perimeter_fence",
+      "pred_label": "grass_infield",
+      "is_unknown": false,
+      "confidence": 0.5124,
+      "entropy_norm": 0.7021,
+      "centroid_m": [
+        17.188,
+        -31.193,
+        0.353
+      ]
+    },
+    {
+      "session_id": "1125_heading_6",
+      "pseudo_label": "perimeter_fence",
+      "pred_label": "perimeter_fence",
+      "is_unknown": true,
+      "confidence": 0.4433,
+      "entropy_norm": 0.6958,
+      "centroid_m": [
+        -22.631,
+        -38.751,
+        4.807
+      ]
+    },
+    {
+      "session_id": "1125_heading_5",
+      "pseudo_label": "grass_infield",
+      "pred_label": "grass_infield",
+      "is_unknown": true,
+      "confidence": 0.426,
+      "entropy_norm": 0.6893,
+      "centroid_m": [
+        36.933,
+        -64.744,
+        0.183
+      ]
+    },
+    {
+      "session_id": "1125_heading_0",
+      "pseudo_label": "building_facade",
+      "pred_label": "building_facade",
+      "is_unknown": false,
+      "confidence": 0.545,
+      "entropy_norm": 0.6816,
+      "centroid_m": [
+        82.862,
+        58.744,
+        12.832
+      ]
+    },
+    {
+      "session_id": "1125_heading_2",
+      "pseudo_label": "track_apron",
+      "pred_label": "goal_structure",
+      "is_unknown": true,
+      "confidence": 0.4019,
+      "entropy_norm": 0.6815,
+      "centroid_m": [
+        108.429,
+        4.428,
+        -0.008
+      ]
+    },
+    {
+      "session_id": "1125_heading_2",
+      "pseudo_label": "foliage_tree",
+      "pred_label": "foliage_tree",
+      "is_unknown": true,
+      "confidence": 0.4298,
+      "entropy_norm": 0.6792,
+      "centroid_m": [
+        139.288,
+        0.91,
+        0.366
+      ]
+    },
+    {
+      "session_id": "1125_heading_4",
+      "pseudo_label": "building_facade",
+      "pred_label": "building_facade",
+      "is_unknown": false,
+      "confidence": 0.5209,
+      "entropy_norm": 0.6762,
+      "centroid_m": [
+        138.437,
+        -134.875,
+        0.526
+      ]
+    },
+    {
+      "session_id": "1125_heading_3",
+      "pseudo_label": "perimeter_fence",
+      "pred_label": "perimeter_fence",
+      "is_unknown": true,
+      "confidence": 0.4305,
+      "entropy_norm": 0.6759,
+      "centroid_m": [
+        129.239,
+        -45.325,
+        0.843
+      ]
+    },
+    {
+      "session_id": "1125_heading_3",
+      "pseudo_label": "building_facade",
+      "pred_label": "perimeter_fence",
+      "is_unknown": true,
+      "confidence": 0.4242,
+      "entropy_norm": 0.6758,
+      "centroid_m": [
+        129.635,
+        -51.67,
+        0.818
+      ]
+    },
+    {
+      "session_id": "1125_heading_5",
+      "pseudo_label": "grass_infield",
+      "pred_label": "perimeter_fence",
+      "is_unknown": true,
+      "confidence": 0.3806,
+      "entropy_norm": 0.6717,
+      "centroid_m": [
+        30.032,
+        -86.868,
+        0.35
+      ]
+    },
+    {
+      "session_id": "1125_heading_4",
+      "pseudo_label": "perimeter_fence",
+      "pred_label": "foliage_tree",
+      "is_unknown": true,
+      "confidence": 0.4373,
+      "entropy_norm": 0.6699,
+      "centroid_m": [
+        88.109,
+        -100.223,
+        0.306
+      ]
+    },
+    {
+      "session_id": "1125_heading_2",
+      "pseudo_label": "perimeter_fence",
+      "pred_label": "building_facade",
+      "is_unknown": true,
+      "confidence": 0.3218,
+      "entropy_norm": 0.6697,
+      "centroid_m": [
+        136.887,
+        -3.769,
+        0.342
+      ]
+    },
+    {
+      "session_id": "1125_heading_4",
+      "pseudo_label": "building_facade",
+      "pred_label": "perimeter_fence",
+      "is_unknown": true,
+      "confidence": 0.3802,
+      "entropy_norm": 0.6676,
+      "centroid_m": [
+        121.157,
+        -101.732,
+        0.543
+      ]
+    },
+    {
+      "session_id": "1125_heading_0",
+      "pseudo_label": "stand_canopy",
+      "pred_label": "foliage_tree",
+      "is_unknown": false,
+      "confidence": 0.5081,
+      "entropy_norm": 0.6632,
+      "centroid_m": [
+        3.074,
+        10.693,
+        2.084
+      ]
+    },
+    {
+      "session_id": "1125_heading_1",
+      "pseudo_label": "foliage_tree",
+      "pred_label": "perimeter_fence",
+      "is_unknown": true,
+      "confidence": 0.4408,
+      "entropy_norm": 0.6609,
+      "centroid_m": [
+        140.514,
+        52.797,
+        0.541
+      ]
+    },
+    {
+      "session_id": "1125_heading_1",
+      "pseudo_label": "foliage_tree",
+      "pred_label": "track_apron",
+      "is_unknown": false,
+      "confidence": 0.4506,
+      "entropy_norm": 0.6603,
+      "centroid_m": [
+        143.918,
+        51.347,
+        0.489
+      ]
+    },
+    {
+      "session_id": "1125_heading_3",
+      "pseudo_label": "building_facade",
+      "pred_label": "perimeter_fence",
+      "is_unknown": true,
+      "confidence": 0.4094,
+      "entropy_norm": 0.6599,
+      "centroid_m": [
+        132.651,
+        -45.281,
+        1.227
+      ]
+    },
+    {
+      "session_id": "1125_heading_0",
+      "pseudo_label": "stand_canopy",
+      "pred_label": "stand_canopy",
+      "is_unknown": false,
+      "confidence": 0.507,
+      "entropy_norm": 0.6588,
+      "centroid_m": [
+        56.891,
+        49.721,
+        9.836
+      ]
+    },
+    {
+      "session_id": "1125_heading_0",
+      "pseudo_label": "stand_canopy",
+      "pred_label": "stand_canopy",
+      "is_unknown": false,
+      "confidence": 0.5114,
+      "entropy_norm": 0.6586,
+      "centroid_m": [
+        66.794,
+        54.37,
+        10.207
+      ]
+    },
+    {
+      "session_id": "1125_heading_4",
+      "pseudo_label": "foliage_tree",
+      "pred_label": "building_facade",
+      "is_unknown": false,
+      "confidence": 0.5813,
+      "entropy_norm": 0.6578,
+      "centroid_m": [
+        119.444,
+        -115.682,
+        0.528
+      ]
+    },
+    {
+      "session_id": "1125_heading_4",
+      "pseudo_label": "foliage_tree",
+      "pred_label": "foliage_tree",
+      "is_unknown": false,
+      "confidence": 0.4734,
+      "entropy_norm": 0.6576,
+      "centroid_m": [
+        117.754,
+        -84.951,
+        0.374
+      ]
+    },
+    {
+      "session_id": "1125_heading_6",
+      "pseudo_label": "perimeter_fence",
+      "pred_label": "perimeter_fence",
+      "is_unknown": false,
+      "confidence": 0.571,
+      "entropy_norm": 0.6527,
+      "centroid_m": [
+        -32.466,
+        -56.684,
+        3.302
+      ]
+    }
+  ]
+}
