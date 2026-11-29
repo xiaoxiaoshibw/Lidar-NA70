@@ -95,3 +95,11 @@ Plan/evidence/thin-wire/20261116-window-increment-v1/windows.csv
 Plan/evidence/thin-wire/20261116-window-increment-v1/f*/tracks.json
 Plan/evidence/thin-wire/20261116-causal-ui-v1/server.stdout.log
 Plan/evidence/thin-wire/20261117-window-demo-v1/bundle.json
+
+# 2026-11-25 原始采集与 2026-11-27 大型三维网格/HTML 产物（保留本地，不入库）
+radar_capture_data/1125/
+*.na70bin
+Plan/evidence/slam/20261127-1125-playground-mesh-v1/*.obj
+Plan/evidence/slam/20261127-1125-playground-mesh-v1/*.glb
+Plan/evidence/slam/20261127-1125-playground-mesh-v1/*.mtl
+Plan/evidence/slam/20261127-1125-playground-mesh-v1/viewer.html
