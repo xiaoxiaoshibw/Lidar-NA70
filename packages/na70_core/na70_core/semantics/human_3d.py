@@ -479,6 +479,21 @@ class TrackMicroCloud3D:
         self._has_i = True
         self._last_ingested_frame = -10**9
 
+    def rotate_xy(self, delta_yaw_rad: float) -> None:
+        """Rotate stored relative XY micro-cloud points in-place under a verified SE(3) ego yaw delta."""
+        if not math.isfinite(float(delta_yaw_rad)) or abs(float(delta_yaw_rad)) < 1e-12:
+            return
+        h, t = self._head, self._tail
+        if h >= t:
+            return
+        c = math.cos(float(delta_yaw_rad))
+        s = math.sin(float(delta_yaw_rad))
+        xy = self._buf_xy[h:t]
+        x_old = xy[:, 0].copy()
+        y_old = xy[:, 1]
+        xy[:, 0] = c * x_old - s * y_old
+        xy[:, 1] = s * x_old + c * y_old
+
     @property
     def point_count(self) -> int:
         return int(self._tail - self._head)

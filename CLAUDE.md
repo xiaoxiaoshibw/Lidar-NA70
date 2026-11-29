@@ -2,19 +2,15 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-2026-10-30 标定与场景工具链：新增 `packages/na70_core/na70_core/calibration/`（静置/Allan、六面、平面测距、`R_IL`＋时间偏移、外参候选合成、陀螺单位检查）、`na70_core/scene.py`（位姿插值、逐点变换、体素地图、PLY）、`na70_core/lio_scans.py`（包时 LIO 扫描包、源引用、导出阻塞项）与 `na70_core/map_quality.py`（地图一致性/平面/控制点评估）及多个 CLI；SYNTHETIC 证据在 `Plan/evidence/slam/20261030-*`，用法见 `docs/NA70_CALIBRATION_WORKFLOW.md`。同日补充一键批采闭环：`开始外参采集.bat`/`开始全量标定采集.bat`（STATIC 120 s＋CAL-ROT 80 s＋六面各 25 s，`na70-calibration-batch-v1` 批次清单）＋本地批处理 `tools/report_na70_calibration_batch.py`、`tools/solve_na70_six_face_sessions.py`；采集脚本遇服务端 `failed` 终态立即报错不挂死；SYNTHETIC 测试覆盖批处理与平面法向 `calibrate()` 端到端（工作流文档 0.1/4.1/4.2 节）。近距下限审计（四段 PCAP 一致）：**有效回波最近 7.488 m（距离码 468），码 1–467 从不出现**，属设备/数据侧下限而非解码器或工具过滤；外参 ROT 墙距因此由 2–5 m 改为 **≥8 m（建议 9–15 m）**，见 `Plan/evidence/slam/20261030-near-range-floor/REPORT.md`。**仍未完成**：B1–B5 现场数据、真实时间同步、真实外参与真实操场场景、Jetson 验收；未生成 `calibration_frozen.yaml`。
-
-2026-10-03 高压线分支更新：新增 `packages/na70_core/na70_core/windows.py`（增量因果包级时间窗，与 thin_wire.select_window byte-compatible）与 `packages/na70_core/na70_core/wire/`（手动 ROI 线段提取 pipeline）；离线 W3 运行器 `tools/run_wire_w3_offline.py`；执行计划 `Plan/高压线识别执行计划.md`。**未实现**：`/api/wire/w3` REST 持久化作业、WebUI 高压线真值录入、P3 独立实测 200 m 数据、P4 全 FOV frozen 评分。依赖已加 `pyransac3d==0.7.0`。真实 200 m 高压线归属仍 `NOT_EVALUATED`。足球门主线状态没变。
-
-2026-09-26 WebUI 更新：前端已有第四个 `/wire/` 导线原始回波工作台，后端 `/api/wire` 提供持久化 W1 诊断运行、逐窗/逐包数据与有界原始点引用。W1 真实导线回波归属仍为 `NOT_EVALUATED`，W3/W4/W5 模式尚未实现；本项 WebUI 改造不自动更改下述足球门主线和 Plan/README.md 的路线记录。启动新代码任务前先读取最新 Plan/README.md。
+最新路线决策与重要里程碑文字记录见 `Plan/README.md`；工程/测试/证据纪律见 `Plan/05_开发执行规范.md`。近距硬件/数据下限实测为 **7.488 m（距离码 468）**，外参旋转墙距须 ≥8 m（建议 9–15 m）。
 
 ## 项目概况
 
-NA70 双楔镜激光雷达感知系统。当前主线（2026-09-21 路线决策）是**足球门识别**：先把真实足球门识别成功，用它验证从原始点云、预处理、检测、评价到跟踪和 WebUI 的完整感知链。唯一执行入口是 `Plan/足球门识别主线开发计划.md`，顺序固定 **G0 可信真值 → G1 地面相对高度基准 → G2 人工 ROI 内含网面几何 → G3 全场候选搜索 → G4 跟踪 → G5 冻结验收**，第一轮只执行 G0–G1。当前状态以 `Plan/README.md` 为准（决策记录已更新至 2026-09-24）：G0 门禁于 2026-09-23 重新打开（真值更正：`(92.7,+29.1)` 结构也是球门；唯一未完成项是补充 reviewed 背景窗口），G1 退出证据已备、待 G0 补齐后复核，G2–G5 未通过。`Plan/README.md` 记录全部路线决策，动手前先读它。
+NA70 双楔镜激光雷达感知与建图系统，**终极应用场景为飞机/航空器机载前视 200 m 外线目标避障感知**（融合总览与 A0–A4 演进路线见 `Plan/NA70_机载200m线目标避障融合总览与路线图.md`）。当前主线（2026-11-06 切换，2026-11-29 全仓融合，详见 `Plan/README.md`）为**细线实时检测、IMM-EKF 强预测与 38 维强语义 + 全视场 2.5D/3D 人体/移动目标跟踪**（统一核心 `packages/na70_core/na70_core/wire/` 与 `semantics/`、`radiometry.py`、`replay.py`，配置 `wire_playground.yaml` v9 与机载开放空域 200 m+ 预设 `wire_airborne_200m.yaml` + `avoidance.py`，三端接入 WebUI `/wire/`、实时 UDP `tools/na70_live_web/`、ROS2 Humble `ROS2/src/na70_wire_tracker/`），并行维护 **1125 多朝向固定站位操场建图与三维表面建模**（`na70_core/station_multiview.py`、`playground_mesh.py`）以及 **NA70＋YESENSE 双流采集与标定工具链**（`na70_core/calibration/`、`capture/`）。动工前先读 `Plan/README.md`、`Plan/NA70_机载200m线目标避障融合总览与路线图.md` 与 `Plan/05_开发执行规范.md`。
 
-历史/暂停路线（代码与证据保留，不进入当前开发顺序）：无 IMU 点云里程计 + 体素地图融合（`Plan/MASTER_开发与验收总计划.md`，现为失败证据，真实数据配准成功帧为 0）；细线 W1（`Plan/细线回波验证与逐级开发计划.md`，PAUSED，真实回波归属 NOT_EVALUATED）；固定点转台拼接（`Plan/固定点转台操场建图计划.md`）；移动物体检测（`web/backend/motion.py`、`ROS2/src/na70_motion_detector/`，后端链路保留、入口移出）。候选路线（未入主线）：`Plan/无人机单根高压线识别场景与可行性计划.md`（2026-09-24 新增，S0 合成审计已实施、S1 真实回波 NOT_EVALUATED，README 尚未收录）、`Plan/新PCAP_无IMU移动建图采集方案.md`。
+已退出近期主线的历史路线（核心后端代码与测试保留，过时计划与截图已清理）：足球门检测与跟踪（`web/backend/goal_detection/`）、无 IMU 点云里程计（`web/backend/mapping.py`，真实操场数据正式配准成功帧为 0）、固定点转台拼接（`web/backend/turntable.py`）、旧射线点带运动检测（`web/backend/motion.py`、`ROS2/src/na70_motion_detector/`；当前 2.5D/3D 全视场人体/动态体感知已独立沉淀在 `na70_core/semantics/`，与细线主线零退化隔离）。
 
-部署目标：Jetson Orin Nano 4GB + ROS2 Humble（最终性能验收）；Windows 本机负责开发、离线 PCAP 处理与 WebUI 回放；WSL2/ROS2 仅作集成验证，不是当前前置条件。
+部署目标：Windows 本机负责研发、离线 PCAP 回放与 WebUI 验收；WSL2/ROS2 仅作集成验证；板端实时部署面向 **RK3588 与 Jetson Orin Nano 4GB + ROS2 Humble**。真实 200 m+ 机载导线回波（W1/W2）、W1 点级细线归属、独立测绘与人工逐帧真值、硬件时间同步等级 A（当前 IMU 为主机接收等级 C）、冻结外参 `calibration_frozen.yaml`、真实机载 6-DoF 自运动补偿、避障飞控安全认证与嵌入式真机实时性能均严格保持 `NOT_EVALUATED`。
 
 ## 常用命令
 
@@ -91,10 +87,9 @@ ros2 launch na70_motion_detector motion_detector.launch.py
 
 ### Plan/ 与证据纪律
 
-- 先读 `Plan/README.md`（路线决策记录）。当前执行入口：`足球门识别主线开发计划.md`。根因细节与历史实验矩阵：`GOAL_P3_真实球门检测修复执行计划.md`、`GOAL_P3_下一窗口交接提示词.md`；历史分支安排：`球门跟踪下一阶段完整开发计划.md`；历史失败证据：`MASTER_开发与验收总计划.md`；历史手册：`当前开发执行手册.md`。均不是当前开发顺序，冲突时以足球门主线计划为准。
-- `05_开发执行规范.md` 对所有工作生效：保留无关的工作区改动、阈值进 YAML 不硬编码、证据诚实标记（SYNTHETIC/WSL2、失败事实保留）。另有既定探针纪律：涉及真值的判据改动先用探针实测再写码，探针用后删。
-- 门禁验收证据存 `Plan/evidence/`（球门线在 `evidence/goal-demo/`，含根因审计报告）；测试失败必须保留失败事实，不得改写描述把失败变成通过；合成数据结果显式标记 `SYNTHETIC`；WSL2 结果标记 `WSL2_HUMBLE_X86_64`，不能替代 Jetson/ARM 证据。
-- 严格区分「已运行」「已输出」「指标达标」「阶段通过」。球门「识别成功」分四层：局部几何 → 全场检测 → 跟踪 → 冻结参数真实验收；页面出现框、候选数或 TRACKING 帧数增加都不等于成功。当前真实基线：staged/poles 与移动录制（944 帧）全片无 LOCKED/TRACKING、待复核标注 0/11；2026-09-23 facade 全片重跑曾出现 LOCKED 1 / TRACKING 854，但身份未核实（NOT_EVALUATED），不作为基线变化。不得通过降低锁定阈值、扩大默认框或增加跟踪预测来绕过检测失败。
+- 先读 `Plan/README.md`（当前主线与浓缩里程碑记录）及 `Plan/NA70_机载200m线目标避障融合总览与路线图.md`。有效执行计划：`NA70_机载200m线目标避障融合总览与路线图.md`、`NA70_细线识别统一开发计划_20261116.md`、`细线回波验证与逐级开发计划.md`、`NA70_算法全面优化_预测与强语义开发计划_20261128.md`、`NA70_全视场移动物体标记与语义分类开发计划_20261128.md`、`NA70_人体识别3D_25D持续优化与交付计划.md`、`NA70_YESENSE_标定AI执行计划.md`、`NA70_YESENSE_用户采集卡.md`、`NA70_Jetson采集网络部署记录.md`、`NA70_雷达IMU_SLAM开发计划.md`。
+- `05_开发执行规范.md` 对所有工作生效：保留无关的工作区改动、阈值进 YAML 不硬编码、证据诚实标记（SYNTHETIC/WSL2、失败事实保留）。
+- `Plan/evidence/` 保留各阶段文字 `REPORT.md` 与结构化指标/配置（历史截图、视频、HTML、点云与压缩包已于 2026-11-27 清理）；严格区分「已运行」「已输出」「指标达标」「阶段通过」，测试失败必须保留失败事实。
 
 ## 代码与提交约定
 

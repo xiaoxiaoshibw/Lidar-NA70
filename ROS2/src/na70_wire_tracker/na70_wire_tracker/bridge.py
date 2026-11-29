@@ -42,11 +42,14 @@ def extract_points_from_custom_msg(
     *,
     nominal_frame_dt_s: float = 0.1,
     max_intra_frame_span_s: float = 0.20,
-) -> tuple[np.ndarray, np.ndarray, float]:
-    """Extract ``(xyz, point_time_offsets_s, frame_time_s)`` from ``CustomMsg``.
+    return_intensity: bool = False,
+) -> tuple[np.ndarray, np.ndarray, float] | tuple[np.ndarray, np.ndarray | None, np.ndarray, float]:
+    """Extract ``(xyz, point_time_offsets_s, frame_time_s)`` (or with ``intensity``) from ``CustomMsg``.
 
     ``CustomPoint.offset_time`` is nanoseconds relative to ``timebase``.
     Offsets are converted to strictly causal ``t_pt - t_frame_end <= 0`` seconds.
+    When ``return_intensity=True``, also extracts ``CustomPoint.reflectivity`` (or ``intensity``)
+    as ``float32`` so ``fg_gbdt_v2.npz`` receives full radiometric features.
     """
     pts = getattr(msg, "points", None) or []
     n = len(pts)
@@ -56,15 +59,24 @@ def extract_points_from_custom_msg(
         if tb > 0.0:
             base_t = tb * 1e-9
     if n == 0:
-        return np.empty((0, 3), dtype=np.float64), np.empty((0,), dtype=np.float64), base_t
+        empty_xyz = np.empty((0, 3), dtype=np.float64)
+        empty_off = np.empty((0,), dtype=np.float64)
+        if return_intensity:
+            return empty_xyz, np.empty((0,), dtype=np.float32), empty_off, base_t
+        return empty_xyz, empty_off, base_t
 
     xyz = np.empty((n, 3), dtype=np.float64)
     raw_off_ns = np.empty((n,), dtype=np.float64)
+    has_refl = hasattr(pts[0], "reflectivity") or hasattr(pts[0], "intensity")
+    inten = np.empty((n,), dtype=np.float32) if (return_intensity and has_refl) else None
     for i, p in enumerate(pts):
         xyz[i, 0] = float(p.x)
         xyz[i, 1] = float(p.y)
         xyz[i, 2] = float(p.z)
         raw_off_ns[i] = float(getattr(p, "offset_time", 0.0))
+        if inten is not None:
+            rv = getattr(p, "reflectivity", getattr(p, "intensity", 0.0))
+            inten[i] = float(rv)
 
     max_span = max(0.0, float(max_intra_frame_span_s))
     off_s = raw_off_ns * 1e-9
@@ -81,6 +93,9 @@ def extract_points_from_custom_msg(
         frame_end_t = base_t
 
     valid = np.isfinite(xyz).all(axis=1) & np.any(xyz != 0.0, axis=1)
+    if return_intensity:
+        inten_out = inten[valid] if inten is not None else None
+        return xyz[valid], inten_out, rel_offsets[valid], frame_end_t
     return xyz[valid], rel_offsets[valid], frame_end_t
 
 
@@ -89,18 +104,27 @@ def extract_points_from_pointcloud2(
     *,
     nominal_frame_dt_s: float = 0.1,
     max_intra_frame_span_s: float = 0.20,
-) -> tuple[np.ndarray, np.ndarray, float]:
+    return_intensity: bool = False,
+) -> tuple[np.ndarray, np.ndarray, float] | tuple[np.ndarray, np.ndarray | None, np.ndarray, float]:
     """Fast vectorized extraction from ``sensor_msgs/msg/PointCloud2``."""
     base_t = header_stamp_to_seconds(getattr(msg, "header", None))
     n = int(getattr(msg, "width", 0)) * int(getattr(msg, "height", 0))
     data = bytes(getattr(msg, "data", b""))
     point_step = int(getattr(msg, "point_step", 0))
     if n <= 0 or point_step < 12 or len(data) < n * point_step:
-        return np.empty((0, 3), dtype=np.float64), np.empty((0,), dtype=np.float64), base_t
+        empty_xyz = np.empty((0, 3), dtype=np.float64)
+        empty_off = np.empty((0,), dtype=np.float64)
+        if return_intensity:
+            return empty_xyz, None, empty_off, base_t
+        return empty_xyz, empty_off, base_t
 
     fields = {f.name: f for f in getattr(msg, "fields", ())}
     if not all(k in fields for k in ("x", "y", "z")):
-        return np.empty((0, 3), dtype=np.float64), np.empty((0,), dtype=np.float64), base_t
+        empty_xyz = np.empty((0, 3), dtype=np.float64)
+        empty_off = np.empty((0,), dtype=np.float64)
+        if return_intensity:
+            return empty_xyz, None, empty_off, base_t
+        return empty_xyz, empty_off, base_t
 
     endian = ">" if getattr(msg, "is_bigendian", False) else "<"
     names = ["x", "y", "z"]
@@ -118,6 +142,26 @@ def extract_points_from_pointcloud2(
                 offsets.append(int(f_t.offset))
                 time_field = (cand, f_t.datatype)
                 break
+
+    intensity_field = None
+    if return_intensity:
+        # PointField datatype: 2=UINT8, 4=UINT16, 6=UINT32, 7=FLOAT32, 8=FLOAT64
+        i_dt_map = {
+            2: "u1",
+            4: f"{endian}u2",
+            6: f"{endian}u4",
+            7: f"{endian}f4",
+            8: f"{endian}f8",
+        }
+        for cand in ("intensity", "reflectivity"):
+            if cand in fields and cand not in names:
+                f_i = fields[cand]
+                if f_i.datatype in i_dt_map:
+                    names.append(cand)
+                    formats.append(i_dt_map[f_i.datatype])
+                    offsets.append(int(f_i.offset))
+                    intensity_field = cand
+                    break
 
     dtype = np.dtype({"names": names, "formats": formats, "offsets": offsets, "itemsize": point_step})
     arr = np.frombuffer(data, dtype=dtype, count=n)
@@ -149,6 +193,13 @@ def extract_points_from_pointcloud2(
         )
 
     valid = np.isfinite(xyz).all(axis=1) & np.any(xyz != 0.0, axis=1)
+    if return_intensity:
+        inten_out = (
+            arr[intensity_field][valid].astype(np.float32, copy=True)
+            if intensity_field is not None
+            else None
+        )
+        return xyz[valid], inten_out, rel_offsets[valid], frame_end_t
     return xyz[valid], rel_offsets[valid], frame_end_t
 
 

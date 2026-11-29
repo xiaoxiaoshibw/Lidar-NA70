@@ -130,12 +130,12 @@ class SceneMovingObjectConfig:
             min_ground_height_m=float(sem_cfg.scene_objects_min_ground_height_m),
             cluster_voxel_m=float(sem_cfg.scene_objects_cluster_voxel_m),
             cluster_radius_m=float(sem_cfg.scene_objects_cluster_radius_m),
-            near_cluster_radius_m=float(getattr(sem_cfg, "scene_objects_near_cluster_radius_m", 0.72)),
-            near_cluster_range_m=float(getattr(sem_cfg, "scene_objects_near_cluster_range_m", 32.0)),
+            near_cluster_radius_m=float(getattr(sem_cfg, "scene_objects_near_cluster_radius_m", 0.64)),
+            near_cluster_range_m=float(getattr(sem_cfg, "scene_objects_near_cluster_range_m", 28.0)),
             split_enabled=bool(getattr(sem_cfg, "scene_objects_split_enabled", True)),
             split_cell_m=float(getattr(sem_cfg, "scene_objects_split_cell_m", 0.22)),
             split_min_span_m=float(getattr(sem_cfg, "scene_objects_split_min_span_m", 1.35)),
-            split_min_peak_sep_m=float(getattr(sem_cfg, "scene_objects_split_min_peak_sep_m", 0.70)),
+            split_min_peak_sep_m=float(getattr(sem_cfg, "scene_objects_split_min_peak_sep_m", 0.65)),
             split_max_cells=int(getattr(sem_cfg, "scene_objects_split_max_cells", 2500)),
             accum_enabled=bool(getattr(sem_cfg, "scene_objects_accum_enabled", True)),
             accum_window_frames=int(getattr(sem_cfg, "scene_objects_accum_window_frames", 15)),
@@ -934,30 +934,63 @@ class CausalMovingObjectTracker:
         self._last_time_s = None
         self._smoother.reset()
 
-    def apply_ego_pose_delta(self, R_curr_from_prev: np.ndarray, t_curr_from_prev: np.ndarray) -> None:
-        """Transform prior track states into the current sensor frame under verified SE(3) ego motion."""
+    def apply_ego_pose_delta(
+        self,
+        R_curr_from_prev: np.ndarray,
+        t_curr_from_prev: np.ndarray,
+        *,
+        ground_model=None,
+    ) -> None:
+        """Transform prior track states (including 3D micro-cloud & leveled fields) into current sensor frame."""
         R = np.asarray(R_curr_from_prev, dtype=np.float64).reshape(3, 3)
         t = np.asarray(t_curr_from_prev, dtype=np.float64).reshape(3)
         if not (np.isfinite(R).all() and np.isfinite(t).all()):
             return
+        R_lvl = _get_level_rotation(ground_model)
+        R_lvl_rel = (R_lvl @ R @ R_lvl.T) if R_lvl is not None else R
+        delta_yaw = math.atan2(float(R_lvl_rel[1, 0]), float(R_lvl_rel[0, 0]))
         for trk in self.tracks:
+            old_center_lvl = trk.center_leveled_m.copy()
             trk.center_m = R @ trk.center_m + t
             trk.origin_center_m = R @ trk.origin_center_m + t
             trk.last_hit_center_m = R @ trk.last_hit_center_m + t
             trk.velocity_mps = R @ trk.velocity_mps
+            trk.center_leveled_m = (R_lvl @ trk.center_m) if R_lvl is not None else trk.center_m.copy()
+            trk.yaw_rad = math.atan2(math.sin(trk.yaw_rad + delta_yaw), math.cos(trk.yaw_rad + delta_yaw))
+            trk.micro_cloud.rotate_xy(delta_yaw)
+            b3_off = trk.bbox_3d_center_leveled_m - old_center_lvl
+            trk.bbox_3d_center_leveled_m = trk.center_leveled_m + (R_lvl_rel @ b3_off)
+
+            x0, y0, z0 = float(trk.bbox_min_m[0]), float(trk.bbox_min_m[1]), float(trk.bbox_min_m[2])
+            x1, y1, z1 = float(trk.bbox_max_m[0]), float(trk.bbox_max_m[1]), float(trk.bbox_max_m[2])
             corners = np.array([
-                [trk.bbox_min_m[0], trk.bbox_min_m[1], trk.bbox_min_m[2]],
-                [trk.bbox_max_m[0], trk.bbox_max_m[1], trk.bbox_max_m[2]],
+                [x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0],
+                [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1],
             ], dtype=np.float64)
             c_rot = corners @ R.T + t[None, :]
             trk.bbox_min_m = c_rot.min(axis=0)
             trk.bbox_max_m = c_rot.max(axis=0)
+
+            half_l = 0.5 * float(trk.size_m[0])
+            half_w = 0.5 * float(trk.size_m[1])
+            hz = 0.5 * max(0.05, float(trk.size_m[2]))
+            c_y, s_y = abs(math.cos(trk.yaw_rad)), abs(math.sin(trk.yaw_rad))
+            hx = half_l * c_y + half_w * s_y
+            hy = half_l * s_y + half_w * c_y
+            cx_l, cy_l, cz_l = float(trk.center_leveled_m[0]), float(trk.center_leveled_m[1]), float(trk.center_leveled_m[2])
+            trk.bbox_leveled_min_m = np.array([cx_l - hx, cy_l - hy, cz_l - hz], dtype=np.float64)
+            trk.bbox_leveled_max_m = np.array([cx_l + hx, cy_l + hy, cz_l + hz], dtype=np.float64)
+
             if trk.history_centers_m:
                 new_hist = deque(maxlen=30)
+                new_hist_lvl = deque(maxlen=30)
                 for p in trk.history_centers_m:
                     p_new = R @ np.asarray(p, dtype=np.float64) + t
                     new_hist.append([round(float(v), 3) for v in p_new])
+                    p_lvl = (R_lvl @ p_new) if R_lvl is not None else p_new
+                    new_hist_lvl.append([round(float(p_lvl[0]), 3), round(float(p_lvl[1]), 3)])
                 trk.history_centers_m = new_hist
+                trk.history_leveled_xy = new_hist_lvl
 
     def _safe_time(self, frame_index: int, time_s: float) -> float:
         if isinstance(time_s, (int, float)) and not isinstance(time_s, bool) and math.isfinite(float(time_s)):

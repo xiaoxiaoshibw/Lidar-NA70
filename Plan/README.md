@@ -4,13 +4,14 @@
 
 ## 当前主线与硬边界
 
-- **主线感知目标（2026-11-06 起）**：NA70 搭载移动载体时的**细线实时检测与持续跟踪**（统一核心 `packages/na70_core/na70_core/wire/` + 强语义模块 `na70_core/semantics/` + 辐射归一化 `na70_core/radiometry.py` + mmap 回放 `na70_core/replay.py`，配置 `wire_playground.yaml` v9，WebUI `/wire/`、本机 UDP 2368 `tools/na70_live_web/`、ROS2 Humble `ROS2/src/na70_wire_tracker/`）。
+- **终极应用场景定位**：**飞机 / 航空器机载前视激光雷达 200 m 外线目标避障感知**（及早发现、拟合、跟踪架空导线/细线并输出保守净距与 TTC 感知告警；融合总览与 A0–A4 演进路线见 [NA70_机载200m线目标避障融合总览与路线图.md](NA70_机载200m线目标避障融合总览与路线图.md)）。
+- **当前算法与工程主线（2026-11-06 起持续演进）**：NA70 **细线实时检测、IMM 强预测与全视场 2.5D/3D 感知跟踪**（统一核心 `packages/na70_core/na70_core/wire/` + 开放空域 200 m+ 预设 `wire_airborne_200m.yaml` & `avoidance.py` + 强语义/3D 人体模块 `na70_core/semantics/` + 辐射归一化 `na70_core/radiometry.py` + mmap 回放 `na70_core/replay.py`，地面操场主配置 `wire_playground.yaml` v9；三端交付：WebUI `/wire/`、本机 UDP 2368 `tools/na70_live_web/`、ROS2 Humble `ROS2/src/na70_wire_tracker/`）。
 - **并行支撑路线**：
-  1. **固定站位操场多朝向点云拼接与三维网格建模**（`na70_core/station_multiview.py`、`na70_core/playground_mesh.py`、`tools/build_na70_seven_heading_map.py`、`tools/build_na70_playground_model.py`，WebUI 接入 `station_multiview_api.py`）。
+  1. **固定站位操场多朝向点云拼接与三维网格建模**（`na70_core/station_multiview.py`、`na70_core/playground_mesh.py`、`tools/build_na70_seven_heading_map.py`、`tools/build_na70_playground_model.py`，WebUI 接入 `station_multiview_api.py` 与 `StationMultiviewPanel.tsx`）。
   2. **NA70 + YESENSE IMU 双流采集与标定工具链**（`na70_core/capture/`、`na70_core/calibration/`、`na70_core/lio_scans.py`、`tools/na70_qt_capture.py`、`开始外参采集.bat` / `开始全量标定采集.bat`）。
-- **严格保持 `NOT_EVALUATED` 的边界**：W1 真实点级细线归属、独立测绘端点真值精度与绝对三维地图精度、硬件时间同步（当前 IMU 仍为主机接收时间等级 C）、B1–B5 现场冻结外参 `calibration_frozen.yaml`、真实硬件移动自运动补偿、以及 Jetson Orin Nano 4GB 真机实时性能验收。
+- **严格保持 `NOT_EVALUATED` 的边界**：真实 200 m+ 机载/高压线回波（W1/W2）、W1 真实点级细线归属、独立测绘与人工逐帧真值精度、硬件时间同步（当前 IMU 仍为主机接收时间等级 C）、B1–B5 现场冻结外参 `calibration_frozen.yaml`、真实机载 6-DoF 高速自运动补偿、避障飞控安全认证、以及 Jetson Orin Nano 4GB / RK3588 嵌入式真机实时性能验收。
 - **关键硬件约束（实测确认）**：
-  - 协议唯一参考：`ROS2/src/double_wedge_driver/src/inno_device_lidar_node.cpp`（1410 字节 = 200 点 + 10 字节尾，100 包 = 1 帧 ~10 Hz；距离 ×16 mm、俯仰 ×0.0258°、航向 ×0.0432°；实测 pitch FOV `34.959°`）。
+  - 协议唯一参考：`ROS2/src/double_wedge_driver/src/inno_device_lidar_node.cpp`（1410 字节 = 200 点 + 10 字节尾，100 包 = 1 帧 ~10 Hz；uint16 距离码 ×16 mm，协议支持至 1,048.56 m；俯仰 ×0.0258°、航向 ×0.0432°；实测 pitch FOV `34.959°`）。
   - **近距硬件/数据下限**：四段独立 PCAP 实测最近有效回波一致为 **`7.488 m`（距离码 468，码 1–467 从不出现）**；外参旋转标定墙距须 **≥8 m（建议 9–15 m）**。
 
 ## 有效文档入口
@@ -18,7 +19,8 @@
 | 类别 | 文件 | 用途 |
 |---|---|---|
 | 执行规范 | [05_开发执行规范.md](05_开发执行规范.md) | 代码分层、YAML 阈值、测试层级与诚实证据规则 |
-| 细线主线 | [NA70_细线识别统一开发计划_20261116.md](NA70_细线识别统一开发计划_20261116.md)、[细线回波验证与逐级开发计划.md](细线回波验证与逐级开发计划.md)、[NA70_算法全面优化_预测与强语义开发计划_20261128.md](NA70_算法全面优化_预测与强语义开发计划_20261128.md)、[NA70_全视场移动物体标记与语义分类开发计划_20261128.md](NA70_全视场移动物体标记与语义分类开发计划_20261128.md)、[NA70_人体识别3D_25D持续优化与交付计划.md](NA70_人体识别3D_25D持续优化与交付计划.md) | P0–P6 / W1–W5 / M0–M2 与全视场 2.5D/3D 人体感知交付阶段门与接口契约 |
+| 机载融合总览 | [NA70_机载200m线目标避障融合总览与路线图.md](NA70_机载200m线目标避障融合总览与路线图.md) | 全仓库进度面向“飞机 200 m 外线目标避障”的统一映射、缺口与 A0–A4 路线图 |
+| 细线主线 | [NA70_细线识别统一开发计划_20261116.md](NA70_细线识别统一开发计划_20261116.md)、[细线回波验证与逐级开发计划.md](细线回波验证与逐级开发计划.md)、[NA70_算法全面优化_预测与强语义开发计划_20261128.md](NA70_算法全面优化_预测与强语义开发计划_20261128.md)、[NA70_全视场移动物体标记与语义分类开发计划_20261128.md](NA70_全视场移动物体标记与语义分类开发计划_20261128.md)、[NA70_人体识别3D_25D持续优化与交付计划.md](NA70_人体识别3D_25D持续优化与交付计划.md) | P0–P6 / W1–W5 / M0–M4 与全视场 2.5D/3D 人体感知交付阶段门与接口契约 |
 | 标定与采集 | [NA70_YESENSE_标定AI执行计划.md](NA70_YESENSE_标定AI执行计划.md)、[NA70_YESENSE_用户采集卡.md](NA70_YESENSE_用户采集卡.md)、[NA70_Jetson采集网络部署记录.md](NA70_Jetson采集网络部署记录.md) | 双流采集、六面/平面外参求解、Jetson 双网配置 |
 | 移动 SLAM | [NA70_雷达IMU_SLAM开发计划.md](NA70_雷达IMU_SLAM开发计划.md) | NA70 + IMU LIO 路线与门禁 |
 | 架构与用法 | [docs/ALGORITHM_PROGRESS.md](../docs/ALGORITHM_PROGRESS.md)、[docs/NA70_CALIBRATION_WORKFLOW.md](../docs/NA70_CALIBRATION_WORKFLOW.md)、[docs/NA70_QT_CAPTURE.md](../docs/NA70_QT_CAPTURE.md)、[docs/REPRODUCIBILITY.md](../docs/REPRODUCIBILITY.md) | 模块索引、工具链与复现说明 |
@@ -26,6 +28,17 @@
 ---
 
 ## 重要步骤文字记录（按时间倒序）
+
+### 2026-11-29 · 全仓库进度完整融合与机载 200 m 开放空域避障接入（`A0` 软件底座收敛）
+
+- **开放空域 200 m+ 线目标避障感知底座（`SYNTHETIC / REAL_200M_AIRBORNE_NOT_EVALUATED`）**：
+  - 在 `PlaygroundWireEngine` 新增 `seed_open_air_background()`（`MODE_AIRBORNE_OPEN_AIR`）：零 50 帧静止自建背景等待、自动禁止机体系 `OnlineStaticMap` 静态烘焙（`allow_online_learning=False`），严格保留地面 Mode A / B / M 与 `wire_playground.yaml`（SHA-256 `56601def...`）100% 位级不变；
+  - 新增 200 m+ 机载开放空域预设 `packages/na70_core/na70_core/wire_airborne_200m.yaml`（复用 `na70-wire-playground-config-v9` schema，覆盖 `7.4–300 m` 4 层重叠距离搜索、远距断线桥接 `80–295 m`、悬链线垂度拟合、`0.2/0.5/1.0/2.0 s` IMM-EKF 多步预测、关闭地面操场训练的 GBDT/持线人先验、强制 P6 SE(3) 自运动门禁）及 `load_airborne_wire_config()`；
+  - 新增只读避障感知遥测模块 `packages/na70_core/na70_core/wire/avoidance.py`（`closest_point_on_segment_to_origin` / `summarize_wire_avoidance`，计算最近点、95% 置信半径+安全裕度膨胀净距、径向逼近速度与保守 TTC，明确标注 `PERCEPTION_ADVISORY_ONLY_NOT_FLIGHT_CERTIFIED`）；
+  - 新增 `web/tests/test_na70_core_airborne_200m.py`（`SYNTHETIC`）：验证 25 m/s 机载前飞逼近 235 m 架空导线在 Grade-A SE(3) 位姿下于 `>200 m` 成功捕获、持续跟踪与保守 TTC 输出，并验证 Grade-C 主机时间与未标定外参被严格拒绝。
+- **跨分支增量补丁与全仓成果统一融合**：
+  - 合入 `TrackMicroCloud3D.rotate_xy()` 与 `CausalMovingObjectTracker.apply_ego_pose_delta()` 的 3D 微云/航向/地面配平联动旋转补丁、ROS2 `na70_wire_tracker` 4D `intensity/reflectivity` 全链路透传、`tools/na70_live_web/index.html` Three.js 纹理释放修复、以及 1125 操场三维网格（`playground_mesh.py`）+ WebUI `StationMultiviewPanel.tsx` 接入与 2026-11-27 历史文件清理；
+  - 统一更新 [NA70_机载200m线目标避障融合总览与路线图.md](NA70_机载200m线目标避障融合总览与路线图.md)、`Plan/README.md`、`AGENTS.md`、`CLAUDE.md` 与 `.gitignore`（排除 `radar_capture_data/1125/` 原始采集与 30+ MB 生成网格文件），完成全量回归与远程仓库推送。
 
 ### 2026-11-28 · 全视场 2.5D/3D 人体感知与多目标跟踪交付版（H0–H5 完整闭环，细线零退化）
 

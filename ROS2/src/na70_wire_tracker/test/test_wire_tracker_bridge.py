@@ -40,6 +40,7 @@ class _CustomPt:
     x: float
     y: float
     z: float
+    reflectivity: int = 0
 
 
 @dataclass
@@ -203,6 +204,67 @@ class TestWireTrackerBridge(unittest.TestCase):
         self.assertIn("obj-001", labels[0]["text"])
         self.assertIn("NOT_EVALUATED", labels[0]["text"])
         self.assertIn("UNK[LARGE]", labels[1]["text"])
+
+    def test_custom_msg_and_pointcloud2_extract_4d_intensity(self):
+        pts = [
+            _CustomPt(offset_time=0, x=30.0, y=1.0, z=2.0, reflectivity=42),
+            _CustomPt(offset_time=50_000_000, x=0.0, y=0.0, z=0.0, reflectivity=99),
+            _CustomPt(offset_time=95_000_000, x=31.0, y=1.5, z=2.1, reflectivity=185),
+        ]
+        cmsg = _CustomMsg(header=_Header(_Stamp(10, 0)), timebase=10_000_000_000, points=pts)
+        xyz_c, inten_c, off_c, t_end_c = extract_points_from_custom_msg(cmsg, return_intensity=True)
+        self.assertEqual(xyz_c.shape, (2, 3))
+        self.assertIsNotNone(inten_c)
+        self.assertEqual(inten_c.dtype, np.float32)
+        np.testing.assert_allclose(inten_c, [42.0, 185.0])
+        self.assertAlmostEqual(t_end_c, 10.095, places=6)
+        self.assertTrue(np.all(off_c <= 0.0))
+
+        # PointCloud2 with float32 intensity
+        rows = [
+            (40.0, -2.0, 1.5, 55.5, -0.08),
+            (0.0, 0.0, 0.0, 12.0, -0.06),
+            (42.0, -1.0, 1.5, 140.0, 0.0),
+        ]
+        buf = b"".join(struct.pack("<fffff", *r) for r in rows)
+        pc2 = _PC2(
+            header=_Header(_Stamp(5, 500_000_000)),
+            height=1,
+            width=3,
+            fields=[
+                _Field("x", 0, 7),
+                _Field("y", 4, 7),
+                _Field("z", 8, 7),
+                _Field("intensity", 12, 7),
+                _Field("offset_time", 16, 7),
+            ],
+            is_bigendian=False,
+            point_step=20,
+            row_step=60,
+            data=buf,
+        )
+        xyz_p, inten_p, off_p, t_end_p = extract_points_from_pointcloud2(pc2, return_intensity=True)
+        self.assertEqual(xyz_p.shape, (2, 3))
+        self.assertIsNotNone(inten_p)
+        np.testing.assert_allclose(inten_p, [55.5, 140.0])
+        self.assertAlmostEqual(t_end_p, 5.5, places=6)
+        self.assertAlmostEqual(float(off_p[0]), -0.08, places=5)
+
+        # PointCloud2 without intensity returns None gracefully
+        buf_no_i = b"".join(struct.pack("<fff", r[0], r[1], r[2]) for r in rows)
+        pc2_no_i = _PC2(
+            header=_Header(_Stamp(5, 0)),
+            height=1,
+            width=3,
+            fields=[_Field("x", 0, 7), _Field("y", 4, 7), _Field("z", 8, 7)],
+            is_bigendian=False,
+            point_step=12,
+            row_step=36,
+            data=buf_no_i,
+        )
+        xyz_ni, inten_ni, _, _ = extract_points_from_pointcloud2(pc2_no_i, return_intensity=True)
+        self.assertEqual(xyz_ni.shape, (2, 3))
+        self.assertIsNone(inten_ni)
 
 
 if __name__ == "__main__":

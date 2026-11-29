@@ -104,8 +104,16 @@
     function clearOverlay() {
       while (overlay.children.length > 0) {
         const obj = overlay.children.pop();
-        if (obj.geometry) obj.geometry.dispose();
-        if (obj.material) obj.material.dispose();
+        obj.traverse(child => {
+          if (child.geometry) child.geometry.dispose();
+          const disposeMat = m => {
+            if (!m) return;
+            if (m.map) m.map.dispose();
+            m.dispose();
+          };
+          if (Array.isArray(child.material)) child.material.forEach(disposeMat);
+          else if (child.material) disposeMat(child.material);
+        });
       }
     }
 

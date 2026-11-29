@@ -1226,6 +1226,7 @@ class PlaygroundWireEngine:
         self._last_update_frame: int | None = None
         self._last_update_ego_pose: EgoPoseSample | None = None
         self._background_mode: str = "MODE_B_SELF_BOOTSTRAP"
+        self._open_air_mode: bool = False
         self.config_sha256: str = self.cfg.sha256()
         self.last_semantic_infer_ms: float | None = None
         self.last_scene_objects_ms: float | None = None
@@ -1273,6 +1274,7 @@ class PlaygroundWireEngine:
         self._last_update_frame = None
         self._last_update_ego_pose = None
         self._background_mode = "MODE_B_SELF_BOOTSTRAP"
+        self._open_air_mode = False
         self.last_semantic_infer_ms = None
         self.last_scene_objects_ms = None
         if self._sem_smoother is not None:
@@ -1355,6 +1357,27 @@ class PlaygroundWireEngine:
                 ground_offset_m=g_off,
                 ground_exclude_height_m=self.cfg.ground.ground_clearance_m + 0.15,
             )
+
+    def seed_open_air_background(self) -> dict:
+        """Open-air airborne mode: zero static-background wait and no sensor-frame static baking.
+
+        Intended for aircraft forward-looking 200 m+ wire obstacle avoidance where no
+        pre-recorded empty-field PCAP or static ground bootstrap exists. All in-range
+        points pass straight to causal SE(3) ego-motion compensation, proposals,
+        catenary/line fitting, and IMM-EKF tracking.
+        """
+        self.reset()
+        self._background_mode = "MODE_AIRBORNE_OPEN_AIR"
+        self._open_air_mode = True
+        voxels = self.background.finalize_bootstrap(is_external=True)
+        self._finalize_ground()
+        return {
+            "mode": self._background_mode,
+            "background_voxels": voxels,
+            "dilated_voxels": self.background.dilated_voxel_count,
+            "ground": self.ground_model.to_dict(),
+            "radiometry": self.radiometric_model.to_dict(),
+        }
 
     def seed_external_background(self, frames_xyz: list[np.ndarray] | tuple[np.ndarray, ...]) -> dict:
         """Seed initial voxel background & candidate ground from explicit empty-field frames."""
@@ -1615,6 +1638,7 @@ class PlaygroundWireEngine:
             anchors=anchors,
             is_locked=is_locked,
             track_speed_mps=speed_mps,
+            allow_online_learning=(not self._open_air_mode),
         )
         fg_xyz = xyz[fg_mask]
         fg_raw_ids = raw_ids[fg_mask]
@@ -1659,7 +1683,11 @@ class PlaygroundWireEngine:
                 t_rel = R_curr.T @ (t_prev - t_curr)
                 self.tracker.apply_ego_pose_delta(R_rel, t_rel)
                 if self._moving_obj_tracker is not None:
-                    self._moving_obj_tracker.apply_ego_pose_delta(R_rel, t_rel)
+                    self._moving_obj_tracker.apply_ego_pose_delta(
+                        R_rel,
+                        t_rel,
+                        ground_model=self.ground_model,
+                    )
             self._last_update_ego_pose = ego_pose
         else:
             self._last_update_ego_pose = None

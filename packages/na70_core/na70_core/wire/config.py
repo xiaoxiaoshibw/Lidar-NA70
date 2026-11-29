@@ -15,6 +15,7 @@ from pathlib import Path
 
 _DEFAULT_PATH = Path(__file__).resolve().parents[1] / "wire_default.yaml"
 _PLAYGROUND_DEFAULT_PATH = Path(__file__).resolve().parents[1] / "wire_playground.yaml"
+_AIRBORNE_DEFAULT_PATH = Path(__file__).resolve().parents[1] / "wire_airborne_200m.yaml"
 SCHEMA_VERSION_CONFIG = "na70-wire-config-v1"
 SCHEMA_VERSION_PLAYGROUND_CONFIG_V1 = "na70-wire-playground-config-v1"
 SCHEMA_VERSION_PLAYGROUND_CONFIG_V2 = "na70-wire-playground-config-v2"
@@ -203,6 +204,7 @@ def load_wire_config(path: Path | None = None) -> WireConfig:
 
 DEFAULT_WIRE_CONFIG_PATH = _DEFAULT_PATH
 DEFAULT_PLAYGROUND_WIRE_CONFIG_PATH = _PLAYGROUND_DEFAULT_PATH
+DEFAULT_AIRBORNE_WIRE_CONFIG_PATH = _AIRBORNE_DEFAULT_PATH
 
 
 @dataclass(frozen=True)
@@ -1297,6 +1299,15 @@ def load_playground_wire_config(
                 merged[key] = value
         payload = merged
     return validate_playground_wire_config_dict(payload)
+
+
+def load_airborne_wire_config(
+    path: Path | None = None,
+    overrides: dict | None = None,
+) -> PlaygroundWireConfig:
+    """Load the airborne 200 m+ open-air wire obstacle-avoidance preset (same v9 schema)."""
+    target = _AIRBORNE_DEFAULT_PATH if path is None else Path(path)
+    return load_playground_wire_config(path=target, overrides=overrides)
 
 
 def playground_config_sha256(cfg: PlaygroundWireConfig) -> str:

@@ -18,13 +18,17 @@ import numpy as np
 import pytest
 
 from na70_core.semantics import (
+    CausalMovingObjectTracker,
     FEATURE_NAMES_38D,
+    FG_CLASS_NAMES,
     SIZE_TIER_LARGE,
+    SceneMovingObjectConfig,
     TrackMicroCloud3D,
     UNKNOWN_MOVING_LABEL,
     check_human_envelope_3d,
     classify_size_tier_3d,
     extract_cluster_features_38d,
+    extract_scene_foreground_clusters,
     split_cluster_25d_peaks,
 )
 from na70_core.semantics.human_benchmark import (
@@ -193,4 +197,49 @@ def test_25d_peak_split_and_3d_microcloud_memory_guard_and_unified_envelope():
         env_ok = check_human_envelope_3d(sz, 0.2, max(sz[2], 1.7), size_tier=tier)
         if tier == SIZE_TIER_LARGE:
             assert env_ok is False
+
+
+def test_apply_ego_pose_delta_rotates_microcloud_yaw_and_leveled_fields():
+    """SYNTHETIC: verified SE(3) ego delta updates 3D micro-cloud XY, yaw_rad, leveled centers, and 8-corner AABB."""
+    rng = np.random.default_rng(7)
+    cfg = SceneMovingObjectConfig(confirm_hits=1)
+    tracker = CausalMovingObjectTracker(cfg)
+    pts = np.column_stack([
+        20.0 + rng.uniform(-0.35, 0.35, 32),
+        2.0 + rng.uniform(-0.15, 0.15, 32),
+        rng.uniform(0.25, 1.70, 32),
+    ])
+    clusters = extract_scene_foreground_clusters(
+        pts,
+        frame_ids=np.full(len(pts), 10, dtype=np.int64),
+        point_times_s=np.full(len(pts), 1.0),
+        cfg=cfg,
+    )
+    assert len(clusters) == 1
+    probs = np.zeros((1, len(FG_CLASS_NAMES)), dtype=np.float64)
+    probs[0, FG_CLASS_NAMES.index("pedestrian_runner")] = 0.95
+    tracker.step(clusters, probs, frame_index=10, time_s=1.0)
+    assert len(tracker.tracks) == 1
+    trk = tracker.tracks[0]
+    xy_before = trk.micro_cloud.get_relative_xy_z()[0].copy()
+    yaw_before = trk.yaw_rad
+    c_before = trk.center_m.copy()
+    b3_before = trk.bbox_3d_center_leveled_m.copy()
+
+    ang = math.radians(90.0)
+    R = np.array([[math.cos(ang), -math.sin(ang), 0.0], [math.sin(ang), math.cos(ang), 0.0], [0.0, 0.0, 1.0]])
+    t = np.array([1.5, -2.0, 0.0])
+    tracker.apply_ego_pose_delta(R, t)
+
+    xy_after = trk.micro_cloud.get_relative_xy_z()[0]
+    expected_xy = np.column_stack([-xy_before[:, 1], xy_before[:, 0]])
+    assert np.allclose(xy_after, expected_xy, atol=1e-9)
+    assert np.allclose(trk.center_m, R @ c_before + t, atol=1e-9)
+    assert np.allclose(trk.center_leveled_m, R @ c_before + t, atol=1e-9)
+    assert np.allclose(trk.bbox_3d_center_leveled_m, R @ b3_before + t, atol=1e-9)
+    expected_yaw = math.atan2(math.sin(yaw_before + ang), math.cos(yaw_before + ang))
+    assert abs(math.atan2(math.sin(trk.yaw_rad - expected_yaw), math.cos(trk.yaw_rad - expected_yaw))) < 1e-9
+    assert np.all(trk.bbox_max_m > trk.bbox_min_m)
+    assert len(trk.history_leveled_xy) == len(trk.history_centers_m) == 1
+    assert np.allclose(trk.history_leveled_xy[0], trk.history_centers_m[0][:2], atol=1e-3)
 

@@ -170,7 +170,7 @@ class NA70WireTrackerNode(Node):
         with pcap_path.open("rb") as fh:
             for meta in scan.frames[:max_frames]:
                 if meta["complete"]:
-                    bg.append(decoder.decode_frame(pcap_path, meta, 1, source=fh)[:, :3])
+                    bg.append(decoder.decode_frame(pcap_path, meta, 1, source=fh))
         info = self.engine.seed_external_background(bg)
         self.get_logger().info(
             f"Pre-seeded background from {pcap_path.name}: {info['background_voxels']} voxels, "
@@ -186,7 +186,14 @@ class NA70WireTrackerNode(Node):
         self.get_logger().info(response.message)
         return response
 
-    def _process_frame(self, xyz: np.ndarray, pt_offsets: np.ndarray, stamp_s: float, header_msg) -> None:
+    def _process_frame(
+        self,
+        xyz: np.ndarray,
+        intensity: np.ndarray | None,
+        pt_offsets: np.ndarray,
+        stamp_s: float,
+        header_msg,
+    ) -> None:
         frame_idx = self._frame_seq
         self._frame_seq += 1
         t_s = stamp_s if stamp_s > 0.0 else (frame_idx / max(self.cfg.window.nominal_fps, 1e-6))
@@ -194,6 +201,7 @@ class NA70WireTrackerNode(Node):
             frame_idx,
             t_s,
             xyz,
+            intensity=intensity,
             point_time_offsets_s=pt_offsets,
         )
         if row is None:
@@ -234,18 +242,20 @@ class NA70WireTrackerNode(Node):
         self.marker_pub.publish(_specs_to_marker_array(specs, header_msg.stamp))
 
     def _on_custom_msg(self, msg) -> None:
-        xyz, pt_offsets, stamp_s = extract_points_from_custom_msg(
+        xyz, intensity, pt_offsets, stamp_s = extract_points_from_custom_msg(
             msg,
             nominal_frame_dt_s=1.0 / max(self.cfg.window.nominal_fps, 1e-6),
+            return_intensity=True,
         )
-        self._process_frame(xyz, pt_offsets, stamp_s, msg.header)
+        self._process_frame(xyz, intensity, pt_offsets, stamp_s, msg.header)
 
     def _on_pointcloud2(self, msg: PointCloud2) -> None:
-        xyz, pt_offsets, stamp_s = extract_points_from_pointcloud2(
+        xyz, intensity, pt_offsets, stamp_s = extract_points_from_pointcloud2(
             msg,
             nominal_frame_dt_s=1.0 / max(self.cfg.window.nominal_fps, 1e-6),
+            return_intensity=True,
         )
-        self._process_frame(xyz, pt_offsets, stamp_s, msg.header)
+        self._process_frame(xyz, intensity, pt_offsets, stamp_s, msg.header)
 
 
 def main(args=None) -> None:

@@ -11,7 +11,13 @@ from .constants import (STATUS_MEASURED_CURRENT, STATUS_NO_CURRENT_MEASUREMENT,
                         STATUS_PREDICTED_RECENT, STATUS_UNOBSERVABLE,
                         STATUS_UNKNOWN, STATUS_UNVERIFIED, GEOMETRY_LINE,
                         GEOMETRY_UNKNOWN_LINE, REJECT_CODES, SCHEMA_VERSION)
-from .config import (FitConfig, PlaygroundBackgroundConfig, PlaygroundDeskewConfig,
+from .avoidance import (AVOIDANCE_READINESS_LABEL, AVOIDANCE_SCHEMA_VERSION,
+                        closest_point_on_segment_to_origin,
+                        summarize_wire_avoidance)
+from .config import (DEFAULT_AIRBORNE_WIRE_CONFIG_PATH,
+                     DEFAULT_PLAYGROUND_WIRE_CONFIG_PATH,
+                     DEFAULT_WIRE_CONFIG_PATH,
+                     FitConfig, PlaygroundBackgroundConfig, PlaygroundDeskewConfig,
                      PlaygroundEgoMotionConfig, PlaygroundGroundConfig,
                      PlaygroundHolderConfig,
                      PlaygroundProposalConfig, PlaygroundRadiometryConfig,
@@ -28,6 +34,7 @@ from .config import (FitConfig, PlaygroundBackgroundConfig, PlaygroundDeskewConf
                      SCHEMA_VERSION_PLAYGROUND_CONFIG_V7,
                      SCHEMA_VERSION_PLAYGROUND_CONFIG_V8,
                      ValidationConfig, WireConfig,
+                     load_airborne_wire_config,
                      load_playground_wire_config, load_wire_config,
                      playground_config_sha256, validate_playground_wire_config_dict,
                      validate_wire_config_dict)
