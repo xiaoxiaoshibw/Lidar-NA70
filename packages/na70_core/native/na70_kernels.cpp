@@ -402,3 +402,100 @@ NA70_API int na70_line_ransac_f64(
     *out_best_count = best_cnt;
     return 0;
 }
+
+NA70_API int na70_dilate_sorted_1d_i64(
+    const int64_t* sorted_keys,
+    int n_keys,
+    int64_t step,
+    int64_t* out_keys,
+    int32_t* out_count
+) {
+    if (!out_count || n_keys < 0 || step <= 0) {
+        return -1;
+    }
+    if (n_keys == 0) {
+        *out_count = 0;
+        return 0;
+    }
+    if (!sorted_keys || !out_keys) {
+        return -1;
+    }
+    // Linear O(N) 3-way merge of (k - step), (k), (k + step) with on-the-fly deduplication.
+    int i0 = 0, i1 = 0, i2 = 0;
+    int32_t w = 0;
+    int64_t last = 0;
+    bool has_last = false;
+    while (i0 < n_keys || i1 < n_keys || i2 < n_keys) {
+        int64_t v = std::numeric_limits<int64_t>::max();
+        int src = -1;
+        if (i0 < n_keys) {
+            const int64_t c0 = sorted_keys[i0] - step;
+            v = c0;
+            src = 0;
+        }
+        if (i1 < n_keys) {
+            const int64_t c1 = sorted_keys[i1];
+            if (src < 0 || c1 < v) {
+                v = c1;
+                src = 1;
+            }
+        }
+        if (i2 < n_keys) {
+            const int64_t c2 = sorted_keys[i2] + step;
+            if (src < 0 || c2 < v) {
+                v = c2;
+                src = 2;
+            }
+        }
+        if (src == 0) ++i0;
+        else if (src == 1) ++i1;
+        else ++i2;
+
+        if (!has_last || v != last) {
+            out_keys[w++] = v;
+            last = v;
+            has_last = true;
+        }
+    }
+    *out_count = w;
+    return 0;
+}
+
+NA70_API int na70_merge_unique_sorted_i64(
+    const int64_t* a,
+    int na,
+    const int64_t* b,
+    int nb,
+    int64_t* out_keys,
+    int32_t* out_count
+) {
+    if (!out_count || na < 0 || nb < 0) {
+        return -1;
+    }
+    if (na == 0 && nb == 0) {
+        *out_count = 0;
+        return 0;
+    }
+    if ((na > 0 && !a) || (nb > 0 && !b) || !out_keys) {
+        return -1;
+    }
+    int ia = 0, ib = 0;
+    int32_t w = 0;
+    int64_t last = 0;
+    bool has_last = false;
+    while (ia < na || ib < nb) {
+        int64_t v;
+        if (ib >= nb || (ia < na && a[ia] <= b[ib])) {
+            v = a[ia++];
+        } else {
+            v = b[ib++];
+        }
+        if (!has_last || v != last) {
+            out_keys[w++] = v;
+            last = v;
+            has_last = true;
+        }
+    }
+    *out_count = w;
+    return 0;
+}

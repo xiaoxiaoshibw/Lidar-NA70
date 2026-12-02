@@ -134,6 +134,21 @@ def _unknown(reason: str, *, sample_count: int = 0, inlier_count: int = 0,
     )
 
 
+def _first_unique_ijk_indices(ijk: np.ndarray) -> np.ndarray:
+    """Return sorted first-occurrence row indices for integer (N, 3) voxel coords (~10x faster than axis=0 unique)."""
+    if len(ijk) <= 1:
+        return np.arange(len(ijk), dtype=np.int64)
+    lo = int(ijk.min())
+    hi = int(ijk.max())
+    if lo >= -(1 << 20) and hi <= ((1 << 20) - 1):
+        off = np.int64(1 << 20)
+        keys = ((ijk[:, 0] + off) << 42) | ((ijk[:, 1] + off) << 21) | (ijk[:, 2] + off)
+        _, first_idx = np.unique(keys, return_index=True)
+        return np.sort(first_idx)
+    _, first_idx = np.unique(ijk, axis=0, return_index=True)
+    return np.sort(first_idx)
+
+
 def fit_candidate_ground(
     points: np.ndarray,
     cfg: PlaygroundGroundConfig | None = None,
@@ -160,8 +175,7 @@ def fit_candidate_ground(
 
     # Voxel downsample so near-range density does not bias the global plane.
     ijk = np.floor(xyz / cfg.voxel_downsample_m).astype(np.int64)
-    _, first_idx = np.unique(ijk, axis=0, return_index=True)
-    sample = xyz[np.sort(first_idx)]
+    sample = xyz[_first_unique_ijk_indices(ijk)]
     rng = np.random.default_rng(cfg.fixed_seed)
     if len(sample) > cfg.sample_limit:
         chosen = rng.choice(len(sample), size=cfg.sample_limit, replace=False)
@@ -279,8 +293,7 @@ def fit_candidate_ground(
         if np.any(far_keep):
             far_xyz = xyz_all[far_keep]
             far_ijk = np.floor(far_xyz / cfg.voxel_downsample_m).astype(np.int64)
-            _, far_first = np.unique(far_ijk, axis=0, return_index=True)
-            far_sample = far_xyz[np.sort(far_first)]
+            far_sample = far_xyz[_first_unique_ijk_indices(far_ijk)]
             prof_pts = np.vstack([sample, far_sample])
         else:
             prof_pts = sample

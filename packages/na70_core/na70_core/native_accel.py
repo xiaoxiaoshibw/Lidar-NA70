@@ -86,6 +86,21 @@ def _bind_signatures(lib: ctypes.CDLL) -> None:
     ]
     lib.na70_line_ransac_f64.restype = ctypes.c_int
 
+    if hasattr(lib, "na70_dilate_sorted_1d_i64"):
+        lib.na70_dilate_sorted_1d_i64.argtypes = [
+            _C_INT64_P, ctypes.c_int, ctypes.c_int64,
+            _C_INT64_P, _C_INT32_P,
+        ]
+        lib.na70_dilate_sorted_1d_i64.restype = ctypes.c_int
+
+    if hasattr(lib, "na70_merge_unique_sorted_i64"):
+        lib.na70_merge_unique_sorted_i64.argtypes = [
+            _C_INT64_P, ctypes.c_int,
+            _C_INT64_P, ctypes.c_int,
+            _C_INT64_P, _C_INT32_P,
+        ]
+        lib.na70_merge_unique_sorted_i64.restype = ctypes.c_int
+
 
 def reset_native_loader_cache() -> None:
     _LIB_CACHE.update({
@@ -283,3 +298,53 @@ def try_line_ransac_native(
     if rc != 0:
         return None
     return out_dir, out_pt, int(out_cnt.value)
+
+
+def try_dilate_sorted_1d_native(sorted_keys: np.ndarray, step: int) -> np.ndarray | None:
+    """Run C++17 O(N) 3-way sorted merge ``(k - step, k, k + step)`` if active, else None."""
+    lib = load_native_lib()
+    if lib is None or not hasattr(lib, "na70_dilate_sorted_1d_i64"):
+        return None
+    k_c = np.ascontiguousarray(sorted_keys, dtype=np.int64).reshape(-1)
+    n = int(k_c.size)
+    if n == 0:
+        return np.empty((0,), dtype=np.int64)
+    out = np.empty(3 * n, dtype=np.int64)
+    out_n = ctypes.c_int32(0)
+    rc = int(lib.na70_dilate_sorted_1d_i64(
+        k_c.ctypes.data_as(_C_INT64_P),
+        n,
+        ctypes.c_int64(int(step)),
+        out.ctypes.data_as(_C_INT64_P),
+        ctypes.byref(out_n),
+    ))
+    if rc != 0:
+        return None
+    return out[: int(out_n.value)].copy()
+
+
+def try_merge_unique_sorted_native(a: np.ndarray, b: np.ndarray) -> np.ndarray | None:
+    """Run C++17 O(na + nb) sorted unique union if active, else None."""
+    lib = load_native_lib()
+    if lib is None or not hasattr(lib, "na70_merge_unique_sorted_i64"):
+        return None
+    ac = np.ascontiguousarray(a, dtype=np.int64).reshape(-1)
+    bc = np.ascontiguousarray(b, dtype=np.int64).reshape(-1)
+    na, nb = int(ac.size), int(bc.size)
+    if na == 0:
+        return bc.copy()
+    if nb == 0:
+        return ac.copy()
+    out = np.empty(na + nb, dtype=np.int64)
+    out_n = ctypes.c_int32(0)
+    rc = int(lib.na70_merge_unique_sorted_i64(
+        ac.ctypes.data_as(_C_INT64_P),
+        na,
+        bc.ctypes.data_as(_C_INT64_P),
+        nb,
+        out.ctypes.data_as(_C_INT64_P),
+        ctypes.byref(out_n),
+    ))
+    if rc != 0:
+        return None
+    return out[: int(out_n.value)].copy()

@@ -442,7 +442,7 @@ class PlaygroundWireEngine:
             bool(ab_cfg.health_monitor_enabled) if enable_health_monitor is None else bool(enable_health_monitor)
         )
         self.health_monitor = AirborneHealthMonitor(ab_cfg) if self._airborne_health_enabled else None
-        voxels = self.background.finalize_bootstrap(is_external=True)
+        voxels = self.background.finalize_bootstrap(is_external=True, build_adjacency=False)
         self._finalize_ground()
         return {
             "mode": self._background_mode,
@@ -463,7 +463,7 @@ class PlaygroundWireEngine:
             self._collect_ground_sample(frame_pts)
             if self._scene_far_bg is not None:
                 self._scene_far_bg.observe_bootstrap(frame_pts)
-        voxels = self.background.finalize_bootstrap(is_external=True)
+        voxels = self.background.finalize_bootstrap(is_external=True, build_adjacency=False)
         self._finalize_ground()
         if self._scene_far_bg is not None:
             self._scene_far_bg.finalize(self.ground_model, is_external=True)
@@ -580,7 +580,7 @@ class PlaygroundWireEngine:
                 if np.any(f_keep):
                     far_bg.observe_bootstrap(sensor_pts[f_keep])
 
-        voxels = self.background.finalize_bootstrap(is_external=True)
+        voxels = self.background.finalize_bootstrap(is_external=True, build_adjacency=False)
         self._finalize_ground()
         if far_bg is not None:
             far_bg.finalize(self.ground_model, is_external=True)
@@ -878,7 +878,7 @@ class PlaygroundWireEngine:
             if self._scene_far_bg is not None:
                 self._scene_far_bg.observe_bootstrap(xyz)
             if self.background.bootstrap_frames_observed >= self.cfg.background.bootstrap_frames:
-                self.background.finalize_bootstrap()
+                self.background.finalize_bootstrap(build_adjacency=False)
                 self._finalize_ground()
                 if self._scene_far_bg is not None:
                     self._scene_far_bg.finalize(self.ground_model, is_external=False)

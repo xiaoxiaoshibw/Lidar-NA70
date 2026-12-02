@@ -29,7 +29,11 @@ from scipy.sparse.csgraph import connected_components as sparse_connected_compon
 from scipy.spatial import cKDTree
 
 from .config import PlaygroundBackgroundConfig
-from ..native_accel import try_voxel_bg_filter_native
+from ..native_accel import (
+    try_dilate_sorted_1d_native,
+    try_merge_unique_sorted_native,
+    try_voxel_bg_filter_native,
+)
 
 
 _KEY_OFFSET = 1 << 20
@@ -128,6 +132,24 @@ def _fast_unique_int64_counts(keys: np.ndarray) -> tuple[np.ndarray, np.ndarray]
     return s[starts], counts
 
 
+def _merge_unique_sorted_chunks(chunks: list[np.ndarray]) -> np.ndarray:
+    """Merge non-empty sorted unique int64 arrays into one sorted unique array (bit-exact)."""
+    valid = [c for c in chunks if c is not None and c.size > 0]
+    if not valid:
+        return np.empty((0,), dtype=np.int64)
+    if len(valid) == 1:
+        return valid[0]
+    acc = valid[0]
+    for nxt in valid[1:]:
+        merged = try_merge_unique_sorted_native(acc, nxt)
+        if merged is not None:
+            acc = merged
+        else:
+            acc = _fast_unique_int64(np.concatenate(valid))
+            return acc
+    return acc
+
+
 def _dilate_ijk(unique_ijk: np.ndarray, radius: int) -> np.ndarray:
     """Expand unique voxel indices by Chebyshev radius (0 -> none, 1 -> 3x3x3)."""
     if len(unique_ijk) == 0:
@@ -136,12 +158,39 @@ def _dilate_ijk(unique_ijk: np.ndarray, radius: int) -> np.ndarray:
         return _fast_unique_int64(_pack_ijk(unique_ijk))
     shifted = np.clip(unique_ijk.astype(np.int64, copy=False) + _KEY_OFFSET, radius, _KEY_MASK - radius)
     base = (shifted[:, 0] << 42) | (shifted[:, 1] << 21) | shifted[:, 2]
+    if radius == 1:
+        base_s = base if (base.size <= 1 or bool(np.all(base[1:] > base[:-1]))) else _fast_unique_int64(base)
+        dz = try_dilate_sorted_1d_native(base_s, 1)
+        if dz is not None:
+            dy = try_dilate_sorted_1d_native(dz, 1 << 21)
+            if dy is not None:
+                dx = try_dilate_sorted_1d_native(dy, 1 << 42)
+                if dx is not None:
+                    return dx
     rng = range(-radius, radius + 1)
     parts = [
         base + np.int64((dx << 42) + (dy << 21) + dz)
         for dx in rng
         for dy in rng
         for dz in rng
+    ]
+    return _fast_unique_int64(np.concatenate(parts))
+
+
+def _dilate_horiz_base_keys(base_c: np.ndarray) -> np.ndarray:
+    """Expand packed 3D int64 keys horizontally (3x3, dz=0) bit-identically."""
+    if base_c.size == 0:
+        return np.empty((0,), dtype=np.int64)
+    base_s = base_c if (base_c.size <= 1 or bool(np.all(base_c[1:] > base_c[:-1]))) else _fast_unique_int64(base_c)
+    dy = try_dilate_sorted_1d_native(base_s, 1 << 21)
+    if dy is not None:
+        dx = try_dilate_sorted_1d_native(dy, 1 << 42)
+        if dx is not None:
+            return dx
+    parts = [
+        base_c + np.int64((dx << 42) + (dy << 21))
+        for dx in (-1, 0, 1)
+        for dy in (-1, 0, 1)
     ]
     return _fast_unique_int64(np.concatenate(parts))
 
@@ -544,6 +593,9 @@ class OnlineVoxelBackground:
         self.ready: bool = False
         self._is_self_bootstrapped: bool = True
         self._bootstrap_counts: dict[int, int] = {}
+        self._pending_qual_keys: list[int] = []
+        self._pre_dilated_chunks: list[np.ndarray] = []
+        self._amortize_chunk_size: int = 12000
         self._raw_voxel_keys: np.ndarray = np.empty((0,), dtype=np.int64)
         self._raw_voxel_hits: np.ndarray = np.empty((0,), dtype=np.int32)
         self._raw_active_mask: np.ndarray = np.empty((0,), dtype=bool)
@@ -617,6 +669,8 @@ class OnlineVoxelBackground:
         self.ready = False
         self._is_self_bootstrapped = True
         self._bootstrap_counts.clear()
+        self._pending_qual_keys.clear()
+        self._pre_dilated_chunks.clear()
         self._raw_voxel_keys = np.empty((0,), dtype=np.int64)
         self._raw_voxel_hits = np.empty((0,), dtype=np.int32)
         self._raw_active_mask = np.empty((0,), dtype=bool)
@@ -1079,9 +1133,21 @@ class OnlineVoxelBackground:
                     self._deactivate_raw_voxels_incremental(raw_evict)
         return newly_evicted
 
+    def _flush_pending_dilation_chunk(self) -> None:
+        if not self._pending_qual_keys:
+            return
+        chunk_k = np.asarray(self._pending_qual_keys, dtype=np.int64)
+        self._pending_qual_keys.clear()
+        chunk_k.sort()
+        dil = _dilate_ijk(_unpack_ijk(chunk_k), self.cfg.dilate_neighbors)
+        if dil.size > 0:
+            self._pre_dilated_chunks.append(dil)
+
     def observe_bootstrap(self, points: np.ndarray, *, auto_finalize: bool = True) -> bool:
         """Accumulate one frame into the bootstrap voxel background."""
         pts = np.asarray(points, dtype=np.float64)
+        min_hits = int(self.cfg.min_bootstrap_hits)
+        pending = self._pending_qual_keys
         if pts.ndim == 2 and pts.shape[1] >= 3 and len(pts) > 0:
             xyz = pts[:, :3]
             valid = _valid_range_mask(xyz, self.cfg.min_range_m, self.cfg.max_range_m)
@@ -1092,40 +1158,73 @@ class OnlineVoxelBackground:
                 for key in keys.tolist():
                     prev = counts.get(key)
                     if prev is not None:
-                        counts[key] = prev + 1
+                        nxt = prev + 1
+                        counts[key] = nxt
+                        if nxt == min_hits:
+                            pending.append(key)
                     elif len(counts) < limit:
                         counts[key] = 1
+                        if min_hits <= 1:
+                            pending.append(key)
         self.bootstrap_frames_observed += 1
+        # Amortize 3x3x3 dilation across warmup frames (before finalization frame) so the
+        # readiness transition frame never incurs a monolithic >100 ms dilation spike.
+        if (
+            len(pending) >= self._amortize_chunk_size
+            and self.bootstrap_frames_observed < self.cfg.bootstrap_frames
+        ):
+            self._flush_pending_dilation_chunk()
         if auto_finalize and self.bootstrap_frames_observed >= self.cfg.bootstrap_frames:
             self.finalize_bootstrap(is_external=False)
         return self.ready
 
-    def finalize_bootstrap(self, *, is_external: bool = False) -> int:
+    def finalize_bootstrap(self, *, is_external: bool = False, build_adjacency: bool = True) -> int:
         """Freeze accumulated bootstrap voxels into sorted dilated & angular lookup tables."""
         self._is_self_bootstrapped = not bool(is_external)
         self._carved_voxel_count = 0
         self._exempted_voxel_count = 0
         self._exemption_applied = False
-        min_hits = self.cfg.min_bootstrap_hits
-        kept_items = [(k, hits) for k, hits in self._bootstrap_counts.items() if hits >= min_hits]
-        if len(kept_items) > self.cfg.max_background_voxels:
-            kept_items.sort(key=lambda pair: (-pair[1], pair[0]))
-            kept_items = kept_items[: self.cfg.max_background_voxels]
-        if kept_items:
-            kept_items.sort(key=lambda pair: pair[0])
-            key_arr = np.fromiter((k for k, _ in kept_items), dtype=np.int64, count=len(kept_items))
-            hit_arr = np.fromiter((h for _, h in kept_items), dtype=np.int32, count=len(kept_items))
+        min_hits = int(self.cfg.min_bootstrap_hits)
+        counts = self._bootstrap_counts
+        n_total = len(counts)
+        if n_total > 0:
+            all_k = np.fromiter(counts.keys(), dtype=np.int64, count=n_total)
+            all_h = np.fromiter(counts.values(), dtype=np.int32, count=n_total)
+            keep_m = all_h >= min_hits
+            key_arr = all_k[keep_m]
+            hit_arr = all_h[keep_m]
+        else:
+            key_arr = np.empty((0,), dtype=np.int64)
+            hit_arr = np.empty((0,), dtype=np.int32)
+
+        trimmed = False
+        if key_arr.size > self.cfg.max_background_voxels:
+            trimmed = True
+            top_ord = np.lexsort((key_arr, -hit_arr))[: self.cfg.max_background_voxels]
+            key_arr = key_arr[top_ord]
+            hit_arr = hit_arr[top_ord]
+
+        if key_arr.size > 0:
+            k_ord = np.argsort(key_arr)
+            key_arr = key_arr[k_ord]
+            hit_arr = hit_arr[k_ord]
             ijk_arr = _unpack_ijk(key_arr)
             self._raw_voxel_keys = key_arr
             self._raw_voxel_hits = hit_arr
             self._raw_active_mask = np.ones(len(key_arr), dtype=bool)
             self._raw_voxel_count = len(ijk_arr)
             self._raw_voxel_centers = ((ijk_arr.astype(np.float32) + 0.5) * np.float32(self.cfg.voxel_size_m))
-            self._dilated_keys = _dilate_ijk(ijk_arr, self.cfg.dilate_neighbors)
+            if (not trimmed) and self._pre_dilated_chunks:
+                if self._pending_qual_keys:
+                    self._flush_pending_dilation_chunk()
+                self._dilated_keys = _merge_unique_sorted_chunks(self._pre_dilated_chunks)
+            else:
+                self._dilated_keys = _dilate_ijk(ijk_arr, self.cfg.dilate_neighbors)
             self._dilated_active_mask = np.ones(self._dilated_keys.size, dtype=bool)
             self._dilated_active_count = int(self._dilated_keys.size)
             self._build_far_angular_table()
-            self.build_horizontal_adjacency(level_rotation=None)
+            if build_adjacency:
+                self.build_horizontal_adjacency(level_rotation=None)
         else:
             self._raw_voxel_keys = np.empty((0,), dtype=np.int64)
             self._raw_voxel_hits = np.empty((0,), dtype=np.int32)
@@ -1145,6 +1244,8 @@ class OnlineVoxelBackground:
             self._adj_rotation = None
             self._init_carve_index()
         self._bootstrap_counts.clear()
+        self._pending_qual_keys.clear()
+        self._pre_dilated_chunks.clear()
         self.ready = True
         return self._raw_voxel_count
 
@@ -1228,12 +1329,7 @@ class OnlineVoxelBackground:
 
         ijk_u = np.clip(_unpack_ijk(base_adj) + _KEY_OFFSET, 1, _KEY_MASK - 1)
         base_c = (ijk_u[:, 0] << 42) | (ijk_u[:, 1] << 21) | ijk_u[:, 2]
-        parts = [
-            base_c + np.int64((dx << 42) + (dy << 21))
-            for dx in (-1, 0, 1)
-            for dy in (-1, 0, 1)
-        ]
-        self._adj_keys = _fast_unique_int64(np.concatenate(parts))
+        self._adj_keys = _dilate_horiz_base_keys(base_c)
         self._adj_active_mask = np.ones(self._adj_keys.size, dtype=bool)
 
         # Far-range coarse structure index for sparse perimeter fences/walls.
@@ -1603,7 +1699,7 @@ class FarRangeSceneBackground:
     def finalize(self, ground_model=None, *, is_external: bool = True) -> int:
         """Freeze far-range voxel tables and build non-ground-only elevated obstacle masks."""
         self._is_self_bootstrapped = not bool(is_external)
-        n_vox = self.fine_bg.finalize_bootstrap(is_external=is_external)
+        n_vox = self.fine_bg.finalize_bootstrap(is_external=is_external, build_adjacency=False)
         self._obs_dilated_keys = np.empty((0,), dtype=np.int64)
         self._obs_adj_keys = np.empty((0,), dtype=np.int64)
         self._obs_sph_keys = np.empty((0,), dtype=np.int64)
@@ -1638,26 +1734,36 @@ class FarRangeSceneBackground:
                         ia = np.floor((az + np.float32(180.0)) / bd).astype(np.int64)
                         ie = np.floor((el + np.float32(90.0)) / bd).astype(np.int64)
                         ir = np.floor(r / rb).astype(np.int64)
-                        parts_s = [
-                            (np.clip(ia + da, 0, 0xFFFFF) << 40)
-                            | (np.clip(ie + de, 0, 0xFFFFF) << 20)
-                            | np.clip(ir + dr, 0, 0xFFFFF)
-                            for da in (-1, 0, 1)
-                            for de in (-1, 0, 1)
-                            for dr in (-1, 0, 1)
-                        ]
-                        self._obs_sph_keys = _fast_unique_int64(np.concatenate(parts_s))
+                        sph_dil = None
+                        if (
+                            int(ia.min()) >= 1 and int(ia.max()) <= 0xFFFFE
+                            and int(ie.min()) >= 1 and int(ie.max()) <= 0xFFFFE
+                            and int(ir.min()) >= 1 and int(ir.max()) <= 0xFFFFE
+                        ):
+                            base_s = _fast_unique_int64((ia << 40) | (ie << 20) | ir)
+                            dr_s = try_dilate_sorted_1d_native(base_s, 1)
+                            if dr_s is not None:
+                                de_s = try_dilate_sorted_1d_native(dr_s, 1 << 20)
+                                if de_s is not None:
+                                    sph_dil = try_dilate_sorted_1d_native(de_s, 1 << 40)
+                        if sph_dil is not None:
+                            self._obs_sph_keys = sph_dil
+                        else:
+                            parts_s = [
+                                (np.clip(ia + da, 0, 0xFFFFF) << 40)
+                                | (np.clip(ie + de, 0, 0xFFFFF) << 20)
+                                | np.clip(ir + dr, 0, 0xFFFFF)
+                                for da in (-1, 0, 1)
+                                for de in (-1, 0, 1)
+                                for dr in (-1, 0, 1)
+                            ]
+                            self._obs_sph_keys = _fast_unique_int64(np.concatenate(parts_s))
 
                     obs_lvl = (obs_pts @ self._adj_rotation.T) if self._adj_rotation is not None else obs_pts
                     adj_k = _fast_unique_int64(_pack_points(obs_lvl, self.adj_cell_m))
                     ijk_s = np.clip(_unpack_ijk(adj_k) + _KEY_OFFSET, 1, _KEY_MASK - 1)
                     base_c = (ijk_s[:, 0] << 42) | (ijk_s[:, 1] << 21) | ijk_s[:, 2]
-                    parts_a = [
-                        base_c + np.int64((dx << 42) + (dy << 21))
-                        for dx in (-1, 0, 1)
-                        for dy in (-1, 0, 1)
-                    ]
-                    self._obs_adj_keys = _fast_unique_int64(np.concatenate(parts_a))
+                    self._obs_adj_keys = _dilate_horiz_base_keys(base_c)
         self.ready = True
         return int(n_vox)
 

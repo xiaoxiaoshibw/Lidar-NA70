@@ -188,3 +188,69 @@ def test_airborne_sil_cpp_vs_numpy_parity(monkeypatch):
     assert abs(results["cpp"][2] - results["numpy"][2]) < 1e-4
     assert abs(results["cpp"][3] - results["numpy"][3]) < 1e-4
     reset_native_loader_cache()
+
+
+def test_p11_dilate_merge_native_and_amortized_bootstrap_bit_exact(monkeypatch):
+    """P1.1: C++17 sorted 1D dilation/merge and amortized warmup chunks are 100% bit-exact vs pure NumPy."""
+    from na70_core.native_accel import try_dilate_sorted_1d_native, try_merge_unique_sorted_native
+    from na70_core.wire.background import OnlineVoxelBackground, _dilate_ijk, _fast_unique_int64, _pack_ijk
+    from na70_core.wire.config import PlaygroundBackgroundConfig
+
+    rng = np.random.default_rng(20261202)
+    ijk = rng.integers(-60, 60, size=(3500, 3), dtype=np.int64)
+    keys_sorted = _fast_unique_int64(_pack_ijk(ijk))
+
+    monkeypatch.setenv("NA70_NATIVE_BACKEND", "numpy")
+    reset_native_loader_cache()
+    dil_np = _dilate_ijk(ijk, 1)
+
+    if default_native_lib_path().is_file():
+        monkeypatch.setenv("NA70_NATIVE_BACKEND", "cpp")
+        reset_native_loader_cache()
+        dil_cpp = _dilate_ijk(ijk, 1)
+        assert bool(np.array_equal(dil_cpp, dil_np))
+
+        d1_cpp = try_dilate_sorted_1d_native(keys_sorted, 1)
+        d1_np = _fast_unique_int64(np.concatenate((keys_sorted - 1, keys_sorted, keys_sorted + 1)))
+        assert d1_cpp is not None and bool(np.array_equal(d1_cpp, d1_np))
+
+        a = keys_sorted[::2]
+        b = keys_sorted[1::2]
+        m_cpp = try_merge_unique_sorted_native(a, b)
+        assert m_cpp is not None and bool(np.array_equal(m_cpp, keys_sorted))
+
+    # Amortized warmup chunking must be 100% bit-exact vs monolithic finalize_bootstrap
+    bg_cfg = PlaygroundBackgroundConfig(
+        voxel_size_m=0.35,
+        dilate_neighbors=1,
+        bootstrap_frames=12,
+        min_bootstrap_hits=2,
+        min_range_m=7.5,
+        max_range_m=90.0,
+    )
+    frames = [rng.uniform([15.0, -20.0, -1.0], [50.0, 20.0, 4.0], size=(600, 3)) for _ in range(12)]
+    frames_static = [frames[0] + rng.normal(0.0, 0.05, frames[0].shape) for _ in range(12)]
+
+    bg_mono = OnlineVoxelBackground(bg_cfg)
+    bg_mono._amortize_chunk_size = 10**9  # disable amortization
+    bg_amort = OnlineVoxelBackground(bg_cfg)
+    bg_amort._amortize_chunk_size = 120   # force multiple warmup chunk flushes
+
+    for fr in frames_static:
+        bg_mono.observe_bootstrap(fr, auto_finalize=False)
+        bg_amort.observe_bootstrap(fr, auto_finalize=False)
+    assert bg_mono.ready is False and bg_amort.ready is False
+    assert len(bg_amort._pre_dilated_chunks) >= 2
+
+    n_m = bg_mono.finalize_bootstrap(is_external=False)
+    n_a = bg_amort.finalize_bootstrap(is_external=False)
+    assert n_a == n_m
+    assert bool(np.array_equal(bg_amort._raw_voxel_keys, bg_mono._raw_voxel_keys))
+    assert bool(np.array_equal(bg_amort._dilated_keys, bg_mono._dilated_keys))
+    assert bool(np.array_equal(bg_amort._adj_keys, bg_mono._adj_keys))
+
+    probe = rng.uniform([15.0, -20.0, -1.0], [50.0, 20.0, 4.0], size=(500, 3))
+    fg_m, _ = bg_mono.filter_frame(probe, frame_index=12, allow_online_learning=False)
+    fg_a, _ = bg_amort.filter_frame(probe, frame_index=12, allow_online_learning=False)
+    assert bool(np.array_equal(fg_a, fg_m))
+    reset_native_loader_cache()
