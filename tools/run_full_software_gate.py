@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 import gc
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -48,6 +49,7 @@ if str(WEB_DIR / "backend") not in sys.path:
     sys.path.insert(0, str(WEB_DIR / "backend"))
 
 PLAYGROUND_EXPECTED_SHA256 = "8e6e246b121d8930b544fbdb9778a1cbdb3731d7f4366776d44e76db7a87f8ed"
+DEFAULT_REAL_PCAP_BASELINE = ROOT / "Plan" / "evidence" / "software-opt-20261202" / "real_pcap_220f_baseline.json"
 
 
 def _run_cmd(cmd: list[str], *, cwd: Path = ROOT, env: dict[str, str] | None = None, timeout_s: int = 360) -> dict[str, Any]:
@@ -87,6 +89,7 @@ def _gate_pytest(quick: bool = False) -> dict[str, Any]:
         cmd.extend(["-k", "not test_real_captures_random_access"])
     res = _run_cmd(cmd, cwd=WEB_DIR, timeout_s=600)
     return {
+        "status": "PASS" if res["returncode"] == 0 else "FAIL",
         "passed": res["returncode"] == 0,
         "quick_mode": bool(quick),
         "real_1_2_pcap_fixture": "PRESENT" if has_1_2 else "SKIPPED_NO_LOCAL_PCAP",
@@ -106,6 +109,7 @@ def _gate_ros2_tests(with_wsl2: bool = False) -> dict[str, Any]:
         timeout_s=60,
     )
     out: dict[str, Any] = {
+        "status": "PASS" if win_res["returncode"] == 0 else "FAIL",
         "passed": win_res["returncode"] == 0,
         "windows_unittest": win_res,
         "wsl2_humble": {"status": "SKIPPED_BY_FLAG", "platform": "WSL2_HUMBLE_X86_64"},
@@ -124,6 +128,7 @@ def _gate_ros2_tests(with_wsl2: bool = False) -> dict[str, Any]:
             **w_res,
         }
         out["passed"] = out["passed"] and (w_res["returncode"] == 0)
+        out["status"] = "PASS" if out["passed"] else "FAIL"
     return out
 
 
@@ -137,11 +142,14 @@ def _gate_airborne_sil(out_dir: Path) -> dict[str, Any]:
             timeout_s=180,
         )
         metrics_p = sil_dir / "metrics.json"
-        summary: dict[str, Any] = {"passed": res["returncode"] == 0, **res}
+        passed_flag = res["returncode"] == 0
+        summary: dict[str, Any] = {"status": "PASS" if passed_flag else "FAIL", "passed": passed_flag, **res}
         if metrics_p.is_file():
             data = json.loads(metrics_p.read_text(encoding="utf-8"))
             ge = data.get("gate_evaluation", {})
-            summary["passed"] = bool(ge.get("all_passed")) and res["returncode"] == 0
+            passed_flag = bool(ge.get("all_passed")) and res["returncode"] == 0
+            summary["passed"] = passed_flag
+            summary["status"] = "PASS" if passed_flag else "FAIL"
             summary["passed_count"] = ge.get("passed_count")
             summary["total_count"] = ge.get("total_count")
             summary["classification"] = data.get("classification", "SYNTHETIC")
@@ -168,7 +176,12 @@ def _gate_native_and_ros2_bench() -> dict[str, Any]:
     )
 
     if not default_native_lib_path().is_file():
-        return {"passed": True, "status": "SKIPPED_NO_NATIVE_LIB", "classification": "SYNTHETIC"}
+        return {
+            "status": "SKIPPED",
+            "passed": False,
+            "skip_reason": "SKIPPED_NO_NATIVE_LIB",
+            "classification": "SYNTHETIC",
+        }
 
     rng = np.random.default_rng(20261130)
     n_pts = 20000
@@ -291,6 +304,7 @@ def _gate_native_and_ros2_bench() -> dict[str, Any]:
 
     passed = (se3_err < 1e-6) and vox_eq and (dir_err < 1e-6) and (pt_err < 1e-6)
     return {
+        "status": "PASS" if passed else "FAIL",
         "passed": passed,
         "classification": "SYNTHETIC",
         "kernels": kernels,
@@ -314,67 +328,300 @@ def _gate_native_and_ros2_bench() -> dict[str, Any]:
     }
 
 
-def _gate_ground_and_local_pcaps() -> dict[str, Any]:
-    from na70_core.wire import PlaygroundWireEngine, load_playground_wire_config
+def _round_nested(val: Any, ndigits: int = 4) -> Any:
+    if isinstance(val, float):
+        return round(val, ndigits) if np.isfinite(val) else None
+    if isinstance(val, (list, tuple)):
+        return [_round_nested(x, ndigits) for x in val]
+    if isinstance(val, dict):
+        return {str(k): _round_nested(v, ndigits) for k, v in sorted(val.items())}
+    return val
+
+
+def _summarize_latency_ms(samples: list[float]) -> dict[str, float | int | None]:
+    if not samples:
+        return {"count": 0, "p50_ms": None, "p95_ms": None, "max_ms": None}
+    arr = np.asarray(samples, dtype=np.float64)
+    return {
+        "count": int(len(arr)),
+        "p50_ms": round(float(np.percentile(arr, 50)), 3),
+        "p95_ms": round(float(np.percentile(arr, 95)), 3),
+        "max_ms": round(float(np.max(arr)), 3),
+    }
+
+
+def _canonical_frame_record(fi: int, row: dict[str, Any]) -> dict[str, Any]:
+    """Extract deterministic frame-level wire + moving-object fingerprint for golden regression."""
+    mos_compact = []
+    for mo in row.get("moving_objects") or []:
+        b3 = mo.get("bbox_3d_leveled") or {}
+        mos_compact.append({
+            "id": mo.get("object_id"),
+            "ts": mo.get("track_state"),
+            "ms": mo.get("motion_state"),
+            "cls": mo.get("semantic_label"),
+            "tier": mo.get("size_tier"),
+            "n": int(mo.get("point_count") or 0),
+            "unk": mo.get("unknown_reason"),
+            "wire": mo.get("linked_wire_track_id"),
+            "box_c": _round_nested(b3.get("center_m"), 3),
+            "box_lwh": _round_nested(b3.get("size_lwh_m"), 3),
+        })
+    mos_compact.sort(key=lambda item: (str(item.get("id")), str(item.get("cls"))))
+    return {
+        "frame": int(fi),
+        "status": str(row.get("status")),
+        "transition": row.get("transition"),
+        "evidence_role": row.get("evidence_role"),
+        "track_id": row.get("track_id"),
+        "ground_status": row.get("ground_status"),
+        "bg_voxels": int(row.get("background_voxels") or 0),
+        "fg_pts": int(row.get("foreground_points") or 0),
+        "sup_pts": int(row.get("support_point_count") or 0),
+        "seg": _round_nested(row.get("measured_segment_m"), 3),
+        "raw_seg": _round_nested(row.get("raw_observed_segment_m"), 3),
+        "box": _round_nested(row.get("box_corners"), 3),
+        "rms": _round_nested(row.get("rms_orthogonal_m"), 4),
+        "win_reason": row.get("window_policy_reason"),
+        "deskew_reason": row.get("deskew_fallback_reason"),
+        "len_diag": row.get("length_change_diagnosis"),
+        "prop_meta": _round_nested(row.get("proposal_meta"), 3),
+        "moving_objects": mos_compact,
+    }
+
+
+def _evaluate_local_pcap_session(
+    pcap_p: Path,
+    pg_cfg: Any,
+    *,
+    max_frames: int,
+    scene_spec: dict[str, Any],
+) -> dict[str, Any]:
+    import decoder  # web/backend/decoder.py
+    from na70_core.wire import PlaygroundWireEngine
+
+    gc.collect()
+    scan = decoder.scan_pcap(pcap_p)
+    eng = PlaygroundWireEngine(pg_cfg)
+    n_f = min(int(max_frames), len(scan.frames))
+
+    warmup_ms: list[float] = []
+    finalize_ms: list[float] = []
+    steady_non_upd_ms: list[float] = []
+    steady_upd_ms: list[float] = []
+
+    bg_ready_frame: int | None = None
+    steady_updates = 0
+    status_counts: dict[str, int] = {}
+    wire_measured_updates = 0
+    wire_active_updates = 0
+    moving_obj_frames = 0
+    moving_obj_total = 0
+    frame_records: list[dict[str, Any]] = []
+
+    with pcap_p.open("rb") as fh:
+        for fi in range(n_f):
+            fr = scan.frames[fi]
+            pts = decoder.decode_frame(pcap_p, fr, source=fh).astype(np.float64)
+            raw_idx = np.arange(len(pts), dtype=np.int64)
+            was_ready = bool(eng.background.ready)
+            t0 = time.perf_counter()
+            row = eng.ingest_frame(fi, float(fr["time"]), pts, raw_point_indices=raw_idx)
+            dt_ms = (time.perf_counter() - t0) * 1000.0
+            now_ready = bool(eng.background.ready)
+
+            if (not was_ready) and now_ready:
+                bg_ready_frame = fi
+                finalize_ms.append(dt_ms)
+            elif not now_ready:
+                warmup_ms.append(dt_ms)
+            elif row is not None:
+                steady_upd_ms.append(dt_ms)
+            else:
+                steady_non_upd_ms.append(dt_ms)
+
+            if row is not None:
+                st = str(row.get("status"))
+                status_counts[st] = status_counts.get(st, 0) + 1
+                if now_ready and st != "BOOTSTRAP":
+                    steady_updates += 1
+                if st == "MEASURED_CURRENT":
+                    wire_measured_updates += 1
+                if st in ("MEASURED_CURRENT", "PREDICTED_RECENT"):
+                    wire_active_updates += 1
+                mos = row.get("moving_objects") or []
+                if mos:
+                    moving_obj_frames += 1
+                    moving_obj_total += len(mos)
+                frame_records.append(_canonical_frame_record(fi, row))
+
+    records_json = json.dumps(frame_records, sort_keys=True, separators=(",", ":"))
+    frame_digest = hashlib.sha256(records_json.encode("utf-8")).hexdigest()
+
+    # Scene-specific assertions (ground_status asserted only when expected by scene)
+    checks: dict[str, bool] = {}
+    if max_frames >= int(pg_cfg.background.bootstrap_frames):
+        checks["bg_warmup_completed"] = (bg_ready_frame == int(pg_cfg.background.bootstrap_frames) - 1)
+        checks["steady_updates_present"] = steady_updates >= int(scene_spec.get("min_steady_updates", 25))
+    else:
+        checks["smoke_updates_present"] = len(frame_records) >= 1
+
+    if scene_spec.get("expected_ground_status") is not None and max_frames >= int(pg_cfg.background.bootstrap_frames):
+        checks["expected_ground_status"] = eng.ground_model.status == scene_spec["expected_ground_status"]
+    if "min_wire_active" in scene_spec and max_frames >= int(pg_cfg.background.bootstrap_frames):
+        checks["min_wire_active"] = wire_active_updates >= int(scene_spec["min_wire_active"])
+    if "max_wire_active" in scene_spec and max_frames >= int(pg_cfg.background.bootstrap_frames):
+        checks["max_wire_active"] = wire_active_updates <= int(scene_spec["max_wire_active"])
+    if "min_moving_obj_frames" in scene_spec and max_frames >= int(pg_cfg.background.bootstrap_frames):
+        checks["min_moving_obj_frames"] = moving_obj_frames >= int(scene_spec["min_moving_obj_frames"])
+
+    return {
+        "scene_id": scene_spec["scene_id"],
+        "pcap": str(pcap_p.relative_to(ROOT)),
+        "frames_processed": n_f,
+        "bg_ready_frame": bg_ready_frame,
+        "ground_status": eng.ground_model.status,
+        "update_rows": len(frame_records),
+        "steady_updates": steady_updates,
+        "wire_measured_updates": wire_measured_updates,
+        "wire_active_updates": wire_active_updates,
+        "moving_object_frames": moving_obj_frames,
+        "moving_object_total": moving_obj_total,
+        "status_counts": status_counts,
+        "frame_digest_sha256": frame_digest,
+        "latency_buckets_ms": {
+            "warmup_f0_f48": _summarize_latency_ms(warmup_ms),
+            "finalize_f49": _summarize_latency_ms(finalize_ms),
+            "steady_non_update": _summarize_latency_ms(steady_non_upd_ms),
+            "steady_update": _summarize_latency_ms(steady_upd_ms),
+        },
+        "checks": checks,
+        "ok": all(checks.values()),
+        "_frame_records": frame_records,
+    }
+
+
+def _gate_ground_and_local_pcaps(
+    *,
+    profile: str = "release",
+    baseline_path: Path = DEFAULT_REAL_PCAP_BASELINE,
+    write_baseline: bool = False,
+) -> dict[str, Any]:
+    from na70_core.wire import load_playground_wire_config
 
     pg_cfg = load_playground_wire_config()
     sha = pg_cfg.sha256()
     sha_ok = sha == PLAYGROUND_EXPECTED_SHA256
 
-    cand_pcaps = sorted(
-        list((ROOT / "radar_capture_data" / "1125").rglob("*.pcap"))
-        + list((ROOT / "radar_capture_data" / "20261116").rglob("*.pcap"))
-    )
-    if not cand_pcaps:
+    release_scenes = [
+        {
+            "scene_id": "1125_s2_receding",
+            "rel_path": Path("radar_capture_data/1125/20261125-165238-426300往远处走/raw/lidar.pcap"),
+            "min_steady_updates": 30,
+            "min_wire_active": 20,
+            "min_moving_obj_frames": 25,
+            "expected_ground_status": "GROUND_RELIABLE",
+        },
+        {
+            "scene_id": "20261116_s9_running",
+            "rel_path": Path("radar_capture_data/20261116/20261116-142124-303700跑动/raw/lidar.pcap"),
+            "min_steady_updates": 30,
+            "min_wire_active": 20,
+            "min_moving_obj_frames": 25,
+            "expected_ground_status": "GROUND_RELIABLE",
+        },
+        {
+            "scene_id": "20261116_s1_empty_wire_negative",
+            "rel_path": Path("radar_capture_data/20261116/20261116-141154-803200/raw/lidar.pcap"),
+            "min_steady_updates": 30,
+            "max_wire_active": 0,
+            "expected_ground_status": "GROUND_RELIABLE",
+        },
+    ]
+
+    missing_pcaps = [str(s["rel_path"]) for s in release_scenes if not (ROOT / s["rel_path"]).is_file()]
+    if missing_pcaps:
         return {
-            "passed": sha_ok,
+            "status": "SKIPPED" if sha_ok else "FAIL",
+            "passed": False,
+            "profile": profile,
             "wire_playground_sha256": sha,
             "wire_playground_sha256_exact": sha_ok,
             "local_pcap_regression_status": "SKIPPED_NO_LOCAL_PCAP",
+            "missing_pcaps": missing_pcaps,
             "pcaps_evaluated": [],
         }
 
-    import decoder  # web/backend/decoder.py
+    max_frames = 35 if profile == "smoke" else 220
+    evals: list[dict[str, Any]] = []
+    baseline_out: dict[str, Any] = {
+        "schema_version": "na70-real-pcap-220f-baseline-v1",
+        "wire_playground_sha256": sha,
+        "frames_per_scene": max_frames,
+        "scenes": {},
+    }
 
-    # Evaluate up to 3 representative local PCAPs (35 frames each) for zero-crash causal replay
-    sample_pcaps = []
-    for p in cand_pcaps:
-        if "往远处走" in str(p) or "左右" in str(p) or "142124" in str(p):
-            sample_pcaps.append(p)
-    if not sample_pcaps:
-        sample_pcaps = cand_pcaps[:2]
-    sample_pcaps = sample_pcaps[:3]
+    existing_baseline = None
+    if profile == "release" and (not write_baseline) and baseline_path.is_file():
+        existing_baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
 
-    evals = []
     all_ok = sha_ok
-    for pcap_p in sample_pcaps:
-        gc.collect()
-        scan = decoder.scan_pcap(pcap_p)
-        eng = PlaygroundWireEngine(pg_cfg)
-        n_f = min(35, len(scan.frames))
-        updates = 0
-        with pcap_p.open("rb") as fh:
-            for fi in range(n_f):
-                fr = scan.frames[fi]
-                pts = decoder.decode_frame(pcap_p, fr, source=fh).astype(np.float64)
-                r = eng.ingest_frame(fi, float(fr["time"]), pts)
-                if r is not None:
-                    updates += 1
-        evals.append({
-            "pcap": str(pcap_p.relative_to(ROOT)),
-            "frames_processed": n_f,
-            "update_rows": updates,
-            "ground_status": eng.ground_model.status,
-            "ok": updates >= 1,
-        })
-        all_ok = all_ok and (updates >= 1)
+    baseline_matches: dict[str, Any] = {}
+    for spec in release_scenes:
+        pcap_p = ROOT / spec["rel_path"]
+        ev = _evaluate_local_pcap_session(pcap_p, pg_cfg, max_frames=max_frames, scene_spec=spec)
+        records = ev.pop("_frame_records")
+        sid = spec["scene_id"]
+        if write_baseline and profile == "release":
+            baseline_out["scenes"][sid] = {
+                "pcap": ev["pcap"],
+                "frames_processed": ev["frames_processed"],
+                "bg_ready_frame": ev["bg_ready_frame"],
+                "ground_status": ev["ground_status"],
+                "status_counts": ev["status_counts"],
+                "wire_measured_updates": ev["wire_measured_updates"],
+                "wire_active_updates": ev["wire_active_updates"],
+                "moving_object_frames": ev["moving_object_frames"],
+                "moving_object_total": ev["moving_object_total"],
+                "frame_digest_sha256": ev["frame_digest_sha256"],
+                "frame_records": records,
+            }
+        elif existing_baseline is not None and sid in (existing_baseline.get("scenes") or {}):
+            ref = existing_baseline["scenes"][sid]
+            digest_eq = ev["frame_digest_sha256"] == ref.get("frame_digest_sha256")
+            first_diff = None
+            if not digest_eq:
+                ref_recs = ref.get("frame_records") or []
+                for idx_r, (cur_r, ref_r) in enumerate(zip(records, ref_recs)):
+                    if cur_r != ref_r:
+                        first_diff = {"row_index": idx_r, "frame": cur_r.get("frame"), "actual": cur_r, "expected": ref_r}
+                        break
+                if first_diff is None and len(records) != len(ref_recs):
+                    first_diff = {"length_mismatch": [len(records), len(ref_recs)]}
+            ev["baseline_digest_exact"] = digest_eq
+            if first_diff is not None:
+                ev["baseline_first_diff"] = first_diff
+            ev["ok"] = bool(ev["ok"]) and digest_eq
+            baseline_matches[sid] = digest_eq
+
+        evals.append(ev)
+        all_ok = all_ok and bool(ev["ok"])
+
+    if write_baseline and profile == "release":
+        baseline_path.parent.mkdir(parents=True, exist_ok=True)
+        baseline_path.write_text(json.dumps(baseline_out, indent=2, ensure_ascii=False), encoding="utf-8")
 
     return {
+        "status": "PASS" if all_ok else "FAIL",
         "passed": all_ok,
+        "profile": profile,
+        "frames_per_scene": max_frames,
         "wire_playground_sha256": sha,
         "wire_playground_sha256_exact": sha_ok,
-        "local_pcap_regression_status": "EVALUATED_LOCAL_REAL_PCAP",
-        "local_pcaps_discovered": len(cand_pcaps),
+        "local_pcap_regression_status": "EVALUATED_LOCAL_REAL_PCAP_STEADY_220F" if profile == "release" else "EVALUATED_LOCAL_REAL_PCAP_SMOKE_35F",
+        "baseline_path": str(baseline_path.relative_to(ROOT)) if baseline_path.is_relative_to(ROOT) else str(baseline_path),
+        "baseline_checked": bool(baseline_matches),
+        "baseline_matches": baseline_matches,
         "pcaps_evaluated": evals,
     }
 
@@ -382,7 +629,8 @@ def _gate_ground_and_local_pcaps() -> dict[str, Any]:
 def _gate_frontend_build() -> dict[str, Any]:
     npm_exe = shutil.which("npm.cmd") or shutil.which("npm") or "npm"
     res = _run_cmd([npm_exe, "run", "build"], cwd=FRONTEND_DIR, timeout_s=180)
-    return {"passed": res["returncode"] == 0, **res}
+    ok = res["returncode"] == 0
+    return {"status": "PASS" if ok else "FAIL", "passed": ok, **res}
 
 
 def _gate_s3_and_s4_contracts() -> dict[str, Any]:
@@ -399,8 +647,10 @@ def _gate_s3_and_s4_contracts() -> dict[str, Any]:
     r_train = _run_cmd([sys.executable, str(ROOT / "tools" / "train_range_view_seg.py"), "--check-contract"])
     r_rknn = _run_cmd([sys.executable, str(ROOT / "tools" / "export_semantics_rknn.py")])
     s4_ok = (r_train["returncode"] == 0) and (r_rknn["returncode"] == 0)
+    ok = s3_ok and s4_ok
     return {
-        "passed": s3_ok and s4_ok,
+        "status": "PASS" if ok else "FAIL",
+        "passed": ok,
         "s3_all_modules_under_1200_lines": s3_ok,
         "s3_line_counts": line_counts,
         "s4_contract_status": "RANGE_VIEW_NUMPY_CONTRACT_VERIFIED / ONNX_RKNN_NOT_EVALUATED",
@@ -410,8 +660,13 @@ def _gate_s3_and_s4_contracts() -> dict[str, Any]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="NA70 Full-Stack Software Regression Gate (S0-S5)")
-    ap.add_argument("--output-dir", type=Path, default=ROOT / "Plan/evidence/software-opt-20261130")
+    ap = argparse.ArgumentParser(description="NA70 Full-Stack Software Regression Gate (S0-S5 + Release Gate)")
+    ap.add_argument("--output-dir", type=Path, default=ROOT / "Plan/evidence/software-opt-20261202")
+    ap.add_argument("--profile", choices=("release", "smoke"), default="release",
+                    help="release=220f steady-state real-PCAP golden check & strict SKIPPED non-pass; smoke=35f quick check")
+    ap.add_argument("--baseline-json", type=Path, default=DEFAULT_REAL_PCAP_BASELINE)
+    ap.add_argument("--write-real-pcap-baseline", action="store_true",
+                    help="Freeze current 220f real-PCAP frame records into --baseline-json instead of comparing")
     ap.add_argument("--quick-pytest", action="store_true", help="Run targeted S0-S4 pytest subset instead of full web/tests")
     ap.add_argument("--with-wsl2", action="store_true", help="Also execute ROS2 unit tests inside WSL2 Humble")
     args = ap.parse_args()
@@ -426,20 +681,30 @@ def main() -> int:
         "airborne_200m_sil_19_gates": _gate_airborne_sil(out_dir),
         "cpp17_vs_numpy_native_bench": _gate_native_and_ros2_bench(),
         "s3_modules_and_s4_contract": _gate_s3_and_s4_contracts(),
-        "ground_config_and_local_pcaps": _gate_ground_and_local_pcaps(),
+        "ground_config_and_local_pcaps": _gate_ground_and_local_pcaps(
+            profile=args.profile,
+            baseline_path=args.baseline_json,
+            write_baseline=bool(args.write_real_pcap_baseline),
+        ),
         "frontend_npm_build": _gate_frontend_build(),
         "ros2_wire_tracker_tests": _gate_ros2_tests(with_wsl2=args.with_wsl2),
         "pytest_web_tests": _gate_pytest(quick=args.quick_pytest),
     }
 
-    all_passed = all(bool(v.get("passed")) for v in gates.values())
-    passed_cnt = sum(1 for v in gates.values() if v.get("passed"))
+    passed_cnt = sum(1 for v in gates.values() if v.get("status") == "PASS")
+    skipped_cnt = sum(1 for v in gates.values() if v.get("status") == "SKIPPED")
+    failed_cnt = sum(1 for v in gates.values() if v.get("status") not in ("PASS", "SKIPPED"))
+    # Honest release accounting: SKIPPED gates NEVER count as PASS and block release readiness.
+    all_passed = (failed_cnt == 0) and (skipped_cnt == 0 if args.profile == "release" else True)
     payload = {
-        "schema_version": "na70-full-software-gate-v1",
+        "schema_version": "na70-full-software-gate-v2",
+        "profile": args.profile,
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "elapsed_s": round(time.perf_counter() - t_all, 3),
         "all_passed": all_passed,
         "passed_count": passed_cnt,
+        "failed_count": failed_cnt,
+        "skipped_count": skipped_cnt,
         "total_count": len(gates),
         "honest_labels": {
             "airborne_sil": "SYNTHETIC",
@@ -461,9 +726,13 @@ def main() -> int:
     }
     (out_dir / "metrics.json").write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
 
-    print(f"=== NA70 Full-Stack Software Gate | {passed_cnt}/{len(gates)} {'ALL PASS' if all_passed else 'FAILED'} | {payload['elapsed_s']}s ===")
+    summary_tag = "ALL PASS" if all_passed else ("INCOMPLETE_SKIPPED" if failed_cnt == 0 else "FAILED")
+    print(
+        f"=== NA70 Full-Stack Software Gate [{args.profile}] | "
+        f"PASS={passed_cnt} FAIL={failed_cnt} SKIP={skipped_cnt} / {len(gates)} -> {summary_tag} | {payload['elapsed_s']}s ==="
+    )
     for k, v in gates.items():
-        print(f"  [{'PASS' if v.get('passed') else 'FAIL'}] {k}")
+        print(f"  [{v.get('status', 'FAIL'):7s}] {k}")
     return 0 if all_passed else 1
 
 
