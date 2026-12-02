@@ -40,6 +40,19 @@ CONFLICT_SAFE_PASS_BY = "SAFE_PASS_BY"
 CONFLICT_RECEDING_CLEAR = "RECEDING_CLEAR"
 CONFLICT_UNKNOWN_MOTION = "UNKNOWN_MOTION"
 
+PASS_GEOM_LATERAL = "LATERAL_BYPASS"
+PASS_GEOM_OVERHEAD = "OVERHEAD_FLYOVER"
+PASS_GEOM_UNDERPASS = "UNDERPASS"
+PASS_GEOM_COLLISION = "COLLISION_COURSE"
+PASS_GEOM_RECEDING = "RECEDING"
+PASS_GEOM_UNKNOWN = "UNKNOWN"
+
+MOTION_MODEL_VALID = "VALID"
+MOTION_MODEL_UNTRUSTED = "UNTRUSTED_OR_MISSING_MOTION"
+MOTION_MODEL_UNMODELED_ROTATION = "UNMODELED_NON_YAW_ROTATION"
+MOTION_MODEL_TURN_ARC_TRUNCATED = "TURN_ARC_HORIZON_TRUNCATED"
+MOTION_MODEL_LONG_HORIZON = "LONG_HORIZON_EXCEEDED"
+
 ALERT_SEVERITY_RANK = {
     ALERT_CLEAR: 0,
     ALERT_ADVISORY: 1,
@@ -252,6 +265,99 @@ def _extract_uncertainty_95_m(trk: Mapping[str, Any]) -> float:
     return unc_95
 
 
+def _extract_uncertainty_schedule(trk: Mapping[str, Any]) -> tuple[float, tuple[tuple[float, float], ...]]:
+    """Extract instantaneous ``base_unc_95_m`` and sorted IMM ``(horizon_s, conf95_perp_m)`` schedule."""
+    base_unc = _extract_uncertainty_95_m(trk)
+    pts_map: dict[float, float] = {}
+    fc_multi = trk.get("forecast_multistep")
+    if isinstance(fc_multi, Sequence) and not isinstance(fc_multi, (str, bytes)):
+        for fc in fc_multi:
+            if not isinstance(fc, Mapping):
+                continue
+            h_raw = fc.get("horizon_s", fc.get("dt_effective_s"))
+            r_raw = fc.get("conf95_perp_m", fc.get("normal_conf95_m"))
+            if h_raw is None or r_raw is None:
+                continue
+            h_val = float(h_raw)
+            r_val = float(r_raw)
+            if math.isfinite(h_val) and math.isfinite(r_val) and h_val > 0.0 and r_val >= 0.0:
+                pts_map[h_val] = max(pts_map.get(h_val, 0.0), r_val)
+    if not pts_map:
+        forecasts = trk.get("imm_forecasts") or trk.get("forecast_horizons") or {}
+        if isinstance(forecasts, Mapping):
+            for k_h, fc in forecasts.items():
+                if not isinstance(fc, Mapping):
+                    continue
+                try:
+                    h_val = float(fc.get("horizon_s", k_h))
+                except (TypeError, ValueError):
+                    continue
+                r_raw = fc.get("normal_conf95_m", fc.get("conf95_perp_m"))
+                if r_raw is None:
+                    continue
+                r_val = float(r_raw)
+                if math.isfinite(h_val) and math.isfinite(r_val) and h_val > 0.0 and r_val >= 0.0:
+                    pts_map[h_val] = max(pts_map.get(h_val, 0.0), r_val)
+    schedule = tuple(sorted(pts_map.items(), key=lambda kv: kv[0]))
+    return base_unc, schedule
+
+
+def _evaluate_time_envelope(
+    taus: np.ndarray,
+    *,
+    base_r_eff_m: float,
+    safety_margin_m: float | None = None,
+    base_uncertainty_95_m: float | None = None,
+    uncertainty_schedule: Sequence[tuple[float, float]] | None = None,
+    uncertainty_growth_mps: float = 0.0,
+) -> np.ndarray:
+    """Evaluate conservative time-dependent clearance envelope ``R_eff(tau)`` at each ``tau >= 0``."""
+    t_arr = np.maximum(0.0, np.asarray(taus, dtype=np.float64))
+    r_base = max(0.0, float(base_r_eff_m))
+    growth_floor = max(0.0, float(uncertainty_growth_mps))
+
+    clean_sched: list[tuple[float, float]] = []
+    if uncertainty_schedule is not None:
+        for item in uncertainty_schedule:
+            if len(item) != 2:
+                continue
+            ht, hr = float(item[0]), float(item[1])
+            if math.isfinite(ht) and math.isfinite(hr) and ht > 0.0 and hr >= 0.0:
+                clean_sched.append((ht, hr))
+        clean_sched.sort(key=lambda kv: kv[0])
+
+    if clean_sched:
+        u0 = (
+            max(0.0, float(base_uncertainty_95_m))
+            if base_uncertainty_95_m is not None
+            else min(r_base, clean_sched[0][1])
+        )
+        margin = (
+            max(0.0, float(safety_margin_m))
+            if safety_margin_m is not None
+            else max(0.0, r_base - u0)
+        )
+        t_first, r_first = clean_sched[0]
+        t_last, r_last = clean_sched[-1]
+        r_zero_perp = min(u0, r_first)
+        ts_grid = np.array([0.0] + [kv[0] for kv in clean_sched], dtype=np.float64)
+        rs_grid = np.array([r_zero_perp] + [kv[1] for kv in clean_sched], dtype=np.float64)
+        rs_grid = np.maximum.accumulate(rs_grid)
+        r_interp = np.interp(t_arr, ts_grid, rs_grid)
+        if len(clean_sched) >= 2 and (t_last - t_first) > 1e-6:
+            slope = max(0.0, (float(rs_grid[-1]) - float(rs_grid[1])) / (t_last - t_first))
+        else:
+            slope = max(0.0, (float(rs_grid[-1]) - float(rs_grid[0])) / max(t_last, 1e-3))
+        eff_slope = max(slope, growth_floor)
+        extra = np.maximum(0.0, t_arr - t_last) * eff_slope
+        unc_tau = np.maximum(u0, r_interp + extra)
+        return np.maximum(r_base, margin + unc_tau)
+
+    if growth_floor > 0.0:
+        return r_base + growth_floor * t_arr
+    return np.full_like(t_arr, r_base, dtype=np.float64)
+
+
 def compute_wire_cpa_tcpa(
     curve_points_m: np.ndarray,
     *,
@@ -259,6 +365,12 @@ def compute_wire_cpa_tcpa(
     omega_own_sensor_radps: np.ndarray | None = None,
     up_vector: Sequence[float] = (0.0, 0.0, 1.0),
     r_eff_m: float = 15.0,
+    safety_margin_m: float | None = None,
+    base_uncertainty_95_m: float | None = None,
+    uncertainty_schedule: Sequence[tuple[float, float]] | None = None,
+    uncertainty_growth_mps: float = 0.0,
+    motion_trusted: bool = True,
+    trusted_safe_horizon_s: float = 8.0,
     current_conservative_clearance_m: float | None = None,
     closing_speed_mps: float | None = None,
     horizon_s: float = 15.0,
@@ -268,13 +380,18 @@ def compute_wire_cpa_tcpa(
     flyover_min_vertical_clearance_m: float = 20.0,
     min_speed_mps: float = 0.50,
 ) -> dict[str, Any]:
-    """Compute 3D straight + constant-turn-rate CPA / TCPA & flyover conflict geometry.
+    """Compute 3D straight + constant-yaw-rate CPA / TCPA & fail-safe pass-by geometry.
 
     Strictly causal: operates solely on current sensor-frame wire curve samples and
-    instantaneous causal ownship linear/angular velocity.
+    instantaneous causal ownship linear/angular velocity. Explicitly separates
+    ``LATERAL_BYPASS``, ``OVERHEAD_FLYOVER`` (enforcing ``flyover_min_vertical_clearance_m``),
+    and ``UNDERPASS`` (never downgraded to ``SAFE_PASS_BY``), evaluates time-growing
+    uncertainty envelopes ``R_eff(tau)`` across lookahead timestamps, and forbids alert
+    downgrades whenever motion inputs are untrusted, non-yaw pitch/roll rates exceed
+    the horizontal turn model, the 105-deg turn arc saturates before CPA, or lookahead
+    exceeds ``trusted_safe_horizon_s``.
     """
-    q = np.asarray(curve_points_m, dtype=np.float64)
-    if q.ndim != 2 or q.shape[1] != 3 or len(q) == 0:
+    def _unknown_payload(validity: str = MOTION_MODEL_UNTRUSTED) -> dict[str, Any]:
         return {
             "cpa_miss_distance_m": None,
             "conservative_cpa_clearance_m": None,
@@ -283,51 +400,57 @@ def compute_wire_cpa_tcpa(
             "straight_tcpa_s": None,
             "turn_cpa_miss_distance_m": None,
             "turn_tcpa_s": None,
+            "horiz_miss_distance_m": None,
             "flyover_vertical_clearance_m": None,
+            "cpa_effective_envelope_m": round(max(0.0, float(r_eff_m)), 3),
+            "pass_geometry": PASS_GEOM_UNKNOWN,
+            "motion_model_validity": validity,
+            "safe_downgrade_allowed": False,
             "conflict_geometry": CONFLICT_UNKNOWN_MOTION,
         }
+
+    q = np.asarray(curve_points_m, dtype=np.float64)
+    if q.ndim != 2 or q.shape[1] != 3 or len(q) == 0:
+        return _unknown_payload(MOTION_MODEL_UNTRUSTED)
 
     up_arr = np.asarray(up_vector, dtype=np.float64).reshape(3)
     up_n = float(np.linalg.norm(up_arr))
     up_u = up_arr / up_n if (math.isfinite(up_n) and up_n > 1e-12) else np.array([0.0, 0.0, 1.0], dtype=np.float64)
 
     if v_own_sensor_mps is None:
-        return {
-            "cpa_miss_distance_m": None,
-            "conservative_cpa_clearance_m": None,
-            "tcpa_s": None,
-            "straight_cpa_miss_distance_m": None,
-            "straight_tcpa_s": None,
-            "turn_cpa_miss_distance_m": None,
-            "turn_tcpa_s": None,
-            "flyover_vertical_clearance_m": None,
-            "conflict_geometry": CONFLICT_UNKNOWN_MOTION,
-        }
+        return _unknown_payload(MOTION_MODEL_UNTRUSTED)
 
     v = np.asarray(v_own_sensor_mps, dtype=np.float64).reshape(3)
     v2 = float(np.dot(v, v))
     speed = math.sqrt(max(0.0, v2))
     if not np.isfinite(v).all() or speed < float(min_speed_mps):
-        return {
-            "cpa_miss_distance_m": None,
-            "conservative_cpa_clearance_m": None,
-            "tcpa_s": None,
-            "straight_cpa_miss_distance_m": None,
-            "straight_tcpa_s": None,
-            "turn_cpa_miss_distance_m": None,
-            "turn_tcpa_s": None,
-            "flyover_vertical_clearance_m": None,
-            "conflict_geometry": CONFLICT_UNKNOWN_MOTION,
-        }
+        return _unknown_payload(MOTION_MODEL_UNTRUSTED)
 
     T_h = max(0.5, float(horizon_s))
+    safe_margin = max(0.0, float(flyover_safe_margin_m))
+    min_vert_clr = max(0.0, float(flyover_min_vertical_clearance_m))
+    trusted_h = max(0.5, float(trusted_safe_horizon_s))
+
+    def _env_at(taus_in: np.ndarray) -> np.ndarray:
+        return _evaluate_time_envelope(
+            taus_in,
+            base_r_eff_m=r_eff_m,
+            safety_margin_m=safety_margin_m,
+            base_uncertainty_95_m=base_uncertainty_95_m,
+            uncertainty_schedule=uncertainty_schedule,
+            uncertainty_growth_mps=uncertainty_growth_mps,
+        )
+
     # 1. Exact analytical straight-line CPA on tau in [0, T_h] and unbounded forward ray tau >= 0
     tau_unb = np.maximum(0.0, (q @ v) / v2)
     diff_unb = q - tau_unb[:, None] * v[None, :]
     d_unb = np.linalg.norm(diff_unb, axis=1)
+    env_unb = _env_at(tau_unb)
+    clr_unb = d_unb - env_unb
     best_unb_j = int(np.argmin(d_unb))
     ray_miss_m = float(d_unb[best_unb_j])
     ray_tau_s = float(tau_unb[best_unb_j])
+    ray_min_clr_m = float(np.min(clr_unb))
 
     tau_str = np.clip(tau_unb, 0.0, T_h)
     diff_str = q - tau_str[:, None] * v[None, :]
@@ -336,34 +459,68 @@ def compute_wire_cpa_tcpa(
     straight_cpa_m = float(d_str[best_str_j])
     straight_tcpa_s = float(tau_str[best_str_j])
 
-    # Horizontal-projection vertical flyover clearance at closest horizontal pass along forward ray
+    # Time-indexed straight trajectory clearance check across [0, T_h] so growing R_eff(tau)
+    # is compared against geometric distance at EVERY predicted timestamp (not only static t=0).
+    env_str_pts = _env_at(tau_str)
+    straight_min_clr_m = float(np.min(d_str - env_str_pts))
+    straight_env_at_cpa = float(env_str_pts[best_str_j])
+    if uncertainty_schedule or float(uncertainty_growth_mps) > 0.0:
+        n_g = max(31, int(turn_samples))
+        tau_grid = np.linspace(0.0, T_h, n_g, dtype=np.float64)
+        p_str_g = tau_grid[:, None] * v[None, :]
+        d_str_g = np.linalg.norm(p_str_g[:, None, :] - q[None, :, :], axis=2)
+        env_g = _env_at(tau_grid)
+        clr_str_g = np.min(d_str_g, axis=1) - env_g
+        min_g_idx = int(np.argmin(clr_str_g))
+        if float(clr_str_g[min_g_idx]) < straight_min_clr_m:
+            straight_min_clr_m = float(clr_str_g[min_g_idx])
+            straight_env_at_cpa = max(straight_env_at_cpa, float(env_g[min_g_idx]))
+
+    # Horizontal-projection miss distance & vertical flyover clearance at closest horizontal pass
     v_h = v - float(np.dot(v, up_u)) * up_u
     v_h2 = float(np.dot(v_h, v_h))
+    q_h = q - (q @ up_u)[:, None] * up_u
     if v_h2 >= 0.25:
-        q_h = q - (q @ up_u)[:, None] * up_u[None, :]
         tau_h = np.maximum(0.0, (q_h @ v_h) / v_h2)
         d_h = np.linalg.norm(q_h - tau_h[:, None] * v_h[None, :], axis=1)
         best_hj = int(np.argmin(d_h))
+        horiz_miss_m = float(d_h[best_hj])
         p_ac_h = float(tau_h[best_hj]) * v
         flyover_vert_m = float(np.dot(p_ac_h - q[best_hj], up_u))
     else:
+        d_h0 = np.linalg.norm(q_h, axis=1)
+        horiz_miss_m = float(np.min(d_h0))
         p_ac_c = float(tau_unb[best_unb_j]) * v
         flyover_vert_m = float(np.dot(p_ac_c - q[best_unb_j], up_u))
 
-    # 2. Constant-turn-rate 3D arc model (sustained yaw turn around gravity up_vector)
+    # 2. Constant-yaw-rate 3D arc model + explicit detection of unmodeled non-yaw (pitch/roll) rates
     turn_cpa_m: float | None = None
     turn_tcpa_s: float | None = None
+    turn_min_clr_m: float | None = None
+    turn_env_at_cpa: float | None = None
     turn_p_ac: np.ndarray | None = None
     turn_q_pt: np.ndarray | None = None
+    unmodeled_non_yaw_rotation = False
+    turn_arc_truncated = False
+
     if omega_own_sensor_radps is not None:
         om = np.asarray(omega_own_sensor_radps, dtype=np.float64).reshape(3)
         if np.isfinite(om).all():
             om_yaw = float(np.dot(om, up_u))
+            om_non_yaw = om - om_yaw * up_u
+            non_yaw_rate = float(np.linalg.norm(om_non_yaw))
+            # Do NOT equate body pitch rate to flight-path pitch rate; instead explicitly
+            # flag unmodeled pitch/roll maneuvers so alerts are never downgraded.
+            if non_yaw_rate >= float(turn_min_omega_radps):
+                unmodeled_non_yaw_rotation = True
+
             abs_om = abs(om_yaw)
             if abs_om >= float(turn_min_omega_radps):
                 # Cap turn arc to <= 105 deg so sustained turns catch corridor cut-ins
                 # without looping backwards 180-360 deg.
                 t_turn_max = min(T_h, math.radians(105.0) / abs_om)
+                if t_turn_max < T_h - 1e-6 and ray_tau_s > t_turn_max:
+                    turn_arc_truncated = True
                 n_s = max(9, int(turn_samples))
                 taus = np.linspace(0.0, t_turn_max, n_s, dtype=np.float64)
                 u_turn = up_u if om_yaw >= 0.0 else -up_u
@@ -378,18 +535,33 @@ def compute_wire_cpa_tcpa(
                 )
                 diff_t = p_turn[:, None, :] - q[None, :, :]
                 d2_t = np.einsum("kmj,kmj->km", diff_t, diff_t)
-                flat_i = int(np.argmin(d2_t))
+                d_t = np.sqrt(np.maximum(0.0, d2_t))
+                flat_i = int(np.argmin(d_t))
                 best_k, best_tj = divmod(flat_i, len(q))
-                turn_cpa_m = float(math.sqrt(max(0.0, float(d2_t[best_k, best_tj]))))
+                turn_cpa_m = float(d_t[best_k, best_tj])
                 turn_tcpa_s = float(taus[best_k])
                 turn_p_ac = p_turn[best_k]
                 turn_q_pt = q[best_tj]
 
-    # 3. Conservative effective CPA = min(straight, turn)
-    turn_is_worse = turn_cpa_m is not None and turn_cpa_m < straight_cpa_m
+                env_t = _env_at(taus)
+                clr_t_per_tau = np.min(d_t, axis=1) - env_t
+                best_ck = int(np.argmin(clr_t_per_tau))
+                turn_min_clr_m = float(clr_t_per_tau[best_ck])
+                turn_env_at_cpa = float(max(env_t[best_k], env_t[best_ck]))
+
+    # 3. Conservative effective CPA = worst of straight vs turn (both geometric & time-indexed envelope)
+    turn_is_worse = (
+        turn_cpa_m is not None
+        and (
+            turn_cpa_m < straight_cpa_m
+            or (turn_min_clr_m is not None and turn_min_clr_m < straight_min_clr_m)
+        )
+    )
     if turn_is_worse and turn_cpa_m is not None and turn_tcpa_s is not None:
         eff_cpa_m = turn_cpa_m
         eff_tcpa_s = turn_tcpa_s
+        eff_min_clr_m = min(straight_min_clr_m, turn_min_clr_m) if turn_min_clr_m is not None else straight_min_clr_m
+        eff_r_eff_m = max(straight_env_at_cpa, turn_env_at_cpa or straight_env_at_cpa)
         if turn_p_ac is not None and turn_q_pt is not None:
             turn_vert = float(np.dot(turn_p_ac - turn_q_pt, up_u))
             if abs(turn_vert) < abs(flyover_vert_m):
@@ -397,15 +569,16 @@ def compute_wire_cpa_tcpa(
     else:
         eff_cpa_m = straight_cpa_m
         eff_tcpa_s = straight_tcpa_s
+        eff_min_clr_m = straight_min_clr_m
+        eff_r_eff_m = straight_env_at_cpa
 
-    eff_envelope_m = float(r_eff_m) + float(flyover_safe_margin_m)
-    cons_cpa_clr = max(0.0, eff_cpa_m - float(r_eff_m))
+    eff_envelope_m = float(eff_r_eff_m) + safe_margin
+    cons_cpa_clr = max(0.0, float(eff_min_clr_m))
     cur_clr_safe = (
         current_conservative_clearance_m is None
-        or float(current_conservative_clearance_m) > float(flyover_safe_margin_m)
+        or float(current_conservative_clearance_m) > safe_margin
     )
 
-    # Classify conflict geometry conservatively
     if closing_speed_mps is None:
         d_now = np.linalg.norm(q, axis=1)
         i_now = int(np.argmin(d_now))
@@ -413,28 +586,82 @@ def compute_wire_cpa_tcpa(
         eff_closing = float(np.dot(v, q[i_now])) / max(r_now, 1e-9)
     else:
         eff_closing = float(closing_speed_mps)
+
     is_receding = (
         ray_tau_s <= 1e-6
         and eff_closing <= 0.0
-        and (turn_cpa_m is None or turn_cpa_m > eff_envelope_m)
+        and (turn_min_clr_m is None or turn_min_clr_m > safe_margin)
     )
+
+    # 4. Motion-model validity gate: fail-closed whenever assumptions are exceeded
+    if not bool(motion_trusted):
+        motion_validity = MOTION_MODEL_UNTRUSTED
+    elif unmodeled_non_yaw_rotation:
+        motion_validity = MOTION_MODEL_UNMODELED_ROTATION
+    elif turn_arc_truncated:
+        motion_validity = MOTION_MODEL_TURN_ARC_TRUNCATED
+    elif (not is_receding) and (eff_tcpa_s > trusted_h or ray_tau_s > trusted_h):
+        motion_validity = MOTION_MODEL_LONG_HORIZON
+    else:
+        motion_validity = MOTION_MODEL_VALID
+
+    # 5. Explicitly separate RECEDING / LATERAL_BYPASS / OVERHEAD_FLYOVER / UNDERPASS / COLLISION_COURSE
     if is_receding and cur_clr_safe:
+        pass_geom = PASS_GEOM_RECEDING
+    elif horiz_miss_m > eff_envelope_m:
+        pass_geom = PASS_GEOM_LATERAL
+    elif flyover_vert_m > 0.0:
+        pass_geom = PASS_GEOM_OVERHEAD
+    else:
+        pass_geom = PASS_GEOM_UNDERPASS if abs(flyover_vert_m) > 1e-3 else PASS_GEOM_COLLISION
+
+    # Strict safe-downgrade gates:
+    # - Receding: trusted motion & no unmodeled non-yaw rotation & currently clear
+    # - Lateral bypass: horizontally outside envelope, 3D time-indexed clearance > safe_margin, valid model
+    # - Overhead flyover: vertical clearance >= flyover_min_vertical_clearance_m AND time-indexed clearance > safe_margin, valid model
+    # - Underpass: NEVER allowed to downgrade CAUTION/WARNING to ADVISORY
+    receding_safe = (
+        is_receding
+        and cur_clr_safe
+        and bool(motion_trusted)
+        and (not unmodeled_non_yaw_rotation)
+    )
+    envelope_clear = (
+        eff_min_clr_m > safe_margin
+        and ray_min_clr_m > safe_margin
+        and cur_clr_safe
+        and (turn_min_clr_m is None or turn_min_clr_m > safe_margin)
+    )
+    lateral_safe = (
+        pass_geom == PASS_GEOM_LATERAL
+        and envelope_clear
+        and motion_validity == MOTION_MODEL_VALID
+    )
+    overhead_safe = (
+        pass_geom == PASS_GEOM_OVERHEAD
+        and flyover_vert_m >= min_vert_clr
+        and envelope_clear
+        and motion_validity == MOTION_MODEL_VALID
+    )
+    safe_downgrade_allowed = bool(receding_safe or lateral_safe or overhead_safe)
+
+    # 6. Classify conflict geometry conservatively
+    if receding_safe:
         conflict_geom = CONFLICT_RECEDING_CLEAR
     elif (
-        turn_cpa_m is not None
-        and turn_cpa_m <= eff_envelope_m
-        and ray_miss_m > eff_envelope_m
+        turn_min_clr_m is not None
+        and turn_min_clr_m <= safe_margin
+        and ray_min_clr_m > safe_margin
     ):
         conflict_geom = CONFLICT_TURN_CUT_IN
-    elif ray_miss_m <= eff_envelope_m or eff_cpa_m <= eff_envelope_m:
-        conflict_geom = (
-            CONFLICT_TURN_CUT_IN
-            if (turn_cpa_m is not None and turn_cpa_m < straight_cpa_m - 1.5 and turn_cpa_m <= eff_envelope_m)
-            else CONFLICT_DIRECT
-        )
-    elif cur_clr_safe:
-        # Both forward straight ray and any turning arc clear R_eff + flyover_safe_margin_m
+    elif lateral_safe or overhead_safe:
         conflict_geom = CONFLICT_SAFE_PASS_BY
+    elif (
+        turn_min_clr_m is not None
+        and turn_min_clr_m < straight_min_clr_m - 1.5
+        and turn_min_clr_m <= safe_margin
+    ):
+        conflict_geom = CONFLICT_TURN_CUT_IN
     else:
         conflict_geom = CONFLICT_DIRECT
 
@@ -446,7 +673,12 @@ def compute_wire_cpa_tcpa(
         "straight_tcpa_s": round(float(straight_tcpa_s), 3),
         "turn_cpa_miss_distance_m": None if turn_cpa_m is None else round(float(turn_cpa_m), 3),
         "turn_tcpa_s": None if turn_tcpa_s is None else round(float(turn_tcpa_s), 3),
+        "horiz_miss_distance_m": round(float(horiz_miss_m), 3),
         "flyover_vertical_clearance_m": round(float(flyover_vert_m), 3),
+        "cpa_effective_envelope_m": round(float(eff_r_eff_m), 3),
+        "pass_geometry": pass_geom,
+        "motion_model_validity": motion_validity,
+        "safe_downgrade_allowed": safe_downgrade_allowed,
         "conflict_geometry": conflict_geom,
     }
 
@@ -458,13 +690,14 @@ def _classify_wire_alert(
     conservative_ttc_s: float | None,
     cfg: PlaygroundAirborneConfig,
     conflict_geometry: str = CONFLICT_UNKNOWN_MOTION,
+    safe_downgrade_allowed: bool = True,
     cpa_miss_distance_m: float | None = None,
     conservative_cpa_clearance_m: float | None = None,
     tcpa_s: float | None = None,
 ) -> str:
-    # Safe pass-by / flyover with ample vertical & 3D miss clearance stays at ADVISORY
-    # (prevents WARNING false alarms on e.g. 35 m overhead safe flyovers).
-    if conflict_geometry in (CONFLICT_SAFE_PASS_BY, CONFLICT_RECEDING_CLEAR):
+    # Safe pass-by / receding downgrade is permitted ONLY when all geometric, vertical,
+    # time-indexed envelope, and motion-model validity gates explicitly passed.
+    if bool(safe_downgrade_allowed) and conflict_geometry in (CONFLICT_SAFE_PASS_BY, CONFLICT_RECEDING_CLEAR):
         return ALERT_ADVISORY
 
     # For turning cut-in conflicts, evaluate TCPA along the turning arc in addition to radial TTC
@@ -492,11 +725,29 @@ def _classify_wire_alert(
     return ALERT_ADVISORY
 
 
+def _resolve_motion_trust(
+    row: Mapping[str, Any],
+    aircraft_velocity_sensor_mps: Sequence[float] | None,
+) -> tuple[np.ndarray | None, bool]:
+    """Parse caller-provided ownship velocity and determine if motion is trusted for safe downgrades."""
+    ego_status = str(row.get("ego_motion_status") or "UNKNOWN")
+    ego_explicit_fail = (
+        row.get("ego_motion_compensated") is False
+        or ego_status.startswith(("UNOBSERVABLE_", "REJECTED_"))
+    )
+    if aircraft_velocity_sensor_mps is not None:
+        v_cand = np.asarray(aircraft_velocity_sensor_mps, dtype=np.float64).reshape(3)
+        if np.isfinite(v_cand).all():
+            return v_cand, (not ego_explicit_fail)
+    return None, False
+
+
 def summarize_wire_avoidance(
     row: Mapping[str, Any],
     *,
     aircraft_velocity_sensor_mps: Sequence[float] | None = None,
     aircraft_angular_rate_sensor_radps: Sequence[float] | None = None,
+    airborne_cfg: PlaygroundAirborneConfig | None = None,
     safety_margin_m: float = 15.0,
     min_closing_speed_mps: float = 0.5,
     up_vector: Sequence[float] = (0.0, 0.0, 1.0),
@@ -506,8 +757,10 @@ def summarize_wire_avoidance(
 ) -> dict[str, Any]:
     """Derive conservative airborne wire obstacle-avoidance advisory metrics from one tracker row.
 
-    Backward-compatible single-wire API (catenary-aware + 3D CPA/TCPA).
+    Backward-compatible single-wire API sharing the exact CPA/flyover/alert classification
+    contract with ``summarize_multi_wire_avoidance()``.
     """
+    cfg = airborne_cfg or PlaygroundAirborneConfig()
     margin = max(0.0, float(safety_margin_m))
     status = str(row.get("status") or "UNKNOWN")
     evidence_role = str(row.get("evidence_role") or "UNKNOWN")
@@ -519,14 +772,15 @@ def summarize_wire_avoidance(
     if (seg is None or len(seg) != 2) and row.get("predicted_segment_m") is not None:
         seg = row.get("predicted_segment_m")
 
-    if not is_active or seg is None or len(seg) != 2:
+    def _inactive_payload(is_curr: bool = False) -> dict[str, Any]:
         return {
             "schema_version": AVOIDANCE_SCHEMA_VERSION,
             "readiness_label": AVOIDANCE_READINESS_LABEL,
             "has_active_wire": False,
+            "alert_level": ALERT_CLEAR,
             "status": status,
             "evidence_role": evidence_role,
-            "is_current_measurement": status == PLAYGROUND_STATUS_MEASURED,
+            "is_current_measurement": is_curr,
             "ego_motion_status": ego_status,
             "ego_motion_verified": ego_verified,
             "closest_point_sensor_m": None,
@@ -543,41 +797,23 @@ def summarize_wire_avoidance(
             "straight_tcpa_s": None,
             "turn_cpa_miss_distance_m": None,
             "turn_tcpa_s": None,
+            "horiz_miss_distance_m": None,
             "flyover_vertical_clearance_m": None,
+            "cpa_effective_envelope_m": None,
+            "pass_geometry": PASS_GEOM_UNKNOWN,
+            "motion_model_validity": MOTION_MODEL_UNTRUSTED,
+            "safe_downgrade_allowed": False,
             "conflict_geometry": CONFLICT_UNKNOWN_MOTION,
             "exceeds_200m_detection": False,
         }
 
+    if not is_active or seg is None or len(seg) != 2:
+        return _inactive_payload(is_curr=(status == PLAYGROUND_STATUS_MEASURED))
+
     p0 = np.asarray(seg[0], dtype=np.float64).reshape(3)
     p1 = np.asarray(seg[1], dtype=np.float64).reshape(3)
     if not (np.isfinite(p0).all() and np.isfinite(p1).all()):
-        return {
-            "schema_version": AVOIDANCE_SCHEMA_VERSION,
-            "readiness_label": AVOIDANCE_READINESS_LABEL,
-            "has_active_wire": False,
-            "status": status,
-            "evidence_role": evidence_role,
-            "is_current_measurement": False,
-            "ego_motion_status": ego_status,
-            "ego_motion_verified": ego_verified,
-            "closest_point_sensor_m": None,
-            "closest_range_m": None,
-            "uncertainty_95_m": None,
-            "safety_margin_m": round(margin, 3),
-            "conservative_clearance_m": None,
-            "closing_speed_mps": None,
-            "conservative_ttc_s": None,
-            "cpa_miss_distance_m": None,
-            "conservative_cpa_clearance_m": None,
-            "tcpa_s": None,
-            "straight_cpa_miss_distance_m": None,
-            "straight_tcpa_s": None,
-            "turn_cpa_miss_distance_m": None,
-            "turn_tcpa_s": None,
-            "flyover_vertical_clearance_m": None,
-            "conflict_geometry": CONFLICT_UNKNOWN_MOTION,
-            "exceeds_200m_detection": False,
-        }
+        return _inactive_payload(is_curr=False)
 
     use_cat_flag = (
         str(row.get("curve_model") or "") == "CATENARY_PARABOLA"
@@ -593,16 +829,13 @@ def summarize_wire_avoidance(
         up_vector=up_vector,
     )
     unit_to_wire = closest_pt / max(closest_range, 1e-9)
-    unc_95 = _extract_uncertainty_95_m(row)
+    unc_95, unc_sched = _extract_uncertainty_schedule(row)
     conservative_clearance = max(0.0, closest_range - unc_95 - margin)
 
-    v_own_arr: np.ndarray | None = None
+    v_own_arr, motion_trusted = _resolve_motion_trust(row, aircraft_velocity_sensor_mps)
     closing_speed: float | None = None
-    if aircraft_velocity_sensor_mps is not None:
-        v_own = np.asarray(aircraft_velocity_sensor_mps, dtype=np.float64).reshape(3)
-        if np.isfinite(v_own).all():
-            v_own_arr = v_own
-            closing_speed = float(np.dot(v_own, unit_to_wire))
+    if v_own_arr is not None:
+        closing_speed = float(np.dot(v_own_arr, unit_to_wire))
     else:
         v_trk_raw = row.get("velocity_mps")
         if v_trk_raw is not None and len(v_trk_raw) == 3:
@@ -635,18 +868,36 @@ def summarize_wire_avoidance(
         omega_own_sensor_radps=omega_arr,
         up_vector=up_vector,
         r_eff_m=unc_95 + margin,
+        safety_margin_m=margin,
+        base_uncertainty_95_m=unc_95,
+        uncertainty_schedule=unc_sched,
+        motion_trusted=motion_trusted,
         current_conservative_clearance_m=conservative_clearance,
         closing_speed_mps=closing_speed,
         horizon_s=cpa_horizon_s,
+        turn_min_omega_radps=float(cfg.cpa_turn_min_omega_radps),
+        turn_samples=int(cfg.cpa_turn_samples),
         flyover_safe_margin_m=flyover_safe_margin_m,
         flyover_min_vertical_clearance_m=flyover_min_vertical_clearance_m,
         min_speed_mps=min_closing_speed_mps,
+    )
+    wire_alert = _classify_wire_alert(
+        closest_range_m=closest_range,
+        conservative_clearance_m=conservative_clearance,
+        conservative_ttc_s=ttc_s,
+        cfg=cfg,
+        conflict_geometry=str(cpa_info["conflict_geometry"]),
+        safe_downgrade_allowed=bool(cpa_info["safe_downgrade_allowed"]),
+        cpa_miss_distance_m=cpa_info["cpa_miss_distance_m"],
+        conservative_cpa_clearance_m=cpa_info["conservative_cpa_clearance_m"],
+        tcpa_s=cpa_info["tcpa_s"],
     )
 
     return {
         "schema_version": AVOIDANCE_SCHEMA_VERSION,
         "readiness_label": AVOIDANCE_READINESS_LABEL,
         "has_active_wire": True,
+        "alert_level": wire_alert,
         "status": status,
         "evidence_role": evidence_role,
         "is_current_measurement": status == PLAYGROUND_STATUS_MEASURED,
@@ -733,11 +984,7 @@ def summarize_multi_wire_avoidance(
                 seen_ids.add(tid)
                 raw_entries.append((row, True))
 
-    v_own_arr: np.ndarray | None = None
-    if aircraft_velocity_sensor_mps is not None:
-        v_cand = np.asarray(aircraft_velocity_sensor_mps, dtype=np.float64).reshape(3)
-        if np.isfinite(v_cand).all():
-            v_own_arr = v_cand
+    v_own_arr, motion_trusted = _resolve_motion_trust(row, aircraft_velocity_sensor_mps)
 
     omega_own_arr: np.ndarray | None = None
     if aircraft_angular_rate_sensor_radps is not None:
@@ -780,14 +1027,16 @@ def summarize_multi_wire_avoidance(
             num_samples=int(cfg.catenary_samples),
         )
         unit_to_wire = closest_pt / max(closest_range, 1e-9)
-        unc_95 = _extract_uncertainty_95_m(trk)
+        unc_95, unc_sched = _extract_uncertainty_schedule(trk)
         conservative_clearance = max(0.0, closest_range - unc_95 - margin)
 
         v_for_cpa = v_own_arr
+        trk_motion_trusted = motion_trusted
         closing_speed: float | None = None
         if v_own_arr is not None:
             closing_speed = float(np.dot(v_own_arr, unit_to_wire))
         else:
+            trk_motion_trusted = False
             v_trk_raw = trk.get("velocity_mps")
             if v_trk_raw is not None and len(v_trk_raw) == 3:
                 v_trk = np.asarray(v_trk_raw, dtype=np.float64).reshape(3)
@@ -813,6 +1062,10 @@ def summarize_multi_wire_avoidance(
             omega_own_sensor_radps=omega_own_arr,
             up_vector=up_vector,
             r_eff_m=unc_95 + margin,
+            safety_margin_m=margin,
+            base_uncertainty_95_m=unc_95,
+            uncertainty_schedule=unc_sched,
+            motion_trusted=trk_motion_trusted,
             current_conservative_clearance_m=conservative_clearance,
             closing_speed_mps=closing_speed,
             horizon_s=float(cfg.cpa_horizon_s),
@@ -832,6 +1085,7 @@ def summarize_multi_wire_avoidance(
                 conservative_ttc_s=ttc_s,
                 cfg=cfg,
                 conflict_geometry=str(cpa_info["conflict_geometry"]),
+                safe_downgrade_allowed=bool(cpa_info["safe_downgrade_allowed"]),
                 cpa_miss_distance_m=cpa_info["cpa_miss_distance_m"],
                 conservative_cpa_clearance_m=cpa_info["conservative_cpa_clearance_m"],
                 tcpa_s=cpa_info["tcpa_s"],
@@ -942,6 +1196,11 @@ def summarize_multi_wire_avoidance(
         "turn_cpa_miss_distance_m": primary_hazard["turn_cpa_miss_distance_m"] if primary_hazard else None,
         "turn_tcpa_s": primary_hazard["turn_tcpa_s"] if primary_hazard else None,
         "flyover_vertical_clearance_m": primary_hazard["flyover_vertical_clearance_m"] if primary_hazard else None,
+        "horiz_miss_distance_m": primary_hazard["horiz_miss_distance_m"] if primary_hazard else None,
+        "cpa_effective_envelope_m": primary_hazard["cpa_effective_envelope_m"] if primary_hazard else None,
+        "pass_geometry": primary_hazard["pass_geometry"] if primary_hazard else None,
+        "motion_model_validity": primary_hazard["motion_model_validity"] if primary_hazard else None,
+        "safe_downgrade_allowed": bool(primary_hazard["safe_downgrade_allowed"]) if primary_hazard else False,
         "conflict_geometry": primary_hazard["conflict_geometry"] if primary_hazard else None,
         "catenary_used": bool(primary_hazard["catenary_used"]) if primary_hazard else False,
         "exceeds_200m_detection": any(w["exceeds_200m_detection"] for w in wire_hazards),

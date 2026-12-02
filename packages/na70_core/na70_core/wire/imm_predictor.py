@@ -242,13 +242,33 @@ _FQ_TRIPLE_CACHE: dict[tuple, tuple[tuple[np.ndarray, np.ndarray], tuple[np.ndar
 _FQ_FORECAST_SCALARS_CACHE: dict[tuple, tuple[tuple[float, float, float, float, float, np.ndarray, float], ...]] = {}
 
 
+def _fq_cfg_key(cfg: IMMConfig) -> tuple[float, ...]:
+    """Value-based cache key for F/Q matrices (immune to Python ``id()`` address reuse)."""
+    return (
+        float(cfg.static_vel_damp_rate),
+        float(cfg.static_omega_damp_rate),
+        float(cfg.static_q_accel_mps2),
+        float(cfg.static_q_omega_radps2),
+        float(cfg.cv_accel_damp_rate),
+        float(cfg.cv_omega_damp_rate),
+        float(cfg.cv_q_accel_mps2),
+        float(cfg.cv_q_omega_radps2),
+        float(cfg.singer_alpha_inv_s),
+        float(cfg.singer_sigma_a_mps2),
+        float(cfg.singer_q_omega_radps2),
+    )
+
+
 def _assemble_11d_fq_triple(
     dt: float,
     cfg: IMMConfig,
+    *,
+    cfg_key: tuple[float, ...] | None = None,
 ) -> tuple[tuple[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray]]:
     dt_c = max(0.0, float(dt))
     dt_key = 0.0 if dt_c <= 1e-9 else (round(dt_c, 4) if dt_c >= 5e-4 else round(dt_c, 7))
-    tkey = (dt_key, id(cfg))
+    ck = _fq_cfg_key(cfg) if cfg_key is None else cfg_key
+    tkey = (dt_key, ck)
     hit = _FQ_TRIPLE_CACHE.get(tkey)
     if hit is not None:
         return hit
@@ -267,14 +287,17 @@ def _assemble_11d_fq_triple(
 def _get_forecast_scalars_triple(
     dt: float,
     cfg: IMMConfig,
+    *,
+    cfg_key: tuple[float, ...] | None = None,
 ) -> tuple[tuple[float, float, float, float, float, np.ndarray, float], ...]:
     dt_c = max(0.0, float(dt))
     dt_key = 0.0 if dt_c <= 1e-9 else (round(dt_c, 4) if dt_c >= 5e-4 else round(dt_c, 7))
-    tkey = (dt_key, id(cfg))
+    ck = _fq_cfg_key(cfg) if cfg_key is None else cfg_key
+    tkey = (dt_key, ck)
     hit = _FQ_FORECAST_SCALARS_CACHE.get(tkey)
     if hit is not None:
         return hit
-    triple = _assemble_11d_fq_triple(dt_c, cfg)
+    triple = _assemble_11d_fq_triple(dt_c, cfg, cfg_key=ck)
     out = tuple(
         (
             float(F[0, 0]),
@@ -287,6 +310,8 @@ def _get_forecast_scalars_triple(
         )
         for F, Q in triple
     )
+    if len(_FQ_FORECAST_SCALARS_CACHE) > 2048:
+        _FQ_FORECAST_SCALARS_CACHE.clear()
     _FQ_FORECAST_SCALARS_CACHE[tkey] = out
     return out
 
@@ -442,6 +467,7 @@ class RigidWireIMMPredictor:
         init_omega_radps: float = 0.0,
     ):
         self.cfg = cfg or IMMConfig()
+        self._fq_cfg_key: tuple[float, ...] = _fq_cfg_key(self.cfg)
         c0 = np.asarray(center_m, dtype=np.float64).reshape(3)
         d0 = np.asarray(direction, dtype=np.float64).reshape(3)
         theta0, phi0 = _dir_to_theta_phi(d0)
@@ -508,6 +534,7 @@ class RigidWireIMMPredictor:
     def copy(self) -> "RigidWireIMMPredictor":
         dup = RigidWireIMMPredictor.__new__(RigidWireIMMPredictor)
         dup.cfg = self.cfg
+        dup._fq_cfg_key = getattr(self, "_fq_cfg_key", _fq_cfg_key(self.cfg))
         dup.phi = float(self.phi)
         dup.mu = self.mu.copy()
         dup.xs = [x.copy() for x in self.xs]
@@ -712,7 +739,7 @@ class RigidWireIMMPredictor:
             if len(self._mean_cache) < 24:
                 self._mean_cache[dt_key] = res_m
             return res_m
-        fq_triple = _assemble_11d_fq_triple(dt_f, self.cfg)
+        fq_triple = _assemble_11d_fq_triple(dt_f, self.cfg, cfg_key=self._fq_cfg_key)
         preds_x: list[np.ndarray] = []
         for j in range(3):
             F, _ = fq_triple[j]
@@ -1049,7 +1076,7 @@ class RigidWireIMMPredictor:
 
         mu = self.mu
         mo = self.cfg.max_omega_radps
-        sc_triple = _get_forecast_scalars_triple(dt_f, self.cfg)
+        sc_triple = _get_forecast_scalars_triple(dt_f, self.cfg, cfg_key=self._fq_cfg_key)
         pos_list: list[np.ndarray] = []
         ppos_list: list[np.ndarray] = []
         ppt_list: list[np.ndarray] = []

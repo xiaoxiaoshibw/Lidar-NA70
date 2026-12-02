@@ -827,3 +827,300 @@ def test_s04_extreme_sil_matrix_s9_to_s12_and_causality():
     assert res12["summary"]["concurrent_ge2_updates"] >= 6
     assert res12["summary"]["crosstalk_frames"] == 0
     assert res12["summary"]["causality_violations"] == 0
+
+
+def test_p02_cpa_vertical_threshold_pass_geometries_and_single_multi_parity():
+    """P0.2: enforce flyover_min_vertical_clearance_m, separate lateral/overhead/underpass, match single & multi APIs."""
+    from dataclasses import replace
+    from na70_core.wire import (
+        MOTION_MODEL_VALID,
+        PASS_GEOM_LATERAL,
+        PASS_GEOM_OVERHEAD,
+        PASS_GEOM_UNDERPASS,
+    )
+
+    ab_base = load_airborne_wire_config().effective_airborne
+    ab_strict_vert = replace(ab_base, flyover_min_vertical_clearance_m=40.0)
+
+    def _make_row(seg):
+        c = [0.5 * (seg[0][i] + seg[1][i]) for i in range(3)]
+        trk = {
+            "track_id": "pw-geom",
+            "status": PLAYGROUND_STATUS_MEASURED,
+            "measured_segment_m": seg,
+            "center_m": c,
+            "direction": [0.0, 1.0, 0.0],
+            "conf95_perp_m": 0.4,
+        }
+        return {
+            **trk,
+            "ego_motion_compensated": True,
+            "ego_motion_status": EGO_STATUS_COMPENSATED,
+            "tracks": [trk],
+        }
+
+    # 1. Exact same 35 m overhead geometry, varying ONLY flyover_min_vertical_clearance_m (20 m vs 40 m)
+    row_over = _make_row([[85.0, -35.0, -35.0], [85.0, 35.0, -35.0]])
+    m_allow = summarize_multi_wire_avoidance(row_over, aircraft_velocity_sensor_mps=(28.0, 0.0, 0.0), airborne_cfg=ab_base)
+    s_allow = summarize_wire_avoidance(
+        row_over,
+        aircraft_velocity_sensor_mps=(28.0, 0.0, 0.0),
+        airborne_cfg=ab_base,
+        safety_margin_m=ab_base.safety_margin_m,
+        flyover_safe_margin_m=ab_base.flyover_safe_margin_m,
+        flyover_min_vertical_clearance_m=ab_base.flyover_min_vertical_clearance_m,
+    )
+    assert m_allow["pass_geometry"] == PASS_GEOM_OVERHEAD
+    assert m_allow["safe_downgrade_allowed"] is True
+    assert m_allow["conflict_geometry"] == CONFLICT_SAFE_PASS_BY
+    assert m_allow["alert_level"] == ALERT_ADVISORY
+    for key in ("alert_level", "conflict_geometry", "pass_geometry", "safe_downgrade_allowed", "motion_model_validity"):
+        assert s_allow[key] == m_allow[key]
+
+    m_block = summarize_multi_wire_avoidance(row_over, aircraft_velocity_sensor_mps=(28.0, 0.0, 0.0), airborne_cfg=ab_strict_vert)
+    s_block = summarize_wire_avoidance(
+        row_over,
+        aircraft_velocity_sensor_mps=(28.0, 0.0, 0.0),
+        airborne_cfg=ab_strict_vert,
+        safety_margin_m=ab_strict_vert.safety_margin_m,
+        flyover_safe_margin_m=ab_strict_vert.flyover_safe_margin_m,
+        flyover_min_vertical_clearance_m=ab_strict_vert.flyover_min_vertical_clearance_m,
+    )
+    assert m_block["pass_geometry"] == PASS_GEOM_OVERHEAD
+    assert m_block["safe_downgrade_allowed"] is False
+    assert m_block["conflict_geometry"] == CONFLICT_DIRECT
+    assert m_block["alert_level"] == ALERT_WARNING
+    for key in ("alert_level", "conflict_geometry", "pass_geometry", "safe_downgrade_allowed", "motion_model_validity"):
+        assert s_block[key] == m_block[key]
+
+    # 2. Underpass (aircraft 35 m BELOW overhead wire) must NEVER downgrade to SAFE_PASS_BY / ADVISORY
+    row_under = _make_row([[85.0, -35.0, 35.0], [85.0, 35.0, 35.0]])
+    m_under = summarize_multi_wire_avoidance(row_under, aircraft_velocity_sensor_mps=(28.0, 0.0, 0.0), airborne_cfg=ab_base)
+    s_under = summarize_wire_avoidance(
+        row_under,
+        aircraft_velocity_sensor_mps=(28.0, 0.0, 0.0),
+        airborne_cfg=ab_base,
+        safety_margin_m=ab_base.safety_margin_m,
+        flyover_safe_margin_m=ab_base.flyover_safe_margin_m,
+        flyover_min_vertical_clearance_m=ab_base.flyover_min_vertical_clearance_m,
+    )
+    assert m_under["pass_geometry"] == PASS_GEOM_UNDERPASS
+    assert m_under["safe_downgrade_allowed"] is False
+    assert m_under["conflict_geometry"] == CONFLICT_DIRECT
+    assert m_under["alert_level"] == ALERT_WARNING
+    for key in ("alert_level", "conflict_geometry", "pass_geometry", "safe_downgrade_allowed", "motion_model_validity"):
+        assert s_under[key] == m_under[key]
+
+    # 3. Genuine lateral bypass (36 m horizontal offset at z=0) remains safe even with strict vertical threshold
+    row_lat = _make_row([[88.0, 36.0, 0.0], [168.0, 72.0, 0.0]])
+    m_lat = summarize_multi_wire_avoidance(row_lat, aircraft_velocity_sensor_mps=(25.0, 0.0, 0.0), airborne_cfg=ab_strict_vert)
+    s_lat = summarize_wire_avoidance(
+        row_lat,
+        aircraft_velocity_sensor_mps=(25.0, 0.0, 0.0),
+        airborne_cfg=ab_strict_vert,
+        safety_margin_m=ab_strict_vert.safety_margin_m,
+        flyover_safe_margin_m=ab_strict_vert.flyover_safe_margin_m,
+        flyover_min_vertical_clearance_m=ab_strict_vert.flyover_min_vertical_clearance_m,
+    )
+    assert m_lat["pass_geometry"] == PASS_GEOM_LATERAL
+    assert m_lat["motion_model_validity"] == MOTION_MODEL_VALID
+    assert m_lat["safe_downgrade_allowed"] is True
+    assert m_lat["conflict_geometry"] == CONFLICT_SAFE_PASS_BY
+    assert m_lat["alert_level"] == ALERT_ADVISORY
+    for key in ("alert_level", "conflict_geometry", "pass_geometry", "safe_downgrade_allowed", "motion_model_validity"):
+        assert s_lat[key] == m_lat[key]
+
+
+def test_p03_cpa_forbids_downgrade_outside_motion_model_assumptions():
+    """P0.3: pull-up, push-over, long lookahead / growing uncertainty, and untrusted motion never downgrade alerts."""
+    from na70_core.wire import (
+        MOTION_MODEL_LONG_HORIZON,
+        MOTION_MODEL_UNMODELED_ROTATION,
+        MOTION_MODEL_UNTRUSTED,
+    )
+
+    ab_cfg = load_airborne_wire_config().effective_airborne
+    base_trk = {
+        "track_id": "pw-adv",
+        "status": PLAYGROUND_STATUS_MEASURED,
+        "measured_segment_m": [[85.0, -35.0, -35.0], [85.0, 35.0, -35.0]],
+        "center_m": [85.0, 0.0, -35.0],
+        "direction": [0.0, 1.0, 0.0],
+        "conf95_perp_m": 0.4,
+        "velocity_mps": [-28.0, 0.0, 0.0],
+    }
+    row_ok = {
+        **base_trk,
+        "ego_motion_compensated": True,
+        "ego_motion_status": EGO_STATUS_COMPENSATED,
+        "tracks": [base_trk],
+    }
+
+    # 1. Push-over (pitch-down) & pull-up (pitch-up): body pitch rate is NOT flight-path pitch rate -> forbid downgrade
+    for omega in ((0.0, 0.15, 0.0), (0.0, -0.15, 0.0), (0.15, 0.0, 0.0)):
+        adv = summarize_multi_wire_avoidance(
+            row_ok,
+            aircraft_velocity_sensor_mps=(28.0, 0.0, 0.0),
+            aircraft_angular_rate_sensor_radps=omega,
+            airborne_cfg=ab_cfg,
+        )
+        assert adv["motion_model_validity"] == MOTION_MODEL_UNMODELED_ROTATION
+        assert adv["safe_downgrade_allowed"] is False
+        assert adv["conflict_geometry"] == CONFLICT_DIRECT
+        assert adv["alert_level"] == ALERT_WARNING
+
+    # 2. Growing IMM uncertainty envelope over lookahead tau: t=0 looks clear (0.4 m), but at tau~3.9 s envelope breaches
+    growing_trk = {
+        **base_trk,
+        "measured_segment_m": [[105.0, -35.0, -35.0], [105.0, 35.0, -35.0]],
+        "center_m": [105.0, 0.0, -35.0],
+        "conf95_perp_m": 1.0,
+        "forecast_multistep": [
+            {"horizon_s": 0.5, "conf95_perp_m": 2.0},
+            {"horizon_s": 1.0, "conf95_perp_m": 4.5},
+            {"horizon_s": 2.0, "conf95_perp_m": 10.0},
+        ],
+    }
+    row_grow = {
+        **growing_trk,
+        "ego_motion_compensated": True,
+        "ego_motion_status": EGO_STATUS_COMPENSATED,
+        "tracks": [growing_trk],
+    }
+    adv_grow = summarize_multi_wire_avoidance(
+        row_grow,
+        aircraft_velocity_sensor_mps=(28.0, 0.0, 0.0),
+        airborne_cfg=ab_cfg,
+    )
+    assert adv_grow["cpa_effective_envelope_m"] > 30.0
+    assert adv_grow["conservative_cpa_clearance_m"] <= 5.0
+    assert adv_grow["safe_downgrade_allowed"] is False
+    assert adv_grow["alert_level"] in (ALERT_CAUTION, ALERT_WARNING)
+
+    # 3. Long lookahead beyond trusted model horizon (tcpa = 10.5 s > 8.0 s) -> forbid downgrade
+    adv_long = summarize_multi_wire_avoidance(
+        row_ok,
+        aircraft_velocity_sensor_mps=(8.0, 0.0, 0.0),
+        airborne_cfg=ab_cfg,
+    )
+    assert adv_long["tcpa_s"] > 8.0
+    assert adv_long["motion_model_validity"] == MOTION_MODEL_LONG_HORIZON
+    assert adv_long["safe_downgrade_allowed"] is False
+    assert adv_long["alert_level"] == ALERT_WARNING
+
+    # 4. Missing ownship velocity (falling back to tracker -v_trk) OR unverified ego motion -> forbid downgrade
+    adv_no_vel = summarize_multi_wire_avoidance(
+        row_ok,
+        aircraft_velocity_sensor_mps=None,
+        airborne_cfg=ab_cfg,
+    )
+    assert adv_no_vel["motion_model_validity"] == MOTION_MODEL_UNTRUSTED
+    assert adv_no_vel["safe_downgrade_allowed"] is False
+    assert adv_no_vel["alert_level"] == ALERT_WARNING
+
+    row_unverified = {
+        **base_trk,
+        "ego_motion_compensated": False,
+        "ego_motion_status": EGO_STATUS_UNOBS_TIME,
+        "tracks": [base_trk],
+    }
+    adv_unver = summarize_multi_wire_avoidance(
+        row_unverified,
+        aircraft_velocity_sensor_mps=(28.0, 0.0, 0.0),
+        airborne_cfg=ab_cfg,
+    )
+    assert adv_unver["motion_model_validity"] == MOTION_MODEL_UNTRUSTED
+    assert adv_unver["safe_downgrade_allowed"] is False
+    assert adv_unver["alert_level"] == ALERT_WARNING
+
+
+def test_p04_czm_sparse_points_attitude_invariance_and_imm_cache_key_safety():
+    """P0.4 & IMM cache: <250 sparse terrain/wire CZM is attitude-invariant; IMM F/Q cache ignores id() reuse."""
+    import gc
+    from na70_core.wire.imm_predictor import (
+        IMMConfig,
+        _FQ_FORECAST_SCALARS_CACHE,
+        _FQ_TRIPLE_CACHE,
+        _assemble_11d_fq_triple,
+        _get_forecast_scalars_triple,
+    )
+
+    rng = np.random.default_rng(20261202)
+    ab_cfg = load_airborne_wire_config()
+
+    # Sparse sloped terrain patch (< 250 points total) cleanly inside central sector [-7, +7] deg & ring [90, 160] m
+    tx = rng.uniform(105.0, 145.0, size=180)
+    ty = rng.uniform(-10.0, 10.0, size=180)
+    tz = -18.0 + 0.14 * (tx - 105.0) + rng.normal(0.0, 0.10, size=180)
+    terrain_w = np.column_stack([tx, ty, tz])
+
+    # Suspended wire negative (< 250 points total)
+    wy = np.linspace(-25.0, 25.0, 70)
+    wire_w = np.column_stack([np.full_like(wy, 120.0), wy, np.full_like(wy, 14.0)])
+
+    def _rot_x(rad: float) -> np.ndarray:
+        c, s = math.cos(rad), math.sin(rad)
+        return np.array([[1.0, 0.0, 0.0], [0.0, c, -s], [0.0, s, c]], dtype=np.float64)
+
+    # Include steep nose-down pitch + combined pitch/roll where raw sensor-X span shrinks below min_horiz before leveling
+    attitudes = [
+        ("level", np.eye(3, dtype=np.float64), True),
+        ("pitch_30", _rot_y(math.radians(30.0)), True),
+        ("pitch_plus_78", _rot_y(math.radians(78.0)), True),
+        ("pitch_roll", _rot_y(math.radians(-22.0)) @ _rot_x(math.radians(18.0)), False),
+    ]
+    saw_short_raw_x = False
+    ref_terr_mask = None
+    for name, R_ws, expect_exact in attitudes:
+        up_s = R_ws.T @ np.array([0.0, 0.0, 1.0], dtype=np.float64)
+        pts_terr_s = terrain_w @ R_ws
+        pts_wire_s = wire_w @ R_ws
+        if float(pts_terr_s[:, 0].max() - pts_terr_s[:, 0].min()) < ab_cfg.ground.czm_min_horizontal_extent_m:
+            saw_short_raw_x = True
+
+        czm_t, keep_t = fit_concentric_zone_ground(pts_terr_s, ab_cfg.ground, up_vector=up_s, return_keep_mask=True)
+        assert czm_t.is_usable is True, f"Expected usable CZM for attitude={name}"
+        assert float(np.mean(~keep_t)) >= 0.85
+        if ref_terr_mask is None:
+            ref_terr_mask = keep_t
+        elif expect_exact:
+            assert bool(np.array_equal(keep_t, ref_terr_mask)), f"Pure pitch {name} must produce exact mask"
+        else:
+            # Combined pitch+roll introduces small SO(3) yaw holonomy across sector edge; core terrain remains consistent
+            assert float(np.mean(keep_t == ref_terr_mask)) >= 0.85
+
+        czm_w, keep_w = fit_concentric_zone_ground(pts_wire_s, ab_cfg.ground, up_vector=up_s, return_keep_mask=True)
+        assert czm_w.is_usable is False
+        assert bool(np.all(keep_w)) is True
+    assert saw_short_raw_x is True, "Test must cover attitude where raw sensor-X span < min_horiz before leveling"
+
+    # IMM F/Q global cache must be keyed by config values, never raw object id()
+    _FQ_TRIPLE_CACHE.clear()
+    _FQ_FORECAST_SCALARS_CACHE.clear()
+    cfg_a = IMMConfig(static_vel_damp_rate=2.0, cv_q_accel_mps2=0.10, singer_sigma_a_mps2=1.0)
+    fq_a_cold = _assemble_11d_fq_triple(0.5, cfg_a)
+    sc_a_cold = _get_forecast_scalars_triple(0.5, cfg_a)
+    del cfg_a
+    gc.collect()
+
+    # Allocate many configs with different values to exercise potential id() reuse
+    for k in range(20):
+        cfg_b = IMMConfig(
+            static_vel_damp_rate=9.0 + 0.1 * k,
+            cv_q_accel_mps2=0.80 + 0.05 * k,
+            singer_sigma_a_mps2=5.0 + 0.2 * k,
+        )
+        fq_b_warm = _assemble_11d_fq_triple(0.5, cfg_b)
+        sc_b_warm = _get_forecast_scalars_triple(0.5, cfg_b)
+        # Clear and recompute cold to assert exact equivalence
+        _FQ_TRIPLE_CACHE.clear()
+        _FQ_FORECAST_SCALARS_CACHE.clear()
+        fq_b_cold = _assemble_11d_fq_triple(0.5, cfg_b)
+        sc_b_cold = _get_forecast_scalars_triple(0.5, cfg_b)
+        assert not np.allclose(fq_b_warm[0][0], fq_a_cold[0][0])
+        for m in range(3):
+            assert np.array_equal(fq_b_warm[m][0], fq_b_cold[m][0])
+            assert np.array_equal(fq_b_warm[m][1], fq_b_cold[m][1])
+            assert np.array_equal(sc_b_warm[m][5], sc_b_cold[m][5])
+            assert sc_b_warm[m][:5] == sc_b_cold[m][:5]
+            assert sc_b_warm[m][6] == sc_b_cold[m][6]

@@ -550,9 +550,6 @@ def fit_concentric_zone_ground(
         return _ret_unk("EMPTY_INPUT")
     xyz_f = xyz[finite]
     min_horiz = float(cfg.czm_min_horizontal_extent_m)
-    # Fast O(N) early exit for pure open-air single/parallel wire clouds whose depth span < min_horiz
-    if len(xyz_f) < 250 and float(xyz_f[:, 0].max() - xyz_f[:, 0].min()) < min_horiz:
-        return _ret_unk("INSUFFICIENT_TERRAIN_SPAN")
     xyz_lvl = xyz_f @ R_lvl.T
 
     edges = np.asarray(cfg.czm_ring_edges_m, dtype=np.float64)
