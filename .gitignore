@@ -103,3 +103,14 @@ Plan/evidence/slam/20261127-1125-playground-mesh-v1/*.obj
 Plan/evidence/slam/20261127-1125-playground-mesh-v1/*.glb
 Plan/evidence/slam/20261127-1125-playground-mesh-v1/*.mtl
 Plan/evidence/slam/20261127-1125-playground-mesh-v1/viewer.html
+
+# 2026-11-30 软件全栈优化：阻止大视频证据与可选 C++17 原生编译产物误提交
+Plan/evidence/**/*.mp4
+Plan/evidence/**/*.avi
+*.avi
+packages/na70_core/native/*.dll
+packages/na70_core/native/*.so
+packages/na70_core/native/*.dylib
+packages/na70_core/native/*.o
+packages/na70_core/native/*.lib
+packages/na70_core/native/*.exp

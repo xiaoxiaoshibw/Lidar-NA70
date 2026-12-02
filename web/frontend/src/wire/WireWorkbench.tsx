@@ -1,8 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { BarChart3, FlaskConical, Radar, ShieldAlert } from 'lucide-react';
 import { api, type Capture } from '../api';
 import { PageNav } from '../PageNav';
 import { WireDetectionPanel } from './WireDetectionPanel';
 import { PlaygroundWireReplay, RopeReplay } from './RopeReplay';
+import { ShowcaseWorkbench } from './ShowcaseWorkbench';
+import { AirborneAvoidanceReplay } from './AirborneAvoidanceReplay';
+import { EvidenceGalleryPanel } from './EvidenceGalleryPanel';
+
+type WorkbenchTab = 'showcase' | 'airborne' | 'evidence' | 'diagnostics';
+
+function initialTabFromUrl(): WorkbenchTab {
+  const param = new URLSearchParams(window.location.search).get('tab');
+  if (param === 'airborne' || param === 'evidence' || param === 'diagnostics' || param === 'showcase') {
+    return param;
+  }
+  return 'showcase';
+}
 
 type WireCapabilities = {
   schema_version: string;
@@ -247,6 +261,7 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
 }
 
 export default function WireWorkbench() {
+  const [activeTab, setActiveTab] = useState<WorkbenchTab>(initialTabFromUrl);
   const [captures, setCaptures] = useState<Capture[]>([]);
   const [runs, setRuns] = useState<RunSummary[]>([]);
   const [capabilities, setCapabilities] = useState<WireCapabilities | null>(null);
@@ -417,12 +432,72 @@ export default function WireWorkbench() {
   const aroundPacket = packets.slice(Math.max(0, selectedPacket - 4), Math.min(packets.length, selectedPacket + 5));
   const activeRun = runs.find(item => item.run_id === selectedRunId);
 
+  const switchTab = (tab: WorkbenchTab) => {
+    setActiveTab(tab);
+    const url = new URL(window.location.href);
+    if (tab === 'showcase') url.searchParams.delete('tab');
+    else url.searchParams.set('tab', tab);
+    window.history.replaceState({}, '', url.toString());
+  };
+
   return <div className="wire-root">
     <header className="wire-header">
-      <div className="wire-brand"><span className="wire-brand-mark">NA70</span><div><h1>架空导线感知工作台</h1><p>原始观测 · 逐包复核 · 证据定位</p></div></div>
+      <div className="wire-brand">
+        <span className="wire-brand-mark">NA70</span>
+        <div>
+          <h1>动态目标与细线全量感知工作台</h1>
+          <p>1125 SLAM 2.5D 地图 · 固定/可变自适应跟踪 · 细线 v9 + IMM-EKF · 全视场动态人体 · 机载 200 m+ 避障</p>
+        </div>
+      </div>
       <PageNav />
     </header>
 
+    <div className="wire-tabbar" role="tablist" aria-label="感知工作台视图切换">
+      <button role="tab" aria-selected={activeTab === 'showcase'} className={`wire-tab ${activeTab === 'showcase' ? 'active' : ''}`} onClick={() => switchTab('showcase')}>
+        <Radar size={15} />
+        <span>2.5D SLAM 全景工作台</span>
+        <small>固定全景 · 可变跟踪</small>
+      </button>
+      <button role="tab" aria-selected={activeTab === 'airborne'} className={`wire-tab ${activeTab === 'airborne' ? 'active' : ''}`} onClick={() => switchTab('airborne')}>
+        <ShieldAlert size={15} />
+        <span>机载 200m+ 避障仿真</span>
+        <small>SYNTHETIC · TTC/净距</small>
+      </button>
+      <button role="tab" aria-selected={activeTab === 'evidence'} className={`wire-tab ${activeTab === 'evidence' ? 'active' : ''}`} onClick={() => switchTab('evidence')}>
+        <BarChart3 size={15} />
+        <span>全量评测与视频对照</span>
+        <small>v1/v2 · v8/v9 · HD影院</small>
+      </button>
+      <button role="tab" aria-selected={activeTab === 'diagnostics'} className={`wire-tab ${activeTab === 'diagnostics' ? 'active' : ''}`} onClick={() => switchTab('diagnostics')}>
+        <FlaskConical size={15} />
+        <span>W1 / W3 / W4 原始诊断</span>
+        <small>逐包复核 · 历史实验</small>
+      </button>
+      <div className="wire-tabbar-badge">
+        <span className="wire-status-badge">NOT_EVALUATED</span>
+        <span>实采为诊断/弱监督，合成与真机严格隔离</span>
+      </div>
+    </div>
+
+    {activeTab === 'showcase' && (
+      <div className="wire-full-stage">
+        <ShowcaseWorkbench initialPreset="default" />
+      </div>
+    )}
+
+    {activeTab === 'airborne' && (
+      <div className="wire-full-stage">
+        <AirborneAvoidanceReplay />
+      </div>
+    )}
+
+    {activeTab === 'evidence' && (
+      <div className="wire-full-stage">
+        <EvidenceGalleryPanel />
+      </div>
+    )}
+
+    {activeTab === 'diagnostics' && <>
     <div className="wire-banner" role="status">
       <strong>W1 原始回波诊断</strong><span className="wire-status-badge">NOT_EVALUATED</span>
       <span>当前结果只说明原始射线和回波分布。ROI 点数、几何投影和背景差异均不等于已确认导线回波。</span>
@@ -591,5 +666,6 @@ export default function WireWorkbench() {
         </>}
       </main>
     </div>
+    </>}
   </div>;
 }

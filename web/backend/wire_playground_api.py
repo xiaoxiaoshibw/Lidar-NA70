@@ -20,6 +20,9 @@ from fastapi.responses import Response
 import numpy as np
 
 from na70_core.wire import (
+    AIRBORNE_SCENARIO_BUILDERS,
+    AIRBORNE_SIM_CLASSIFICATION,
+    AVOIDANCE_READINESS_LABEL,
     PLAYGROUND_STATUS_BOOTSTRAP,
     PLAYGROUND_STATUS_LOST,
     PLAYGROUND_STATUS_MEASURED,
@@ -27,9 +30,15 @@ from na70_core.wire import (
     PLAYGROUND_STATUS_PREDICTED,
     PLAYGROUND_STATUS_TENTATIVE,
     PlaygroundWireEngine,
+    build_airborne_scenario,
     compute_packet_time_offsets,
+    load_airborne_wire_config,
     load_playground_wire_config,
+    run_airborne_scenario,
+    transform_points_between_poses,
+    undistort_frame_points_se3,
 )
+from na70_core.wire.ego_motion import EgoPoseBuffer, validate_ego_pose_sample
 from . import decoder
 
 
@@ -503,5 +512,227 @@ def create_wire_playground_router(project_root: Path) -> APIRouter:
             "outside_box_points": outside_pts,
             "update_count": len(rows),
         }
+
+    # ------------------------------------------------------------------
+    # Airborne 200 m+ 6-DoF SIL obstacle-avoidance endpoints (SYNTHETIC)
+    # ------------------------------------------------------------------
+    airborne_lock = threading.Lock()
+    airborne_cache: dict[tuple[str, bool], dict] = {}
+    airborne_cfg = load_airborne_wire_config()
+
+    def _get_airborne_run(scenario_id: str, intra_deskew: bool) -> dict:
+        if scenario_id not in AIRBORNE_SCENARIO_BUILDERS:
+            raise HTTPException(
+                404,
+                f"未知机载仿真场景 {scenario_id!r}，可选：{list(AIRBORNE_SCENARIO_BUILDERS.keys())}",
+            )
+        key = (scenario_id, bool(intra_deskew))
+        with airborne_lock:
+            cached = airborne_cache.get(key)
+        if cached is not None:
+            return cached
+        sc = build_airborne_scenario(scenario_id)
+        res = run_airborne_scenario(
+            sc,
+            cfg=airborne_cfg,
+            intra_deskew=bool(intra_deskew),
+            audit_prefix_causality=False,
+        )
+        # Pre-build causal per-frame pose buffer snapshots for cloud rendering
+        # (only uses poses up to each frame's own timestamp — strictly causal).
+        eff_ab = airborne_cfg.effective_airborne
+        pose_buf = EgoPoseBuffer(
+            max_samples=eff_ab.pose_buffer_max_samples,
+            max_sync_error_s=airborne_cfg.ego_motion.max_sync_error_s,
+            max_pose_rms_m=airborne_cfg.ego_motion.max_pose_rms_m,
+            max_interp_gap_s=eff_ab.pose_buffer_max_interp_gap_s,
+        )
+        for t_i, p_i in sc.initial_ins_poses:
+            pose_buf.push(t_i, p_i)
+        frame_clouds: dict[int, tuple[np.ndarray, object | None, bool]] = {}
+        for fr in sc.frames:
+            for t_i, p_i in fr.ins_poses_since_prev:
+                pose_buf.push(t_i, p_i)
+            pts4 = np.asarray(fr.points_xyzi, dtype=np.float32)
+            ok_pose, _ = validate_ego_pose_sample(
+                fr.ego_pose_end,
+                max_sync_error_s=airborne_cfg.ego_motion.max_sync_error_s,
+                max_pose_rms_m=airborne_cfg.ego_motion.max_pose_rms_m,
+            )
+            if bool(intra_deskew) and ok_pose and len(pts4) > 0 and fr.point_time_offsets_s is not None:
+                u_xyz, applied, _, _ = undistort_frame_points_se3(
+                    pts4[:, :3].astype(np.float64),
+                    fr.point_time_offsets_s,
+                    fr.time_s,
+                    pose_buf,
+                    ref_pose=fr.ego_pose_end,
+                    max_offset_span_s=eff_ab.intra_frame_max_offset_span_s,
+                )
+                if applied:
+                    pts4 = pts4.copy()
+                    pts4[:, :3] = u_xyz.astype(np.float32)
+            frame_clouds[int(fr.frame_index)] = (pts4, fr.ego_pose_end if ok_pose else None, bool(ok_pose))
+
+        entry = {
+            "scenario": sc,
+            "result": res,
+            "frame_clouds": frame_clouds,
+            "intra_deskew": bool(intra_deskew),
+        }
+        with airborne_lock:
+            if len(airborne_cache) >= 32:
+                airborne_cache.pop(next(iter(airborne_cache)))
+            airborne_cache[key] = entry
+        return entry
+
+    @router.get("/airborne/scenarios")
+    def airborne_list_scenarios():
+        items = []
+        for sid in AIRBORNE_SCENARIO_BUILDERS:
+            sc = build_airborne_scenario(sid)
+            items.append({
+                "scenario_id": sc.scenario_id,
+                "title": sc.title,
+                "description": sc.description,
+                "frame_count": len(sc.frames),
+                "nominal_fps": sc.nominal_fps,
+                "expected_wire_count": len(sc.frames[0].gt_wires_sensor) if sc.frames else 0,
+                "has_fault_injection": any(fr.expected_fault_unobservable for fr in sc.frames),
+                "classification": AIRBORNE_SIM_CLASSIFICATION,
+                "readiness_label": AVOIDANCE_READINESS_LABEL,
+            })
+        return {
+            "schema_version": SCHEMA_VERSION,
+            "classification": AIRBORNE_SIM_CLASSIFICATION,
+            "readiness_label": AVOIDANCE_READINESS_LABEL,
+            "config_sha256": airborne_cfg.sha256(),
+            "scenarios": items,
+        }
+
+    @router.get("/airborne/scenarios/{scenario_id}/overview")
+    def airborne_scenario_overview(
+        scenario_id: str,
+        intra_deskew: bool = Query(True),
+    ):
+        entry = _get_airborne_run(scenario_id, intra_deskew)
+        sc = entry["scenario"]
+        res = entry["result"]
+        rows = res["rows"]
+        timeline = []
+        for r in rows:
+            adv = r.get("avoidance_advisory") or {}
+            hlth = r.get("system_health") or {}
+            haz = adv.get("primary_hazard") or {}
+            timeline.append({
+                "frame": int(r["frame"]),
+                "time_s": r.get("time_s"),
+                "status": r.get("status"),
+                "active_track_count": int(r.get("active_track_count", 0) or 0),
+                "alert_level": adv.get("alert_level"),
+                "health_state": hlth.get("health_state"),
+                "closest_range_m": haz.get("closest_range_m"),
+                "conservative_clearance_m": haz.get("conservative_clearance_m"),
+                "conservative_ttc_s": haz.get("conservative_ttc_s"),
+                "cpa_miss_distance_m": haz.get("cpa_miss_distance_m"),
+                "conservative_cpa_clearance_m": haz.get("conservative_cpa_clearance_m"),
+                "tcpa_s": haz.get("tcpa_s"),
+                "flyover_vertical_clearance_m": haz.get("flyover_vertical_clearance_m"),
+                "conflict_geometry": haz.get("conflict_geometry"),
+                "rms_orthogonal_m": r.get("rms_orthogonal_m"),
+                "processing_ms": r.get("processing_ms"),
+            })
+        return {
+            "schema_version": SCHEMA_VERSION,
+            "classification": AIRBORNE_SIM_CLASSIFICATION,
+            "readiness_label": AVOIDANCE_READINESS_LABEL,
+            "config_sha256": res["summary"]["config_sha256"],
+            "scenario_id": sc.scenario_id,
+            "title": sc.title,
+            "description": sc.description,
+            "intra_deskew": bool(intra_deskew),
+            "frame_count": len(sc.frames),
+            "frame_indices": [int(fr.frame_index) for fr in sc.frames],
+            "nominal_fps": sc.nominal_fps,
+            "expected_wire_count": len(sc.frames[0].gt_wires_sensor) if sc.frames else 0,
+            "has_fault_injection": any(fr.expected_fault_unobservable for fr in sc.frames),
+            "summary": res["summary"],
+            "timeline": timeline,
+        }
+
+    @router.get("/airborne/scenarios/{scenario_id}/frame")
+    def airborne_scenario_frame(
+        scenario_id: str,
+        frame: int = Query(..., ge=0),
+        intra_deskew: bool = Query(True),
+    ):
+        entry = _get_airborne_run(scenario_id, intra_deskew)
+        sc = entry["scenario"]
+        if frame >= len(sc.frames):
+            raise HTTPException(400, f"frame={frame} 超出场景帧数 {len(sc.frames)}")
+        res = entry["result"]
+        row = select_playground_causal_row(
+            res["rows"],
+            frame,
+            max_direct_age_frames=airborne_cfg.tracking.max_direct_age_frames,
+        )
+        fr_obj = sc.frames[frame]
+        return {
+            "schema_version": SCHEMA_VERSION,
+            "classification": AIRBORNE_SIM_CLASSIFICATION,
+            "readiness_label": AVOIDANCE_READINESS_LABEL,
+            "config_sha256": res["summary"]["config_sha256"],
+            "scenario_id": sc.scenario_id,
+            "intra_deskew": bool(intra_deskew),
+            "frame": int(frame),
+            "time_s": round(float(fr_obj.time_s), 6),
+            "aircraft_vel_sensor_mps": [round(float(v), 3) for v in fr_obj.aircraft_vel_sensor_mps],
+            "expected_fault_unobservable": bool(fr_obj.expected_fault_unobservable),
+            "row": row,
+        }
+
+    @router.get("/airborne/scenarios/{scenario_id}/cloud")
+    def airborne_scenario_cloud(
+        scenario_id: str,
+        end_frame: int = Query(..., ge=0),
+        count: int = Query(3, ge=1, le=10),
+        intra_deskew: bool = Query(True),
+    ):
+        entry = _get_airborne_run(scenario_id, intra_deskew)
+        sc = entry["scenario"]
+        if end_frame >= len(sc.frames):
+            raise HTTPException(400, f"end_frame={end_frame} 超出场景帧数 {len(sc.frames)}")
+        start_f = max(0, int(end_frame) - int(count) + 1)
+        clouds = entry["frame_clouds"]
+        _, dst_pose, dst_ok = clouds[int(end_frame)]
+        chunks = []
+        for fi in range(start_f, int(end_frame) + 1):
+            pts4, src_pose, src_ok = clouds[fi]
+            if len(pts4) == 0:
+                continue
+            if fi != int(end_frame) and dst_ok and src_ok and dst_pose is not None and src_pose is not None:
+                c_copy = pts4.copy()
+                c_copy[:, :3] = transform_points_between_poses(
+                    pts4[:, :3].astype(np.float64), src_pose, dst_pose
+                ).astype(np.float32)
+                chunks.append(c_copy)
+            else:
+                chunks.append(pts4)
+        stacked = (
+            np.ascontiguousarray(np.vstack(chunks), dtype=np.float32)
+            if chunks
+            else np.empty((0, 4), dtype=np.float32)
+        )
+        return Response(
+            content=stacked.tobytes(),
+            media_type="application/octet-stream",
+            headers={
+                "X-Point-Count": str(len(stacked)),
+                "X-Frame-Start": str(start_f),
+                "X-Frame-End": str(int(end_frame)),
+                "X-Classification": AIRBORNE_SIM_CLASSIFICATION,
+                "X-Readiness-Label": AVOIDANCE_READINESS_LABEL,
+                "Cache-Control": "no-store",
+            },
+        )
 
     return router

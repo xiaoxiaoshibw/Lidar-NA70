@@ -1,0 +1,61 @@
+{
+  "classification": "SYNTHETIC",
+  "kernels": {
+    "numpy": {
+      "undistort_se3_20k": {
+        "median_ms": 1.5947,
+        "p95_ms": 2.6294
+      },
+      "voxel_bg_filter_20k": {
+        "median_ms": 0.7366,
+        "p95_ms": 1.2802
+      },
+      "line_ransac_36x300": {
+        "median_ms": 0.1825,
+        "p95_ms": 0.4484
+      }
+    },
+    "cpp": {
+      "undistort_se3_20k": {
+        "median_ms": 0.1491,
+        "p95_ms": 0.2479
+      },
+      "voxel_bg_filter_20k": {
+        "median_ms": 0.5935,
+        "p95_ms": 1.0346
+      },
+      "line_ransac_36x300": {
+        "median_ms": 0.0847,
+        "p95_ms": 0.3561
+      }
+    }
+  },
+  "ros2_unpack_20k": {
+    "point_count_verified": 20000,
+    "custom_msg_ms": {
+      "median_ms": 10.199,
+      "p95_ms": 13.1837
+    },
+    "pointcloud2_ms": {
+      "median_ms": 0.7428,
+      "p95_ms": 1.5034
+    },
+    "scan_bundle_100pkt_ms": {
+      "median_ms": 4.6448,
+      "p95_ms": 8.3324
+    },
+    "pc2_vs_custom_speedup": 13.73,
+    "bundle_vs_custom_speedup": 2.2
+  },
+  "accuracy_diff": {
+    "undistort_se3_max_abs_err_m": 0.0,
+    "voxel_bg_bit_exact": true,
+    "line_ransac_dir_err": 0.0,
+    "line_ransac_pt_err_m": 0.0
+  },
+  "speedup": {
+    "undistort_se3_20k": 10.7,
+    "voxel_bg_filter_20k": 1.24,
+    "line_ransac_36x300": 2.15
+  }
+}

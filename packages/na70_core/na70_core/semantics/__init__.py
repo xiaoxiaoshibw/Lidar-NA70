@@ -74,6 +74,22 @@ from .temporal_smoother import (
     RunnerTrack,
     StaticSemanticSuppressMask,
 )
+from .range_view import (
+    RANGE_VIEW_CHANNEL_NAMES,
+    RANGE_VIEW_CLASS_NAMES,
+    RANGE_VIEW_CLASS_TO_ID,
+    RANGE_VIEW_CONTRACT_STATUS,
+    RANGE_VIEW_SCHEMA_VERSION,
+    CausalRangeViewProjector,
+    RangeViewConfig,
+    RangeViewInferenceResult,
+    RangeViewProjection,
+    RangeViewSegmenter,
+    augment_copy_paste_thin_wire,
+    project_points_to_range_view,
+    unproject_labels,
+    unproject_probs,
+)
 
 __all__ = [
     "SCHEMA_VERSION_SEMANTICS_CONFIG",
@@ -137,4 +153,18 @@ __all__ = [
     "CausalRunnerTracker",
     "RunnerTrack",
     "StaticSemanticSuppressMask",
+    "RANGE_VIEW_SCHEMA_VERSION",
+    "RANGE_VIEW_CONTRACT_STATUS",
+    "RANGE_VIEW_CHANNEL_NAMES",
+    "RANGE_VIEW_CLASS_NAMES",
+    "RANGE_VIEW_CLASS_TO_ID",
+    "RangeViewConfig",
+    "RangeViewProjection",
+    "RangeViewInferenceResult",
+    "CausalRangeViewProjector",
+    "RangeViewSegmenter",
+    "project_points_to_range_view",
+    "unproject_labels",
+    "unproject_probs",
+    "augment_copy_paste_thin_wire",
 ]

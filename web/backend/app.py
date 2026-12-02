@@ -30,6 +30,7 @@ from .demo_api import create_demo_router
 from .local_capture import LocalCaptureRuns
 from .wire_api import WireDetectionRuns, WireRuns
 from .wire_playground_api import create_wire_playground_router
+from .wire_showcase_api import create_wire_showcase_router
 from .rope_demo import create_rope_demo_router
 from .station_multiview_api import create_station_multiview_router
 
@@ -840,35 +841,14 @@ def create_app(data_dir=None):
     app.include_router(wire_runs.router)
     app.include_router(wire_detection_runs.router)
     app.include_router(create_wire_playground_router(ROOT.parent))
+    app.include_router(create_wire_showcase_router(ROOT.parent))
     app.include_router(create_rope_demo_router(ROOT.parent))
     app.include_router(create_station_multiview_router(ROOT.parent))
     app.include_router(local_capture_runs.router)
-    if (dist / "capture.html").is_file():
-        @app.get("/capture/")
-        def capture_page():
-            return Response((dist / "capture.html").read_text("utf-8"),
-                            media_type="text/html", headers={"Cache-Control": "no-store"})
     if (dist / "wire.html").is_file():
         @app.get("/wire/")
         def wire_page():
             return Response((dist / "wire.html").read_text("utf-8"),
-                            media_type="text/html", headers={"Cache-Control": "no-store"})
-    if (dist / "local-capture.html").is_file():
-        @app.get("/local-capture/")
-        def local_capture_page():
-            return Response((dist / "local-capture.html").read_text("utf-8"),
-                            media_type="text/html", headers={"Cache-Control": "no-store"})
-    if (dist / "demo.html").is_file():
-        # 独立 Demo 入口：足球球门识别 / 跟踪演示页，不影响现有单页应用。
-        @app.get("/demo/")
-        def demo_page():
-            return Response((dist / "demo.html").read_text("utf-8"),
-                            media_type="text/html", headers={"Cache-Control": "no-store"})
-    if (dist / "annotate.html").is_file():
-
-        @app.get("/annotate/")
-        def annotate_page():
-            return Response((dist / "annotate.html").read_text("utf-8"),
                             media_type="text/html", headers={"Cache-Control": "no-store"})
     if dist.is_dir():
         app.mount("/", StaticFiles(directory=dist, html=True), name="frontend")

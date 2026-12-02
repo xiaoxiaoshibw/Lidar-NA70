@@ -19,10 +19,16 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from .calibration.imu import (
+    SOFTWARE_DEJITTER_GRADE_B_NOT_HARDWARE_SYNC,
+    dejitter_host_timestamps,
+)
+
 
 PACKET_APPROXIMATION = "PACKET_APPROXIMATION"
 POINT_INTERPOLATED_UNIFORM_PACKET_GAP = "POINT_INTERPOLATED_UNIFORM_PACKET_GAP"
 POINT_TIME_MODES = ("packet", "interpolated")
+HOST_RECEIVE_GRADE_C = "HOST_RECEIVE_GRADE_C"
 
 LIMITATIONS = (
     "逐点时间由包时间复制，属于 PACKET_APPROXIMATION，不是实测逐点时间",
@@ -62,6 +68,7 @@ class ScanSet:
     time_mode: str = "packet"
     # (packets_interpolated, packets_collapsed, packets_fallback); zero in packet mode.
     packet_time_counters: tuple = (0, 0, 0)
+    time_sync_grade: str = HOST_RECEIVE_GRADE_C
 
     def as_arrays(self):
         return {
@@ -87,7 +94,31 @@ def _points(value, index):
     return array
 
 
-def build_scans(frames, *, points_per_packet=200, point_time_mode="packet"):
+def dejitter_packet_times(
+    packet_times_s: np.ndarray,
+    *,
+    nominal_packet_hz: float = 1000.0,
+    max_gap_s: float = 0.25,
+) -> dict:
+    """Apply strictly causal host-timestamp dejitter to NA70 UDP packet receive times.
+
+    Always declares ``SOFTWARE_DEJITTER_GRADE_B_NOT_HARDWARE_SYNC`` (never Grade A).
+    """
+    return dejitter_host_timestamps(
+        packet_times_s,
+        nominal_hz=float(nominal_packet_hz),
+        max_gap_s=float(max_gap_s),
+    )
+
+
+def build_scans(
+    frames,
+    *,
+    points_per_packet=200,
+    point_time_mode="packet",
+    dejitter_host_times: bool = False,
+    nominal_packet_hz: float = 1000.0,
+):
     """Build one ScanSet from ``(points, packet_times)`` pairs.
 
     ``packet_times`` are absolute capture times in one declared clock.  The
@@ -139,6 +170,21 @@ def build_scans(frames, *, points_per_packet=200, point_time_mode="packet"):
         frame_points.append(points)
         frame_times.append(packet_times)
         previous_end = float(packet_times[-1])
+
+    sync_grade = HOST_RECEIVE_GRADE_C
+    if dejitter_host_times:
+        all_pkt_t = np.concatenate(frame_times)
+        dj_res = dejitter_packet_times(all_pkt_t, nominal_packet_hz=nominal_packet_hz)
+        dj_t = dj_res["times_s"]
+        sync_grade = SOFTWARE_DEJITTER_GRADE_B_NOT_HARDWARE_SYNC
+        origin = float(dj_t[0])
+        new_frame_times = []
+        pos_f = 0
+        for ft in frame_times:
+            n_ft = len(ft)
+            new_frame_times.append(dj_t[pos_f : pos_f + n_ft])
+            pos_f += n_ft
+        frame_times = new_frame_times
 
     if point_time_mode == "packet":
         time_chunks = [np.repeat(times, points_per_packet) - origin
@@ -208,6 +254,7 @@ def build_scans(frames, *, points_per_packet=200, point_time_mode="packet"):
         frame_offsets=np.asarray(offsets, dtype=np.int64),
         time_mode=point_time_mode,
         packet_time_counters=counters,
+        time_sync_grade=sync_grade,
     )
     if len(scans.point_time_s) != len(scans.points):
         raise ValueError("internal length mismatch")
@@ -228,6 +275,7 @@ def time_quality(scans, *, max_packet_gap_s=0.2):
     return {
         "time_quality": (PACKET_APPROXIMATION if scans.time_mode == "packet"
                          else POINT_INTERPOLATED_UNIFORM_PACKET_GAP),
+        "time_sync_grade": scans.time_sync_grade,
         "point_time_mode": scans.time_mode,
         "packets_interpolated": int(interpolated),
         "packets_collapsed": int(collapsed),

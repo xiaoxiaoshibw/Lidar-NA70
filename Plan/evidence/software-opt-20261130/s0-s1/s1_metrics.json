@@ -1,0 +1,46 @@
+{
+  "stage": "S1",
+  "classification": "SYNTHETIC",
+  "s1_1_station_multiview": {
+    "config_file": "packages/na70_core/na70_core/station_multiview.yaml",
+    "config_sha256": "8cc11cc083d53eb18246c428c91494c163becbfc1b3d83cb5eaddf5d71932f54",
+    "canopy_sphericity_downweight_enabled": true,
+    "canopy_sphericity_sigma": 0.25,
+    "canopy_sphericity_min_weight": 0.10,
+    "synthetic_canopy_sway_err_on_deg": 0.0059,
+    "synthetic_canopy_sway_err_off_deg": 0.0193,
+    "synthetic_gimbal_lever_arm_xy_err_m": "<0.002",
+    "real_1125_field_re_eval": "NOT_EVALUATED_NO_MERGED_PLY_IN_REPO_AND_TRUTH_NOT_SURVEYED"
+  },
+  "s1_2_playground_mesh": {
+    "config_file": "packages/na70_core/na70_core/playground_mesh.yaml",
+    "config_sha256": "4c28a5659780adc2406ad2b11d4a06f29985a08886687ed35668b81a22c363a5",
+    "benchmark_voxels": 50882,
+    "legacy_set_fromiter_ms": 49.5,
+    "vectorized_bitgrid_searchsorted_ms": 5.49,
+    "speedup_x": 9.02,
+    "topological_bit_exact_match": true
+  },
+  "s1_3_yesense_imu_causal_signal": {
+    "notch_freq_hz": 53.5,
+    "notch_quality_factor": 8.0,
+    "notch_53p5hz_attenuation_db": 201.11,
+    "low_freq_2hz_distortion_pct": 0.004,
+    "notch_prefix_causality_violations": 0,
+    "dejitter_nominal_hz": 200.0,
+    "raw_dt_std_ms": 14.955,
+    "dejittered_dt_std_ms": 0.29,
+    "jitter_reduction_pct": 98.06,
+    "dejitter_prefix_causality_violations": 0,
+    "time_sync_grade": "SOFTWARE_DEJITTER_GRADE_B_NOT_HARDWARE_SYNC",
+    "p6_grade_a_gate_rejected": true
+  },
+  "not_evaluated": [
+    "real_200m_airborne_hv_wire_echoes_w1_w2",
+    "hardware_ptp_pps_time_sync_grade_a",
+    "frozen_extrinsic_calibration_yaml",
+    "independent_surveyed_ground_truth",
+    "flight_control_obstacle_avoidance_certification",
+    "embedded_jetson_orin_nano_rk3588_realtime_acceptance"
+  ]
+}

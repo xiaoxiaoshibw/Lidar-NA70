@@ -11,6 +11,7 @@ export default defineConfig({
     { name: 'demo-observability', testMatch: /demo-observability\.spec\.ts/ },
     { name: 'demo-identity', testMatch: /demo-identity\.spec\.ts/ },
     { name: 'wire', testMatch: /wire-workbench\.spec\.ts/ },
+    { name: 'wire-showcase', testMatch: /wire-showcase\.spec\.ts/ },
     { name: 'cloud-binary', testMatch: /cloud-binary\.spec\.ts/ },
     { name: 'capture', testMatch: /capture\.spec\.ts/ },
     { name: 'capture-hardware', testMatch: /capture-hardware\.spec\.ts/ },

@@ -19,8 +19,8 @@
 | 类别 | 文件 | 用途 |
 |---|---|---|
 | 执行规范 | [05_开发执行规范.md](05_开发执行规范.md) | 代码分层、YAML 阈值、测试层级与诚实证据规则 |
-| 机载融合总览 | [NA70_机载200m线目标避障融合总览与路线图.md](NA70_机载200m线目标避障融合总览与路线图.md) | 全仓库进度面向“飞机 200 m 外线目标避障”的统一映射、缺口与 A0–A4 路线图 |
-| 细线主线 | [NA70_细线识别统一开发计划_20261116.md](NA70_细线识别统一开发计划_20261116.md)、[细线回波验证与逐级开发计划.md](细线回波验证与逐级开发计划.md)、[NA70_算法全面优化_预测与强语义开发计划_20261128.md](NA70_算法全面优化_预测与强语义开发计划_20261128.md)、[NA70_全视场移动物体标记与语义分类开发计划_20261128.md](NA70_全视场移动物体标记与语义分类开发计划_20261128.md)、[NA70_人体识别3D_25D持续优化与交付计划.md](NA70_人体识别3D_25D持续优化与交付计划.md) | P0–P6 / W1–W5 / M0–M4 与全视场 2.5D/3D 人体感知交付阶段门与接口契约 |
+| 机载总体计划 | [NA70_机载200m避障系统总体开发计划.md](NA70_机载200m避障系统总体开发计划.md)、[NA70_机载200m线目标避障融合总览与路线图.md](NA70_机载200m线目标避障融合总览与路线图.md)、[NA70_软件全栈深度优化计划_20261130.md](NA70_软件全栈深度优化计划_20261130.md) | 机载 200 m+ 避障系统总体架构、误差预算、Stage 0–5 路线图、G1–G5 与 S0–S5 软件全栈深度优化验收 |
+| 细线主线 | [NA70_细线识别统一开发计划_20261116.md](NA70_细线识别统一开发计划_20261116.md)、[细线回波验证与逐级开发计划.md](细线回波验证与逐级开发计划.md)、[NA70_算法全面优化_预测与强语义开发计划_20261128.md](NA70_算法全面优化_预测与强语义开发计划_20261128.md)、[NA70_全视场移动物体标记与语义分类开发计划_20261128.md](NA70_全视场移动物体标记与语义分类开发计划_20261128.md)、[NA70_人体识别3D_25D持续优化与交付计划.md](NA70_人体识别3D_25D持续优化与交付计划.md)、[NA70_动态目标与细线全量交互展示优化计划_20261129.md](NA70_动态目标与细线全量交互展示优化计划_20261129.md) | P0–P6 / W1–W5 / M0–M4、全视场 2.5D/3D 人体感知交付与 `/wire/` 全量交互展示工作台计划 |
 | 标定与采集 | [NA70_YESENSE_标定AI执行计划.md](NA70_YESENSE_标定AI执行计划.md)、[NA70_YESENSE_用户采集卡.md](NA70_YESENSE_用户采集卡.md)、[NA70_Jetson采集网络部署记录.md](NA70_Jetson采集网络部署记录.md) | 双流采集、六面/平面外参求解、Jetson 双网配置 |
 | 移动 SLAM | [NA70_雷达IMU_SLAM开发计划.md](NA70_雷达IMU_SLAM开发计划.md) | NA70 + IMU LIO 路线与门禁 |
 | 架构与用法 | [docs/ALGORITHM_PROGRESS.md](../docs/ALGORITHM_PROGRESS.md)、[docs/NA70_CALIBRATION_WORKFLOW.md](../docs/NA70_CALIBRATION_WORKFLOW.md)、[docs/NA70_QT_CAPTURE.md](../docs/NA70_QT_CAPTURE.md)、[docs/REPRODUCIBILITY.md](../docs/REPRODUCIBILITY.md) | 模块索引、工具链与复现说明 |
@@ -28,6 +28,49 @@
 ---
 
 ## 重要步骤文字记录（按时间倒序）
+
+### 2026-11-30 · NA70 软件全栈深度优化完整闭环（Stage S0 → S5，全栈 7/7 守门通过）
+
+- **S0 机载 200 m+ 算法深水区（`SYNTHETIC` / `PERCEPTION_ADVISORY_ONLY_NOT_FLIGHT_CERTIFIED`）**：
+  - `wire/ground.py` 矢量化 RANSAC 并新增 INS 重力对齐同心环×方位扇区 `ConcentricZoneGroundModel`（`wire_airborne_200m.yaml` 开启、`wire_playground.yaml` 默认 `czm_enabled: false` 零影响），过滤斜坡/山脊同时零误删悬空导线；
+  - `wire/fitting.py` 新增两步宽竖向走廊重收与曲线正交残差校验 `fit_two_stage_catenary_corridor`：SIL S5（4.5 m 真值垂度）拟合垂度由 `2.904 m` 提升至 **`4.209 m`** 且 3D 最近点误差 **`0.0763 m`**（`< 0.12 m`，vs 直线弦 `1.4832 m`），S4 杂波悬链线有效触发率 **`100%`（19/19）**，S2 3.5 m 三相线 **3 轨零串扰**；
+  - `wire/avoidance.py` 在保持旧字段 100% 兼容基础上新增 3D 航迹 CPA/TCPA、转弯圆弧冲突与飞越净距（`cpa_miss_distance_m`、`conservative_cpa_clearance_m`、`tcpa_s`、`flyover_vertical_clearance_m`、`conflict_geometry`），联动更新 WebUI `/wire/`（`AirborneAvoidanceReplay.tsx`）与 ROS2 `/na70_wire/avoidance_advisory_json`；
+  - `wire/airborne_sim.py` 与 `tools/eval_airborne_200m_sim.py` 扩充 S9–S12 极限 SIL 矩阵：**19/19 硬门禁全过**（S10 35 m 飞越 `0` 次 `WARNING` 误报、S11 `12°/s` 转弯切入及时预警、S12 双层交叉并发 `2` 轨零串扰、前缀因果 **`0/282` 违例**、单线程 P95 总体 **`18.532 ms`** / 最慢 **`21.541 ms < 25 ms`**）。
+- **S1 M3 建图 / 网格 / IMU 收尾**：
+  - `station_multiview.py` 新增 GICP 局部球度树冠降权（合成树冠摆动旋转误差 `0.0193° → 0.0059°`）与云台偏心杆臂约束开关（入 `station_multiview.yaml`）；
+  - `playground_mesh.py` 将 `_voxel_skin_mesh` 升级为 O(N) 位栅格 + `np.searchsorted` 全矢量化（50,882 体素 `49.5 ms → 5.49 ms`，**`9.02×` 提速**且拓扑 100% 比特等价）并细化护栏薄板；
+  - `calibration/imu.py` & `lio_scans.py` 新增严格因果 53.5 Hz 二阶陷波（衰减 **`201.11 dB`**、2 Hz 失真 **`0.004%`**）与主机时间单调凸包去抖（降抖 **`98.06%`**、因果 0 违例，强制标 `SOFTWARE_DEJITTER_GRADE_B_NOT_HARDWARE_SYNC` 并经单测验证被 P6 Grade-A 门禁拒收）。
+- **S2 嵌入式加速（`WSL2_HUMBLE_X86_64` + 零依赖 C++17 `ctypes`）**：
+  - `double_wedge_driver` 新增可选紧致 20 B/点 `sensor_msgs/PointCloud2` 发布，`na70_wire_tracker` 新增 `input_mode="scan_bundle"` 矢量化解包（20k 点解包：`CustomMsg` `15.35 ms` → `PointCloud2` **`1.65 ms`（`9.32×`）** / `LidarScanBundle` **`6.37 ms`（`2.41×`）**），WSL2 Humble `colcon build` 与 **8/8** 单测全过；
+  - 新增 `packages/na70_core/native/na70_kernels.cpp`、`na70_core/native_accel.py` 与 `tools/build_na70_native.py`（纯 C++17 + `ctypes`，`NA70_NATIVE_BACKEND=auto|cpp|numpy`，缺库静默回退纯 NumPy）：`na70_undistort_se3_f64` **`9.90×`**（误差 `0.0 m`）、`na70_voxel_bg_filter_f64` **`1.78×`**（比特等价）、`na70_line_ransac_f64` **`3.72×`**（误差 `0.0`）。
+- **S3 零漂移模块化拆解 + S4 M4 球面角图底座 + S5 全栈守门**：
+  - `wire/pipeline.py`（4,152 行 → 5 模块）与 `wire/tracking.py`（2,671 行 → 5 模块）全部拆至 **`< 1,200` 行**，100% API 兼容，12 场景机载 SIL 与本地 1125 实采 PCAP 拆解前后 **100% 比特等价（0 漂移）**；
+  - 新增纯 NumPy `semantics/range_view.py`（`128×256×8` 因果滑窗球面角图投影/无损反投影、30–280 m Copy-Paste 细线增强、`RangeViewSegmenter`）与离线隔离脚本 `tools/train_range_view_seg.py` / `tools/export_semantics_rknn.py`（**4/4** 单测通过，`RANGE_VIEW_NUMPY_CONTRACT_VERIFIED / ONNX_RKNN_NOT_EVALUATED`）；
+  - 完善 `.gitignore` 阻止大视频与原生库产物误提交，新增 `tools/run_full_software_gate.py` 一键跑通全栈 **7/7 ALL PASS**（`web/tests` **810 passed** + ROS2 Windows/WSL2 **8/8** + 机载 SIL **19/19** + C++17 基准 + `wire_playground.yaml` 位级零退化 `8e6e246b121d...` + 本地实采 PCAP + 前端 `npm run build`）。详见总报告 [Plan/evidence/software-opt-20261130/REPORT.md](evidence/software-opt-20261130/REPORT.md)。
+
+### 2026-11-29 · NA70 机载 200 m+ 线目标避障感知系统全链路 SIL 闭环与三端交付（G1–G5）
+
+- **G1 帧内逐包 SE(3) 去畸变与驱动同步修复**：
+  - `packages/na70_core/na70_core/wire/ego_motion.py` 新增严格因果高频位姿缓冲器 `EgoPoseBuffer`（SO(3) 测地 SLERP + 线性平移、P6 Grade-A/外参/缺口/单调回退拦截、严禁未来外推）与帧内去畸变 `undistort_frame_points_se3()`；`pipeline.py` 接入可选 `ego_pose_buffer` 并记录 `intra_frame_ego_deskew_applied` / `intra_frame_ego_status`；
+  - 审计并修复 `ROS2/src/double_wedge_driver/src/inno_device_lidar_node.cpp` L360 `is_sync_time_ok` 内部反相与断线/上电默认误报正常缺陷（保持 `LidarStatus.msg` `0=正常, 1=异常` 协议兼容）。
+- **G2 多线悬链线避障引擎与 BIT 故障安全状态机**：
+  - `wire/avoidance.py` 兼容保留原有接口，新增 `closest_point_on_catenary_to_origin()` 与 `summarize_multi_wire_avoidance()`（聚合主轨/副轨/试探轨、分级告警 `CLEAR/ADVISORY/CAUTION/WARNING/UNOBSERVABLE`、`primary_hazard`，强制带 `PERCEPTION_ADVISORY_ONLY_NOT_FLIGHT_CERTIFIED`）；
+  - 新建 `wire/health.py`（`AirborneHealthMonitor`）监控帧间隔、断流、时间回退/跳变、P6 同步退化、外参失效与近距强遮挡，凡 `UNOBSERVABLE` 强制清除活跃轨且禁止输出 `CLEAR`；全部新增阈值入 `wire_airborne_200m.yaml` 的 `airborne` 节（地面 `wire_playground.yaml` 保持 100% 位级不变，SHA-256 `56601def...`）。
+- **G3 6-DoF 200 m+ SIL 仿真基准与 14/14 门禁全过（`SYNTHETIC`）**：
+  - 新建 `wire/airborne_sim.py` 与 `tools/eval_airborne_200m_sim.py`（支持标准 `.na70bin` 离线回放包导出），冻结 S1–S8 八场景（标称飞行器 15–40 m/s、≤15°/s、200 Hz Grade-A INS）：S1/S2/S4/S5/S8 均于 `217–259 m` 捕获跟踪（S2 同时稳定跟踪 **`3` 根** 3.5 m 三相导线）；S3 `10°/s` 大机动同源 A/B 消融开启帧内 SE(3) 去畸变 **`>200 m` 检出率 `75.0%`（RMS `0.0577 m`）** vs 关闭 **`0.0%`**；S5 `4.5 m` 垂度悬链线 3D 最近点误差 **`0.187 m`** vs 直线弦 `1.154 m`；S6 负样本误报率 **`0.0%`**；S7 故障注入 **`100%`** `UNOBSERVABLE` / `0` 伪锁 / 恢复重捕；S8 `40 m/s` 单调触发 `ADVISORY→CAUTION→WARNING`；严格因果前缀审计 **`0/182` 违例**；Windows CPU 单线程 BLAS P95 总体 **`13.58 ms`** / 最慢场景 **`14.80 ms`**（`< 25 ms`）。
+- **G4 三端全链路接入与 G5 回归归档**：
+  - WebUI `/wire/`（`wire_playground_api.py` + `CloudView.tsx` + `AirborneAvoidanceReplay.tsx`）新增 8 场景 300 m 3D 悬链线/IMM 95% 包络/红线净距射线/BIT HUD 交互回放（HTTP 轮询、localhost）；本机 UDP 2368 实况页（`tools/na70_live_web/`）新增 `--mode airborne`；ROS2 Humble（`ROS2/src/na70_wire_tracker/`）新增 `mode` 参数、位姿订阅、`/na70_wire/avoidance_advisory_json`、`/na70_wire/health_json` 与悬链线/净距红线/TTC Marker（WSL2 Humble `colcon build` 与单测通过，`WSL2_HUMBLE_X86_64`）。
+  - 详见 [机载 200 m+ 避障系统总体开发计划](NA70_机载200m避障系统总体开发计划.md) 与 [SIL 验证报告](evidence/thin-wire/20261129-airborne-200m-sil/REPORT.md)。真实 200 m+ 机载回波、硬件同步 Grade A、外参冻结、真实挂飞补偿、适航认证及板端真机性能继续严格保持 `NOT_EVALUATED`。
+
+### 2026-11-29 · 动态目标与细线全量交互展示工作台优化（2.5D 语义 SLAM 底图 + 60 FPS 固定/可变跟踪 + Showcase API v2）
+
+- **后端全量展示接口与 2.5D SLAM/静态底图光栅底座（`web/backend/wire_showcase_api.py`、`web/tests/test_wire_showcase_api.py`）**：
+  - 统一接入全部 **12 段实采会话**（`1125 S1–S3` Mode M SLAM 静态地图背景 / Mode B 50f、`20261116 S1–S9` Mode A / Mode B 50f）与 **3 组确定性 `SYNTHETIC` 演示**（235 m 机载 200 m+ 前飞避障逼近、P6 Grade-C / 未标定外参安全拒绝、全要素 IMM 机动 + 3D 人体与非人负样本基准），直连统一 v9 `PlaygroundWireEngine` 并经 `web/data/wire_showcase_cache/` 按配置与输入哈希原子缓存；
+  - 新增 `GET /api/wire/showcase/basemap/{kind}`（`1125_slam` 将已配准的 **4,838,821 点**七朝向语义操场地图光栅为 `1840×1600`、`0.125 m/px` 无损 PNG；`20261116_static` 光栅 300 帧地面拉平静态底图）与 `/timeline` `map_frame` 精确配准外参契约（`R_map_from_sensor` / `t_map_from_sensor`）；支持轻量 4D XYZI 实时点云叠加、自动高光帧提取、单窗即时 A/B 复算及白名单防穿越评测视频/图片流；100% 保持旧 `/api/wire/playground/*` 与 `wire_playground.yaml`（`config_sha256` `56601def...`）零退化。
+- **60 FPS 2.5D SLAM 战术地图与固定/可变自适应跟踪（`TacticalMap25D.tsx`、`ShowcaseWorkbench.tsx`、`TacticalTelemetryPanel.tsx`、`EvidenceGalleryPanel.tsx`、`WireWorkbench.tsx`、`tools/na70_live_web/index.html`）**：
+  - 针对 Three.js 3D WebGL 卡顿痛点，主工作台全面改用**纯 HTML5 2D Canvas 2.5D 战术地图 + 底部同步 `R vs Z` 距离–高度剖面**，默认铺底 484 万点语义 SLAM 操场图，实测活跃渲染 **`53–85 FPS`**（`/` 主工作台与旧诊断中的 `CloudView.tsx` 完整兼容保留）；
+  - 交付 **`固定全景`**（拖拽平移 + 非被动滚轮缩放）、**`可变 · 跟细线`**（阻尼自适应视场跟踪）与 **`可变 · 跟目标`**（点击任意动态目标平滑锁定跟随）三模式切换，叠加细线辉光、IMM 多步预测与 95% 置信走廊、机载净距/TTC 红线、定向 2.5D 目标框+身高柱+尾迹+12 槽位零重叠标签与两点测距；`/wire/` 四标签工作区（**2.5D SLAM 全景工作台**、**机载 200m+ 避障仿真**、**全量评测与视频对照**、**W1/W3/W4 原始诊断**）+ 全屏演示模式，同步微调本机 UDP 实况页。
+- **回归与视觉验收**：后端 pytest **`17 passed, 1 skipped`**、`npm run build` 零错（4.78 s）、Playwright E2E（`wire` + `wire-showcase`）**`2/2 passed`**（12.6 s），本机 `127.0.0.1:8765/wire/` 真实浏览器目视复核 `0` 控制台/网络报错、`53–85 FPS` 丝滑渲染且标签零重叠。详见 [动态目标与细线全量交互展示优化计划](NA70_动态目标与细线全量交互展示优化计划_20261129.md)。真实 200 m+ 机载回波、人工逐帧真值、硬件时间同步等级 A 与嵌入式板端性能仍严格保持 `NOT_EVALUATED`。
 
 ### 2026-11-29 · 全仓库进度完整融合与机载 200 m 开放空域避障接入（`A0` 软件底座收敛）
 

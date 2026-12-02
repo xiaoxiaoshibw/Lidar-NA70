@@ -15,6 +15,8 @@ from . import ensure_na70_core_on_path
 
 ensure_na70_core_on_path()
 from na70_core.wire import (  # noqa: E402
+    AVOIDANCE_READINESS_LABEL,
+    EgoPoseSample,
     PLAYGROUND_STATUS_MEASURED,
     PLAYGROUND_STATUS_PREDICTED,
     compute_packet_time_offsets,
@@ -203,6 +205,101 @@ def extract_points_from_pointcloud2(
     return xyz[valid], rel_offsets[valid], frame_end_t
 
 
+def extract_points_from_scan_bundle(
+    msg: Any,
+    *,
+    nominal_frame_dt_s: float = 0.1,
+    max_intra_frame_span_s: float = 0.20,
+    return_intensity: bool = False,
+) -> tuple[np.ndarray, np.ndarray, float] | tuple[np.ndarray, np.ndarray | None, np.ndarray, float]:
+    """Zero-per-point-loop vectorized extraction from ``double_wedge_driver/msg/LidarScanBundle``.
+
+    Reads each packet ``sensor_msgs/PointCloud2`` in ``msg.clouds`` directly via
+    ``np.frombuffer`` (avoiding 20,000-element Python object loops) and produces
+    strictly causal packet time offsets ``<= 0`` relative to the bundle end stamp.
+    """
+    clouds = getattr(msg, "clouds", None) or []
+    header_t = header_stamp_to_seconds(getattr(msg, "header", None))
+    if not clouds:
+        empty_xyz = np.empty((0, 3), dtype=np.float64)
+        empty_off = np.empty((0,), dtype=np.float64)
+        if return_intensity:
+            return empty_xyz, None, empty_off, header_t
+        return empty_xyz, empty_off, header_t
+
+    xyz_chunks: list[np.ndarray] = []
+    inten_chunks: list[np.ndarray] = []
+    pkt_stamps: list[float] = []
+    pkt_counts: list[int] = []
+    has_any_intensity = False
+    all_have_intensity = True
+
+    for cld in clouds:
+        if return_intensity:
+            c_xyz, c_int, _, c_t = extract_points_from_pointcloud2(
+                cld,
+                nominal_frame_dt_s=nominal_frame_dt_s,
+                max_intra_frame_span_s=max_intra_frame_span_s,
+                return_intensity=True,
+            )
+            if len(c_xyz) == 0:
+                continue
+            xyz_chunks.append(c_xyz)
+            if c_int is not None:
+                inten_chunks.append(c_int)
+                has_any_intensity = True
+            else:
+                all_have_intensity = False
+            pkt_stamps.append(float(c_t))
+            pkt_counts.append(len(c_xyz))
+        else:
+            c_xyz, _, c_t = extract_points_from_pointcloud2(
+                cld,
+                nominal_frame_dt_s=nominal_frame_dt_s,
+                max_intra_frame_span_s=max_intra_frame_span_s,
+                return_intensity=False,
+            )
+            if len(c_xyz) == 0:
+                continue
+            xyz_chunks.append(c_xyz)
+            pkt_stamps.append(float(c_t))
+            pkt_counts.append(len(c_xyz))
+
+    if not xyz_chunks:
+        empty_xyz = np.empty((0, 3), dtype=np.float64)
+        empty_off = np.empty((0,), dtype=np.float64)
+        if return_intensity:
+            return empty_xyz, None, empty_off, header_t
+        return empty_xyz, empty_off, header_t
+
+    xyz_all = np.vstack(xyz_chunks)
+    n_total = len(xyz_all)
+    max_span = max(0.0, float(max_intra_frame_span_s))
+    stamps_arr = np.asarray(pkt_stamps, dtype=np.float64)
+    counts_arr = np.asarray(pkt_counts, dtype=np.int64)
+    t_span = float(stamps_arr.max() - stamps_arr.min()) if len(stamps_arr) > 1 else 0.0
+    if np.isfinite(stamps_arr).all() and float(stamps_arr.max()) > 0.0 and 1e-4 < t_span <= max_span:
+        frame_end_t = float(stamps_arr.max())
+        pkt_rel = np.clip(stamps_arr - frame_end_t, -max_span, 0.0)
+        rel_offsets = np.repeat(pkt_rel, counts_arr)
+    else:
+        frame_end_t = float(stamps_arr.max()) if (np.isfinite(stamps_arr).all() and float(stamps_arr.max()) > 0.0) else header_t
+        rel_offsets = compute_packet_time_offsets(
+            n_total,
+            nominal_frame_dt_s=nominal_frame_dt_s,
+            max_intra_frame_span_s=max_span,
+        )
+
+    if return_intensity:
+        inten_out = (
+            np.concatenate(inten_chunks)
+            if (has_any_intensity and all_have_intensity and len(inten_chunks) == len(xyz_chunks))
+            else None
+        )
+        return xyz_all, inten_out, rel_offsets, frame_end_t
+    return xyz_all, rel_offsets, frame_end_t
+
+
 _HUMAN_CLASS_RGBA = {
     "pedestrian_runner": (0.98, 0.45, 0.09, 0.95),
     "wire_holder": (0.98, 0.80, 0.08, 0.95),
@@ -350,6 +447,205 @@ def build_moving_object_marker_specs(
     return specs
 
 
+def _quaternion_xyzw_to_rotmat(qx: float, qy: float, qz: float, qw: float) -> np.ndarray | None:
+    """Convert unit quaternion (x, y, z, w) into a 3x3 SO(3) rotation matrix."""
+    n = math.sqrt(qx * qx + qy * qy + qz * qz + qw * qw)
+    if not math.isfinite(n) or n <= 1e-9:
+        return None
+    x, y, z, w = qx / n, qy / n, qz / n, qw / n
+    return np.array([
+        [1.0 - 2.0 * (y * y + z * z), 2.0 * (x * y - z * w), 2.0 * (x * z + y * w)],
+        [2.0 * (x * y + z * w), 1.0 - 2.0 * (x * x + z * z), 2.0 * (y * z - x * w)],
+        [2.0 * (x * z - y * w), 2.0 * (y * z + x * w), 1.0 - 2.0 * (x * x + y * y)],
+    ], dtype=np.float64)
+
+
+def parse_ego_pose_msg(
+    msg: Any,
+    *,
+    time_grade: str = "C",
+    extrinsic_calibrated: bool = False,
+    sync_error_s: float = 0.0,
+    pose_rms_m: float = 0.0,
+    return_angular_rate: bool = False,
+) -> (
+    tuple[float, EgoPoseSample, tuple[float, float, float] | None]
+    | tuple[float, EgoPoseSample, tuple[float, float, float] | None, tuple[float, float, float] | None]
+    | None
+):
+    """Parse ROS2 Odometry / PoseWithCovarianceStamped / PoseStamped into a P6 EgoPoseSample.
+
+    Defaults to honest fail-safe ``time_grade='C'`` and ``extrinsic_calibrated=False`` so
+    uncalibrated or unsynchronized pose streams are strictly rejected by P6 gating.
+    """
+    stamp_s = header_stamp_to_seconds(getattr(msg, "header", None))
+    pose_container = getattr(msg, "pose", None)
+    if pose_container is None:
+        return None
+    pose_obj = getattr(pose_container, "pose", pose_container)
+    pos = getattr(pose_obj, "position", None)
+    ori = getattr(pose_obj, "orientation", None)
+    if pos is None or ori is None:
+        return None
+    R = _quaternion_xyzw_to_rotmat(
+        float(getattr(ori, "x", 0.0)),
+        float(getattr(ori, "y", 0.0)),
+        float(getattr(ori, "z", 0.0)),
+        float(getattr(ori, "w", 1.0)),
+    )
+    if R is None:
+        return None
+    t_vec = np.array([
+        float(getattr(pos, "x", 0.0)),
+        float(getattr(pos, "y", 0.0)),
+        float(getattr(pos, "z", 0.0)),
+    ], dtype=np.float64)
+    if not np.isfinite(t_vec).all():
+        return None
+
+    # Optional position RMS from 6x6 pose covariance diagonal when pose_rms_m <= 0
+    rms_eff = float(pose_rms_m)
+    cov = getattr(pose_container, "covariance", None)
+    if rms_eff <= 0.0 and cov is not None and len(cov) >= 15:
+        v_xyz = [float(cov[0]), float(cov[7]), float(cov[14])]
+        if all(math.isfinite(v) and v > 0.0 for v in v_xyz):
+            rms_eff = math.sqrt(sum(v_xyz))
+
+    vel_sensor: tuple[float, float, float] | None = None
+    ang_rate_sensor: tuple[float, float, float] | None = None
+    twist_container = getattr(msg, "twist", None)
+    if twist_container is not None:
+        twist_obj = getattr(twist_container, "twist", twist_container)
+        lin = getattr(twist_obj, "linear", None)
+        if lin is not None:
+            vx, vy, vz = float(getattr(lin, "x", 0.0)), float(getattr(lin, "y", 0.0)), float(getattr(lin, "z", 0.0))
+            if all(math.isfinite(v) for v in (vx, vy, vz)):
+                vel_sensor = (vx, vy, vz)
+        ang = getattr(twist_obj, "angular", None)
+        if ang is not None:
+            wx, wy, wz = float(getattr(ang, "x", 0.0)), float(getattr(ang, "y", 0.0)), float(getattr(ang, "z", 0.0))
+            if all(math.isfinite(v) for v in (wx, wy, wz)):
+                ang_rate_sensor = (wx, wy, wz)
+
+    sample = EgoPoseSample.from_matrix(
+        R,
+        t_vec,
+        time_grade=str(time_grade).strip().upper(),
+        extrinsic_calibrated=bool(extrinsic_calibrated),
+        sync_error_bound_s=float(sync_error_s),
+        pose_rms_m=rms_eff,
+        source="ROS2_EGO_POSE",
+        timestamp_s=stamp_s,
+    )
+    if return_angular_rate:
+        return stamp_s, sample, vel_sensor, ang_rate_sensor
+    return stamp_s, sample, vel_sensor
+
+
+def build_avoidance_marker_specs(
+    row: dict,
+    *,
+    frame_id: str = "lidar_frame",
+    start_id: int = 500,
+) -> list[dict]:
+    """Emit RViz2 markers for airborne multi-wire catenary curves, red clearance ray, and TTC HUD."""
+    adv = row.get("avoidance_advisory")
+    if not isinstance(adv, dict):
+        return []
+    specs: list[dict] = []
+    mid = int(start_id)
+    cat_palette = [
+        (0.13, 0.83, 0.93, 1.0),
+        (0.91, 0.47, 0.98, 1.0),
+        (0.98, 0.80, 0.08, 1.0),
+    ]
+    for wi, w in enumerate(adv.get("wires") or ()):
+        cpts = w.get("curve_points_m")
+        if isinstance(cpts, list) and len(cpts) >= 2:
+            rgba = (0.96, 0.62, 0.04, 0.90) if w.get("is_tentative") else cat_palette[wi % len(cat_palette)]
+            specs.append({
+                "action": "ADD",
+                "type": "LINE_STRIP",
+                "frame_id": frame_id,
+                "ns": "na70_wire_catenary",
+                "id": mid,
+                "points": [[float(p[0]), float(p[1]), float(p[2])] for p in cpts if len(p) == 3],
+                "scale": (0.14, 0.0, 0.0),
+                "rgba": rgba,
+            })
+            mid += 1
+
+    haz = adv.get("primary_hazard")
+    alert_lvl = str(adv.get("alert_level") or "CLEAR")
+    health_st = str(adv.get("system_health_state") or (row.get("system_health") or {}).get("health_state") or "HEALTHY")
+    if isinstance(haz, dict) and isinstance(haz.get("closest_point_sensor_m"), list) and len(haz["closest_point_sensor_m"]) == 3:
+        cp = [float(v) for v in haz["closest_point_sensor_m"]]
+        ray_rgba = (0.94, 0.27, 0.27, 0.95) if alert_lvl in ("WARNING", "CAUTION") else (0.98, 0.57, 0.24, 0.90)
+        specs.append({
+            "action": "ADD",
+            "type": "LINE_STRIP",
+            "frame_id": frame_id,
+            "ns": "na70_avoidance_ray",
+            "id": mid,
+            "points": [[0.0, 0.0, 0.0], cp],
+            "scale": (0.18, 0.0, 0.0),
+            "rgba": ray_rgba,
+        })
+        mid += 1
+        specs.append({
+            "action": "ADD",
+            "type": "SPHERE",
+            "frame_id": frame_id,
+            "ns": "na70_avoidance_closest",
+            "id": mid,
+            "position": cp,
+            "scale": (1.6, 1.6, 1.6),
+            "rgba": (0.94, 0.27, 0.27, 1.0),
+        })
+        mid += 1
+        ttc = haz.get("conservative_ttc_s")
+        ttc_str = f"{float(ttc):.1f}s" if ttc is not None else "inf"
+        clr = float(haz.get("conservative_clearance_m", 0.0))
+        rng = float(haz.get("closest_range_m", 0.0))
+        cpa_clr = haz.get("conservative_cpa_clearance_m")
+        tcpa = haz.get("tcpa_s")
+        geom = haz.get("conflict_geometry")
+        cpa_part = (
+            f" CPA={float(cpa_clr):.1f}m"
+            + (f" TCPA={float(tcpa):.1f}s" if tcpa is not None else "")
+            + (f" GEOM={geom}" if geom else "")
+            if cpa_clr is not None
+            else ""
+        )
+        specs.append({
+            "action": "ADD",
+            "type": "TEXT_VIEW_FACING",
+            "frame_id": frame_id,
+            "ns": "na70_avoidance_ttc",
+            "id": mid,
+            "position": [0.5 * cp[0], 0.5 * cp[1], 0.5 * cp[2] + 3.0],
+            "scale": (0.0, 0.0, 2.2),
+            "rgba": (1.0, 0.92, 0.88, 1.0),
+            "text": f"{alert_lvl} | RNG={rng:.1f}m CLR={clr:.1f}m TTC={ttc_str}{cpa_part} | BIT={health_st} | {AVOIDANCE_READINESS_LABEL}",
+        })
+        mid += 1
+    elif alert_lvl == "UNOBSERVABLE":
+        faults = ",".join(adv.get("fault_codes") or adv.get("system_fault_codes") or []) or "FAULT"
+        specs.append({
+            "action": "ADD",
+            "type": "TEXT_VIEW_FACING",
+            "frame_id": frame_id,
+            "ns": "na70_avoidance_ttc",
+            "id": mid,
+            "position": [15.0, 0.0, 5.0],
+            "scale": (0.0, 0.0, 2.2),
+            "rgba": (0.85, 0.55, 1.0, 1.0),
+            "text": f"UNOBSERVABLE ({faults}) | {AVOIDANCE_READINESS_LABEL}",
+        })
+        mid += 1
+    return specs
+
+
 def build_marker_specs(
     row: dict,
     *,
@@ -439,6 +735,15 @@ def build_marker_specs(
             "text": txt,
         })
         mid += 1
+
+    if row.get("avoidance_advisory"):
+        specs.extend(
+            build_avoidance_marker_specs(
+                row,
+                frame_id=frame_id,
+                start_id=max(500, mid + 10),
+            )
+        )
 
     if include_moving_objects:
         specs.extend(

@@ -92,8 +92,8 @@ test('W1 run keeps source identity, shows raw diagnostics and background window 
     return route.fulfill({ status: 404, json: { detail: 'unknown mock route' } });
   });
 
-  await page.goto(process.env.NA70_E2E_BASE_URL?.includes('5173') ? '/wire.html' : '/wire/');
-  await expect(page.getByRole('heading', { name: '架空导线感知工作台' })).toBeVisible();
+  await page.goto(process.env.NA70_E2E_BASE_URL?.includes('5173') ? '/wire.html?tab=diagnostics' : '/wire/?tab=diagnostics');
+  await expect(page.getByRole('heading', { name: '动态目标与细线全量感知工作台' })).toBeVisible();
   await expect(page.getByText('NOT_EVALUATED').first()).toBeVisible();
   await page.getByLabel('主录制终点帧').fill('9');
   await page.getByLabel('同机位背景录制').selectOption(background);
@@ -110,7 +110,7 @@ test('W1 run keeps source identity, shows raw diagnostics and background window 
   await expect(page.getByText('展示 1 / 10 个有效点')).toBeVisible();
   await page.getByRole('button', { name: /背景 · 0.5 s/ }).click();
   await expect(page.getByText(backgroundWindow).first()).toBeVisible();
-  await expect(page.getByText('接口未启用')).toHaveCount(3);
+  await expect(page.getByText('接口未启用')).toHaveCount(1);
   await page.screenshot({ path: path.resolve('..', 'test-results', 'wire-workbench.png'), fullPage: true });
   expect(errors).toEqual([]);
 });

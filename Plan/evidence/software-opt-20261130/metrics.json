@@ -1,0 +1,195 @@
+{
+  "schema_version": "na70-full-software-gate-v1",
+  "generated_utc": "2026-11-30T07:30:57.003470+00:00",
+  "elapsed_s": 391.46,
+  "all_passed": true,
+  "passed_count": 7,
+  "total_count": 7,
+  "honest_labels": {
+    "airborne_sil": "SYNTHETIC",
+    "avoidance_advisory": "PERCEPTION_ADVISORY_ONLY_NOT_FLIGHT_CERTIFIED",
+    "imu_dejitter": "SOFTWARE_DEJITTER_GRADE_B_NOT_HARDWARE_SYNC",
+    "ros2_wsl2": "WSL2_HUMBLE_X86_64",
+    "range_view_m4": "RANGE_VIEW_NUMPY_CONTRACT_VERIFIED / ONNX_RKNN_NOT_EVALUATED"
+  },
+  "not_evaluated": [
+    "real_200m_airborne_hv_wire_echoes_w1_w2",
+    "w1_point_level_wire_attribution",
+    "hardware_ptp_pps_time_sync_grade_a",
+    "frozen_extrinsic_calibration_yaml",
+    "independent_surveyed_and_human_reviewed_ground_truth",
+    "flight_control_obstacle_avoidance_safety_certification",
+    "embedded_jetson_orin_nano_rk3588_realtime_acceptance"
+  ],
+  "gates": {
+    "airborne_200m_sil_19_gates": {
+      "passed": true,
+      "returncode": 0,
+      "elapsed_s": 9.899,
+      "output_tail": "  s1_cruise_240m_single                  | first=230.055m | >200m= 7 | meas=21 | rms=0.0586m | trks=1 | cat=21 | P95= 8.42ms | caus=0/23\n  s2_35mps_260m_three_phase              | first=249.544m | >200m= 8 | meas=18 | rms=0.0617m | trks=3 | cat=18 | P95=17.21ms | caus=0/20\n  s3_20mps_maneuver_10dps_ablation       | first=220.05m | >200m= 6 | meas=19 | rms=0.0577m | trks=1 | cat=19 | P95= 6.43ms | caus=0/21\n  s4_25mps_230m_tower_terrain_clutter    | first=222.241m | >200m= 5 | meas=19 | rms=0.0582m | trks=1 | cat=19 | P95=15.58ms | caus=0/21\n  s5_20mps_220m_large_sag_4p5m           | first=217.062m | >200m= 5 | meas=21 | rms=0.0591m | trks=1 | cat=21 | P95=14.78ms | caus=0/23\n  s6_negative_open_sky_clutter           | first=  Nonem | >200m= 0 | meas= 0 | rms=  Nonem | trks=0 | cat= 0 | P95=14.87ms | caus=0/23\n  s7_fault_injection_grade_c_dropout     | first=245.072m | >200m= 5 | meas=15 | rms=0.0541m | trks=1 | cat=15 | P95=10.20ms | caus=0/27\n  s8_40mps_highspeed_alert_ladder        | first=259.081m | >200m= 8 | meas=22 | rms=0.0565m | trks=1 | cat=22 | P95=11.80ms | caus=0/24\n  s9_ultra_sparse_240m_risley            | first=228.893m | >200m= 7 | meas=21 | rms=0.0571m | trks=1 | cat=21 | P95=10.87ms | caus=0/24\n  s10_safe_flyover_35m_clearance         | first=216.89m | >200m= 4 | meas=26 | rms=0.0532m | trks=1 | cat=26 | P95=13.43ms | caus=0/28\n  s11_turning_cutin_12dps                | first=115.39m | >200m= 0 | meas=24 | rms=0.0276m | trks=1 | cat=24 | P95=12.72ms | caus=0/26\n  s12_double_layer_crossing_wires        | first=211.148m | >200m= 3 | meas=20 | rms=0.0552m | trks=2 | cat=20 | P95=21.54ms | caus=0/22\n  S3 A/B ablation: ON(>200m_det=0.75, rms=0.0577) vs OFF(>200m_det=0.0, rms=None)\nGates: 19/19 -> ALL PASS\nEvidence bundle written to C:\\Users\\30680\\AppData\\Local\\Temp\\na70_sil_gate_4n7_guco",
+      "passed_count": 19,
+      "total_count": 19,
+      "classification": "SYNTHETIC",
+      "readiness_label": "PERCEPTION_ADVISORY_ONLY_NOT_FLIGHT_CERTIFIED",
+      "cpu_gate": {
+        "passed": true,
+        "overall_p95_ms": 18.532,
+        "worst_scenario_p95_ms": 21.541,
+        "budget_ms": 25.0
+      },
+      "causality_gate": {
+        "passed": true,
+        "total_checks": 282,
+        "total_violations": 0
+      },
+      "s5_gate": {
+        "passed": true,
+        "catenary_fit_updates": 21,
+        "mean_catenary_sag_m": 4.209,
+        "mean_catenary_point_err_m": 0.0763,
+        "mean_chord_point_err_m": 1.4832,
+        "mean_catenary_range_err_m": 0.0067,
+        "mean_chord_range_err_m": 0.1904
+      }
+    },
+    "cpp17_vs_numpy_native_bench": {
+      "passed": true,
+      "classification": "SYNTHETIC",
+      "kernels": {
+        "numpy": {
+          "undistort_se3_20k": {
+            "median_ms": 2.9586,
+            "p95_ms": 3.8252
+          },
+          "voxel_bg_filter_20k": {
+            "median_ms": 2.0385,
+            "p95_ms": 2.7243
+          },
+          "line_ransac_36x300": {
+            "median_ms": 0.2993,
+            "p95_ms": 0.4928
+          }
+        },
+        "cpp": {
+          "undistort_se3_20k": {
+            "median_ms": 0.2987,
+            "p95_ms": 0.534
+          },
+          "voxel_bg_filter_20k": {
+            "median_ms": 1.1454,
+            "p95_ms": 1.645
+          },
+          "line_ransac_36x300": {
+            "median_ms": 0.0805,
+            "p95_ms": 0.2085
+          }
+        }
+      },
+      "speedup": {
+        "undistort_se3_20k": 9.9,
+        "voxel_bg_filter_20k": 1.78,
+        "line_ransac_36x300": 3.72
+      },
+      "accuracy_diff": {
+        "undistort_se3_max_abs_err_m": 0.0,
+        "voxel_bg_bit_exact": true,
+        "line_ransac_dir_err": 0.0,
+        "line_ransac_pt_err_m": 0.0
+      },
+      "ros2_unpack_20k": {
+        "custom_msg_ms": {
+          "median_ms": 15.3455,
+          "p95_ms": 17.3569
+        },
+        "pointcloud2_ms": {
+          "median_ms": 1.6467,
+          "p95_ms": 1.7948
+        },
+        "scan_bundle_100pkt_ms": {
+          "median_ms": 6.3735,
+          "p95_ms": 8.8059
+        },
+        "pc2_vs_custom_speedup": 9.32,
+        "bundle_vs_custom_speedup": 2.41
+      }
+    },
+    "s3_modules_and_s4_contract": {
+      "passed": true,
+      "s3_all_modules_under_1200_lines": true,
+      "s3_line_counts": {
+        "pipeline.py": 1107,
+        "pipeline_window.py": 309,
+        "candidate_refinement.py": 1167,
+        "pipeline_discovery.py": 1153,
+        "pipeline_semantics.py": 732,
+        "tracking.py": 1088,
+        "multi_target.py": 530,
+        "length_lock.py": 459,
+        "track_measurement.py": 600,
+        "track_serialization.py": 204
+      },
+      "s4_contract_status": "RANGE_VIEW_NUMPY_CONTRACT_VERIFIED / ONNX_RKNN_NOT_EVALUATED",
+      "s4_train_check_rc": 0,
+      "s4_rknn_check_rc": 0
+    },
+    "ground_config_and_local_pcaps": {
+      "passed": true,
+      "wire_playground_sha256": "8e6e246b121d8930b544fbdb9778a1cbdb3731d7f4366776d44e76db7a87f8ed",
+      "wire_playground_sha256_exact": true,
+      "local_pcap_regression_status": "EVALUATED_LOCAL_REAL_PCAP",
+      "local_pcaps_discovered": 19,
+      "pcaps_evaluated": [
+        {
+          "pcap": "radar_capture_data\\1125\\20261125-165238-426300往远处走\\raw\\lidar.pcap",
+          "frames_processed": 35,
+          "update_rows": 7,
+          "ground_status": "GROUND_UNKNOWN",
+          "ok": true
+        },
+        {
+          "pcap": "radar_capture_data\\1125\\20261125-165400-209800左右\\raw\\lidar.pcap",
+          "frames_processed": 35,
+          "update_rows": 7,
+          "ground_status": "GROUND_UNKNOWN",
+          "ok": true
+        },
+        {
+          "pcap": "radar_capture_data\\20261116\\20261116-142124-303700跑动\\raw\\lidar.pcap",
+          "frames_processed": 35,
+          "update_rows": 7,
+          "ground_status": "GROUND_UNKNOWN",
+          "ok": true
+        }
+      ]
+    },
+    "frontend_npm_build": {
+      "passed": true,
+      "returncode": 0,
+      "elapsed_s": 10.943,
+      "output_tail": "\u001b[2mdist/\u001b[22m\u001b[32mindex.html                 \u001b[39m\u001b[1m\u001b[2m  0.62 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:   0.39 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[32mwire.html                  \u001b[39m\u001b[1m\u001b[2m  0.62 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:   0.39 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[35massets/main-BKxyweBV.css   \u001b[39m\u001b[1m\u001b[2m  2.14 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:   0.96 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[35massets/style-PvNXFFMh.css  \u001b[39m\u001b[1m\u001b[2m 30.42 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:   7.36 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[35massets/wire-BXvNFJ-D.css   \u001b[39m\u001b[1m\u001b[2m 41.42 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:   8.96 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/main-C4NHi2Fc.js    \u001b[39m\u001b[1m\u001b[2m 66.87 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  22.14 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/wire-4hWDGEQv.js    \u001b[39m\u001b[1m\u001b[2m168.08 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m │ gzip:  53.71 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[36massets/style-DdDXYftB.js   \u001b[39m\u001b[1m\u001b[33m742.83 kB\u001b[39m\u001b[22m\u001b[2m │ gzip: 203.07 kB\u001b[22m\n\u001b[32m✓ built in 4.44s\u001b[39m\n\n\u001b[33m\n(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m"
+    },
+    "ros2_wire_tracker_tests": {
+      "passed": true,
+      "windows_unittest": {
+        "returncode": 0,
+        "elapsed_s": 1.411,
+        "output_tail": "test_airborne_avoidance_markers_catenary_ray_ttc_and_unobservable (test_wire_tracker_bridge.TestWireTrackerBridge.test_airborne_avoidance_markers_catenary_ray_ttc_and_unobservable) ... ok\ntest_custom_msg_and_pointcloud2_extract_4d_intensity (test_wire_tracker_bridge.TestWireTrackerBridge.test_custom_msg_and_pointcloud2_extract_4d_intensity) ... ok\ntest_custom_msg_extracts_causal_offsets_and_filters_zeros (test_wire_tracker_bridge.TestWireTrackerBridge.test_custom_msg_extracts_causal_offsets_and_filters_zeros) ... ok\ntest_marker_specs_multi_track_and_lost_deleteall (test_wire_tracker_bridge.TestWireTrackerBridge.test_marker_specs_multi_track_and_lost_deleteall) ... ok\ntest_moving_object_3d_marker_specs_boxes_arrows_trails_and_labels (test_wire_tracker_bridge.TestWireTrackerBridge.test_moving_object_3d_marker_specs_boxes_arrows_trails_and_labels) ... ok\ntest_parse_ego_pose_msg_and_p6_defaults (test_wire_tracker_bridge.TestWireTrackerBridge.test_parse_ego_pose_msg_and_p6_defaults) ... ok\ntest_pointcloud2_extracts_xyz_and_negative_offsets (test_wire_tracker_bridge.TestWireTrackerBridge.test_pointcloud2_extracts_xyz_and_negative_offsets) ... ok\ntest_scan_bundle_extraction_and_20k_pointcloud2_vs_custom_msg_benchmark (test_wire_tracker_bridge.TestWireTrackerBridge.test_scan_bundle_extraction_and_20k_pointcloud2_vs_custom_msg_benchmark)\nS2.1: 100-packet LidarScanBundle & packed PointCloud2 match CustomMsg and unpack much faster. ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.066s\n\nOK"
+      },
+      "wsl2_humble": {
+        "status": "PASS",
+        "platform": "WSL2_HUMBLE_X86_64",
+        "returncode": 0,
+        "elapsed_s": 7.149,
+        "output_tail": "\u0000\n\u0000test_airborne_avoidance_markers_catenary_ray_ttc_and_unobservable (test_wire_tracker_bridge.TestWireTrackerBridge) ... ok\ntest_custom_msg_and_pointcloud2_extract_4d_intensity (test_wire_tracker_bridge.TestWireTrackerBridge) ... ok\ntest_custom_msg_extracts_causal_offsets_and_filters_zeros (test_wire_tracker_bridge.TestWireTrackerBridge) ... ok\ntest_marker_specs_multi_track_and_lost_deleteall (test_wire_tracker_bridge.TestWireTrackerBridge) ... ok\ntest_moving_object_3d_marker_specs_boxes_arrows_trails_and_labels (test_wire_tracker_bridge.TestWireTrackerBridge) ... ok\ntest_parse_ego_pose_msg_and_p6_defaults (test_wire_tracker_bridge.TestWireTrackerBridge) ... ok\ntest_pointcloud2_extracts_xyz_and_negative_offsets (test_wire_tracker_bridge.TestWireTrackerBridge) ... ok\ntest_scan_bundle_extraction_and_20k_pointcloud2_vs_custom_msg_benchmark (test_wire_tracker_bridge.TestWireTrackerBridge)\nS2.1: 100-packet LidarScanBundle & packed PointCloud2 match CustomMsg and unpack much faster. ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.135s\n\nOK"
+      }
+    },
+    "pytest_web_tests": {
+      "passed": true,
+      "quick_mode": false,
+      "real_1_2_pcap_fixture": "SKIPPED_NO_LOCAL_PCAP",
+      "returncode": 0,
+      "elapsed_s": 356.012,
+      "output_tail": "........................................................................ [ 79%]\n........................................................................ [ 88%]\n........................................................................ [ 97%]\n.........s...........                                                    [100%]\n============================== warnings summary ===============================\n.venv\\Lib\\site-packages\\fastapi\\testclient.py:1\n  D:\\Code\\radar\\web\\.venv\\Lib\\site-packages\\fastapi\\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n.venv\\Lib\\site-packages\\starlette\\testclient.py:53\n  D:\\Code\\radar\\web\\.venv\\Lib\\site-packages\\starlette\\testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.\n    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n810 passed, 3 skipped, 2 deselected, 2 warnings in 351.42s (0:05:51)"
+    }
+  }
+}

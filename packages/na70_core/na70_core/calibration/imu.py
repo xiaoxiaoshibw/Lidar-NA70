@@ -451,3 +451,293 @@ def allan_deviation(times, values, *, axis_names=None):
         "note": "短录仅给出 Allan 表；偏置不稳定度需更长无缺口记录并注明上电/温度条件。",
         "limitations": list(LIMITATIONS),
     }
+
+
+# ---------------------------------------------------------------------------
+# S1.3: Strictly causal 53.5 Hz IIR notch filter & monotonic convex-hull dejitter
+# ---------------------------------------------------------------------------
+
+SOFTWARE_DEJITTER_GRADE_B_NOT_HARDWARE_SYNC = "SOFTWARE_DEJITTER_GRADE_B_NOT_HARDWARE_SYNC"
+
+
+class CausalNotchFilter:
+    """Strictly causal 2nd-order Direct-Form-II Transposed IIR notch filter for IMU streams.
+
+    Designed for the observed YESENSE 53.5 Hz structural resonance peak.
+    Strictly causal (zero future samples): ``y[n]`` depends solely on ``x[0..n]``.
+    Initialized causally at ``n = 0`` to steady-state DC equal to ``x[0]`` so the
+    9.81 m/s^2 gravity vector exhibits zero startup ringing without peeking ahead.
+    """
+
+    def __init__(
+        self,
+        *,
+        sample_rate_hz: float = 200.0,
+        notch_freq_hz: float = 53.5,
+        quality_factor: float = 8.0,
+        channels: int = 3,
+    ) -> None:
+        fs = float(sample_rate_hz)
+        f0 = float(notch_freq_hz)
+        q = float(quality_factor)
+        ch = int(channels)
+        if not (math.isfinite(fs) and fs > 0.0):
+            raise ValueError("sample_rate_hz must be finite and positive")
+        if not (math.isfinite(f0) and 0.0 < f0 < 0.5 * fs):
+            raise ValueError("notch_freq_hz must satisfy 0 < f0 < fs / 2")
+        if not (math.isfinite(q) and q > 0.0):
+            raise ValueError("quality_factor must be finite and positive")
+        if ch < 1:
+            raise ValueError("channels must be >= 1")
+
+        self.sample_rate_hz = fs
+        self.notch_freq_hz = f0
+        self.quality_factor = q
+        self.channels = ch
+
+        w0 = 2.0 * math.pi * (f0 / fs)
+        cos_w0 = math.cos(w0)
+        alpha = math.sin(w0) / (2.0 * q)
+        inv_a0 = 1.0 / (1.0 + alpha)
+        self.b0 = inv_a0
+        self.b1 = -2.0 * cos_w0 * inv_a0
+        self.b2 = inv_a0
+        self.a1 = -2.0 * cos_w0 * inv_a0
+        self.a2 = (1.0 - alpha) * inv_a0
+
+        self._s1 = np.zeros(ch, dtype=np.float64)
+        self._s2 = np.zeros(ch, dtype=np.float64)
+        self._initialized = False
+
+    def reset(self) -> None:
+        self._s1.fill(0.0)
+        self._s2.fill(0.0)
+        self._initialized = False
+
+    def _init_dc_state(self, x0: np.ndarray) -> None:
+        # Exact steady-state DF2T state for constant input x0 (DC gain = 1):
+        # y = b0*x0 + s1 = x0 => s1 = (1 - b0)*x0
+        # s1_next = b1*x0 - a1*y + s2 = s1 => s2 = s1 - (b1 - a1)*x0
+        # Note b1 == a1 for a notch biquad, so s2 = s1 = (b2 - a2)*x0 = (1 - b0)*x0.
+        self._s1 = (1.0 - self.b0) * x0
+        self._s2 = (self.b2 - self.a2) * x0
+        self._initialized = True
+
+    def step(self, sample: np.ndarray | list[float] | tuple[float, ...]) -> np.ndarray:
+        """Process one sample causally and return filtered vector."""
+        x = np.asarray(sample, dtype=np.float64).reshape(self.channels)
+        if not np.isfinite(x).all():
+            raise ValueError("sample contains non-finite values")
+        if not self._initialized:
+            self._init_dc_state(x)
+        y = self.b0 * x + self._s1
+        s1_new = self.b1 * x - self.a1 * y + self._s2
+        s2_new = self.b2 * x - self.a2 * y
+        self._s1 = s1_new
+        self._s2 = s2_new
+        return y
+
+    def filter(self, values: np.ndarray) -> np.ndarray:
+        """Filter an ``(N,)`` or ``(N, C)`` array strictly causally (bit-identical to sample-by-sample ``step``)."""
+        arr = np.asarray(values, dtype=np.float64)
+        squeeze_1d = arr.ndim == 1
+        if squeeze_1d:
+            arr2 = arr[:, None]
+        elif arr.ndim == 2:
+            arr2 = arr
+        else:
+            raise ValueError("values must be 1-D or 2-D")
+        if arr2.shape[1] != self.channels:
+            raise ValueError(f"expected {self.channels} channels, got {arr2.shape[1]}")
+        if len(arr2) == 0:
+            return arr.copy()
+        if not np.isfinite(arr2).all():
+            raise ValueError("values contain non-finite entries")
+
+        out = np.empty_like(arr2)
+        b0, b1, b2, a1, a2 = self.b0, self.b1, self.b2, self.a1, self.a2
+        if not self._initialized:
+            self._init_dc_state(arr2[0])
+        s1 = self._s1.copy()
+        s2 = self._s2.copy()
+        for k in range(len(arr2)):
+            xk = arr2[k]
+            yk = b0 * xk + s1
+            s1_n = b1 * xk - a1 * yk + s2
+            s2 = b2 * xk - a2 * yk
+            s1 = s1_n
+            out[k] = yk
+        self._s1 = s1
+        self._s2 = s2
+        return out[:, 0] if squeeze_1d else out
+
+
+def apply_causal_imu_notch(
+    values: np.ndarray,
+    *,
+    sample_rate_hz: float = 200.0,
+    notch_freq_hz: float = 53.5,
+    quality_factor: float = 8.0,
+) -> np.ndarray:
+    """Stateless convenience wrapper for strictly causal 2nd-order IMU notch filtering."""
+    arr = np.asarray(values, dtype=np.float64)
+    if arr.ndim not in (1, 2) or arr.size == 0:
+        raise ValueError("values must be a non-empty 1-D or 2-D array")
+    ch = 1 if arr.ndim == 1 else int(arr.shape[1])
+    flt = CausalNotchFilter(
+        sample_rate_hz=sample_rate_hz,
+        notch_freq_hz=notch_freq_hz,
+        quality_factor=quality_factor,
+        channels=ch,
+    )
+    return flt.filter(arr)
+
+
+class CausalHostTimestampDejitter:
+    """Strictly causal monotonic lower-envelope (causal convex-hull) host timestamp dejitter.
+
+    Removes USB polling batch jitter (~50 ms bursts on YESENSE IMU) without peeking
+    at future samples and without ever interpolating across genuine dropouts.
+
+    Honest contract: ALWAYS reports ``SOFTWARE_DEJITTER_GRADE_B_NOT_HARDWARE_SYNC``
+    and MUST NEVER be treated as hardware Grade-A time sync (rejected by P6 gates).
+    """
+
+    def __init__(
+        self,
+        *,
+        nominal_hz: float = 200.0,
+        drift_leak_rate: float = 1e-4,
+        min_dt_ratio: float = 0.25,
+        max_gap_s: float = 0.25,
+    ) -> None:
+        hz = float(nominal_hz)
+        if not (math.isfinite(hz) and hz > 0.0):
+            raise ValueError("nominal_hz must be finite and positive")
+        if not (0.0 <= float(drift_leak_rate) < 0.05):
+            raise ValueError("drift_leak_rate must be in [0, 0.05)")
+        if not (0.0 < float(min_dt_ratio) <= 1.0):
+            raise ValueError("min_dt_ratio must be in (0, 1]")
+        if not (math.isfinite(float(max_gap_s)) and float(max_gap_s) > 0.0):
+            raise ValueError("max_gap_s must be finite and positive")
+
+        self.nominal_hz = hz
+        self.dt_nom = 1.0 / hz
+        self.drift_leak_rate = float(drift_leak_rate)
+        self.min_dt_s = self.dt_nom * float(min_dt_ratio)
+        self.max_gap_s = float(max_gap_s)
+        self.time_sync_grade = SOFTWARE_DEJITTER_GRADE_B_NOT_HARDWARE_SYNC
+
+        self._index = 0
+        self._offset_min: float | None = None
+        self._last_host_t: float | None = None
+        self._last_out_t: float | None = None
+        self.gap_resets = 0
+        self.envelope_anchors = 0
+
+    def reset(self) -> None:
+        self._index = 0
+        self._offset_min = None
+        self._last_host_t = None
+        self._last_out_t = None
+        self.gap_resets = 0
+        self.envelope_anchors = 0
+
+    def step(self, host_time_s: float) -> float:
+        """Dejitter one incoming monotonic host timestamp strictly causally."""
+        t_h = float(host_time_s)
+        if not math.isfinite(t_h):
+            raise ValueError("host_time_s must be finite")
+        if self._last_host_t is not None and t_h < self._last_host_t - 1e-12:
+            raise ValueError(f"host monotonic time moved backwards ({self._last_host_t} -> {t_h})")
+
+        if self._offset_min is None or self._last_out_t is None:
+            self._offset_min = t_h
+            self._last_host_t = t_h
+            self._last_out_t = t_h
+            self._index = 1
+            self.envelope_anchors = 1
+            return t_h
+
+        k = self._index
+        # Genuine stream dropout gap: reset causal anchor instead of fabricating timestamps across gap
+        if (t_h - self._last_host_t) > self.max_gap_s and (t_h - self._last_out_t) > self.max_gap_s:
+            self._offset_min = t_h - k * self.dt_nom
+            t_out = max(t_h, self._last_out_t + self.min_dt_s)
+            self._last_host_t = t_h
+            self._last_out_t = t_out
+            self._index += 1
+            self.gap_resets += 1
+            self.envelope_anchors += 1
+            return t_out
+
+        # Causal lower-envelope offset tracking: b_k = min(b_{k-1} + leak*dt, t_h - k*dt_nom)
+        cand_off = t_h - k * self.dt_nom
+        leaked_off = self._offset_min + self.drift_leak_rate * self.dt_nom
+        if cand_off <= leaked_off:
+            self._offset_min = cand_off
+            self.envelope_anchors += 1
+        else:
+            self._offset_min = leaked_off
+
+        t_raw = self._offset_min + k * self.dt_nom
+        # Strictly monotone output (never rolls back); naturally <= t_h once settled
+        t_out = max(t_raw, self._last_out_t + self.min_dt_s)
+        self._last_host_t = t_h
+        self._last_out_t = t_out
+        self._index += 1
+        return t_out
+
+    def dejitter_array(self, host_times_s: np.ndarray) -> np.ndarray:
+        times = _finite_array(host_times_s, "host_times_s", ndim=1)
+        out = np.empty(len(times), dtype=np.float64)
+        for i in range(len(times)):
+            out[i] = self.step(float(times[i]))
+        return out
+
+
+def dejitter_host_timestamps(
+    host_times_s: np.ndarray,
+    *,
+    nominal_hz: float = 200.0,
+    drift_leak_rate: float = 1e-4,
+    min_dt_ratio: float = 0.25,
+    max_gap_s: float = 0.25,
+) -> dict:
+    """Strictly causal monotonic convex-hull dejitter for USB-batched host timestamps.
+
+    Returns dejittered timestamps, jitter diagnostics, and an explicit
+    ``SOFTWARE_DEJITTER_GRADE_B_NOT_HARDWARE_SYNC`` grade stamp that is
+    intentionally rejected by P6 Grade-A ego-motion gates.
+    """
+    times = _finite_array(host_times_s, "host_times_s", ndim=1)
+    dj = CausalHostTimestampDejitter(
+        nominal_hz=nominal_hz,
+        drift_leak_rate=drift_leak_rate,
+        min_dt_ratio=min_dt_ratio,
+        max_gap_s=max_gap_s,
+    )
+    out = dj.dejitter_array(times)
+    raw_dt = np.diff(times) if len(times) > 1 else np.zeros(0, dtype=np.float64)
+    out_dt = np.diff(out) if len(out) > 1 else np.zeros(0, dtype=np.float64)
+    raw_std = float(np.std(raw_dt)) if len(raw_dt) else 0.0
+    out_std = float(np.std(out_dt)) if len(out_dt) else 0.0
+    reduction = float(1.0 - out_std / raw_std) if raw_std > 1e-12 else 0.0
+    return {
+        "schema": "na70-imu-host-dejitter-v1",
+        "time_sync_grade": SOFTWARE_DEJITTER_GRADE_B_NOT_HARDWARE_SYNC,
+        "hardware_sync_verified": False,
+        "is_causal": True,
+        "nominal_hz": float(nominal_hz),
+        "times_s": out,
+        "raw_dt_std_s": raw_std,
+        "dejittered_dt_std_s": out_std,
+        "jitter_reduction_ratio": reduction,
+        "raw_span_s": float(times[-1] - times[0]) if len(times) > 1 else 0.0,
+        "dejittered_span_s": float(out[-1] - out[0]) if len(out) > 1 else 0.0,
+        "gap_resets": int(dj.gap_resets),
+        "envelope_anchors": int(dj.envelope_anchors),
+        "limitations": list(LIMITATIONS) + [
+            "软件单调凸包去抖仅抑制 USB 主机批次抖动，标记为 SOFTWARE_DEJITTER_GRADE_B_NOT_HARDWARE_SYNC，绝不可冒充硬件 Grade-A 同步",
+        ],
+    }

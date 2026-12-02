@@ -143,7 +143,12 @@ def _union_find_labels_pca(n: int, pairs: np.ndarray) -> np.ndarray:
     return np.asarray(parent, dtype=np.int32)
 
 
-def _connected_components_3d(xyz: np.ndarray, radius_m: float) -> list[np.ndarray]:
+def _connected_components_3d(
+    xyz: np.ndarray,
+    radius_m: float,
+    *,
+    airborne_voxel_scale: bool = False,
+) -> list[np.ndarray]:
     """Deterministic Euclidean connected components via voxel-accelerated union-find / csgraph."""
     n = len(xyz)
     if n == 0:
@@ -155,7 +160,7 @@ def _connected_components_3d(xyz: np.ndarray, radius_m: float) -> list[np.ndarra
     # (max intra-cell diagonal < 0.61 * r) before radius graph construction so
     # crowded pedestrian/clutter blobs never trigger O(k^2) pairwise edge blowups.
     if n > 120 and radius_m > 0.35:
-        cell = min(0.35, radius_m * 0.35)
+        cell = min(1.25, radius_m * 0.50) if airborne_voxel_scale else min(0.35, radius_m * 0.35)
         ijk = np.floor(xyz / cell).astype(np.int64)
         shifted = np.clip(ijk + (1 << 20), 0, (1 << 21) - 1)
         keys = (shifted[:, 0] << 42) | (shifted[:, 1] << 21) | shifted[:, 2]
@@ -205,8 +210,9 @@ def _connected_components_3d(xyz: np.ndarray, radius_m: float) -> list[np.ndarra
     sorted_labels = pt_labels[order]
     starts = np.flatnonzero(np.concatenate(([True], sorted_labels[1:] != sorted_labels[:-1])))
     ends = np.concatenate((starts[1:], [n]))
+    order_i64 = order.astype(np.int64, copy=False)
     components: list[np.ndarray] = [
-        np.sort(order[st:en].astype(np.int64, copy=False))
+        (order_i64[st:en] if (en - st) == 1 else np.sort(order_i64[st:en]))
         for st, en in zip(starts.tolist(), ends.tolist())
     ]
     return components
@@ -324,7 +330,18 @@ def propose_pca_foreground(
     up = np.array([0.0, 0.0, 1.0], dtype=np.float64) if up_vector is None else np.asarray(up_vector, dtype=np.float64)
     up = up / max(float(np.linalg.norm(up)), 1e-12)
 
-    components = _connected_components_3d(valid_xyz, cfg.pca_cluster_radius_m)
+    bridge_enabled = bool(getattr(cfg, "far_bridge_enabled", True))
+    bridge_min_r = float(getattr(cfg, "far_bridge_min_range_m", 50.0))
+    bridge_max_r = float(getattr(cfg, "far_bridge_max_range_m", 95.0))
+    bridge_max_gap = float(getattr(cfg, "far_bridge_max_gap_m", 4.8))
+    bridge_max_dz = float(getattr(cfg, "far_bridge_max_dz_m", 0.90))
+    bridge_min_frag_pts = int(getattr(cfg, "far_bridge_min_frag_points", 3))
+
+    components = _connected_components_3d(
+        valid_xyz,
+        cfg.pca_cluster_radius_m,
+        airborne_voxel_scale=(bridge_max_r > 150.0),
+    )
     # Sort deterministically by size descending then lowest index.
     components.sort(key=lambda c: (-c.size, int(c[0])))
 
@@ -333,15 +350,13 @@ def propose_pca_foreground(
     insufficient = below_lin = below_ext = merged = 0
     far_frags: list[tuple[np.ndarray, np.ndarray, float]] = []  # (comp_idx, centroid, up_height)
     compact_blob_indices: list[np.ndarray] = []
-    bridge_enabled = bool(getattr(cfg, "far_bridge_enabled", True))
-    bridge_min_r = float(getattr(cfg, "far_bridge_min_range_m", 50.0))
-    bridge_max_r = float(getattr(cfg, "far_bridge_max_range_m", 95.0))
-    bridge_max_gap = float(getattr(cfg, "far_bridge_max_gap_m", 4.8))
-    bridge_max_dz = float(getattr(cfg, "far_bridge_max_dz_m", 0.90))
-    bridge_min_frag_pts = int(getattr(cfg, "far_bridge_min_frag_points", 3))
 
-    for comp in components:
+    min_useful_sz = min(cfg.pca_min_points, bridge_min_frag_pts) if bridge_enabled else cfg.pca_min_points
+    for comp_i_idx, comp in enumerate(components):
         if len(emitted) >= cfg.pca_max_proposals:
+            break
+        if comp.size < min_useful_sz:
+            insufficient += len(components) - comp_i_idx
             break
         region = valid_xyz[comp]
         if comp.size < cfg.pca_min_points:
@@ -368,6 +383,57 @@ def propose_pca_foreground(
                     far_frags.append((comp, c_f, float(c_f @ up)))
             continue
         if status != "ok" or centroid is None or direction is None:
+            # Airborne far-range (>150 m) pylon/tower separation: when an overhead wire
+            # physically attaches to vertical steel transmission towers, 3D clustering merges
+            # [pylon + wire + pylon] into a tall hybrid component. Strip tall vertical XY
+            # columns (z_span > 4.5 m) and re-evaluate the remaining horizontal wire body.
+            # Strictly bypassed for ground playground (far_bridge_max_range_m <= 150.0).
+            if bridge_max_r > 150.0 and comp.size >= 25:
+                h_up = region @ up
+                if float(np.ptp(h_up)) > 5.0 and float(np.max(np.ptp(region, axis=0))) >= max(8.0, float(cfg.pca_min_extent_m)):
+                    # Build orthonormal horizontal basis (u1, u2) orthogonal to gravity up
+                    ref_h = np.array([1.0, 0.0, 0.0], dtype=np.float64) if abs(float(up[0])) < 0.9 else np.array([0.0, 1.0, 0.0], dtype=np.float64)
+                    u1 = np.cross(up, ref_h)
+                    u1 /= max(float(np.linalg.norm(u1)), 1e-12)
+                    u2 = np.cross(up, u1)
+                    c1 = region @ u1
+                    c2 = region @ u2
+                    if max(float(np.ptp(c1)), float(np.ptp(c2))) >= max(8.0, float(cfg.pca_min_extent_m)):
+                        col_sz = 3.5
+                        ix = np.floor(c1 / col_sz).astype(np.int64)
+                        iy = np.floor(c2 / col_sz).astype(np.int64)
+                        ckeys = ((ix + (1 << 18)) << 20) | (iy + (1 << 18))
+                        ord_c = np.argsort(ckeys, kind="quicksort")
+                        sk = ckeys[ord_c]
+                        cuts = np.flatnonzero(np.concatenate(([True], sk[1:] != sk[:-1], [True])))
+                        tower_keys: set[int] = set()
+                        for ci_k in range(len(cuts) - 1):
+                            sl = ord_c[cuts[ci_k]:cuts[ci_k + 1]]
+                            if len(sl) >= 4 and float(np.ptp(h_up[sl])) > 3.2:
+                                cx_i = int(ix[sl[0]])
+                                cy_i = int(iy[sl[0]])
+                                for dx_t in (-1, 0, 1):
+                                    for dy_t in (-1, 0, 1):
+                                        tower_keys.add(((cx_i + dx_t + (1 << 18)) << 20) | (cy_i + dy_t + (1 << 18)))
+                        if tower_keys:
+                            tk_arr = np.fromiter(tower_keys, dtype=np.int64, count=len(tower_keys))
+                            keep_wire = ~np.isin(ckeys, tk_arr)
+                        else:
+                            keep_wire = np.ones(len(region), dtype=bool)
+                        kept_n = int(np.count_nonzero(keep_wire))
+                        if kept_n >= cfg.pca_min_points and kept_n < len(region):
+                            sub_comp = comp[keep_wire]
+                            sub_reg = region[keep_wire]
+                            st_sub, cen_sub, dir_sub = _fit_pca_candidate(sub_reg, sub_reg, cfg, up)
+                            if st_sub == "ok" and cen_sub is not None and dir_sub is not None:
+                                emitted.append(ForegroundProposal(
+                                    kind="foreground_pca_pylon_stripped",
+                                    member_indices=finite_idx[sub_comp],
+                                    axis_point=(float(cen_sub[0]), float(cen_sub[1]), float(cen_sub[2])),
+                                    axis_direction=(float(dir_sub[0]), float(dir_sub[1]), float(dir_sub[2])),
+                                    range_layer_m=None,
+                                ))
+                                continue
             below_lin += 1
             if comp.size >= 60:
                 c_reg = region - region.mean(axis=0)
@@ -394,7 +460,11 @@ def propose_pca_foreground(
     # Far-range same-height collinear fragment bridging: recovers 50-95 m short
     # wires split across >1.8 m Risley scan gaps into 2+ small collinear blobs.
     if bridge_enabled and len(far_frags) >= 2 and len(emitted) < cfg.pca_max_proposals:
-        far_frags = far_frags[:32]
+        if bridge_max_r > 150.0:
+            far_frags.sort(key=lambda item: (-len(item[0]), float(np.ptp(valid_xyz[item[0]] @ up))))
+            far_frags = far_frags[:10]
+        else:
+            far_frags = far_frags[:32]
         n_ff = len(far_frags)
         bridged_pairs: set[tuple[int, int]] = set()
         for i in range(n_ff):
@@ -499,6 +569,7 @@ def propose_prior_free_foreground(
 
     # Deduplicate overlapping proposals sharing similar axis & location.
     deduped: list[ForegroundProposal] = []
+    airborne_dedup = float(getattr(cfg, "far_bridge_max_range_m", 95.0)) > 150.0
     for cand in raw:
         c_pt = np.asarray(cand.axis_point, dtype=np.float64)
         c_dir = np.asarray(cand.axis_direction, dtype=np.float64)
@@ -506,9 +577,14 @@ def propose_prior_free_foreground(
         for kept in deduped:
             k_pt = np.asarray(kept.axis_point, dtype=np.float64)
             k_dir = np.asarray(kept.axis_direction, dtype=np.float64)
-            if abs(float(c_dir @ k_dir)) >= 0.96:
+            cos_dk = abs(float(c_dir @ k_dir))
+            if cos_dk >= 0.96:
                 perp = float(np.linalg.norm(np.cross(c_pt - k_pt, k_dir)))
-                if perp <= max(0.6, cfg.corridor_expand_m * 1.5) and float(np.linalg.norm(c_pt - k_pt)) <= 4.0:
+                c_sep = float(np.linalg.norm(c_pt - k_pt))
+                if perp <= max(0.6, cfg.corridor_expand_m * 1.5) and c_sep <= 4.0:
+                    duplicate = True
+                    break
+                if airborne_dedup and cos_dk >= 0.985 and perp <= 0.65 and c_sep <= 28.0:
                     duplicate = True
                     break
         if not duplicate:

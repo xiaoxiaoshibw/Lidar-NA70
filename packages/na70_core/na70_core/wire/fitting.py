@@ -17,6 +17,7 @@ import random
 
 import numpy as np
 
+from ..native_accel import try_line_ransac_native
 from ..observations import RayBatch
 from .config import FitConfig, PlaygroundRefineConfig
 from .proposals import Proposal
@@ -170,6 +171,13 @@ def _fit_line_vectorized_ransac(
         offset = rng.integers(1, m, size=max_iteration)
         idx_j = (idx_i + offset) % m
 
+    nat = try_line_ransac_native(pts, idx_i, idx_j, float(thresh_m))
+    if nat is not None:
+        u_best, p0_best, best_cnt = nat
+        if best_cnt < 2:
+            return None, None
+        return u_best, p0_best
+
     p0 = pts[idx_i]
     dirs = pts[idx_j] - p0
     norms = np.linalg.norm(dirs, axis=1)
@@ -180,19 +188,19 @@ def _fit_line_vectorized_ransac(
     u = dirs[valid] / norms[valid, None]
 
     # Orthogonal squared distance for every (hypothesis k, point j) using
-    # pure 2D BLAS matmuls in float32 (zero (K, M, 3) 3D tensor allocation;
-    # Step 3 weighted eigh polishes the final line in full float64).
-    pts32 = pts.astype(np.float32, copy=False)
-    p0_32 = p0.astype(np.float32, copy=False)
-    u_32 = u.astype(np.float32, copy=False)
-    pts_n2 = np.einsum("ij,ij->i", pts32, pts32)
-    p0_n2 = np.einsum("ij,ij->i", p0_32, p0_32)
-    p0_dot_u = np.einsum("ij,ij->i", p0_32, u_32)
-    r2 = p0_n2[:, None] + pts_n2[None, :] - np.float32(2.0) * (p0_32 @ pts32.T)
-    along = (u_32 @ pts32.T) - p0_dot_u[:, None]
-    dist_sq = np.maximum(np.float32(0.0), r2 - along * along)
+    # centroid-shifted float64 2D BLAS matmuls (avoids float32 cancellation at
+    # 200 m+ ranges and matches na70_line_ransac_f64 to < 1e-12).
+    origin = pts.mean(axis=0)
+    pts64 = pts - origin[None, :]
+    p0_64 = p0 - origin[None, :]
+    pts_n2 = np.einsum("ij,ij->i", pts64, pts64)
+    p0_n2 = np.einsum("ij,ij->i", p0_64, p0_64)
+    p0_dot_u = np.einsum("ij,ij->i", p0_64, u)
+    r2 = p0_n2[:, None] + pts_n2[None, :] - 2.0 * (p0_64 @ pts64.T)
+    along = (u @ pts64.T) - p0_dot_u[:, None]
+    dist_sq = np.maximum(0.0, r2 - along * along)
 
-    thresh_sq = np.float32(float(thresh_m) * float(thresh_m))
+    thresh_sq = float(thresh_m) * float(thresh_m)
     inliers = dist_sq <= thresh_sq
     counts = inliers.sum(axis=1)
     max_cnt = int(counts.max())
@@ -271,25 +279,19 @@ def fit_line_median_ridge(
     if occupied_bins < cfg.min_occupied_bins:
         return MedianRidgeFitResult(False, "INSUFFICIENT_SUPPORT", None, None, None, occupied_bins, None, None)
 
-    med_arr = np.empty((occupied_bins, 3), dtype=np.float64)
-    w_arr = np.empty((occupied_bins,), dtype=np.float64)
-    for k, (st, en) in enumerate(zip(split_starts.tolist(), split_ends.tolist())):
-        cnt = en - st
-        if cnt == 1:
-            med_arr[k] = sorted_pts[st]
-        elif cnt == 2:
-            med_arr[k] = 0.5 * (sorted_pts[st] + sorted_pts[st + 1])
-        else:
-            # Direct column sort avoids np.median's heavy Python dispatch overhead
-            # (5x faster on small per-bin slices while remaining bit-exact).
-            s_blk = np.sort(sorted_pts[st:en], axis=0)
-            mid = cnt >> 1
-            if cnt & 1:
-                med_arr[k] = s_blk[mid]
-            else:
-                med_arr[k] = 0.5 * (s_blk[mid - 1] + s_blk[mid])
-        # Cap per-bin weight at 4 so dense human clusters cannot dominate sparse rope bins.
-        w_arr[k] = 4.0 if cnt > 4 else float(cnt)
+    # Fully vectorized per-bin medians via 3 lexsort passes (zero Python bin loop, bit-exact).
+    counts_b = split_ends - split_starts
+    mid_lo = split_starts + ((counts_b - 1) >> 1)
+    mid_hi = split_starts + (counts_b >> 1)
+    ox = np.lexsort((sub[:, 0], bin_ids))
+    oy = np.lexsort((sub[:, 1], bin_ids))
+    oz = np.lexsort((sub[:, 2], bin_ids))
+    med_arr = np.column_stack((
+        0.5 * (sub[ox[mid_lo], 0] + sub[ox[mid_hi], 0]),
+        0.5 * (sub[oy[mid_lo], 1] + sub[oy[mid_hi], 1]),
+        0.5 * (sub[oz[mid_lo], 2] + sub[oz[mid_hi], 2]),
+    ))
+    w_arr = np.minimum(counts_b.astype(np.float64), 4.0)
 
     # Step 2: vectorized fixed-seed / exhaustive 3D line RANSAC on bin medians.
     best_dir = None
@@ -365,6 +367,499 @@ class CatenaryFitResult:
     catenary_apex_m: tuple[float, float, float] | None
     catenary_coeffs: tuple[float, float, float] | None  # (a, b, c) for z_up(s) = a*s^2 + b*s + c
     used_catenary: bool
+    catenary_p95_m: float | None = None
+
+
+@dataclass(frozen=True)
+class TwoStageCatenaryResult:
+    """Result of S0.2 two-stage narrow-lateral / wide-vertical catenary recollection."""
+
+    inlier_indices: np.ndarray
+    direction: np.ndarray
+    point_on_line: np.ndarray
+    catenary: CatenaryFitResult
+    curve_rms_m: float
+    curve_p95_m: float
+
+
+def compute_catenary_curve_residuals(
+    points_xyz: np.ndarray,
+    point_on_line: np.ndarray,
+    direction: np.ndarray,
+    catenary_coeffs: tuple[float, float, float],
+    *,
+    up_vector: np.ndarray | None = None,
+) -> np.ndarray:
+    """Return 3D orthogonal curve residual ``sqrt((z_up - z_fit(s))^2 + lat^2)`` per point."""
+    pts = np.asarray(points_xyz, dtype=np.float64)[:, :3]
+    if len(pts) == 0:
+        return np.empty((0,), dtype=np.float64)
+    origin = np.asarray(point_on_line, dtype=np.float64).reshape(3)
+    d = _canonical_dir(np.asarray(direction, dtype=np.float64).reshape(3))
+    up = np.array([0.0, 0.0, 1.0], dtype=np.float64) if up_vector is None else np.asarray(up_vector, dtype=np.float64).reshape(3)
+    up_n = float(np.linalg.norm(up))
+    up_u = up / up_n if up_n > 1e-12 else np.array([0.0, 0.0, 1.0], dtype=np.float64)
+
+    rel = pts - origin[None, :]
+    along = rel @ d
+    s_mid = 0.5 * (float(along.min()) + float(along.max()))
+    s_c = along - s_mid
+    perp = rel - along[:, None] * d[None, :]
+    v_axis = up_u - float(up_u @ d) * d
+    vn = float(np.linalg.norm(v_axis))
+    if vn < 1e-6:
+        return np.linalg.norm(perp, axis=1)
+    v_axis = v_axis / vn
+    lat_axis = np.cross(d, v_axis)
+    lat_axis /= max(float(np.linalg.norm(lat_axis)), 1e-12)
+
+    a, b, c = float(catenary_coeffs[0]), float(catenary_coeffs[1]), float(catenary_coeffs[2])
+    z_fit = a * s_c * s_c + b * s_c + c
+    dz = (perp @ v_axis) - z_fit
+    lat = perp @ lat_axis
+    return np.sqrt(dz * dz + lat * lat)
+
+
+def _cross3(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """Fast 3-vector cross product avoiding np.cross dispatch overhead."""
+    return np.array(
+        [
+            a[1] * b[2] - a[2] * b[1],
+            a[2] * b[0] - a[0] * b[2],
+            a[0] * b[1] - a[1] * b[0],
+        ],
+        dtype=np.float64,
+    )
+
+
+def _norm3(v: np.ndarray) -> float:
+    return float((v[0] * v[0] + v[1] * v[1] + v[2] * v[2]) ** 0.5)
+
+
+def _strip_continuous_vertical_tower_bins(
+    sub_xyz: np.ndarray,
+    origin: np.ndarray,
+    d_h: np.ndarray,
+    lat_u: np.ndarray,
+    up_u: np.ndarray,
+    slab_al: np.ndarray,
+    *,
+    bin_w: float = 3.5,
+) -> np.ndarray:
+    """Return boolean mask for ``slab_al`` excluding true continuous vertical steel pylon columns.
+
+    Requires vertical points within ``[-10.0, +6.0] m`` of the wire altitude occupying at least
+    3 distinct 1.5 m vertical bands (prevents forest canopy 20 m below the wire from triggering
+    false pylon stripping across the wire mid-span).
+    """
+    n_sl = len(slab_al)
+    if n_sl < 4 or len(sub_xyz) < 12:
+        return np.ones(n_sl, dtype=bool)
+    s_lo, s_hi = float(slab_al.min()), float(slab_al.max())
+    if (s_hi - s_lo) < 8.0:
+        return np.ones(n_sl, dtype=bool)
+    rel = sub_xyz - origin[None, :]
+    fg_al = rel @ d_h
+    fg_lat = rel @ lat_u
+    fg_v = rel @ up_u
+    # Only consider structure vertically contiguous with the wire elevation band [-10, +6] m
+    near = (
+        (fg_al >= s_lo - 4.0)
+        & (fg_al <= s_hi + 4.0)
+        & (np.abs(fg_lat) <= 4.0)
+        & (fg_v >= -10.0)
+        & (fg_v <= 6.0)
+    )
+    if int(np.count_nonzero(near)) < 8:
+        return np.ones(n_sl, dtype=bool)
+    t_al = fg_al[near]
+    t_v = fg_v[near]
+    b_ids = np.floor((t_al - (s_lo - 4.0)) / bin_w).astype(np.int64)
+    ord_b = np.argsort(b_ids, kind="mergesort")
+    sb = b_ids[ord_b]
+    sv = t_v[ord_b]
+    cuts = np.flatnonzero(np.concatenate(([True], sb[1:] != sb[:-1], [True])))
+    tower_bins: set[int] = set()
+    for ci in range(len(cuts) - 1):
+        st, en = int(cuts[ci]), int(cuts[ci + 1])
+        if (en - st) < 6:
+            continue
+        zv = sv[st:en]
+        if float(zv.max() - zv.min()) <= 4.2:
+            continue
+        v_bands = np.floor((zv + 12.0) / 1.5).astype(np.int64)
+        if int(np.unique(v_bands).size) >= 3:
+            ub = int(sb[st])
+            tower_bins.add(ub - 1)
+            tower_bins.add(ub)
+            tower_bins.add(ub + 1)
+    if not tower_bins:
+        return np.ones(n_sl, dtype=bool)
+    sl_bins = np.floor((slab_al - (s_lo - 4.0)) / bin_w).astype(np.int64)
+    tb_arr = np.fromiter(tower_bins, dtype=np.int64, count=len(tower_bins))
+    return ~np.isin(sl_bins, tb_arr)
+
+
+_PARABOLA_TRI_CACHE: dict[tuple[int, int, int], tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
+
+
+def _fit_parabola_ransac_1d(
+    s_vals: np.ndarray,
+    z_vals: np.ndarray,
+    lat_vals: np.ndarray,
+    *,
+    inlier_radius_m: float,
+    max_sag_m: float,
+    bin_size_m: float = 1.5,
+    max_iterations: int = 36,
+    fixed_seed: int = 7,
+) -> tuple[float, float, float] | None:
+    """Fast fully-vectorized 3-point parabolic RANSAC on per-bin medians (deterministic)."""
+    n = len(s_vals)
+    if n < 5:
+        return None
+    s_min, s_max = float(s_vals.min()), float(s_vals.max())
+    span = s_max - s_min
+    if span < 3.0:
+        return None
+    s_mid = 0.5 * (s_min + s_max)
+    s_c = s_vals - s_mid
+
+    bs = max(float(bin_size_m), 0.5)
+    n_bins = max(3, int(np.ceil(span / bs)))
+    b_ids = np.clip(((s_vals - s_min) / bs).astype(np.int64), 0, n_bins - 1)
+    ord_b = np.argsort(b_ids, kind="mergesort")
+    sb = b_ids[ord_b]
+    sc_ord = s_c[ord_b]
+    zv_ord = z_vals[ord_b]
+    starts = np.flatnonzero(np.concatenate(([True], sb[1:] != sb[:-1])))
+    ends = np.concatenate((starts[1:], [n]))
+    m = len(starts)
+    if m < 3:
+        return None
+    # Fully vectorized per-bin medians via 2 lexsort passes (zero Python bin loop, bit-exact).
+    cnts_b = ends - starts
+    mid_lo = starts + ((cnts_b - 1) >> 1)
+    mid_hi = starts + (cnts_b >> 1)
+    os_b = np.lexsort((s_c, b_ids))
+    oz_b = np.lexsort((z_vals, b_ids))
+    med_s = 0.5 * (s_c[os_b[mid_lo]] + s_c[os_b[mid_hi]])
+    med_z = 0.5 * (z_vals[oz_b[mid_lo]] + z_vals[oz_b[mid_hi]])
+
+    tri_key = (m, int(max_iterations), int(fixed_seed))
+    tri_cached = _PARABOLA_TRI_CACHE.get(tri_key)
+    if tri_cached is not None:
+        i0, i1, i2 = tri_cached
+    elif m <= 7:
+        triples = [(i, j, k) for i in range(m) for j in range(i + 1, m) for k in range(j + 1, m)]
+        tri_arr = np.asarray(triples, dtype=np.int64)
+        i0, i1, i2 = tri_arr[:, 0], tri_arr[:, 1], tri_arr[:, 2]
+        _PARABOLA_TRI_CACHE[tri_key] = (i0, i1, i2)
+    else:
+        l_idx = [0, 1]
+        m_idx = [m // 3, m // 2, (2 * m) // 3]
+        r_idx = [max(1, m - 2), m - 1]
+        anchors = [
+            (li, mi, ri)
+            for li in l_idx
+            for mi in m_idx
+            for ri in r_idx
+            if li < mi < ri
+        ]
+        n_rand = max(12, int(max_iterations) - len(anchors))
+        rng = np.random.default_rng(fixed_seed)
+        a0 = rng.integers(0, m, size=n_rand)
+        o1 = rng.integers(1, m, size=n_rand)
+        a1 = (a0 + o1) % m
+        o2 = rng.integers(1, m - 1, size=n_rand)
+        a2 = (a0 + np.where(o2 >= o1, o2 + 1, o2)) % m
+        rand_tri = np.sort(np.column_stack((a0, a1, a2)), axis=1)
+        all_tri = np.vstack((np.asarray(anchors, dtype=np.int64), rand_tri))
+        i0, i1, i2 = all_tri[:, 0], all_tri[:, 1], all_tri[:, 2]
+        if len(_PARABOLA_TRI_CACHE) > 256:
+            _PARABOLA_TRI_CACHE.clear()
+        _PARABOLA_TRI_CACHE[tri_key] = (i0, i1, i2)
+
+    s0, s1, s2 = med_s[i0], med_s[i1], med_s[i2]
+    z0, z1, z2 = med_z[i0], med_z[i1], med_z[i2]
+    ds01 = s1 - s0
+    ds12 = s2 - s1
+    ds02 = s2 - s0
+    ok_sep = (np.abs(ds01) >= 0.8) & (np.abs(ds12) >= 0.8) & (np.abs(ds02) >= 2.0)
+    if not np.any(ok_sep):
+        return None
+    s0, s1, s2 = s0[ok_sep], s1[ok_sep], s2[ok_sep]
+    z0, z1, z2 = z0[ok_sep], z1[ok_sep], z2[ok_sep]
+    ds01, ds12, ds02 = ds01[ok_sep], ds12[ok_sep], ds02[ok_sep]
+
+    d01 = (z1 - z0) / ds01
+    d12 = (z2 - z1) / ds12
+    a = (d12 - d01) / ds02
+    b = d01 - a * (s0 + s1)
+    c = z0 - a * s0 * s0 - b * s0
+
+    half_l = 0.5 * span
+    sag_est = a * half_l * half_l
+    phys = np.isfinite(a) & np.isfinite(b) & np.isfinite(c) & (a >= -1e-5) & (sag_est <= float(max_sag_m) * 1.25)
+    if not np.any(phys):
+        return None
+    a, b, c = a[phys], b[phys], c[phys]
+
+    # Float32 scoring cuts memory bandwidth in half while keeping exact winner selection
+    sc32 = s_c.astype(np.float32, copy=False)
+    sc2_32 = sc32 * sc32
+    zv32 = z_vals.astype(np.float32, copy=False)
+    lat2_32 = (lat_vals * lat_vals).astype(np.float32, copy=False)
+    z_pred = (
+        a.astype(np.float32)[:, None] * sc2_32[None, :]
+        + b.astype(np.float32)[:, None] * sc32[None, :]
+        + c.astype(np.float32)[:, None]
+    )
+    dz = zv32[None, :] - z_pred
+    e2 = dz * dz + lat2_32[None, :]
+    r2 = np.float32(float(inlier_radius_m) * float(inlier_radius_m))
+    inliers = e2 <= r2
+    counts = np.count_nonzero(inliers, axis=1)
+    max_cnt = int(counts.max())
+    if max_cnt < 5:
+        return None
+
+    top = np.flatnonzero(counts == max_cnt)
+    if top.size == 1:
+        best_k = int(top[0])
+    else:
+        sse = np.where(inliers[top], e2[top], np.float32(0.0)).sum(axis=1)
+        best_k = int(top[int(np.argmin(sse))])
+    return float(a[best_k]), float(b[best_k]), float(c[best_k])
+
+
+def fit_two_stage_catenary_corridor(
+    fg_xyz: np.ndarray,
+    coarse_point: np.ndarray,
+    coarse_direction: np.ndarray,
+    cfg: PlaygroundRefineConfig,
+    *,
+    up_vector: np.ndarray | None = None,
+    axis_expand_half_len_m: float = 48.0,
+    body_max_gap_m: float = 18.0,
+    strip_vertical_columns: bool = True,
+) -> TwoStageCatenaryResult | None:
+    """S0.2 two-stage catenary-aware recollection and curve-residual refinement."""
+    pts = np.asarray(fg_xyz, dtype=np.float64)
+    if pts.ndim != 2 or pts.shape[1] < 3 or len(pts) < max(cfg.min_inlier_points, 6):
+        return None
+    xyz = pts[:, :3]
+    p0 = np.asarray(coarse_point, dtype=np.float64).reshape(3)
+    d0 = np.asarray(coarse_direction, dtype=np.float64).reshape(3)
+    if not (np.isfinite(p0).all() and np.isfinite(d0).all()):
+        return None
+    up = np.array([0.0, 0.0, 1.0], dtype=np.float64) if up_vector is None else np.asarray(up_vector, dtype=np.float64).reshape(3)
+    up_n = _norm3(up)
+    up_u = up / up_n if up_n > 1e-12 else np.array([0.0, 0.0, 1.0], dtype=np.float64)
+
+    d_h_raw = d0 - float(d0 @ up_u) * up_u
+    d_h_n = _norm3(d_h_raw)
+    if d_h_n < 0.25:
+        return None
+    d_h = _canonical_dir(d_h_raw / d_h_n)
+    lat_u = _cross3(d_h, up_u)
+    lat_n = _norm3(lat_u)
+    if lat_n < 1e-9:
+        return None
+    lat_u = lat_u / lat_n
+
+    r_lat = float(cfg.catenary_recollect_lat_m)
+    r_lat_p1 = min(1.25, max(r_lat, 1.05))
+    r_vert = max(float(cfg.corridor_radius_m), float(cfg.catenary_recollect_vert_m))
+    r_curve = float(cfg.catenary_curve_inlier_radius_m)
+    hl = float(axis_expand_half_len_m)
+    hl_p1 = hl * 1.45
+
+    pa = p0 - hl_p1 * d_h
+    pb = p0 + hl_p1 * d_h
+    pad_box = max(r_lat_p1, r_vert, 4.5) + 0.5
+    in_box = (
+        (xyz[:, 0] >= min(pa[0], pb[0]) - pad_box) & (xyz[:, 0] <= max(pa[0], pb[0]) + pad_box)
+        & (xyz[:, 1] >= min(pa[1], pb[1]) - pad_box) & (xyz[:, 1] <= max(pa[1], pb[1]) + pad_box)
+        & (xyz[:, 2] >= min(pa[2], pb[2]) - pad_box) & (xyz[:, 2] <= max(pa[2], pb[2]) + pad_box)
+    )
+    if not np.any(in_box):
+        return None
+    box_idx = np.flatnonzero(in_box)
+    box_xyz = xyz[box_idx]
+    rel_b = box_xyz - p0[None, :]
+    al_b = rel_b @ d_h
+    lat_b = rel_b @ lat_u
+    v_b = rel_b @ up_u
+
+    slab_local = (np.abs(al_b) <= hl_p1) & (np.abs(lat_b) <= r_lat_p1) & (np.abs(v_b) <= r_vert)
+    if int(np.count_nonzero(slab_local)) < max(cfg.min_inlier_points, 6):
+        return None
+    slab_idx = box_idx[slab_local]
+    slab_al = al_b[slab_local]
+    slab_lat = lat_b[slab_local]
+    slab_v = v_b[slab_local]
+
+    # Strip continuous vertical steel pylon columns using pre-cropped box_xyz (avoids full-cloud rescan)
+    has_tall_col = strip_vertical_columns and len(box_xyz) >= 16 and float(v_b.max() - v_b.min()) > 4.2
+    if has_tall_col:
+        keep_sl = _strip_continuous_vertical_tower_bins(box_xyz, p0, d_h, lat_u, up_u, slab_al)
+        if not np.all(keep_sl) and int(np.count_nonzero(keep_sl)) >= max(cfg.min_inlier_points, 6):
+            slab_idx = slab_idx[keep_sl]
+            slab_al = slab_al[keep_sl]
+            slab_lat = slab_lat[keep_sl]
+            slab_v = slab_v[keep_sl]
+
+    # Pass 1: fast-path for nearly flat slabs (ptp_v < 0.25 m), else vectorized 3-point parabolic RANSAC
+    if float(slab_v.max() - slab_v.min()) < 0.25:
+        ransac_coeffs = (0.0, 0.0, float(np.median(slab_v)))
+    else:
+        ransac_coeffs = _fit_parabola_ransac_1d(
+            slab_al,
+            slab_v,
+            slab_lat,
+            inlier_radius_m=max(r_curve, 0.70),
+            max_sag_m=float(cfg.catenary_max_sag_m),
+            bin_size_m=float(cfg.bin_size_m),
+            max_iterations=24,
+            fixed_seed=int(cfg.fixed_seed),
+        )
+    if ransac_coeffs is None:
+        return None
+    ra, rb, rc = ransac_coeffs
+    s_mid0 = 0.5 * (float(slab_al.min()) + float(slab_al.max()))
+    sc0 = slab_al - s_mid0
+    z_pred0 = ra * sc0 * sc0 + rb * sc0 + rc
+    dz0 = slab_v - z_pred0
+    dist0 = np.sqrt(dz0 * dz0 + slab_lat * slab_lat)
+    tight_mask = dist0 <= max(r_curve, 0.70)
+    if int(np.count_nonzero(tight_mask)) < max(cfg.min_inlier_points, 6):
+        return None
+    tight_idx = slab_idx[tight_mask]
+
+    t_al = (xyz[tight_idx] - p0[None, :]) @ d_h
+    ord_t = np.argsort(t_al)
+    s_ord = t_al[ord_t]
+    brks = np.flatnonzero(np.diff(s_ord) > float(body_max_gap_m)) + 1
+    sts = np.concatenate(([0], brks))
+    ens = np.concatenate((brks, [len(s_ord)]))
+    best_se = max(
+        zip(sts.tolist(), ens.tolist()),
+        key=lambda se: (float(s_ord[se[1] - 1] - s_ord[se[0]]), se[1] - se[0]),
+    )
+    body_idx = tight_idx[ord_t[best_se[0]:best_se[1]]]
+    if body_idx.size < max(cfg.min_inlier_points, 6):
+        return None
+
+    # Polish horizontal direction & symmetric midpoint on Pass-1 curve inliers
+    body_pts = xyz[body_idx]
+    body_center = body_pts.mean(axis=0)
+    bc_rel = body_pts - body_center[None, :]
+    bc_horiz = bc_rel - (bc_rel @ up_u)[:, None] * up_u[None, :]
+    _, h_evecs = np.linalg.eigh(bc_horiz.T @ bc_horiz)
+    d_ref = _canonical_dir(h_evecs[:, -1])
+    if float(d_ref @ d_h) < 0.0:
+        d_ref = -d_ref
+    lat_ref = _cross3(d_ref, up_u)
+    lat_ref /= max(_norm3(lat_ref), 1e-12)
+
+    b_al1 = (body_pts - body_center[None, :]) @ d_ref
+    s_mid1 = 0.5 * (float(b_al1.min()) + float(b_al1.max()))
+    mid_center = body_center + s_mid1 * d_ref
+
+    cat1 = fit_catenary_parabola(
+        body_pts,
+        mid_center,
+        d_ref,
+        up_vector=up_u,
+        min_sag_m=float(cfg.catenary_min_trigger_sag_m),
+        max_sag_m=float(cfg.catenary_max_sag_m),
+        min_rms_improvement_ratio=float(cfg.catenary_min_rms_improvement_ratio),
+        min_points=max(cfg.min_inlier_points, 6),
+    )
+
+    # Pass 2: TIGHT lateral recollection (|lat| <= r_lat) around polished axis & symmetric midpoint.
+    # For moderate-sag wires (<1.8 m) Pass-1 already captures the full span cleanly; reserve the
+    # full box re-scan for large-sag wires (>=1.8 m) or tilted axes (|d_ref . d_h| < 0.996).
+    changed_inliers = False
+    need_pass2 = (
+        cat1.used_catenary
+        and cat1.catenary_coeffs is not None
+        and (
+            float(cat1.catenary_sag_m) >= 1.80
+            or abs(float(d_ref @ d_h)) < 0.996
+            or float(np.max(np.abs((body_pts - mid_center[None, :]) @ lat_ref))) > r_lat
+        )
+    )
+    if need_pass2:
+        s2_rel_all = box_xyz - mid_center[None, :]
+        al_b2 = s2_rel_all @ d_ref
+        lat_b2 = s2_rel_all @ lat_ref
+        v_b2 = s2_rel_all @ up_u
+        slab2_local = (np.abs(al_b2) <= hl) & (np.abs(lat_b2) <= r_lat) & (np.abs(v_b2) <= r_vert)
+        if int(np.count_nonzero(slab2_local)) >= max(cfg.min_inlier_points, 6):
+            slab2_idx = box_idx[slab2_local]
+            al2 = al_b2[slab2_local]
+            lat2_v = lat_b2[slab2_local]
+            v2_v = v_b2[slab2_local]
+            if has_tall_col:
+                keep2 = _strip_continuous_vertical_tower_bins(box_xyz, mid_center, d_ref, lat_ref, up_u, al2)
+                if not np.all(keep2) and int(np.count_nonzero(keep2)) >= max(cfg.min_inlier_points, 6):
+                    slab2_idx = slab2_idx[keep2]
+                    al2 = al2[keep2]
+                    lat2_v = lat2_v[keep2]
+                    v2_v = v2_v[keep2]
+            ca1, cb1, cc1 = cat1.catenary_coeffs
+            dz2 = v2_v - (ca1 * al2 * al2 + cb1 * al2 + cc1)
+            e2_dist = np.sqrt(dz2 * dz2 + lat2_v * lat2_v)
+            tight2 = slab2_idx[e2_dist <= r_curve]
+            if tight2.size >= max(cfg.min_inlier_points, 6):
+                t2_al = (xyz[tight2] - mid_center[None, :]) @ d_ref
+                o2 = np.argsort(t2_al)
+                s2_ord = t2_al[o2]
+                b2 = np.flatnonzero(np.diff(s2_ord) > float(body_max_gap_m)) + 1
+                sts2 = np.concatenate(([0], b2))
+                ens2 = np.concatenate((b2, [len(s2_ord)]))
+                best2 = max(
+                    zip(sts2.tolist(), ens2.tolist()),
+                    key=lambda se: (float(s2_ord[se[1] - 1] - s2_ord[se[0]]), se[1] - se[0]),
+                )
+                new_body_idx = tight2[o2[best2[0]:best2[1]]]
+                if new_body_idx.size != body_idx.size or not np.array_equal(new_body_idx, body_idx):
+                    body_idx = new_body_idx
+                    body_pts = xyz[body_idx]
+                    body_center = body_pts.mean(axis=0)
+                    changed_inliers = True
+
+    if changed_inliers:
+        cat_final = fit_catenary_parabola(
+            body_pts,
+            body_center,
+            d_ref,
+            up_vector=up_u,
+            min_sag_m=float(cfg.catenary_min_trigger_sag_m),
+            max_sag_m=float(cfg.catenary_max_sag_m),
+            min_rms_improvement_ratio=float(cfg.catenary_min_rms_improvement_ratio),
+            min_points=max(cfg.min_inlier_points, 6),
+        )
+    else:
+        cat_final = cat1
+
+    if not cat_final.used_catenary or cat_final.catenary_coeffs is None:
+        return None
+    if cat_final.catenary_sag_m < float(cfg.catenary_min_trigger_sag_m):
+        return None
+
+    c_rms = float(cat_final.catenary_rms_m)
+    c_p95 = float(cat_final.catenary_p95_m) if cat_final.catenary_p95_m is not None else c_rms
+    return TwoStageCatenaryResult(
+        inlier_indices=body_idx,
+        direction=d_ref,
+        point_on_line=body_center,
+        catenary=cat_final,
+        curve_rms_m=c_rms,
+        curve_p95_m=c_p95,
+    )
 
 
 def fit_catenary_parabola(
@@ -413,12 +908,12 @@ def fit_catenary_parabola(
 
     # Orthonormal vertical axis strictly orthogonal to wire direction d.
     v_axis = up_u - float(up_u @ d) * d
-    vn = float(np.linalg.norm(v_axis))
+    vn = _norm3(v_axis)
     if vn < 0.25:
         return CatenaryFitResult("STRAIGHT", straight_rms, straight_rms, 0.0, None, None, False)
     v_axis = v_axis / vn
-    lat_axis = np.cross(d, v_axis)
-    lat_axis /= max(float(np.linalg.norm(lat_axis)), 1e-12)
+    lat_axis = _cross3(d, v_axis)
+    lat_axis /= max(_norm3(lat_axis), 1e-12)
 
     z_up = perp @ v_axis
     lat = perp @ lat_axis
@@ -446,7 +941,13 @@ def fit_catenary_parabola(
     # Downward gravity sag requires positive curvature (a > 0): midpoint dips below chord ends.
     z_fit = A @ coeffs
     z_res = z_up - z_fit
-    cat_rms = float(np.sqrt(np.mean(z_res * z_res + lat * lat)))
+    cat_e = np.sqrt(z_res * z_res + lat * lat)
+    cat_rms = float(np.sqrt(np.mean(cat_e * cat_e)))
+    s_ce = np.sort(cat_e)
+    p95_pos = 0.95 * (len(s_ce) - 1)
+    lo95 = int(p95_pos)
+    hi95 = min(lo95 + 1, len(s_ce) - 1)
+    cat_p95 = float(s_ce[lo95] + (p95_pos - lo95) * (s_ce[hi95] - s_ce[lo95]))
     half_l = 0.5 * span
     end_avg = 0.5 * ((a * half_l * half_l - b * half_l + c) + (a * half_l * half_l + b * half_l + c))
     # Vertex s_apex inside [-half_l, +half_l]
@@ -469,4 +970,5 @@ def fit_catenary_parabola(
         catenary_apex_m=(float(apex_pt[0]), float(apex_pt[1]), float(apex_pt[2])) if use_cat else None,
         catenary_coeffs=(a, b, c) if use_cat else None,
         used_catenary=bool(use_cat),
+        catenary_p95_m=cat_p95 if use_cat else None,
     )

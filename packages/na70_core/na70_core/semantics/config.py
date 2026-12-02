@@ -131,7 +131,7 @@ class SemanticsConfig:
     scene_objects_enabled: bool = True
     scene_objects_window_frames: int = 5
     scene_objects_min_range_m: float = 7.4
-    scene_objects_max_range_m: float = 95.0
+    scene_objects_max_range_m: float = 150.0
     scene_objects_min_ground_height_m: float = 0.15
     scene_objects_cluster_voxel_m: float = 0.38
     scene_objects_cluster_radius_m: float = 1.15
@@ -142,12 +142,12 @@ class SemanticsConfig:
     scene_objects_split_min_span_m: float = 1.35
     scene_objects_split_min_peak_sep_m: float = 0.65
     scene_objects_min_cluster_points: int = 8
-    scene_objects_max_clusters_per_frame: int = 20
+    scene_objects_max_clusters_per_frame: int = 32
     scene_objects_wire_exclude_radius_m: float = 1.00
     scene_objects_holder_link_radius_m: float = 1.80
     scene_objects_confirm_hits: int = 2
     scene_objects_near_track_confirm_hits: int = 3
-    scene_objects_max_tracks: int = 24
+    scene_objects_max_tracks: int = 36
     scene_objects_max_assoc_dist_m: float = 3.20
     scene_objects_max_age_s: float = 1.50
     scene_objects_reassoc_max_age_s: float = 2.30
@@ -173,6 +173,13 @@ class SemanticsConfig:
     scene_objects_holder_min_points: int = 5
     scene_objects_holder_endpoint_protect_m: float = 0.65
     scene_objects_coast_reassoc_bonus_m: float = 1.25
+    # Far-range opposite-track coverage (65-150 m) without degrading near/mid or thin-wire
+    scene_objects_far_range_m: float = 65.0
+    scene_objects_far_window_frames: int = 10
+    scene_objects_far_min_cluster_points: int = 5
+    scene_objects_far_cluster_radius_m: float = 1.35
+    scene_objects_far_bg_range_m: float = 85.0
+    scene_objects_far_reassoc_max_age_s: float = 3.00
 
     def to_dict(self) -> dict:
         d = asdict(self)
@@ -237,6 +244,8 @@ def validate_semantics_config_dict(payload: dict) -> SemanticsConfig:
         "scene_objects_max_age_s", "scene_objects_reassoc_max_age_s", "scene_objects_max_speed_mps",
         "scene_objects_ped_max_xy_span_m", "scene_objects_ped_max_height_m",
         "scene_objects_ped_max_volume_m3",
+        "scene_objects_far_range_m", "scene_objects_far_cluster_radius_m",
+        "scene_objects_far_bg_range_m", "scene_objects_far_reassoc_max_age_s",
     ):
         val = merged[pkey]
         if isinstance(val, bool) or not isinstance(val, (int, float)) or not math.isfinite(val) or val <= 0.0:
@@ -258,7 +267,8 @@ def validate_semantics_config_dict(payload: dict) -> SemanticsConfig:
         raise ValueError("scene_objects_max_speed_mps must be >= scene_objects_moving_speed_mps")
     for ikey in (
         "temporal_max_age_frames", "static_suppress_ttl_frames",
-        "scene_objects_window_frames", "scene_objects_max_clusters_per_frame",
+        "scene_objects_window_frames", "scene_objects_far_window_frames",
+        "scene_objects_max_clusters_per_frame",
         "scene_objects_confirm_hits", "scene_objects_near_track_confirm_hits", "scene_objects_max_tracks",
         "scene_objects_accum_window_frames",
     ):
@@ -267,6 +277,7 @@ def validate_semantics_config_dict(payload: dict) -> SemanticsConfig:
             raise ValueError(f"{ikey} must be integer >= 1")
     for ikey, lo in (
         ("scene_objects_min_cluster_points", 3),
+        ("scene_objects_far_min_cluster_points", 3),
         ("scene_objects_holder_min_points", 3),
         ("scene_objects_split_max_cells", 100),
         ("scene_objects_accum_max_points", 16),

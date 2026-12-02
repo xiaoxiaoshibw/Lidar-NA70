@@ -280,6 +280,18 @@ class PlaygroundGroundConfig:
     soft_height_band_m: tuple[float, float] = (0.25, 3.8)
     ground_clearance_m: float = 0.25
     apply_ground_clearance_when_reliable: bool = True
+    # S0.1 INS gravity-aligned Concentric Zone Model (CZM) terrain filter (airborne; off in ground baseline)
+    czm_enabled: bool = False
+    czm_ring_edges_m: tuple[float, ...] = (7.4, 40.0, 90.0, 160.0, 280.0)
+    czm_sector_deg: float = 14.0
+    czm_az_half_fov_deg: float = 35.0
+    czm_min_zone_points: int = 12
+    czm_seed_quantile: float = 0.25
+    czm_inlier_thresh_m: float = 0.90
+    czm_min_normal_z: float = 0.72
+    czm_max_plane_rms_m: float = 0.75
+    czm_min_horizontal_extent_m: float = 4.0
+    czm_terrain_clearance_m: float = 1.60
 
 
 @dataclass(frozen=True)
@@ -353,6 +365,12 @@ class PlaygroundRefineConfig:
     catenary_min_sag_m: float = 0.08
     catenary_max_sag_m: float = 1.50
     catenary_min_rms_improvement_ratio: float = 0.85
+    # S0.2 Two-stage catenary-aware recollection corridor (airborne; off in ground baseline)
+    catenary_two_stage_enabled: bool = False
+    catenary_recollect_lat_m: float = 0.65
+    catenary_recollect_vert_m: float = 6.50
+    catenary_curve_inlier_radius_m: float = 0.55
+    catenary_min_trigger_sag_m: float = 0.15
 
 
 @dataclass(frozen=True)
@@ -591,7 +609,7 @@ class PlaygroundSemanticsConfig:
     scene_objects_enabled: bool = True
     scene_objects_window_frames: int = 5
     scene_objects_min_range_m: float = 7.4
-    scene_objects_max_range_m: float = 95.0
+    scene_objects_max_range_m: float = 150.0
     scene_objects_min_ground_height_m: float = 0.15
     scene_objects_cluster_voxel_m: float = 0.38
     scene_objects_cluster_radius_m: float = 1.15
@@ -607,14 +625,14 @@ class PlaygroundSemanticsConfig:
     scene_objects_accum_max_points: int = 256
     scene_objects_deskew_enabled: bool = True
     scene_objects_min_cluster_points: int = 8
-    scene_objects_max_clusters_per_frame: int = 20
+    scene_objects_max_clusters_per_frame: int = 32
     scene_objects_wire_exclude_radius_m: float = 1.00
     scene_objects_holder_link_radius_m: float = 1.80
     scene_objects_holder_min_points: int = 5
     scene_objects_holder_endpoint_protect_m: float = 0.65
     scene_objects_confirm_hits: int = 2
     scene_objects_near_track_confirm_hits: int = 3
-    scene_objects_max_tracks: int = 24
+    scene_objects_max_tracks: int = 36
     scene_objects_max_assoc_dist_m: float = 3.20
     scene_objects_coast_reassoc_bonus_m: float = 1.25
     scene_objects_max_age_s: float = 1.50
@@ -632,6 +650,93 @@ class PlaygroundSemanticsConfig:
     scene_objects_human_confirm_prob: float = 0.50
     scene_objects_human_hold_prob: float = 0.28
     scene_objects_pause_hold_s: float = 4.50
+    scene_objects_far_range_m: float = 65.0
+    scene_objects_far_window_frames: int = 10
+    scene_objects_far_min_cluster_points: int = 5
+    scene_objects_far_cluster_radius_m: float = 1.35
+    scene_objects_far_bg_range_m: float = 85.0
+    scene_objects_far_reassoc_max_age_s: float = 3.00
+
+
+@dataclass(frozen=True)
+class PlaygroundAirborneConfig:
+    """Airborne 200 m+ intra-frame deskew, multi-wire avoidance, and BIT health thresholds.
+
+    Optional section on ``PlaygroundWireConfig``: omitted from ``wire_playground.yaml`` so
+    ground playground configs keep bit-exact identical ``to_dict()`` and ``sha256()``.
+    """
+
+    # Intra-frame packet-level SE(3) deskew & 200 Hz INS pose buffer
+    intra_frame_deskew_enabled: bool = True
+    pose_buffer_max_samples: int = 2000
+    pose_buffer_max_interp_gap_s: float = 0.025
+    intra_frame_max_offset_span_s: float = 0.20
+
+    # Multi-wire concurrent discovery & 3D cylindrical empty-air lateral shell gate
+    multi_wire_discovery_enabled: bool = True
+    multi_wire_exclude_radius_m: float = 1.55
+    multi_wire_discovery_interval_updates: int = 4
+    lateral_shell_check_enabled: bool = True
+    lateral_shell_inner_m: float = 1.05
+    lateral_shell_outer_m: float = 2.75
+    lateral_shell_vert_m: float = 1.60
+    max_lateral_shell_ratio: float = 0.35
+
+    # Multi-wire catenary avoidance advisory thresholds
+    avoidance_enabled: bool = True
+    safety_margin_m: float = 15.0
+    min_closing_speed_mps: float = 0.50
+    catenary_samples: int = 65
+    include_tentative_tracks: bool = True
+    advisory_range_m: float = 285.0
+    advisory_ttc_s: float = 12.0
+    caution_clearance_m: float = 165.0
+    caution_ttc_s: float = 5.5
+    warning_clearance_m: float = 95.0
+    warning_ttc_s: float = 3.2
+    # S0.3 3D trajectory CPA / TCPA & safe flyover thresholds
+    cpa_horizon_s: float = 15.0
+    cpa_turn_min_omega_radps: float = 0.03
+    cpa_turn_samples: int = 45
+    flyover_safe_margin_m: float = 10.0
+    flyover_min_vertical_clearance_m: float = 20.0
+
+    # Causal airborne BIT health & fail-safe degradation monitor
+    health_monitor_enabled: bool = True
+    require_verified_ego_pose: bool = True
+    max_frame_gap_s: float = 0.35
+    stream_dropout_s: float = 0.60
+    max_time_jump_s: float = 1.00
+    near_clutter_range_m: float = 15.0
+    near_clutter_degraded_points: int = 600
+    near_clutter_unobservable_points: int = 1800
+    near_clutter_unobservable_ratio: float = 0.65
+    recovery_healthy_frames: int = 2
+
+
+_GROUND_CZM_OPTIONAL_FIELDS = (
+    "czm_enabled",
+    "czm_ring_edges_m",
+    "czm_sector_deg",
+    "czm_az_half_fov_deg",
+    "czm_min_zone_points",
+    "czm_seed_quantile",
+    "czm_inlier_thresh_m",
+    "czm_min_normal_z",
+    "czm_max_plane_rms_m",
+    "czm_min_horizontal_extent_m",
+    "czm_terrain_clearance_m",
+)
+_GROUND_CZM_DEFAULTS = PlaygroundGroundConfig()
+
+_REFINE_TWO_STAGE_OPTIONAL_FIELDS = (
+    "catenary_two_stage_enabled",
+    "catenary_recollect_lat_m",
+    "catenary_recollect_vert_m",
+    "catenary_curve_inlier_radius_m",
+    "catenary_min_trigger_sag_m",
+)
+_REFINE_TWO_STAGE_DEFAULTS = PlaygroundRefineConfig()
 
 
 @dataclass(frozen=True)
@@ -649,14 +754,40 @@ class PlaygroundWireConfig:
     ego_motion: PlaygroundEgoMotionConfig = field(default_factory=PlaygroundEgoMotionConfig)
     radiometry: PlaygroundRadiometryConfig = field(default_factory=PlaygroundRadiometryConfig)
     semantics: PlaygroundSemanticsConfig = field(default_factory=PlaygroundSemanticsConfig)
+    airborne: PlaygroundAirborneConfig | None = None
+
+    @property
+    def effective_airborne(self) -> PlaygroundAirborneConfig:
+        return self.airborne if self.airborne is not None else PlaygroundAirborneConfig()
 
     def to_dict(self) -> dict:
         data = asdict(self)
         data["ground"]["range_bounds_m"] = list(self.ground.range_bounds_m)
         data["ground"]["soft_height_band_m"] = list(self.ground.soft_height_band_m)
+        data["ground"]["czm_ring_edges_m"] = [float(v) for v in self.ground.czm_ring_edges_m]
+        if (
+            not self.ground.czm_enabled
+            and all(
+                getattr(self.ground, f) == getattr(_GROUND_CZM_DEFAULTS, f)
+                for f in _GROUND_CZM_OPTIONAL_FIELDS
+            )
+        ):
+            for f in _GROUND_CZM_OPTIONAL_FIELDS:
+                data["ground"].pop(f, None)
+        if (
+            not self.refine.catenary_two_stage_enabled
+            and all(
+                getattr(self.refine, f) == getattr(_REFINE_TWO_STAGE_DEFAULTS, f)
+                for f in _REFINE_TWO_STAGE_OPTIONAL_FIELDS
+            )
+        ):
+            for f in _REFINE_TWO_STAGE_OPTIONAL_FIELDS:
+                data["refine"].pop(f, None)
         data["proposal"]["range_layers_m"] = [list(pair) for pair in self.proposal.range_layers_m]
         data["tracking"]["imm_forecast_horizons_s"] = [float(h) for h in self.tracking.imm_forecast_horizons_s]
         data["semantics"]["feature_scales_m"] = [float(s) for s in self.semantics.feature_scales_m]
+        if self.airborne is None:
+            data.pop("airborne", None)
         return data
 
     def sha256(self) -> str:
@@ -682,7 +813,7 @@ def validate_playground_wire_config_dict(payload: dict) -> PlaygroundWireConfig:
     allowed_top = {
         "schema_version", "background", "ground", "window", "proposal",
         "refine", "holder_separation", "support", "tracking", "deskew",
-        "ego_motion", "radiometry", "semantics",
+        "ego_motion", "radiometry", "semantics", "airborne",
     }
     unknown_top = set(payload) - allowed_top
     if unknown_top:
@@ -791,8 +922,32 @@ def validate_playground_wire_config_dict(payload: dict) -> PlaygroundWireConfig:
     soft_band = _validate_pair(grd_raw.soft_height_band_m, "ground.soft_height_band_m", allow_negative=True)
     _validate_nonnegative(grd_raw.ground_clearance_m, "ground.ground_clearance_m")
     _validate_bool(grd_raw.apply_ground_clearance_when_reliable, "ground.apply_ground_clearance_when_reliable")
+    _validate_bool(grd_raw.czm_enabled, "ground.czm_enabled")
+    if not isinstance(grd_raw.czm_ring_edges_m, (list, tuple)) or len(grd_raw.czm_ring_edges_m) < 2:
+        raise ValueError("ground.czm_ring_edges_m must be a sequence of >= 2 strictly increasing ring edges")
+    czm_edges = tuple(float(v) for v in grd_raw.czm_ring_edges_m)
+    for ei, ev in enumerate(czm_edges):
+        _validate_nonnegative(ev, f"ground.czm_ring_edges_m[{ei}]")
+        if ei > 0 and ev <= czm_edges[ei - 1]:
+            raise ValueError("ground.czm_ring_edges_m must be strictly increasing")
+    _validate_positive(grd_raw.czm_sector_deg, "ground.czm_sector_deg")
+    _validate_positive(grd_raw.czm_az_half_fov_deg, "ground.czm_az_half_fov_deg")
+    if grd_raw.czm_az_half_fov_deg > 180.0:
+        raise ValueError("ground.czm_az_half_fov_deg must be <= 180")
+    _validate_int(grd_raw.czm_min_zone_points, "ground.czm_min_zone_points", 3)
+    _validate_fraction(grd_raw.czm_seed_quantile, "ground.czm_seed_quantile", allow_zero=False, allow_one=True)
+    _validate_positive(grd_raw.czm_inlier_thresh_m, "ground.czm_inlier_thresh_m")
+    _validate_fraction(grd_raw.czm_min_normal_z, "ground.czm_min_normal_z", allow_zero=False, allow_one=True)
+    _validate_positive(grd_raw.czm_max_plane_rms_m, "ground.czm_max_plane_rms_m")
+    _validate_positive(grd_raw.czm_min_horizontal_extent_m, "ground.czm_min_horizontal_extent_m")
+    _validate_nonnegative(grd_raw.czm_terrain_clearance_m, "ground.czm_terrain_clearance_m")
     grd = PlaygroundGroundConfig(
-        **{**asdict(grd_raw), "range_bounds_m": range_bounds, "soft_height_band_m": soft_band}
+        **{
+            **asdict(grd_raw),
+            "range_bounds_m": range_bounds,
+            "soft_height_band_m": soft_band,
+            "czm_ring_edges_m": czm_edges,
+        }
     )
 
     # Window validation
@@ -891,6 +1046,11 @@ def validate_playground_wire_config_dict(payload: dict) -> PlaygroundWireConfig:
     if ref.catenary_max_sag_m <= ref.catenary_min_sag_m:
         raise ValueError("refine.catenary_max_sag_m must be > catenary_min_sag_m")
     _validate_fraction(ref.catenary_min_rms_improvement_ratio, "refine.catenary_min_rms_improvement_ratio", allow_zero=False, allow_one=True)
+    _validate_bool(ref.catenary_two_stage_enabled, "refine.catenary_two_stage_enabled")
+    _validate_positive(ref.catenary_recollect_lat_m, "refine.catenary_recollect_lat_m")
+    _validate_positive(ref.catenary_recollect_vert_m, "refine.catenary_recollect_vert_m")
+    _validate_positive(ref.catenary_curve_inlier_radius_m, "refine.catenary_curve_inlier_radius_m")
+    _validate_nonnegative(ref.catenary_min_trigger_sag_m, "refine.catenary_min_trigger_sag_m")
 
     # Holder separation validation
     _validate_bool(hld.enabled, "holder_separation.enabled")
@@ -1253,13 +1413,76 @@ def validate_playground_wire_config_dict(payload: dict) -> PlaygroundWireConfig:
     if sem.scene_objects_human_hold_prob > sem.scene_objects_human_confirm_prob:
         raise ValueError("semantics.scene_objects_human_hold_prob must be <= semantics.scene_objects_human_confirm_prob")
     _validate_nonnegative(sem.scene_objects_pause_hold_s, "semantics.scene_objects_pause_hold_s")
+    _validate_positive(sem.scene_objects_far_range_m, "semantics.scene_objects_far_range_m")
+    _validate_int(sem.scene_objects_far_window_frames, "semantics.scene_objects_far_window_frames", 1)
+    if "scene_objects_far_window_frames" in sem_override and sem.scene_objects_far_window_frames > win.max_buffered_frames:
+        raise ValueError("semantics.scene_objects_far_window_frames must be <= window.max_buffered_frames")
+    scene_far_win_clamped = min(sem.scene_objects_far_window_frames, win.max_buffered_frames)
+    _validate_int(sem.scene_objects_far_min_cluster_points, "semantics.scene_objects_far_min_cluster_points", 3)
+    _validate_positive(sem.scene_objects_far_cluster_radius_m, "semantics.scene_objects_far_cluster_radius_m")
+    _validate_positive(sem.scene_objects_far_bg_range_m, "semantics.scene_objects_far_bg_range_m")
+    _validate_positive(sem.scene_objects_far_reassoc_max_age_s, "semantics.scene_objects_far_reassoc_max_age_s")
     sem = PlaygroundSemanticsConfig(
         **{
             **asdict(sem),
             "feature_scales_m": sem_scales,
             "scene_objects_window_frames": scene_win_clamped,
+            "scene_objects_far_window_frames": scene_far_win_clamped,
         }
     )
+
+    airborne: PlaygroundAirborneConfig | None = None
+    if payload.get("airborne") is not None:
+        ab = _merge_section(PlaygroundAirborneConfig, PlaygroundAirborneConfig(), payload.get("airborne"), "airborne")
+        _validate_bool(ab.intra_frame_deskew_enabled, "airborne.intra_frame_deskew_enabled")
+        _validate_int(ab.pose_buffer_max_samples, "airborne.pose_buffer_max_samples", 10)
+        _validate_positive(ab.pose_buffer_max_interp_gap_s, "airborne.pose_buffer_max_interp_gap_s")
+        _validate_positive(ab.intra_frame_max_offset_span_s, "airborne.intra_frame_max_offset_span_s")
+        _validate_bool(ab.multi_wire_discovery_enabled, "airborne.multi_wire_discovery_enabled")
+        _validate_positive(ab.multi_wire_exclude_radius_m, "airborne.multi_wire_exclude_radius_m")
+        _validate_int(ab.multi_wire_discovery_interval_updates, "airborne.multi_wire_discovery_interval_updates", 1)
+        _validate_bool(ab.lateral_shell_check_enabled, "airborne.lateral_shell_check_enabled")
+        _validate_positive(ab.lateral_shell_inner_m, "airborne.lateral_shell_inner_m")
+        _validate_positive(ab.lateral_shell_outer_m, "airborne.lateral_shell_outer_m")
+        if ab.lateral_shell_outer_m <= ab.lateral_shell_inner_m:
+            raise ValueError("airborne.lateral_shell_outer_m must be > airborne.lateral_shell_inner_m")
+        _validate_positive(ab.lateral_shell_vert_m, "airborne.lateral_shell_vert_m")
+        _validate_nonnegative(ab.max_lateral_shell_ratio, "airborne.max_lateral_shell_ratio")
+        _validate_bool(ab.avoidance_enabled, "airborne.avoidance_enabled")
+        _validate_nonnegative(ab.safety_margin_m, "airborne.safety_margin_m")
+        _validate_nonnegative(ab.min_closing_speed_mps, "airborne.min_closing_speed_mps")
+        _validate_int(ab.catenary_samples, "airborne.catenary_samples", 5)
+        _validate_bool(ab.include_tentative_tracks, "airborne.include_tentative_tracks")
+        _validate_positive(ab.advisory_range_m, "airborne.advisory_range_m")
+        _validate_positive(ab.advisory_ttc_s, "airborne.advisory_ttc_s")
+        _validate_positive(ab.caution_clearance_m, "airborne.caution_clearance_m")
+        _validate_positive(ab.caution_ttc_s, "airborne.caution_ttc_s")
+        _validate_positive(ab.warning_clearance_m, "airborne.warning_clearance_m")
+        _validate_positive(ab.warning_ttc_s, "airborne.warning_ttc_s")
+        if ab.warning_clearance_m >= ab.caution_clearance_m:
+            raise ValueError("airborne.warning_clearance_m must be < airborne.caution_clearance_m")
+        if ab.warning_ttc_s >= ab.caution_ttc_s:
+            raise ValueError("airborne.warning_ttc_s must be < airborne.caution_ttc_s")
+        if ab.caution_ttc_s >= ab.advisory_ttc_s:
+            raise ValueError("airborne.caution_ttc_s must be < airborne.advisory_ttc_s")
+        _validate_positive(ab.cpa_horizon_s, "airborne.cpa_horizon_s")
+        _validate_positive(ab.cpa_turn_min_omega_radps, "airborne.cpa_turn_min_omega_radps")
+        _validate_int(ab.cpa_turn_samples, "airborne.cpa_turn_samples", 5)
+        _validate_nonnegative(ab.flyover_safe_margin_m, "airborne.flyover_safe_margin_m")
+        _validate_nonnegative(ab.flyover_min_vertical_clearance_m, "airborne.flyover_min_vertical_clearance_m")
+        _validate_bool(ab.health_monitor_enabled, "airborne.health_monitor_enabled")
+        _validate_bool(ab.require_verified_ego_pose, "airborne.require_verified_ego_pose")
+        _validate_positive(ab.max_frame_gap_s, "airborne.max_frame_gap_s")
+        _validate_positive(ab.stream_dropout_s, "airborne.stream_dropout_s")
+        if ab.stream_dropout_s < ab.max_frame_gap_s:
+            raise ValueError("airborne.stream_dropout_s must be >= airborne.max_frame_gap_s")
+        _validate_positive(ab.max_time_jump_s, "airborne.max_time_jump_s")
+        _validate_positive(ab.near_clutter_range_m, "airborne.near_clutter_range_m")
+        _validate_int(ab.near_clutter_degraded_points, "airborne.near_clutter_degraded_points", 1)
+        _validate_int(ab.near_clutter_unobservable_points, "airborne.near_clutter_unobservable_points", ab.near_clutter_degraded_points)
+        _validate_fraction(ab.near_clutter_unobservable_ratio, "airborne.near_clutter_unobservable_ratio", allow_zero=False, allow_one=True)
+        _validate_int(ab.recovery_healthy_frames, "airborne.recovery_healthy_frames", 1)
+        airborne = ab
 
     return PlaygroundWireConfig(
         schema_version=schema,
@@ -1275,6 +1498,7 @@ def validate_playground_wire_config_dict(payload: dict) -> PlaygroundWireConfig:
         ego_motion=ego,
         radiometry=rad,
         semantics=sem,
+        airborne=airborne,
     )
 
 

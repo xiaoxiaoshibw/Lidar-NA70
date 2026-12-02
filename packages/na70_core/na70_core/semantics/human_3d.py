@@ -152,7 +152,7 @@ def deskew_cluster_points_lvl(
     pt_times_s: np.ndarray,
     vel_lvl_xy: np.ndarray | None = None,
     *,
-    max_dt_s: float = 0.65,
+    max_dt_s: float = 1.05,
     max_speed_mps: float = 10.0,
 ) -> tuple[np.ndarray, bool]:
     """Causally deskew cluster leveled XY points to ``t_ref = max(pt_times_s)``, keeping Z exact.
@@ -382,14 +382,17 @@ def adaptive_cluster_voxels(
     far_radius_m: float,
     near_range_m: float = 28.0,
     far_range_m: float = 48.0,
+    extra_far_radius_m: float | None = None,
+    extra_far_range_m: float = 65.0,
     level_rotation: np.ndarray | None = None,
     return_vox_centers: bool = False,
 ):
     """Voxel pre-aggregation + anisotropic range-adaptive cKDTree connected components.
 
     Uses tighter horizontal radius ``r_xy`` at near range (preventing side-by-side pedestrian
-    merging at 0.85-1.05 m spacing) while preserving full vertical linkage ``r_z = far_radius_m``
-    so a single upright person's legs, torso, and head never fragment vertically.
+    merging at 0.85-1.05 m spacing), standard mid-range linkage ``far_radius_m``, and optional
+    wider far-range linkage ``extra_far_radius_m`` beyond ``extra_far_range_m`` to bridge sparse
+    Risley scan gaps on distant opposite-track runners, while preserving full vertical linkage.
     """
     keys = _pack_voxel_keys(sub_xyz, voxel_m)
     order = np.argsort(keys, kind="quicksort")
@@ -413,7 +416,8 @@ def adaptive_cluster_voxels(
         return order, cuts, vox_counts, 1, z1, sorted_keys
 
     r_lo = min(float(near_radius_m), float(far_radius_m))
-    r_hi = max(float(near_radius_m), float(far_radius_m))
+    r_mid = max(float(near_radius_m), float(far_radius_m))
+    r_hi = max(r_mid, float(extra_far_radius_m)) if extra_far_radius_m is not None else r_mid
     tree = cKDTree(vox_centers)
     pairs = tree.query_pairs(r=r_hi, output_type="ndarray")
     if len(pairs) > 0 and (r_hi - r_lo) > 1e-4:
@@ -423,13 +427,17 @@ def adaptive_cluster_voxels(
         pair_r = np.minimum(vox_r[pa], vox_r[pb])
         denom = max(1.0, float(far_range_m) - float(near_range_m))
         alpha = np.clip((pair_r - float(near_range_m)) / denom, 0.0, 1.0)
-        r_xy_lim = r_lo + alpha * (r_hi - r_lo)
+        r_xy_lim = r_lo + alpha * (r_mid - r_lo)
+        if r_hi > r_mid + 1e-4:
+            beta = np.clip((pair_r - float(extra_far_range_m)) / 15.0, 0.0, 1.0)
+            r_xy_lim = r_xy_lim + beta * (r_hi - r_mid)
+        r_z_lim = np.maximum(r_mid, r_xy_lim)
         vox_lvl = (vox_centers @ level_rotation.T) if level_rotation is not None else vox_centers
         diff = vox_lvl[pa] - vox_lvl[pb]
         d_xy2 = diff[:, 0] * diff[:, 0] + diff[:, 1] * diff[:, 1]
         d_z2 = diff[:, 2] * diff[:, 2]
-        # Ellipsoidal anisotropic test: tight horizontally, full human vertical linkage
-        ellip = d_xy2 / (r_xy_lim * r_xy_lim) + d_z2 / (r_hi * r_hi)
+        # Ellipsoidal anisotropic test: tight horizontally at near range, wider at far range
+        ellip = d_xy2 / (r_xy_lim * r_xy_lim) + d_z2 / (r_z_lim * r_z_lim)
         pairs = pairs[ellip <= 1.0]
 
     n_comp, comp_labels = fast_connected_components(n_vox, pairs)

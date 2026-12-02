@@ -21,7 +21,7 @@ from __future__ import annotations
 
 from collections import OrderedDict
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 from scipy.sparse import coo_matrix
@@ -29,6 +29,7 @@ from scipy.sparse.csgraph import connected_components as sparse_connected_compon
 from scipy.spatial import cKDTree
 
 from .config import PlaygroundBackgroundConfig
+from ..native_accel import try_voxel_bg_filter_native
 
 
 _KEY_OFFSET = 1 << 20
@@ -1422,15 +1423,40 @@ class OnlineVoxelBackground:
                 online_protected_cells=len(self.static_map.protected_cells),
             )
 
-        in_range_idx = np.flatnonzero(in_range)
-        sub_xyz = xyz[in_range_idx]
-        sub_vox_keys = _pack_points(sub_xyz, self.cfg.voxel_size_m)
-        if allow_online_learning:
-            self._update_freespace_carving(sub_xyz, sub_vox_keys)
-        bg_hit = self._in_bootstrap_mask(sub_xyz, prepacked_keys=sub_vox_keys)
-        after_bg_idx = in_range_idx[~bg_hit]
-        after_bg_xyz = xyz[after_bg_idx]
-        bootstrap_dropped = int(bg_hit.sum())
+        need_carve = bool(
+            allow_online_learning
+            and self._is_self_bootstrapped
+            and getattr(self.cfg, "self_bootstrap_carve_enabled", False)
+            and self._carve_raw_indices.size > 0
+        )
+        need_far_ang = bool(
+            self._far_ang_keys.size > 0
+            and getattr(self.cfg, "far_angular_bg_enabled", False)
+        )
+        fg_native = None
+        if not need_carve and not need_far_ang:
+            fg_native = try_voxel_bg_filter_native(
+                xyz,
+                self.cfg.voxel_size_m,
+                self.cfg.min_range_m,
+                self.cfg.max_range_m,
+                self._dilated_keys,
+                self._dilated_active_mask,
+            )
+        if fg_native is not None:
+            after_bg_idx = np.flatnonzero(fg_native)
+            after_bg_xyz = xyz[after_bg_idx]
+            bootstrap_dropped = max(0, in_range_count - int(after_bg_idx.size))
+        else:
+            in_range_idx = np.flatnonzero(in_range)
+            sub_xyz = xyz[in_range_idx]
+            sub_vox_keys = _pack_points(sub_xyz, self.cfg.voxel_size_m)
+            if allow_online_learning:
+                self._update_freespace_carving(sub_xyz, sub_vox_keys)
+            bg_hit = self._in_bootstrap_mask(sub_xyz, prepacked_keys=sub_vox_keys)
+            after_bg_idx = in_range_idx[~bg_hit]
+            after_bg_xyz = xyz[after_bg_idx]
+            bootstrap_dropped = int(bg_hit.sum())
 
         protect = (
             corridor_protect_3d(after_bg_xyz, anchors, assume_finite=True)
@@ -1479,3 +1505,273 @@ class OnlineVoxelBackground:
             online_static_cells=len(self.static_map.static_cells),
             online_protected_cells=len(self.static_map.protected_cells),
         )
+
+
+class FarRangeSceneBackground:
+    """Strictly causal, site-independent far-range static background for moving objects ONLY.
+
+    Operates strictly read-only alongside ``OnlineVoxelBackground`` so the thin-wire
+    mainline remains 100% bit-exact untouched. Separates flat far ground/track surfaces
+    (removed via fine 3D voxels) from elevated static structures (fences, goals, stands,
+    trees, facades with ``z_rel > obstacle_min_height_m``) so people moving on a distant
+    opposite running track (85-150 m) are never swallowed by ground angular dilation.
+    """
+
+    def __init__(
+        self,
+        *,
+        min_range_m: float = 85.0,
+        max_range_m: float = 150.0,
+        fine_voxel_m: float = 0.32,
+        obstacle_voxel_m: float = 0.55,
+        obstacle_min_height_m: float = 0.45,
+        adj_cell_m: float = 0.75,
+        sph_ang_bin_deg: float = 0.65,
+        sph_range_bin_m: float = 1.80,
+        max_voxels: int = 800_000,
+        max_online_cells: int = 60_000,
+    ):
+        self.min_range_m = float(min_range_m)
+        self.max_range_m = float(max_range_m)
+        self.fine_voxel_m = float(fine_voxel_m)
+        self.obstacle_voxel_m = float(obstacle_voxel_m)
+        self.obstacle_min_height_m = float(obstacle_min_height_m)
+        self.adj_cell_m = float(adj_cell_m)
+        self.sph_ang_bin_deg = float(sph_ang_bin_deg)
+        self.sph_range_bin_m = float(sph_range_bin_m)
+        self._fine_cfg = PlaygroundBackgroundConfig(
+            voxel_size_m=self.fine_voxel_m,
+            dilate_neighbors=1,
+            bootstrap_frames=50,
+            min_bootstrap_hits=1,
+            min_range_m=max(0.0, self.min_range_m - 3.0),
+            max_range_m=self.max_range_m + 5.0,
+            online_static_cell_m=0.45,
+            online_static_min_hits=8,
+            online_static_min_span_frames=8,
+            unlocked_static_learn_enabled=True,
+            unlocked_static_min_hits=10,
+            unlocked_static_min_span_frames=10,
+            moving_static_learn_enabled=True,
+            include_online_static_in_adjacency=True,
+            self_bootstrap_carve_enabled=False,
+            bg_adjacent_cell_m=self.adj_cell_m,
+            far_bg_adjacent_range_m=9999.0,
+            far_angular_bg_enabled=False,
+            bootstrap_wire_exempt_enabled=False,
+            max_background_voxels=int(max_voxels),
+            max_online_cells=int(max_online_cells),
+        )
+        self.fine_bg = OnlineVoxelBackground(self._fine_cfg)
+        self._obs_dilated_keys: np.ndarray = np.empty((0,), dtype=np.int64)
+        self._obs_adj_keys: np.ndarray = np.empty((0,), dtype=np.int64)
+        self._obs_sph_keys: np.ndarray = np.empty((0,), dtype=np.int64)
+        self._adj_rotation: np.ndarray | None = None
+        self._is_self_bootstrapped: bool = False
+        self.ready: bool = False
+
+    def reset(self) -> None:
+        self.fine_bg.reset()
+        self._obs_dilated_keys = np.empty((0,), dtype=np.int64)
+        self._obs_adj_keys = np.empty((0,), dtype=np.int64)
+        self._obs_sph_keys = np.empty((0,), dtype=np.int64)
+        self._adj_rotation = None
+        self._is_self_bootstrapped = False
+        self.ready = False
+
+    def observe_bootstrap(self, points: np.ndarray) -> None:
+        """Accumulate far-range static bootstrap points strictly causally."""
+        if points is None or len(points) == 0:
+            return
+        self.fine_bg.observe_bootstrap(points, auto_finalize=False)
+
+    def _pack_spherical_3d(self, xyz: np.ndarray) -> np.ndarray:
+        p32 = np.asarray(xyz, dtype=np.float32)
+        x, y, z = p32[:, 0], p32[:, 1], p32[:, 2]
+        h = np.hypot(x, y)
+        r = np.hypot(h, z)
+        rad2deg = np.float32(57.2957795)
+        az = np.arctan2(y, x) * rad2deg
+        el = np.arctan2(z, np.maximum(h, np.float32(1e-6))) * rad2deg
+        bd = np.float32(max(self.sph_ang_bin_deg, 0.10))
+        rb = np.float32(max(self.sph_range_bin_m, 0.50))
+        ia = np.clip(np.floor((az + np.float32(180.0)) / bd).astype(np.int64), 0, 0xFFFFF)
+        ie = np.clip(np.floor((el + np.float32(90.0)) / bd).astype(np.int64), 0, 0xFFFFF)
+        ir = np.clip(np.floor(r / rb).astype(np.int64), 0, 0xFFFFF)
+        return (ia << 40) | (ie << 20) | ir
+
+    def finalize(self, ground_model=None, *, is_external: bool = True) -> int:
+        """Freeze far-range voxel tables and build non-ground-only elevated obstacle masks."""
+        self._is_self_bootstrapped = not bool(is_external)
+        n_vox = self.fine_bg.finalize_bootstrap(is_external=is_external)
+        self._obs_dilated_keys = np.empty((0,), dtype=np.int64)
+        self._obs_adj_keys = np.empty((0,), dtype=np.int64)
+        self._obs_sph_keys = np.empty((0,), dtype=np.int64)
+        self._adj_rotation = None
+
+        raw_c = self.fine_bg._raw_voxel_centers
+        ground_ok = bool(ground_model is not None and getattr(ground_model, "is_usable", False))
+        if ground_ok and getattr(ground_model, "level_rotation", None) is not None:
+            self._adj_rotation = np.asarray(ground_model.level_rotation, dtype=np.float64)
+
+        if len(raw_c) > 0 and ground_ok:
+            pts64 = raw_c.astype(np.float64)
+            z_rel = ground_model.signed_heights(pts64)
+            if z_rel is not None:
+                obs_m = np.asarray(z_rel, dtype=np.float64) > self.obstacle_min_height_m
+                if np.any(obs_m):
+                    obs_pts = pts64[obs_m]
+                    obs_k = _fast_unique_int64(_pack_points(obs_pts, self.obstacle_voxel_m))
+                    self._obs_dilated_keys = _dilate_ijk(_unpack_ijk(obs_k), 1)
+
+                    if self._is_self_bootstrapped:
+                        # 3D spherical (az, el, r_shell) non-ground mask seals sparse 50-frame
+                        # far fences/trees without bridging across open track lanes in range.
+                        p32 = obs_pts.astype(np.float32)
+                        h = np.hypot(p32[:, 0], p32[:, 1])
+                        r = np.hypot(h, p32[:, 2])
+                        rad2deg = np.float32(57.2957795)
+                        az = np.arctan2(p32[:, 1], p32[:, 0]) * rad2deg
+                        el = np.arctan2(p32[:, 2], np.maximum(h, np.float32(1e-6))) * rad2deg
+                        bd = np.float32(max(self.sph_ang_bin_deg, 0.10))
+                        rb = np.float32(max(self.sph_range_bin_m, 0.50))
+                        ia = np.floor((az + np.float32(180.0)) / bd).astype(np.int64)
+                        ie = np.floor((el + np.float32(90.0)) / bd).astype(np.int64)
+                        ir = np.floor(r / rb).astype(np.int64)
+                        parts_s = [
+                            (np.clip(ia + da, 0, 0xFFFFF) << 40)
+                            | (np.clip(ie + de, 0, 0xFFFFF) << 20)
+                            | np.clip(ir + dr, 0, 0xFFFFF)
+                            for da in (-1, 0, 1)
+                            for de in (-1, 0, 1)
+                            for dr in (-1, 0, 1)
+                        ]
+                        self._obs_sph_keys = _fast_unique_int64(np.concatenate(parts_s))
+
+                    obs_lvl = (obs_pts @ self._adj_rotation.T) if self._adj_rotation is not None else obs_pts
+                    adj_k = _fast_unique_int64(_pack_points(obs_lvl, self.adj_cell_m))
+                    ijk_s = np.clip(_unpack_ijk(adj_k) + _KEY_OFFSET, 1, _KEY_MASK - 1)
+                    base_c = (ijk_s[:, 0] << 42) | (ijk_s[:, 1] << 21) | ijk_s[:, 2]
+                    parts_a = [
+                        base_c + np.int64((dx << 42) + (dy << 21))
+                        for dx in (-1, 0, 1)
+                        for dy in (-1, 0, 1)
+                    ]
+                    self._obs_adj_keys = _fast_unique_int64(np.concatenate(parts_a))
+        self.ready = True
+        return int(n_vox)
+
+    def filter_frame(
+        self,
+        points_xyz: np.ndarray,
+        frame_index: int,
+        *,
+        ground_model=None,
+        allow_online_learning: bool = True,
+        max_height_m: float = 3.20,
+    ) -> np.ndarray:
+        """Return boolean mask of far-range [min_range_m, max_range_m] moving-object foreground."""
+        n = len(points_xyz) if (points_xyz is not None and points_xyz.ndim == 2) else 0
+        if not self.ready or n == 0:
+            return np.zeros((n,), dtype=bool)
+        xyz = np.asarray(points_xyz, dtype=np.float64)[:, :3]
+        finite = np.isfinite(xyz).all(axis=1)
+        if not np.any(finite):
+            return np.zeros((n,), dtype=bool)
+        r2 = np.einsum("ij,ij->i", xyz, xyz)
+        in_r = finite & (r2 >= self.min_range_m * self.min_range_m) & (r2 <= self.max_range_m * self.max_range_m)
+        if not np.any(in_r):
+            return np.zeros((n,), dtype=bool)
+        idx = np.flatnonzero(in_r)
+        sub = xyz[idx]
+
+        # Restrict far supplement to human/vehicle height band (drops ground undulations & tall facades)
+        if ground_model is not None and getattr(ground_model, "is_usable", False):
+            zr = ground_model.signed_heights(sub)
+            if zr is not None:
+                min_z = 0.35 if self._is_self_bootstrapped else 0.25
+                hm = (zr >= min_z) & (zr <= float(max_height_m))
+                if not np.any(hm):
+                    return np.zeros((n,), dtype=bool)
+                idx = idx[hm]
+                sub = sub[hm]
+
+        m1, _ = self.fine_bg.filter_frame(
+            sub,
+            frame_index=int(frame_index),
+            allow_online_learning=bool(allow_online_learning),
+        )
+        if not np.any(m1):
+            return np.zeros((n,), dtype=bool)
+        idx = idx[m1]
+        sub = sub[m1]
+
+        if self._obs_dilated_keys.size > 0:
+            ok = _pack_points(sub, self.obstacle_voxel_m)
+            pos = np.searchsorted(self._obs_dilated_keys, ok)
+            safe = np.minimum(pos, self._obs_dilated_keys.size - 1)
+            hit_obs = (pos < self._obs_dilated_keys.size) & (self._obs_dilated_keys[safe] == ok)
+            if np.any(hit_obs):
+                idx = idx[~hit_obs]
+                sub = sub[~hit_obs]
+
+        if len(sub) > 0 and self._obs_sph_keys.size > 0:
+            sk = self._pack_spherical_3d(sub)
+            spos = np.searchsorted(self._obs_sph_keys, sk)
+            ssafe = np.minimum(spos, self._obs_sph_keys.size - 1)
+            shit = (spos < self._obs_sph_keys.size) & (self._obs_sph_keys[ssafe] == sk)
+            if np.any(shit):
+                idx = idx[~shit]
+
+        out = np.zeros((n,), dtype=bool)
+        out[idx] = True
+        return out
+
+    def far_background_adjacent_mask(self, points_xyz: np.ndarray) -> np.ndarray:
+        """Non-ground-only horizontal background-adjacency check for far points."""
+        n = len(points_xyz)
+        if n == 0 or (self._obs_adj_keys.size == 0 and not self.fine_bg.static_map.static_cells):
+            return np.zeros((n,), dtype=bool)
+        pts = np.asarray(points_xyz, dtype=np.float64)[:, :3]
+        lvl = (pts @ self._adj_rotation.T) if self._adj_rotation is not None else pts
+        if self._obs_adj_keys.size > 0:
+            keys = _pack_points(lvl, self.adj_cell_m)
+            pos = np.searchsorted(self._obs_adj_keys, keys)
+            safe = np.minimum(pos, self._obs_adj_keys.size - 1)
+            hit = (pos < self._obs_adj_keys.size) & (self._obs_adj_keys[safe] == keys)
+        else:
+            hit = np.zeros((n,), dtype=bool)
+        if self.fine_bg.static_map.static_cells:
+            miss = ~hit
+            if np.any(miss):
+                hit[miss] = self.fine_bg.static_map.adjacency_hit_mask(
+                    lvl[miss], self.adj_cell_m, self._adj_rotation
+                )
+        return hit
+
+
+class CompositeSceneBackground:
+    """Read-only adjacency view delegating <min_range_m to wire bg and >=min_range_m to far scene bg."""
+
+    def __init__(self, base_background: OnlineVoxelBackground, far_background: FarRangeSceneBackground):
+        self._base = base_background
+        self._far = far_background
+
+    @property
+    def ready(self) -> bool:
+        return bool(self._base.ready or self._far.ready)
+
+    def background_adjacent_mask(self, points_xyz: np.ndarray) -> np.ndarray:
+        n = len(points_xyz)
+        if n == 0:
+            return np.zeros((0,), dtype=bool)
+        pts = np.asarray(points_xyz, dtype=np.float64)[:, :3]
+        r2 = np.einsum("ij,ij->i", pts, pts)
+        split_r2 = self._far.min_range_m * self._far.min_range_m
+        is_far = r2 >= split_r2
+        out = np.zeros((n,), dtype=bool)
+        if np.any(~is_far) and self._base.ready:
+            out[~is_far] = self._base.background_adjacent_mask(pts[~is_far])
+        if np.any(is_far) and self._far.ready:
+            out[is_far] = self._far.far_background_adjacent_mask(pts[is_far])
+        return out

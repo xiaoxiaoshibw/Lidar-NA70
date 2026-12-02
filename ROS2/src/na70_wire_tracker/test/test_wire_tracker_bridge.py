@@ -16,9 +16,12 @@ for p in (PKG_ROOT, REPO_ROOT / "packages/na70_core"):
         sys.path.insert(0, str(p))
 
 from na70_wire_tracker.bridge import (  # noqa: E402
+    build_avoidance_marker_specs,
     build_marker_specs,
     extract_points_from_custom_msg,
     extract_points_from_pointcloud2,
+    extract_points_from_scan_bundle,
+    parse_ego_pose_msg,
 )
 
 
@@ -265,6 +268,252 @@ class TestWireTrackerBridge(unittest.TestCase):
         xyz_ni, inten_ni, _, _ = extract_points_from_pointcloud2(pc2_no_i, return_intensity=True)
         self.assertEqual(xyz_ni.shape, (2, 3))
         self.assertIsNone(inten_ni)
+
+    def test_parse_ego_pose_msg_and_p6_defaults(self):
+        @dataclass
+        class _Vec3:
+            x: float
+            y: float
+            z: float
+
+        @dataclass
+        class _Quat:
+            x: float
+            y: float
+            z: float
+            w: float
+
+        @dataclass
+        class _Pose:
+            position: _Vec3
+            orientation: _Quat
+
+        @dataclass
+        class _PoseCov:
+            pose: _Pose
+            covariance: list[float]
+
+        @dataclass
+        class _Twist:
+            linear: _Vec3
+            angular: _Vec3 | None = None
+
+        @dataclass
+        class _TwistCov:
+            twist: _Twist
+
+        @dataclass
+        class _Odom:
+            header: _Header
+            pose: _PoseCov
+            twist: _TwistCov
+
+        cov = [0.0] * 36
+        cov[0] = cov[7] = cov[14] = 0.0004  # sqrt(3*0.0004) = 0.0346 m
+        # 90 deg yaw quaternion: qz = sin(pi/4), qw = cos(pi/4)
+        odom = _Odom(
+            header=_Header(_Stamp(12, 250_000_000)),
+            pose=_PoseCov(_Pose(_Vec3(10.0, 2.0, 50.0), _Quat(0.0, 0.0, 0.70710678, 0.70710678)), cov),
+            twist=_TwistCov(_Twist(_Vec3(25.0, 0.0, -0.5), _Vec3(0.0, 0.02, 0.21))),
+        )
+        # Honest default rejects unverified Grade C & uncalibrated extrinsics
+        parsed_def = parse_ego_pose_msg(odom)
+        self.assertIsNotNone(parsed_def)
+        t_s, sample_def, vel = parsed_def
+        self.assertAlmostEqual(t_s, 12.25, places=6)
+        self.assertEqual(sample_def.time_grade, "C")
+        self.assertFalse(sample_def.extrinsic_calibrated)
+        self.assertEqual(vel, (25.0, 0.0, -0.5))
+
+        # Optional angular-rate extraction (S0.3) preserves backward compatibility
+        parsed_ang = parse_ego_pose_msg(
+            odom, time_grade="A", extrinsic_calibrated=True, sync_error_s=0.001, pose_rms_m=0.02, return_angular_rate=True
+        )
+        self.assertIsNotNone(parsed_ang)
+        _, _, vel_a, ang_a = parsed_ang
+        self.assertEqual(vel_a, (25.0, 0.0, -0.5))
+        self.assertEqual(ang_a, (0.0, 0.02, 0.21))
+
+        # Grade-A verified parse produces orthogonal rotation matrix
+        parsed_a = parse_ego_pose_msg(
+            odom, time_grade="A", extrinsic_calibrated=True, sync_error_s=0.001, pose_rms_m=0.02
+        )
+        self.assertIsNotNone(parsed_a)
+        _, sample_a, _ = parsed_a
+        self.assertEqual(sample_a.time_grade, "A")
+        self.assertTrue(sample_a.extrinsic_calibrated)
+        np.testing.assert_allclose(
+            np.asarray(sample_a.rotation_world_from_sensor, dtype=np.float64) @ np.array([1.0, 0.0, 0.0]),
+            [0.0, 1.0, 0.0],
+            atol=1e-6,
+        )
+
+    def test_airborne_avoidance_markers_catenary_ray_ttc_and_unobservable(self):
+        row_adv = {
+            "status": "MEASURED_CURRENT",
+            "center_m": [210.0, 0.0, 18.0],
+            "tracks": [],
+            "avoidance_advisory": {
+                "readiness_label": "PERCEPTION_ADVISORY_ONLY_NOT_FLIGHT_CERTIFIED",
+                "alert_level": "CAUTION",
+                "system_health_state": "HEALTHY",
+                "system_fault_codes": [],
+                "primary_hazard": {
+                    "track_id": "pw-0001",
+                    "closest_point_sensor_m": [205.0, 0.0, 14.5],
+                    "closest_range_m": 205.5,
+                    "conservative_clearance_m": 188.0,
+                    "conservative_ttc_s": 5.37,
+                    "conservative_cpa_clearance_m": -4.2,
+                    "tcpa_s": 5.8,
+                    "conflict_geometry": "TURN_CUT_IN_CONFLICT",
+                },
+                "wires": [
+                    {
+                        "track_id": "pw-0001",
+                        "is_tentative": False,
+                        "curve_points_m": [[205.0, -20.0, 18.0], [205.0, 0.0, 14.5], [205.0, 20.0, 18.0]],
+                    },
+                    {
+                        "track_id": "pw-0002",
+                        "is_tentative": True,
+                        "curve_points_m": [[208.5, -20.0, 18.0], [208.5, 20.0, 18.0]],
+                    },
+                ],
+            },
+        }
+        specs = build_marker_specs(row_adv, frame_id="lidar_frame")
+        cats = [s for s in specs if s.get("ns") == "na70_wire_catenary"]
+        rays = [s for s in specs if s.get("ns") == "na70_avoidance_ray"]
+        ttcs = [s for s in specs if s.get("ns") == "na70_avoidance_ttc"]
+        self.assertEqual(len(cats), 2)
+        self.assertEqual(len(cats[0]["points"]), 3)
+        self.assertEqual(len(rays), 1)
+        self.assertEqual(rays[0]["points"], [[0.0, 0.0, 0.0], [205.0, 0.0, 14.5]])
+        self.assertEqual(len(ttcs), 1)
+        self.assertIn("CAUTION", ttcs[0]["text"])
+        self.assertIn("TTC=5.4s", ttcs[0]["text"])
+        self.assertIn("CPA=-4.2m", ttcs[0]["text"])
+        self.assertIn("TCPA=5.8s", ttcs[0]["text"])
+        self.assertIn("GEOM=TURN_CUT_IN_CONFLICT", ttcs[0]["text"])
+        self.assertIn("PERCEPTION_ADVISORY_ONLY_NOT_FLIGHT_CERTIFIED", ttcs[0]["text"])
+
+        # UNOBSERVABLE fault emits explicit fail-safe text marker
+        row_unobs = {
+            "status": "NO_TARGET",
+            "tracks": [],
+            "avoidance_advisory": {
+                "alert_level": "UNOBSERVABLE",
+                "system_health_state": "UNOBSERVABLE",
+                "system_fault_codes": ["EGO_POSE_GRADE_DEGRADED", "STREAM_DROPOUT"],
+                "primary_hazard": None,
+                "wires": [],
+            },
+        }
+        unobs_specs = build_avoidance_marker_specs(row_unobs)
+        self.assertEqual(len(unobs_specs), 1)
+        self.assertIn("UNOBSERVABLE", unobs_specs[0]["text"])
+        self.assertIn("STREAM_DROPOUT", unobs_specs[0]["text"])
+
+    def test_scan_bundle_extraction_and_20k_pointcloud2_vs_custom_msg_benchmark(self):
+        """S2.1: 100-packet LidarScanBundle & packed PointCloud2 match CustomMsg and unpack much faster."""
+        import time
+
+        @dataclass
+        class _Bundle:
+            header: _Header
+            clouds: list[_PC2]
+
+        n_pkts = 100
+        pts_per_pkt = 200
+        n_total = n_pkts * pts_per_pkt
+        rng = np.random.default_rng(2026)
+        xs = rng.uniform(10.0, 220.0, size=n_total).astype(np.float32)
+        ys = rng.uniform(-40.0, 40.0, size=n_total).astype(np.float32)
+        zs = rng.uniform(-5.0, 18.0, size=n_total).astype(np.float32)
+        refl = rng.integers(10, 220, size=n_total, dtype=np.uint8)
+        off_ns = (np.repeat(np.arange(n_pkts, dtype=np.uint32), pts_per_pkt) * 1_000_000)
+
+        # 1. Build packed flat PointCloud2 matching driver publish_flat_pointcloud2 (20 bytes/pt)
+        pc2_dtype = np.dtype([
+            ("x", "<f4"), ("y", "<f4"), ("z", "<f4"), ("intensity", "<f4"), ("offset_time", "<u4"),
+        ])
+        pc2_arr = np.empty(n_total, dtype=pc2_dtype)
+        pc2_arr["x"] = xs
+        pc2_arr["y"] = ys
+        pc2_arr["z"] = zs
+        pc2_arr["intensity"] = refl.astype(np.float32)
+        pc2_arr["offset_time"] = off_ns
+        pc2_msg = _PC2(
+            header=_Header(_Stamp(20, 0)),
+            height=1,
+            width=n_total,
+            fields=[
+                _Field("x", 0, 7), _Field("y", 4, 7), _Field("z", 8, 7),
+                _Field("intensity", 12, 7), _Field("offset_time", 16, 6),
+            ],
+            is_bigendian=False,
+            point_step=20,
+            row_step=n_total * 20,
+            data=pc2_arr.tobytes(),
+        )
+
+        # 2. Build 100-packet LidarScanBundle (x, y, z, intensity per packet cloud)
+        pkt_dtype = np.dtype([("x", "<f4"), ("y", "<f4"), ("z", "<f4"), ("intensity", "<f4")])
+        pkt_clouds: list[_PC2] = []
+        for pk in range(n_pkts):
+            sl = slice(pk * pts_per_pkt, (pk + 1) * pts_per_pkt)
+            pa = np.empty(pts_per_pkt, dtype=pkt_dtype)
+            pa["x"] = xs[sl]
+            pa["y"] = ys[sl]
+            pa["z"] = zs[sl]
+            pa["intensity"] = refl[sl].astype(np.float32)
+            pkt_clouds.append(
+                _PC2(
+                    header=_Header(_Stamp(20, pk * 1_000_000)),
+                    height=1,
+                    width=pts_per_pkt,
+                    fields=[_Field("x", 0, 7), _Field("y", 4, 7), _Field("z", 8, 7), _Field("intensity", 12, 7)],
+                    is_bigendian=False,
+                    point_step=16,
+                    row_step=pts_per_pkt * 16,
+                    data=pa.tobytes(),
+                )
+            )
+        bundle_msg = _Bundle(header=_Header(_Stamp(20, 0)), clouds=pkt_clouds)
+
+        # 3. Build CustomMsg for 1-to-1 equivalence and latency benchmark
+        cpts = [
+            _CustomPt(int(off_ns[i]), float(xs[i]), float(ys[i]), float(zs[i]), int(refl[i]))
+            for i in range(n_total)
+        ]
+        custom_msg = _CustomMsg(header=_Header(_Stamp(20, 0)), timebase=20_000_000_000, points=cpts)
+
+        t0 = time.perf_counter()
+        xyz_c, int_c, off_c, te_c = extract_points_from_custom_msg(custom_msg, return_intensity=True)
+        t_custom_ms = (time.perf_counter() - t0) * 1000.0
+
+        t1 = time.perf_counter()
+        xyz_p, int_p, off_p, te_p = extract_points_from_pointcloud2(pc2_msg, return_intensity=True)
+        t_pc2_ms = (time.perf_counter() - t1) * 1000.0
+
+        t2 = time.perf_counter()
+        xyz_b, int_b, off_b, te_b = extract_points_from_scan_bundle(bundle_msg, return_intensity=True)
+        t_bundle_ms = (time.perf_counter() - t2) * 1000.0
+
+        np.testing.assert_allclose(xyz_p, xyz_c, atol=1e-5)
+        np.testing.assert_allclose(int_p, int_c, atol=1e-5)
+        np.testing.assert_allclose(off_p, off_c, atol=1e-7)
+        self.assertAlmostEqual(te_p, te_c, places=6)
+
+        np.testing.assert_allclose(xyz_b, xyz_c, atol=1e-5)
+        np.testing.assert_allclose(int_b, int_c, atol=1e-5)
+        np.testing.assert_allclose(off_b, off_c, atol=1e-7)
+        self.assertAlmostEqual(te_b, te_c, places=6)
+        self.assertTrue(np.all(off_b <= 0.0))
+        # Vectorized PointCloud2 must be dramatically faster than 20k-point CustomMsg Python loop
+        self.assertLess(t_pc2_ms, t_custom_ms * 0.40)
+        self.assertLess(t_bundle_ms, t_custom_ms * 0.60)
 
 
 if __name__ == "__main__":

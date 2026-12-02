@@ -76,6 +76,15 @@ def load_config(path: Path | None = None) -> tuple[dict, str]:
         raise ValueError("invalid station_multiview config")
     if cfg["range_min_m"] < 0 or cfg["range_min_m"] >= cfg["range_max_m"]:
         raise ValueError("invalid range bounds in station_multiview config")
+    rcfg = cfg.get("registration") or {}
+    if "canopy_sphericity_sigma" in rcfg and float(rcfg["canopy_sphericity_sigma"]) <= 0.0:
+        raise ValueError("canopy_sphericity_sigma must be positive")
+    if "canopy_sphericity_min_weight" in rcfg and not (0.0 < float(rcfg["canopy_sphericity_min_weight"]) <= 1.0):
+        raise ValueError("canopy_sphericity_min_weight must be in (0, 1]")
+    g_arm = rcfg.get("gimbal_lever_arm")
+    if isinstance(g_arm, dict):
+        if float(g_arm.get("prior_sigma_m", 0.03)) <= 0.0 or float(g_arm.get("max_radius_m", 0.12)) <= 0.0:
+            raise ValueError("gimbal_lever_arm prior_sigma_m and max_radius_m must be positive")
     return cfg, hashlib.sha256(raw).hexdigest()
 
 
@@ -417,9 +426,19 @@ def _deterministic_subsample(points: np.ndarray, max_points: int) -> np.ndarray:
     return points[idx]
 
 
-def build_gicp_pyramid(points: np.ndarray, cfg: dict) -> dict:
-    """Precompute multi-scale voxel clouds, regularized GICP covariances, and KDTrees."""
+def build_gicp_pyramid(
+    points: np.ndarray,
+    cfg: dict,
+    *,
+    intensity: np.ndarray | None = None,
+) -> dict:
+    """Precompute multi-scale voxel clouds, regularized GICP covariances, sphericity, and KDTrees."""
     pts = _as_finite_xyz(points, "points")
+    inten = None
+    if intensity is not None:
+        inten = np.asarray(intensity, dtype=np.float64).reshape(-1)
+        if len(inten) != len(pts):
+            raise ValueError("intensity length must match points")
     rcfg = cfg["registration"]
     k_nn = int(rcfg["gicp_k_nn"])
     eps = float(rcfg["gicp_reg_eps"])
@@ -443,7 +462,8 @@ def build_gicp_pyramid(points: np.ndarray, cfg: dict) -> dict:
         rel = np.clip(eigvals / lmax, eps, 1.0)
         C = np.einsum("nij,nj,nkj->nik", eigvecs, rel, eigvecs)
         normals = eigvecs[:, :, 0]
-        is_ground = (np.abs(normals[:, 2]) > 0.88) & (rel[:, 0] < 0.15)
+        sphericity = rel[:, 0].astype(np.float64)
+        is_ground = (np.abs(normals[:, 2]) > 0.88) & (sphericity < 0.15)
         src_idx = (
             np.arange(len(p), dtype=np.int64)
             if len(p) <= max_src
@@ -456,6 +476,8 @@ def build_gicp_pyramid(points: np.ndarray, cfg: dict) -> dict:
             "points": p,
             "covariances": C,
             "normals": normals,
+            "sphericity": sphericity,
+            "intensity": inten[sel] if inten is not None else None,
             "tree": tree,
             "is_ground": is_ground,
             "src_idx": src_idx,
@@ -479,6 +501,11 @@ def _gicp_accumulate_side(
     eps: float,
     vert_cap: float,
     allow_small_t: bool,
+    *,
+    sphericity_src: np.ndarray | None = None,
+    sphericity_tgt: np.ndarray | None = None,
+    canopy_sphericity_sigma: float = 0.0,
+    canopy_sphericity_min_weight: float = 0.10,
 ):
     """Build Gauss-Newton normal equations for one direction (source -> target)."""
     moved = ps @ R.T + t
@@ -503,6 +530,20 @@ def _gicp_accumulate_side(
     ng_cnt = max(1, int((~gu).sum()))
     g_cnt = max(1, int(gu.sum()))
     w = np.where(~gu, w * min(vert_cap, g_cnt / ng_cnt), w)
+    # S1.1: Local sphericity downweighting suppresses volumetric wind-swayed tree canopies
+    # (sph ~ 0.35-0.85) while keeping planar facades/stands/fences (sph ~ 0.02-0.12) at full weight.
+    if canopy_sphericity_sigma > 0.0 and (sphericity_src is not None or sphericity_tgt is not None):
+        if sphericity_src is not None and sphericity_tgt is not None:
+            sph_pair = np.maximum(sphericity_src[use], sphericity_tgt[idx[use]])
+        elif sphericity_tgt is not None:
+            sph_pair = sphericity_tgt[idx[use]]
+        else:
+            sph_pair = sphericity_src[use]
+        w_sph = np.maximum(
+            float(canopy_sphericity_min_weight),
+            np.exp(-((sph_pair / float(canopy_sphericity_sigma)) ** 2)),
+        )
+        w = np.where(~gu, w * w_sph, w)
 
     # Jacobian of (R p + t - q) wrt left twist (domega, dt): J_rot = -[p_u]_x
     J_rot = np.zeros((count, 3, 3), dtype=np.float64)
@@ -625,6 +666,9 @@ def register_gicp_pair(
     se3_cfg = rcfg["se3_ablation"]
     t_sigma = float(se3_cfg["translation_sigma_m"])
     t_bound = float(se3_cfg["translation_bound_m"])
+    sph_enabled = bool(rcfg.get("canopy_sphericity_downweight_enabled", False))
+    sph_sigma = float(rcfg.get("canopy_sphericity_sigma", 0.25)) if sph_enabled else 0.0
+    sph_min_w = float(rcfg.get("canopy_sphericity_min_weight", 0.10))
 
     coarse_yaw = _coarse_yaw_search(src_pyr, tgt_pyr, cfg)
     R = Rotation.from_euler("z", coarse_yaw, degrees=True).as_matrix()
@@ -636,8 +680,10 @@ def register_gicp_pair(
     for slvl, tlvl in zip(src_pyr["levels"], tgt_pyr["levels"]):
         ps = slvl["points"][slvl["src_idx"]]
         Cs = slvl["covariances"][slvl["src_idx"]]
+        sph_s = slvl["sphericity"][slvl["src_idx"]] if "sphericity" in slvl else None
         pt = tlvl["points"]
         Ct = tlvl["covariances"]
+        sph_t = tlvl.get("sphericity")
         corr_m = slvl["correspondence_m"]
         huber_m = slvl["huber_m"]
         lvl_iters = 0
@@ -650,6 +696,10 @@ def register_gicp_pair(
             fwd = _gicp_accumulate_side(
                 ps, Cs, pt, Ct, tlvl["tree"], tlvl["is_ground"],
                 R, t, corr_m, huber_m, eps, vert_cap, allow_small_translation,
+                sphericity_src=sph_s,
+                sphericity_tgt=sph_t,
+                canopy_sphericity_sigma=sph_sigma,
+                canopy_sphericity_min_weight=sph_min_w,
             )
             if fwd is None:
                 break
@@ -661,10 +711,15 @@ def register_gicp_pair(
                 # => dw_inv = -R^T dw. So H_rev_in_dw = R H_inv R^T, g_rev_in_dw = -R g_inv!
                 pt_sub = tlvl["points"][tlvl["src_idx"]]
                 Ct_sub = tlvl["covariances"][tlvl["src_idx"]]
+                sph_t_sub = tlvl["sphericity"][tlvl["src_idx"]] if "sphericity" in tlvl else None
                 bwd = _gicp_accumulate_side(
                     pt_sub, Ct_sub, slvl["points"], slvl["covariances"],
                     slvl["tree"], slvl["is_ground"],
                     R.T, np.zeros(3), corr_m, huber_m, eps, vert_cap, False,
+                    sphericity_src=sph_t_sub,
+                    sphericity_tgt=slvl.get("sphericity"),
+                    canopy_sphericity_sigma=sph_sigma,
+                    canopy_sphericity_min_weight=sph_min_w,
                 )
                 if bwd is not None:
                     H_inv, g_inv, wsum_inv, pairs_inv = bwd
@@ -747,15 +802,24 @@ def optimize_rotation_graph(
     anchor_index: int,
     edges: list[dict],
     cfg: dict,
+    *,
+    enable_lever_arm: bool | None = None,
 ) -> dict:
-    """Joint SO(3) pose-graph optimization over accepted multi-hop edges.
+    """Joint SO(3) (or optional tripod gimbal eccentric lever-arm) pose-graph optimization.
 
     Each edge dict has ``i``, ``j``, ``rotation`` (mapping node ``i`` into node
-    ``j``'s initial frame: ``R_j^T @ R_i == R_meas``), ``weight``, ``accepted``.
+    ``j``'s initial frame: ``R_j^T @ R_i == R_meas``), ``weight``, ``accepted``,
+    and optionally ``translation`` (from near-zero SE(3) pairwise GICP) used
+    only when tripod gimbal lever-arm coupling is enabled.
     """
     if n_nodes < 2 or not (0 <= anchor_index < n_nodes):
         raise ValueError("invalid graph node count or anchor index")
-    gcfg = cfg["registration"]["graph"]
+    rcfg = cfg["registration"]
+    gcfg = rcfg["graph"]
+    arm_cfg = rcfg.get("gimbal_lever_arm") or {}
+    use_lever_arm = bool(arm_cfg.get("enabled", False)) if enable_lever_arm is None else bool(enable_lever_arm)
+    arm_prior_sigma = float(arm_cfg.get("prior_sigma_m", 0.03))
+    arm_max_radius = float(arm_cfg.get("max_radius_m", 0.12))
     active = [e for e in edges if e.get("accepted")]
     free_ids = [idx for idx in range(n_nodes) if idx != anchor_index]
     if not active:
@@ -763,6 +827,10 @@ def optimize_rotation_graph(
             "accepted": False,
             "reason": "no_accepted_edges",
             "rotations": [np.eye(3) for _ in range(n_nodes)],
+            "translations": [np.zeros(3) for _ in range(n_nodes)],
+            "lever_arm_enabled": use_lever_arm,
+            "lever_arm_m": [0.0, 0.0, 0.0],
+            "lever_arm_norm_m": 0.0,
             "edge_residuals_deg": [],
         }
 
@@ -783,38 +851,70 @@ def optimize_rotation_graph(
 
     prior_sigma = math.radians(float(gcfg["imu_weak_prior_sigma_deg"]))
     prior_w = float(gcfg["imu_weak_prior_weight"])
+    n_rot_params = 3 * len(free_ids)
+    has_trans_edges = use_lever_arm and any(e.get("translation") is not None for e in active)
 
     def residual(x):
         R_map = {anchor_index: np.eye(3)}
         for k, sid in enumerate(free_ids):
             R_map[sid] = Rotation.from_rotvec(x[3 * k : 3 * k + 3]).as_matrix()
+        r_arm = x[n_rot_params : n_rot_params + 3] if has_trans_edges else None
         chunks = []
         for e in active:
             R_pred = R_map[e["j"]].T @ R_map[e["i"]]
             err = Rotation.from_matrix(e["rotation"].T @ R_pred).as_rotvec()
             chunks.append(err * float(e["weight"]))
+            if r_arm is not None and e.get("translation") is not None:
+                # Rigid gimbal pivot model: p_world = R_k (p_k - r_arm) + p_pivot
+                # => p_j = R_j^T R_i p_i + (I - R_j^T R_i) r_arm
+                t_meas = np.asarray(e["translation"], dtype=np.float64).reshape(3)
+                t_pred = (np.eye(3) - R_pred) @ r_arm
+                chunks.append(((t_pred - t_meas) / max(arm_prior_sigma, 1e-3)) * float(e["weight"]))
         if prior_w > 0:
-            chunks.append((x / prior_sigma) * prior_w)
+            chunks.append((x[:n_rot_params] / prior_sigma) * prior_w)
+        if r_arm is not None:
+            chunks.append((r_arm / max(arm_prior_sigma, 1e-3)) * 0.05)
         return np.concatenate(chunks)
 
-    sol = least_squares(residual, np.zeros(3 * len(free_ids)), method="trf", loss="soft_l1")
+    if has_trans_edges:
+        x0 = np.zeros(n_rot_params + 3, dtype=np.float64)
+        lb = np.concatenate([np.full(n_rot_params, -np.inf), np.full(3, -arm_max_radius)])
+        ub = np.concatenate([np.full(n_rot_params, np.inf), np.full(3, arm_max_radius)])
+        sol = least_squares(residual, x0, bounds=(lb, ub), method="trf", loss="soft_l1")
+        r_arm_opt = sol.x[n_rot_params : n_rot_params + 3].copy()
+        arm_norm = float(np.linalg.norm(r_arm_opt))
+        if arm_norm > arm_max_radius and arm_norm > 1e-12:
+            r_arm_opt *= arm_max_radius / arm_norm
+            arm_norm = arm_max_radius
+    else:
+        sol = least_squares(residual, np.zeros(n_rot_params), method="trf", loss="soft_l1")
+        r_arm_opt = np.zeros(3, dtype=np.float64)
+        arm_norm = 0.0
+
     R_opt = [np.eye(3) for _ in range(n_nodes)]
     for k, sid in enumerate(free_ids):
         R_opt[sid] = Rotation.from_rotvec(sol.x[3 * k : 3 * k + 3]).as_matrix()
+    # Anchor frame translation offset due to shared lever arm: t_k = (I - R_k) r_arm (so anchor has t=0)
+    t_opt = [(np.eye(3) - R_opt[idx]) @ r_arm_opt for idx in range(n_nodes)]
 
     edge_residuals = []
     for e in active:
         R_pred = R_opt[e["j"]].T @ R_opt[e["i"]]
         err_before = float(rotation_angle_deg(e["rotation"].T))
         err_after = float(rotation_angle_deg(e["rotation"].T @ R_pred))
-        edge_residuals.append({
+        rec_e = {
             "i": int(e["i"]),
             "j": int(e["j"]),
             "hop": int(e["j"] - e["i"]),
             "weight": float(e["weight"]),
             "residual_before_deg": err_before,
             "residual_after_deg": err_after,
-        })
+        }
+        if has_trans_edges and e.get("translation") is not None:
+            t_meas = np.asarray(e["translation"], dtype=np.float64).reshape(3)
+            t_pred = (np.eye(3) - R_pred) @ r_arm_opt
+            rec_e["translation_residual_m"] = float(np.linalg.norm(t_pred - t_meas))
+        edge_residuals.append(rec_e)
 
     return {
         "accepted": bool(sol.success and connected),
@@ -823,6 +923,10 @@ def optimize_rotation_graph(
         "solver_success": bool(sol.success),
         "cost": float(sol.cost),
         "rotations": R_opt,
+        "translations": t_opt,
+        "lever_arm_enabled": bool(has_trans_edges),
+        "lever_arm_m": [round(float(v), 5) for v in r_arm_opt],
+        "lever_arm_norm_m": round(float(arm_norm), 5),
         "edge_residuals_deg": edge_residuals,
     }
 

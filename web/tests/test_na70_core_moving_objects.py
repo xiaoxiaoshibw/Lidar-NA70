@@ -158,7 +158,8 @@ def test_scene_objects_config_validation_and_sha256():
 
     scfg_on = load_semantics_config()
     scfg_off = load_semantics_config(overrides={"scene_objects_enabled": False})
-    assert scfg_on.scene_objects_max_tracks == 24
+    assert scfg_on.scene_objects_max_tracks == 36
+    assert scfg_on.scene_objects_max_range_m == 150.0
     assert scfg_on.sha256() != scfg_off.sha256()
 
     bad_cases = [
@@ -432,3 +433,94 @@ def test_strict_causal_prefix_truncation_equivalence():
                 lhs = {k: v for k, v in r.items() if k != "processing_ms"}
                 rhs = {k: v for k, v in rows_full[fi].items() if k != "processing_ms"}
                 assert lhs == rhs
+
+
+def test_far_opposite_track_runner_tracked_with_zero_wire_regression_and_strict_causality():
+    """SYNTHETIC: opposite-track runner at 112 m (in front of 122 m fence) is tracked & recognized,
+    far fence flicker stays suppressed, thin-wire mainline is 100% bit-exact, and prefix truncation is exact."""
+    rng = np.random.default_rng(20261129)
+    n_boot = 8
+    n_active = 42
+    # Flat playground ground spanning 12..135 m
+    gx, gy = np.meshgrid(np.linspace(12.0, 134.0, 48), np.linspace(-26.0, 26.0, 26))
+    ground_base = np.column_stack([gx.ravel(), gy.ravel(), np.zeros(gx.size), np.full(gx.size, 36.0)])
+    # Far static perimeter fence behind opposite track at x = 122 m
+    fy, fz = np.meshgrid(np.linspace(-24.0, 24.0, 90), np.linspace(0.5, 2.6, 7))
+    fence_base = np.column_stack([np.full(fy.size, 122.0), fy.ravel(), fz.ravel(), np.full(fy.size, 65.0)])
+
+    frames: list[np.ndarray] = []
+    times_s: list[float] = []
+    for fi in range(n_boot + n_active):
+        t = fi * 0.1
+        g = ground_base.copy()
+        g[:, :3] += rng.normal(0.0, 0.015, size=(len(g), 3))
+        f = fence_base.copy()
+        f[:, :3] += rng.normal(0.0, 0.02, size=(len(f), 3))
+        chunks = [g, f]
+        if fi >= n_boot:
+            dt = (fi - n_boot) * 0.1
+            # Mid-range suspended thin wire at 42 m
+            wy = np.linspace(-3.2, 3.2, 22)
+            wire = np.column_stack([
+                np.full(len(wy), 42.0) + rng.normal(0.0, 0.015, size=len(wy)),
+                wy + rng.normal(0.0, 0.02, size=len(wy)),
+                np.full(len(wy), 1.45) + rng.normal(0.0, 0.015, size=len(wy)),
+                np.full(len(wy), 48.0),
+            ])
+            h0 = _make_upright_person_pts((42.0, -4.15), rng, n_pts=20, height_m=1.70)
+            h1 = _make_upright_person_pts((42.0, +4.15), rng, n_pts=20, height_m=1.70)
+            # Far opposite-track runner jogging at x = 112 m (10 m in front of fence), 2.2 m/s along +Y
+            far_y = -12.0 + 2.2 * dt
+            far_runner = _make_upright_person_pts((112.0, far_y), rng, n_pts=8, height_m=1.68, radius_m=0.28)
+            # Static far fence jitter right on x = 121.8 m -> must be suppressed
+            far_flicker = _make_box_object_pts((121.8, -14.0 + 0.1 * math.sin(fi), 1.3), (0.25, 1.2, 1.4), rng, n_pts=10, intensity=64.0)
+            chunks.extend([wire, h0, h1, far_runner, far_flicker])
+        frames.append(np.vstack(chunks).astype(np.float64))
+        times_s.append(t)
+
+    cfg_on = load_playground_wire_config(overrides={"background": {"bootstrap_frames": n_boot}})
+    cfg_off = load_playground_wire_config(
+        overrides={"background": {"bootstrap_frames": n_boot}, "semantics": {"scene_objects_enabled": False}}
+    )
+    eng_on = PlaygroundWireEngine(cfg_on)
+    eng_off = PlaygroundWireEngine(cfg_off)
+    rows_on: dict[int, dict] = {}
+    rows_off: dict[int, dict] = {}
+    for fi, (pts, ts) in enumerate(zip(frames, times_s)):
+        ron = eng_on.ingest_frame(fi, ts, pts)
+        roff = eng_off.ingest_frame(fi, ts, pts)
+        if ron is not None:
+            rows_on[fi] = ron
+        if roff is not None:
+            rows_off[fi] = roff
+
+    # 1. Thin-wire mainline 100% bit-exact zero degradation
+    assert list(rows_on.keys()) == list(rows_off.keys())
+    for fi in rows_on:
+        w_on = {k: v for k, v in rows_on[fi].items() if k not in ("processing_ms", "moving_objects", "moving_object_summary")}
+        w_off = {k: v for k, v in rows_off[fi].items() if k != "processing_ms"}
+        assert w_on == w_off, f"thin-wire diff at frame {fi}"
+
+    # 2. Opposite-track runner at ~112 m is tracked & classified as pedestrian_runner
+    post_objs = [o for fi, r in rows_on.items() if fi >= n_boot + 15 for o in r.get("moving_objects", [])]
+    far_runners = [
+        o for o in post_objs
+        if o["semantic_label"] == "pedestrian_runner" and 105.0 <= float(o["range_m"]) <= 120.0
+    ]
+    assert len(far_runners) >= 3, f"expected opposite-track runner at ~112 m, got {post_objs}"
+    # Far static fence flicker around (121.8, -14.0) must not leak as moving object
+    far_fence_fp = [
+        o for o in post_objs
+        if float(o["center_m"][0]) >= 120.0 and abs(float(o["center_m"][1]) - (-14.0)) <= 2.5
+    ]
+    assert len(far_fence_fp) == 0
+
+    # 3. Strict causal prefix truncation equivalence with far-range buffer active
+    cut_f = n_boot + 25
+    eng_pre = PlaygroundWireEngine(cfg_on)
+    for fi in range(cut_f + 1):
+        r = eng_pre.ingest_frame(fi, times_s[fi], frames[fi])
+        if r is not None:
+            lhs = {k: v for k, v in r.items() if k != "processing_ms"}
+            rhs = {k: v for k, v in rows_on[fi].items() if k != "processing_ms"}
+            assert lhs == rhs

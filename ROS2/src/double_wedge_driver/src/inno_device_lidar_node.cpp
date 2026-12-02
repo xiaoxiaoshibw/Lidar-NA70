@@ -8,6 +8,7 @@
 #include <double_wedge_driver/msg/lidar_status.hpp>
 
 #include <sensor_msgs/msg/point_cloud2.hpp>
+#include <sensor_msgs/msg/point_field.hpp>
 
 #include <boost/asio.hpp>
 #include <Eigen/Core>
@@ -85,6 +86,9 @@ std::shared_ptr<rclcpp::Node> g_node;
 rclcpp::Publisher<LidarScanBundle>::SharedPtr g_lidar_pub;
 // Livox格式点云发布者
 rclcpp::Publisher<CustomMsg>::SharedPtr g_livox_pub;
+// 可选扁平零拷贝 PointCloud2 发布者 (x, y, z, intensity, offset_time)
+rclcpp::Publisher<sensor_msgs::msg::PointCloud2>::SharedPtr g_pc2_pub;
+bool g_publish_pointcloud2 = false;
 // 激光雷达状态发布者
 rclcpp::Publisher<LidarStatus>::SharedPtr g_livox_status_pub;
 // 状态检查定时器
@@ -120,11 +124,11 @@ struct LidarData
   std::uint8_t reflectivity;  // 反射率
 };
 
-// 系统状态结构体
+// 系统状态结构体（内部布尔采用语义一致的正常标志；发布到 LidarStatus.msg 时转换为 0-正常 / 1-异常）
 struct SystemStatus
 {
-  bool is_disconnect = false;               // 是否断连
-  bool is_sync_time_ok = false;             // 时间同步是否正常
+  bool is_disconnect = false;               // 是否断连（true-断连异常，false-正常）
+  bool is_sync_time_ok = false;             // 时间同步是否正常（true-已GPS同步正常，false-未同步异常）
   bool is_motor_one_ok = false;             // 电机1是否正常
   bool is_motor_two_ok = false;             // 电机2是否正常
   bool is_encoder_one_ok = false;           // 编码器1是否正常
@@ -285,6 +289,57 @@ Eigen::Affine3f get_lidar_rotation_transform()
   return transform;
 }
 
+struct PackedNA70Point
+{
+  float x;
+  float y;
+  float z;
+  float intensity;
+  std::uint32_t offset_time;
+};
+static_assert(sizeof(PackedNA70Point) == 20, "PackedNA70Point must be tightly packed 20 bytes");
+
+void publish_flat_pointcloud2(const CustomMsg &livox_msg)
+{
+  if (!g_publish_pointcloud2 || !g_pc2_pub) {
+    return;
+  }
+  const std::size_t n = livox_msg.points.size();
+  sensor_msgs::msg::PointCloud2 pc2;
+  pc2.header = livox_msg.header;
+  pc2.height = 1;
+  pc2.width = static_cast<std::uint32_t>(n);
+  pc2.is_bigendian = false;
+  pc2.is_dense = true;
+  pc2.point_step = sizeof(PackedNA70Point);
+  pc2.row_step = static_cast<std::uint32_t>(n * sizeof(PackedNA70Point));
+
+  pc2.fields.resize(5);
+  auto set_field = [&](std::size_t idx, const char *name, std::uint32_t offset, std::uint8_t dtype) {
+    pc2.fields[idx].name = name;
+    pc2.fields[idx].offset = offset;
+    pc2.fields[idx].datatype = dtype;
+    pc2.fields[idx].count = 1;
+  };
+  set_field(0, "x", 0U, sensor_msgs::msg::PointField::FLOAT32);
+  set_field(1, "y", 4U, sensor_msgs::msg::PointField::FLOAT32);
+  set_field(2, "z", 8U, sensor_msgs::msg::PointField::FLOAT32);
+  set_field(3, "intensity", 12U, sensor_msgs::msg::PointField::FLOAT32);
+  set_field(4, "offset_time", 16U, sensor_msgs::msg::PointField::UINT32);
+
+  pc2.data.resize(n * sizeof(PackedNA70Point));
+  auto *dst = reinterpret_cast<PackedNA70Point *>(pc2.data.data());
+  for (std::size_t i = 0; i < n; ++i) {
+    const auto &src = livox_msg.points[i];
+    dst[i].x = src.x;
+    dst[i].y = src.y;
+    dst[i].z = src.z;
+    dst[i].intensity = static_cast<float>(src.reflectivity);
+    dst[i].offset_time = src.offset_time;
+  }
+  g_pc2_pub->publish(pc2);
+}
+
 // 处理单个UDP数据包
 void process_udp_packet(const std::vector<std::uint8_t> &packet, std::size_t packet_size)
 {
@@ -357,7 +412,9 @@ void process_udp_packet(const std::vector<std::uint8_t> &packet, std::size_t pac
     }
   }
 
-  g_lidar_status.is_sync_time_ok = !g_sync_flag;
+  // g_sync_flag == true 表示包头携带 GPS 硬件同步时间（0x80 置位）；
+  // 内部 is_sync_time_ok 与变量名/注释保持语义一致，发布 LidarStatus 时再映射为 0-正常/1-异常。
+  g_lidar_status.is_sync_time_ok = g_sync_flag;
   // 解析出厂状态字段
   const std::uint16_t factory =
     (static_cast<std::uint16_t>(packet[factory_index + 1]) << 8) | packet[factory_index];
@@ -461,6 +518,9 @@ void process_udp_packet(const std::vector<std::uint8_t> &packet, std::size_t pac
     g_livox_msg.point_num = static_cast<std::uint32_t>(g_livox_msg.points.size());
     g_lidar_pub->publish(g_bundle);
     g_livox_pub->publish(g_livox_msg);
+    if (g_publish_pointcloud2 && g_pc2_pub) {
+      publish_flat_pointcloud2(g_livox_msg);
+    }
 
     // 清空缓存
     for (auto &cloud : g_bundle.clouds) {
@@ -530,7 +590,10 @@ void timeout_check_callback()
   g_livox_status_msg.header.stamp = g_node->now();
   g_livox_status_msg.header.frame_id = g_lidar_frame_id;
   g_livox_status_msg.connect_state = g_lidar_status.is_disconnect;
-  g_livox_status_msg.sync_time_state = g_lidar_status.is_sync_time_ok;
+  // LidarStatus.msg 协议约定：sync_time_state 为 0(false)=正常，1(true)=异常。
+  // 启动尚未收包、断连或未收到 GPS 同步标志（0x80）时均强制上报 1(true)=异常（故障安全）。
+  g_livox_status_msg.sync_time_state =
+    g_lidar_status.is_disconnect || !g_lidar_status.is_sync_time_ok;
   g_livox_status_msg.motor_one_state = g_lidar_status.is_motor_one_ok;
   g_livox_status_msg.motor_two_state = g_lidar_status.is_motor_two_ok;
   g_livox_status_msg.encoder_one_state = g_lidar_status.is_encoder_one_ok;
@@ -556,6 +619,8 @@ int main(int argc, char **argv)
   const std::string lidar_topic = g_node->declare_parameter<std::string>("lidar_topic", "/lidar_data");
   const std::string livox_topic = g_node->declare_parameter<std::string>("livox_topic", "/livox_data");
   const std::string status_topic = g_node->declare_parameter<std::string>("status_topic", "/livox_status");
+  g_publish_pointcloud2 = g_node->declare_parameter<bool>("publish_pointcloud2", false);
+  const std::string pc2_topic = g_node->declare_parameter<std::string>("pointcloud2_topic", "/na70_lidar/points");
 
   // 校验端口号范围
   if (udp_port < 1 || udp_port > 65535) {
@@ -571,6 +636,11 @@ int main(int argc, char **argv)
   const auto bundle_qos = rclcpp::QoS(rclcpp::KeepLast(5)).reliable();
   g_lidar_pub = g_node->create_publisher<LidarScanBundle>(lidar_topic, bundle_qos);
   g_livox_pub = g_node->create_publisher<CustomMsg>(livox_topic, sensor_qos);
+  if (g_publish_pointcloud2) {
+    g_pc2_pub = g_node->create_publisher<sensor_msgs::msg::PointCloud2>(pc2_topic, sensor_qos);
+    RCLCPP_INFO(g_node->get_logger(), "已启用扁平 PointCloud2 发布: %s (x,y,z,intensity,offset_time)",
+                pc2_topic.c_str());
+  }
   g_livox_status_pub = g_node->create_publisher<LidarStatus>(status_topic, rclcpp::QoS(5));
   // 每100ms检查一次超时状态
   g_status_timer = g_node->create_wall_timer(

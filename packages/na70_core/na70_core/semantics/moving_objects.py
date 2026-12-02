@@ -71,7 +71,7 @@ class SceneMovingObjectConfig:
     enabled: bool = True
     window_frames: int = 5
     min_range_m: float = 7.4
-    max_range_m: float = 95.0
+    max_range_m: float = 150.0
     min_ground_height_m: float = 0.15
     cluster_voxel_m: float = 0.38
     cluster_radius_m: float = 1.15
@@ -87,14 +87,14 @@ class SceneMovingObjectConfig:
     accum_max_points: int = 256
     deskew_enabled: bool = True
     min_cluster_points: int = 8
-    max_clusters_per_frame: int = 20
+    max_clusters_per_frame: int = 32
     wire_exclude_radius_m: float = 1.00
     holder_link_radius_m: float = 1.80
     holder_min_points: int = 5
     holder_endpoint_protect_m: float = 0.65
     confirm_hits: int = 2
     near_track_confirm_hits: int = 3
-    max_tracks: int = 24
+    max_tracks: int = 36
     max_assoc_dist_m: float = 3.20
     coast_reassoc_bonus_m: float = 1.25
     max_age_s: float = 1.50
@@ -112,6 +112,13 @@ class SceneMovingObjectConfig:
     human_confirm_prob: float = 0.50
     human_hold_prob: float = 0.28
     pause_hold_s: float = 4.50
+    # Far-range opposite-track parameters (65-150 m)
+    far_range_m: float = 65.0
+    far_window_frames: int = 10
+    far_min_cluster_points: int = 5
+    far_cluster_radius_m: float = 1.35
+    far_bg_range_m: float = 85.0
+    far_reassoc_max_age_s: float = 3.00
     # Shared semantics thresholds from parent config
     feature_scales_m: tuple[float, float, float] = (0.5, 1.5, 3.0)
     unknown_conf_threshold: float = 0.45
@@ -167,6 +174,12 @@ class SceneMovingObjectConfig:
             human_confirm_prob=float(getattr(sem_cfg, "scene_objects_human_confirm_prob", 0.50)),
             human_hold_prob=float(getattr(sem_cfg, "scene_objects_human_hold_prob", 0.28)),
             pause_hold_s=float(getattr(sem_cfg, "scene_objects_pause_hold_s", 4.50)),
+            far_range_m=float(getattr(sem_cfg, "scene_objects_far_range_m", 65.0)),
+            far_window_frames=int(getattr(sem_cfg, "scene_objects_far_window_frames", 10)),
+            far_min_cluster_points=int(getattr(sem_cfg, "scene_objects_far_min_cluster_points", 5)),
+            far_cluster_radius_m=float(getattr(sem_cfg, "scene_objects_far_cluster_radius_m", 1.35)),
+            far_bg_range_m=float(getattr(sem_cfg, "scene_objects_far_bg_range_m", 85.0)),
+            far_reassoc_max_age_s=float(getattr(sem_cfg, "scene_objects_far_reassoc_max_age_s", 3.00)),
             feature_scales_m=tuple(float(v) for v in sem_cfg.feature_scales_m),
             unknown_conf_threshold=float(sem_cfg.unknown_conf_threshold),
             unknown_max_entropy=float(sem_cfg.unknown_max_entropy),
@@ -472,12 +485,16 @@ def extract_scene_foreground_clusters(
     active_wire_segments: Sequence[ActiveWireContext] = (),
     active_non_supp_centers: Sequence[np.ndarray] | None = None,
     pre_suppressed_out: list[int] | None = None,
-    max_input_points: int = 1000,
+    max_input_points: int = 1600,
 ) -> list[SceneForegroundCluster]:
     """Extract full-FOV 2.5D/3D foreground clusters with range-adaptive connectivity & peak splitting."""
     scfg = _resolve_cfg(cfg)
     pts = np.asarray(xyz, dtype=np.float64)
-    min_any_pts = min(scfg.min_cluster_points, scfg.holder_min_points) if active_wire_segments else scfg.min_cluster_points
+    min_any_pts = min(
+        scfg.min_cluster_points,
+        scfg.far_min_cluster_points,
+        scfg.holder_min_points if active_wire_segments else scfg.min_cluster_points,
+    )
     if pts.ndim != 2 or pts.shape[0] < min_any_pts or pts.shape[1] < 3:
         return []
     pts3 = pts[:, :3]
@@ -502,18 +519,8 @@ def extract_scene_foreground_clusters(
     else:
         ptimes = np.zeros(n_raw, dtype=np.float64)
 
-    # 1. Early deterministic CPU-budget stride guard BEFORE multi-mask copying
-    cap = max(500, int(max_input_points))
-    pre_cap = int(cap * 1.45)
-    if n_raw > pre_cap:
-        step0 = max(1, n_raw // pre_cap)
-        pts3 = pts3[::step0]
-        fids = fids[::step0]
-        ptimes = ptimes[::step0]
-        if inorm is not None:
-            inorm = inorm[::step0]
-
-    # 2. Combined finite + range + ground height + active wire exclusion in ONE index copy
+    # 1. Combined finite + range + ground height filter BEFORE far-preserving CPU budget guard
+    cap = max(600, int(max_input_points))
     valid = np.isfinite(pts3).all(axis=1)
     if not np.any(valid):
         return []
@@ -527,8 +534,20 @@ def extract_scene_foreground_clusters(
     if keep_idx.size < min_any_pts:
         return []
 
+    # Far-preserving deterministic CPU-budget cap: never let dense near-range crowds
+    # stride-decimate sparse far-range (opposite-track) targets below min_cluster_points!
     if keep_idx.size > cap:
-        keep_idx = keep_idx[::max(1, keep_idx.size // cap)]
+        far_r2 = float(scfg.far_range_m) * float(scfg.far_range_m)
+        is_far_k = r2[keep_idx] >= far_r2
+        far_k = keep_idx[is_far_k]
+        near_k = keep_idx[~is_far_k]
+        cap_far = min(far_k.size, max(350, cap // 2))
+        if far_k.size > cap_far:
+            far_k = far_k[::max(1, far_k.size // cap_far)]
+        cap_near = max(250, cap - far_k.size)
+        if near_k.size > cap_near:
+            near_k = near_k[::max(1, near_k.size // cap_near)]
+        keep_idx = np.concatenate((near_k, far_k)) if (near_k.size > 0 and far_k.size > 0) else (near_k if near_k.size > 0 else far_k)
     sub_xyz = pts3[keep_idx]
     sub_fids = fids[keep_idx]
     sub_times = ptimes[keep_idx]
@@ -559,7 +578,7 @@ def extract_scene_foreground_clusters(
     if len(sub_xyz) < min_any_pts:
         return []
 
-    # 5. Anisotropic range-adaptive 3D voxel connectivity
+    # 5. Anisotropic 3-tier range-adaptive 3D voxel connectivity
     R_lvl_pre = _get_level_rotation(ground_model)
     order, cuts, vox_counts, n_comp, comp_labels, sorted_keys, vox_centers = adaptive_cluster_voxels(
         sub_xyz,
@@ -568,6 +587,8 @@ def extract_scene_foreground_clusters(
         far_radius_m=scfg.cluster_radius_m,
         near_range_m=scfg.near_cluster_range_m,
         far_range_m=scfg.near_cluster_range_m + 8.0,
+        extra_far_radius_m=scfg.far_cluster_radius_m,
+        extra_far_range_m=scfg.far_range_m,
         level_rotation=R_lvl_pre,
         return_vox_centers=True,
     )
@@ -692,7 +713,12 @@ def extract_scene_foreground_clusters(
 
         wire_d, wire_tid = _nearest_wire_from_pre(center_m, mean_t, pre_wires)
         near_wire_end = (wire_tid is not None) and (wire_d <= scfg.holder_link_radius_m)
-        min_req = scfg.holder_min_points if near_wire_end else scfg.min_cluster_points
+        center_r = _vec3_norm(center_m)
+        min_req = (
+            scfg.holder_min_points
+            if near_wire_end
+            else (scfg.far_min_cluster_points if center_r >= scfg.far_range_m else scfg.min_cluster_points)
+        )
         if cnt_i < min_req:
             return
 
@@ -715,7 +741,8 @@ def extract_scene_foreground_clusters(
 
         size_m = np.maximum(0.0, bl_max - bl_min)
         size_m[2] = max(0.0, z_max - z_min)
-        uniq_f = len(set(c_fids.tolist())) if cnt_i <= 64 else min(scfg.window_frames, int(np.maximum.reduce(c_fids) - np.minimum.reduce(c_fids)) + 1)
+        max_win_f = max(scfg.window_frames, scfg.far_window_frames) if center_r >= scfg.far_range_m else scfg.window_frames
+        uniq_f = len(set(c_fids.tolist())) if cnt_i <= 64 else min(max_win_f, int(np.maximum.reduce(c_fids) - np.minimum.reduce(c_fids)) + 1)
 
         tier = classify_size_tier_3d(
             size_m,
@@ -788,9 +815,16 @@ def extract_scene_foreground_clusters(
                     skipped_bg_count[0] += 1
                     continue
 
-        # 6. Bounded 2.5D height-density peak splitting on horizontally wide upright non-background clusters
+        # 6. Bounded 2.5D height-density peak splitting on horizontally wide upright non-background near/mid clusters
         sub_groups = None
-        if (not is_bg_blob) and scfg.split_enabled and cnt_i >= max(24, 2 * scfg.min_cluster_points) and float(g_zmax[gi]) >= 1.05:
+        gc_r2 = float(g_xyz_mean[gi, 0] ** 2 + g_xyz_mean[gi, 1] ** 2 + g_xyz_mean[gi, 2] ** 2)
+        if (
+            (not is_bg_blob)
+            and scfg.split_enabled
+            and gc_r2 < (scfg.far_range_m * scfg.far_range_m)
+            and cnt_i >= max(24, 2 * scfg.min_cluster_points)
+            and float(g_zmax[gi]) >= 1.05
+        ):
             span_x = float(g_blmax[gi, 0] - g_blmin[gi, 0])
             span_y = float(g_blmax[gi, 1] - g_blmin[gi, 1])
             if max(span_x, span_y) >= scfg.split_min_span_m:
@@ -1275,6 +1309,21 @@ class CausalMovingObjectTracker:
             trk.suppressed_reason = "HIGH_BG_ADJACENCY"
             return
 
+        # Rule 4b: Far-range (>= far_bg_range_m) low/flat scan-gap crawl & static-post guard.
+        # Real opposite-track runners/vehicles at 85-150 m reach z_rel_max >= 0.72 m and
+        # body height >= 0.28 m; paper-thin ground/fence-rail scan-gap crawl stays < 0.28 m.
+        trk_r_now = _vec3_norm(trk.center_m)
+        is_far_bg_zone = trk_r_now >= cfg.far_bg_range_m
+        if is_far_bg_zone:
+            far_tall_ok = (eff_height >= 0.28 or trk.z_rel_max_m >= 0.90) and (trk.z_rel_max_m >= 0.72)
+            if not far_tall_ok:
+                trk.final_label = sm_top_class if not sm_is_unk else UNKNOWN_MOVING_LABEL
+                trk.final_confidence = round(sm_top_prob, 4)
+                trk.semantic_is_unknown = bool(sm_is_unk)
+                trk.suppressed_static = True
+                trk.suppressed_reason = "FAR_LOW_CLUTTER_SUPPRESSED"
+                return
+
         # Rule 5: Valid pedestrian_runner (unified 3D envelope + hysteresis anti-flicker + pause retention)
         if within_ped_envelope:
             # 5a. Fresh / direct human confirmation (note: unlinked wire_holder prediction inside
@@ -1304,7 +1353,8 @@ class CausalMovingObjectTracker:
                 and trk.open_space_human_verified
             )
             if human_enter or human_hold or paused_hold:
-                if is_moving or is_stopped_human or (p_runner >= max(cfg.runner_min_prob, 0.60) and trk.z_rel_max_m >= 0.90):
+                static_human_ok = (not is_far_bg_zone) and (p_runner >= max(cfg.runner_min_prob, 0.60) and trk.z_rel_max_m >= 0.90)
+                if is_moving or is_stopped_human or static_human_ok:
                     trk.final_label = "pedestrian_runner"
                     trk.final_confidence = round(min(1.0, max(p_runner, p_human)), 4)
                     trk.semantic_is_unknown = False
@@ -1455,7 +1505,7 @@ class CausalMovingObjectTracker:
         matched_t: set[int] = set()
         matched_d: set[int] = set()
         n_trk = len(self.tracks)
-        max_dt_i = max(self.cfg.max_age_s, self.cfg.reassoc_max_age_s)
+        max_dt_i = max(self.cfg.max_age_s, self.cfg.reassoc_max_age_s, self.cfg.far_reassoc_max_age_s)
         dts_hit = [0.0] * n_trk
         pred_arr = np.empty((n_trk, 3), dtype=np.float64)
         gates = np.empty(n_trk, dtype=np.float64)
@@ -1465,6 +1515,7 @@ class CausalMovingObjectTracker:
 
         max_assoc_d = self.cfg.max_assoc_dist_m
         coast_bonus_cfg = self.cfg.coast_reassoc_bonus_m
+        far_r_cfg = self.cfg.far_range_m
         for i, trk in enumerate(self.tracks):
             dt_pred = t_now - trk.state_time_s
             if not (dt_pred >= 0.0):
@@ -1484,10 +1535,12 @@ class CausalMovingObjectTracker:
             pred_arr[i, 0] = float(c[0]) + v0 * dt_pred
             pred_arr[i, 1] = float(c[1]) + v1 * dt_pred
             pred_arr[i, 2] = float(c[2]) + v2 * dt_pred
-            cb = coast_bonus_cfg if (trk.track_state == MOVING_OBJECT_STATE_COASTING and trk.hits >= trk.required_confirm_hits) else 0.0
+            trk_r_i = math.sqrt(float(c[0] * c[0] + c[1] * c[1] + c[2] * c[2]))
+            is_coast_conf = trk.track_state == MOVING_OBJECT_STATE_COASTING and trk.hits >= trk.required_confirm_hits
+            cb = (coast_bonus_cfg + (0.75 if trk_r_i >= far_r_cfg else 0.0)) if is_coast_conf else 0.0
             dt_h_cap = dt_hit if dt_hit < max_dt_i else max_dt_i
             grow = 0.5 * spd_i * dt_h_cap
-            gates[i] = max_assoc_d + cb + (grow if grow < 1.8 else 1.8)
+            gates[i] = max_assoc_d + cb + (grow if grow < 2.2 else 2.2)
             trk_sizes[i] = trk.size_m
             trk_vels[i] = v
             trk_speeds[i] = spd_i
@@ -1615,12 +1668,14 @@ class CausalMovingObjectTracker:
                 # 3D micro-cloud morphology still fits a compact upright human, reuse its smoothed
                 # distribution between 5-hit GBDT refreshes while STILL running full 3D morphology,
                 # motion, bg_adj & envelope adjudication on 100% of ticks (zero-tick delay on anomaly!).
+                trk_r_now = _vec3_norm(trk.center_m)
+                far_cadence_ok = (trk_r_now >= self.cfg.far_range_m) and (trk.body_height_robust_m >= 0.32) and (trk.final_confidence >= 0.72)
                 skip_verified_human_gbdt = (
                     (not was_coasting)
                     and trk.hits >= 3
                     and (trk.hits % 5 != 0)
                     and trk.size_tier not in (SIZE_TIER_LARGE, SIZE_TIER_ELONGATED)
-                    and trk.body_height_robust_m >= self.cfg.ped_min_height_m
+                    and (trk.body_height_robust_m >= self.cfg.ped_min_height_m or far_cadence_ok)
                     and max(float(trk.size_m[0]), float(trk.size_m[1])) <= 1.50
                     and bool(trk.smoothed_probs)
                     and (
@@ -1628,7 +1683,7 @@ class CausalMovingObjectTracker:
                             trk.open_space_human_verified
                             and trk.motion_state == MOTION_STATE_MOVING
                             and trk.final_label == "pedestrian_runner"
-                            and trk.final_confidence >= 0.80
+                            and (trk.final_confidence >= 0.80 or far_cadence_ok)
                             and trk.bg_adjacent_ratio <= 0.30
                             and trk.nearest_wire_endpoint_dist_m > (self.cfg.holder_link_radius_m + 0.6)
                         )
@@ -1660,9 +1715,15 @@ class CausalMovingObjectTracker:
                     continue
             else:
                 # Confirmed moving/human tracks retain silent internal association memory up to
-                # reassoc_max_age_s (visible coast output remains strictly <= 2 misses -> zero ghost lag!)
+                # reassoc_max_age_s (or far_reassoc_max_age_s at far range; visible coast stays <= 2 misses!)
+                trk_r_coast = _vec3_norm(trk.center_m)
+                reassoc_lim = (
+                    max(self.cfg.reassoc_max_age_s, self.cfg.far_reassoc_max_age_s)
+                    if trk_r_coast >= self.cfg.far_range_m
+                    else self.cfg.reassoc_max_age_s
+                )
                 eff_max_age = (
-                    max(self.cfg.max_age_s, self.cfg.reassoc_max_age_s)
+                    max(self.cfg.max_age_s, reassoc_lim)
                     if (trk.confirmed_human_ever or trk.ever_moved)
                     else self.cfg.max_age_s
                 )

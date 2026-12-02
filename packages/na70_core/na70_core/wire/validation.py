@@ -296,19 +296,13 @@ def evaluate_playground_wire_support(
         sp = perp[b_order]
         sv = v_coord[b_order]
         b_starts = np.flatnonzero(np.concatenate(([True], sb[1:] != sb[:-1])))
-        b_ends = np.concatenate((b_starts[1:], [len(sb)]))
-        for st, en in zip(b_starts.tolist(), b_ends.tolist()):
-            if en - st < 2:
-                continue
-            seg_p = sp[st:en]
-            rng_p = seg_p.max(axis=0) - seg_p.min(axis=0)
-            lat_v = float(np.sqrt(rng_p[0] * rng_p[0] + rng_p[1] * rng_p[1] + rng_p[2] * rng_p[2]))
-            if lat_v > max_lateral:
-                max_lateral = lat_v
-            seg_v = sv[st:en]
-            v_sp = float(seg_v.max() - seg_v.min())
-            if v_sp > max_vertical_spread:
-                max_vertical_spread = v_sp
+        # Vectorized reduceat computes per-bin lateral & vertical spreads bit-exact with zero Python loop.
+        # Single-point bins naturally yield max - min == 0.0, matching the `en - st < 2` skip.
+        p_rng = np.maximum.reduceat(sp, b_starts, axis=0) - np.minimum.reduceat(sp, b_starts, axis=0)
+        lat_vals = np.sqrt(p_rng[:, 0] * p_rng[:, 0] + p_rng[:, 1] * p_rng[:, 1] + p_rng[:, 2] * p_rng[:, 2])
+        max_lateral = float(lat_vals.max()) if lat_vals.size else 0.0
+        v_rng = np.maximum.reduceat(sv, b_starts) - np.minimum.reduceat(sv, b_starts)
+        max_vertical_spread = float(v_rng.max()) if v_rng.size else 0.0
 
     u_norm = (along - s_min) / span if span > 1e-6 else np.zeros_like(along)
     signed_up_res = perp @ up

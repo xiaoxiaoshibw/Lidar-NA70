@@ -37,9 +37,12 @@ if str(REPO_ROOT / "web") not in sys.path:
 
 from na70_core.geometry import points_from_codes  # noqa: E402
 from na70_core.wire import (  # noqa: E402
+    AVOIDANCE_READINESS_LABEL,
     PLAYGROUND_STATUS_BOOTSTRAP,
+    PLAYGROUND_STATUS_NO_TARGET,
     PlaygroundWireEngine,
     compute_packet_time_offsets,
+    load_airborne_wire_config,
     load_playground_wire_config,
 )
 
@@ -76,9 +79,14 @@ class LiveWireServer:
         deskew_enabled: bool | None = None,
         seed_bg_pcap: Path | None = None,
         seed_bg_frames: int = 300,
+        mode: str = "playground",
     ):
         if http_host not in ("127.0.0.1", "localhost"):
             raise ValueError("HTTP server must bind strictly to 127.0.0.1 / localhost")
+        mode_norm = str(mode or "playground").strip().lower()
+        if mode_norm not in ("playground", "airborne"):
+            raise ValueError(f"Unsupported mode={mode!r}; expected 'playground' or 'airborne'")
+        self.mode = mode_norm
         self.udp_host = udp_host
         self.udp_port = int(udp_port)
         self.http_host = http_host
@@ -91,8 +99,13 @@ class LiveWireServer:
             overrides["window"] = {"update_step_frames": int(update_step_frames)}
         if deskew_enabled is not None:
             overrides["deskew"] = {"enabled": bool(deskew_enabled)}
-        self.cfg = load_playground_wire_config(overrides=overrides or None)
+        if self.mode == "airborne":
+            self.cfg = load_airborne_wire_config(overrides=overrides or None)
+        else:
+            self.cfg = load_playground_wire_config(overrides=overrides or None)
         self.engine = PlaygroundWireEngine(self.cfg, fixed_window_frames=fixed_window_frames)
+        if self.mode == "airborne":
+            self.engine.seed_open_air_background()
 
         self.lock = threading.Lock()
         self.tracker_lock = threading.Lock()
@@ -114,34 +127,46 @@ class LiveWireServer:
             "pitch_offset": 0.0,
             "yaw_offset": 0.0,
             "udp_bind": f"{self.udp_host}:{self.udp_port}",
-            "mode_label": "WINDOWS_UDP_LOOPBACK_DIAGNOSTIC",
+            "mode": self.mode,
+            "mode_label": (
+                "AIRBORNE_UDP_LOOPBACK_DIAGNOSTIC"
+                if self.mode == "airborne"
+                else "WINDOWS_UDP_LOOPBACK_DIAGNOSTIC"
+            ),
+            "readiness_label": AVOIDANCE_READINESS_LABEL if self.mode == "airborne" else "DEVELOPMENT_DIAGNOSTIC",
         }
         self.tracker_snapshot: dict = {
-            "mode_label": "WINDOWS_UDP_LOOPBACK_DIAGNOSTIC",
+            "mode": self.mode,
+            "mode_label": self.state["mode_label"],
+            "readiness_label": self.state["readiness_label"],
             "identity_status": "NOT_EVALUATED",
             "config_sha256": self.engine.config_sha256,
-            "status": PLAYGROUND_STATUS_BOOTSTRAP,
-            "transition": "WAITING_FOR_STREAM",
+            "status": PLAYGROUND_STATUS_NO_TARGET if self.mode == "airborne" else PLAYGROUND_STATUS_BOOTSTRAP,
+            "transition": "OPEN_AIR_READY" if self.mode == "airborne" else "WAITING_FOR_STREAM",
             "evidence_role": "UNKNOWN",
             "is_causal": True,
-            "background_ready": False,
+            "background_ready": self.engine.background.ready,
             "bootstrap_frames_observed": 0,
             "bootstrap_frames_target": self.cfg.background.bootstrap_frames,
-            "ground_status": "GROUND_UNKNOWN",
+            "ground_status": self.engine.ground_model.status,
             "frames_processed": 0,
             "dropped_queue_frames": 0,
             "deskew_enabled": bool(self.cfg.deskew.enabled),
             "deskew_applied": False,
             "deskew_speed_perp_mps": None,
             "deskew_window_frames": 0,
-            "deskew_fallback_reason": "BOOTSTRAP",
+            "deskew_fallback_reason": "OPEN_AIR_READY" if self.mode == "airborne" else "BOOTSTRAP",
             "window_frames_requested": 0,
             "window_frames_actual": 0,
-            "window_policy_reason": "BOOTSTRAP",
+            "window_policy_reason": "OPEN_AIR_READY" if self.mode == "airborne" else "BOOTSTRAP",
             "scene_objects_enabled": bool(self.cfg.semantics.scene_objects_enabled),
             "moving_objects_count": 0,
             "moving_object_summary": None,
             "ground_level_rotation": None,
+            "avoidance_advisory": None,
+            "system_health": None,
+            "intra_frame_ego_deskew_applied": False,
+            "intra_frame_ego_status": None,
             "latest": None,
             "latency_ms": {"p50": None, "p95": None, "p99": None, "e2e_p50": None, "e2e_p95": None},
         }
@@ -156,7 +181,7 @@ class LiveWireServer:
         self.actual_udp_port: int = self.udp_port
         self.actual_http_port: int = self.http_port
 
-        if seed_bg_pcap is not None:
+        if seed_bg_pcap is not None and self.mode != "airborne":
             self._seed_background_from_pcap(Path(seed_bg_pcap), max_frames=seed_bg_frames)
 
     def _seed_background_from_pcap(self, pcap_path: Path, max_frames: int = 300) -> None:
@@ -177,34 +202,40 @@ class LiveWireServer:
             })
 
     def reset_background(self) -> dict:
-        """Reset online background & tracker so the next opening frames self-bootstrap."""
+        """Reset online background & tracker so the next opening frames self-bootstrap (or re-seed open air)."""
         with self.tracker_lock:
             self.engine.reset()
+            if self.mode == "airborne":
+                self.engine.seed_open_air_background()
             self._track_queue.clear()
             self._proc_ms_hist.clear()
             self._e2e_ms_hist.clear()
             self._frames_processed = 0
             self._dropped_queue_frames = 0
             self.tracker_snapshot.update({
-                "status": PLAYGROUND_STATUS_BOOTSTRAP,
-                "transition": "RESET_BOOTSTRAP",
+                "status": PLAYGROUND_STATUS_NO_TARGET if self.mode == "airborne" else PLAYGROUND_STATUS_BOOTSTRAP,
+                "transition": "OPEN_AIR_RESET" if self.mode == "airborne" else "RESET_BOOTSTRAP",
                 "evidence_role": "UNKNOWN",
-                "background_ready": False,
+                "background_ready": self.engine.background.ready,
                 "bootstrap_frames_observed": 0,
-                "ground_status": "GROUND_UNKNOWN",
+                "ground_status": self.engine.ground_model.status,
                 "frames_processed": 0,
                 "dropped_queue_frames": 0,
                 "deskew_enabled": bool(self.cfg.deskew.enabled),
                 "deskew_applied": False,
                 "deskew_speed_perp_mps": None,
                 "deskew_window_frames": 0,
-                "deskew_fallback_reason": "BOOTSTRAP",
+                "deskew_fallback_reason": "OPEN_AIR_RESET" if self.mode == "airborne" else "BOOTSTRAP",
                 "window_frames_requested": 0,
                 "window_frames_actual": 0,
-                "window_policy_reason": "BOOTSTRAP",
+                "window_policy_reason": "OPEN_AIR_RESET" if self.mode == "airborne" else "BOOTSTRAP",
                 "moving_objects_count": 0,
                 "moving_object_summary": None,
                 "ground_level_rotation": None,
+                "avoidance_advisory": None,
+                "system_health": None,
+                "intra_frame_ego_deskew_applied": False,
+                "intra_frame_ego_status": None,
                 "latest": None,
                 "latency_ms": {"p50": None, "p95": None, "p99": None, "e2e_p50": None, "e2e_p95": None},
             })
@@ -355,6 +386,10 @@ class LiveWireServer:
                             "scene_objects_enabled": bool(self.cfg.semantics.scene_objects_enabled),
                             "moving_objects_count": int(len(mov_objs)),
                             "moving_object_summary": row.get("moving_object_summary"),
+                            "avoidance_advisory": row.get("avoidance_advisory"),
+                            "system_health": row.get("system_health"),
+                            "intra_frame_ego_deskew_applied": bool(row.get("intra_frame_ego_deskew_applied", False)),
+                            "intra_frame_ego_status": row.get("intra_frame_ego_status"),
                             "latest": row,
                             "e2e_latency_ms": round(e2e_ms, 2),
                             "latency_ms": {
@@ -498,6 +533,12 @@ def main() -> int:
     ap.add_argument("--deskew", action=argparse.BooleanOptionalAction, default=None)
     ap.add_argument("--seed-bg-pcap", type=Path, default=None, help="Optional empty-field PCAP to pre-seed background")
     ap.add_argument("--seed-bg-frames", type=int, default=300)
+    ap.add_argument(
+        "--mode",
+        choices=("playground", "airborne"),
+        default="playground",
+        help="Runtime preset: 'playground' (default ground v9) or 'airborne' (open-air 200 m+ avoidance)",
+    )
     args = ap.parse_args()
 
     srv = LiveWireServer(
@@ -511,11 +552,12 @@ def main() -> int:
         deskew_enabled=args.deskew,
         seed_bg_pcap=args.seed_bg_pcap,
         seed_bg_frames=args.seed_bg_frames,
+        mode=args.mode,
     )
     srv.start()
     print(
         f"NA70 Live Wire Server listening HTTP=http://{srv.http_host}:{srv.actual_http_port}/ "
-        f"UDP={srv.udp_host}:{srv.actual_udp_port} (config={srv.engine.config_sha256[:12]})",
+        f"UDP={srv.udp_host}:{srv.actual_udp_port} mode={srv.mode} (config={srv.engine.config_sha256[:12]})",
         flush=True,
     )
     try:

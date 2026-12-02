@@ -11,10 +11,38 @@ export type RangeMeasurement = {
   horizontal: number;
   vertical: number;
 };
-export type ViewHandle = { view: (name: string) => void };
+export type ViewHandle = {
+  view: (name: string) => void;
+  focusPoint?: (center: [number, number, number], span?: number) => void;
+};
 export type MapCloud = { key: string; positions: Float32Array; intensity: Float32Array; support?: Float32Array };
 export type Marker = { position: number[]; color: [number, number, number] };
 export type DashedPath = { points: number[][]; color?: number };
+export type ImmForecastOverlay = {
+  horizon_s: number;
+  endpoints_m: [[number, number, number], [number, number, number]];
+  conf95_perp_m?: number;
+  conf95_endpoint_m?: number;
+};
+export type AirborneWireOverlay = {
+  track_id: string;
+  curve_points_m: [number, number, number][];
+  endpoints_m?: [[number, number, number], [number, number, number]] | null;
+  is_primary_hazard?: boolean;
+  is_tentative?: boolean;
+  closest_point_sensor_m?: [number, number, number] | null;
+  closest_range_m?: number | null;
+  conservative_clearance_m?: number | null;
+  conservative_ttc_s?: number | null;
+  alert_level?: string | null;
+  forecast_multistep?: ImmForecastOverlay[];
+};
+export type MovingObjectDisplayOptions = {
+  showBoxes?: boolean;
+  showArrows?: boolean;
+  showTrails?: boolean;
+  showLabels?: boolean;
+};
 export type MovingObjectOverlay = {
   object_id: string;
   semantic_label: string;
@@ -30,7 +58,7 @@ export type MovingObjectOverlay = {
   history_centers_m?: [number, number, number][];
 };
 type Cloud = { key: string; mesh: THREE.Points; count: number; samples: THREE.Vector3[]; bounds: THREE.Box3; positions: Float32Array };
-type World = { scene: THREE.Scene; camera: THREE.OrthographicCamera; renderer: THREE.WebGLRenderer; controls: OrbitControls; material: THREE.ShaderMaterial; chunks: Map<number, Cloud>; map: Cloud | null; mapBounds?: THREE.Box3 | null; grid: THREE.GridHelper; axes: THREE.AxesHelper; overlay: THREE.Group; center: THREE.Vector3; radius: number; bodyCenter: THREE.Vector3; bodyRadius: number; span: number; autoFit: boolean; capture: string };
+type World = { scene: THREE.Scene; camera: THREE.OrthographicCamera; renderer: THREE.WebGLRenderer; controls: OrbitControls; material: THREE.ShaderMaterial; chunks: Map<number, Cloud>; map: Cloud | null; contextMesh: { key: string; mesh: THREE.Points } | null; mapBounds?: THREE.Box3 | null; grid: THREE.GridHelper; axes: THREE.AxesHelper; overlay: THREE.Group; center: THREE.Vector3; radius: number; bodyCenter: THREE.Vector3; bodyRadius: number; span: number; autoFit: boolean; capture: string };
 
 // GPU colour/clipping: sliders never rebuild millions of positions.
 // Fixed groups of 25 frames retain their buffers across timeline updates.
@@ -156,19 +184,19 @@ function movingObjectColor(obj: MovingObjectOverlay): { hex: number; css: string
   return { hex: 0xe879f9, css: '#e879f9' };
 }
 
-function makeLabelSprite(text: string, borderCss: string): THREE.Sprite | null {
+function makeLabelSprite(text: string, borderCss: string, emphasized = false): THREE.Sprite | null {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
-  canvas.width = 360;
-  canvas.height = 56;
-  ctx.fillStyle = 'rgba(10, 17, 27, 0.84)';
-  ctx.strokeStyle = borderCss;
-  ctx.lineWidth = 3;
-  ctx.fillRect(2, 2, canvas.width - 4, canvas.height - 4);
-  ctx.strokeRect(2, 2, canvas.width - 4, canvas.height - 4);
+  canvas.width = 380;
+  canvas.height = 58;
+  ctx.fillStyle = emphasized ? 'rgba(13, 36, 48, 0.94)' : 'rgba(10, 17, 27, 0.84)';
+  ctx.strokeStyle = emphasized ? '#67e8f9' : borderCss;
+  ctx.lineWidth = emphasized ? 5 : 3;
+  ctx.fillRect(3, 3, canvas.width - 6, canvas.height - 6);
+  ctx.strokeRect(3, 3, canvas.width - 6, canvas.height - 6);
   ctx.font = 'bold 21px Consolas, ui-monospace, monospace';
-  ctx.fillStyle = '#f8fafc';
+  ctx.fillStyle = emphasized ? '#ecfeff' : '#f8fafc';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(text, canvas.width / 2, canvas.height / 2);
@@ -176,9 +204,56 @@ function makeLabelSprite(text: string, borderCss: string): THREE.Sprite | null {
   tex.needsUpdate = true;
   const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
   const sprite = new THREE.Sprite(mat);
-  sprite.scale.set(4.8, 0.75, 1);
-  sprite.renderOrder = 18;
+  sprite.scale.set(emphasized ? 5.5 : 4.8, emphasized ? 0.86 : 0.75, 1);
+  sprite.renderOrder = emphasized ? 21 : 18;
   return sprite;
+}
+
+function makeRangeTagSprite(text: string, colorCss = '#7ea6b8'): THREE.Sprite | null {
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  canvas.width = 140;
+  canvas.height = 42;
+  ctx.fillStyle = 'rgba(10, 18, 28, 0.72)';
+  ctx.strokeStyle = colorCss;
+  ctx.lineWidth = 2;
+  ctx.fillRect(2, 2, canvas.width - 4, canvas.height - 4);
+  ctx.strokeRect(2, 2, canvas.width - 4, canvas.height - 4);
+  ctx.font = '600 20px Consolas, ui-monospace, monospace';
+  ctx.fillStyle = colorCss;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.needsUpdate = true;
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+  const sprite = new THREE.Sprite(mat);
+  sprite.scale.set(3.2, 0.96, 1);
+  sprite.renderOrder = 12;
+  return sprite;
+}
+
+function segmentEnvelopeCorners(p0: THREE.Vector3, p1: THREE.Vector3, radiusPerp: number, padEnd = 0): THREE.Vector3[] {
+  const axis = p1.clone().sub(p0);
+  const len = axis.length();
+  const u = len > 1e-6 ? axis.clone().divideScalar(len) : new THREE.Vector3(1, 0, 0);
+  const refUp = Math.abs(u.z) < 0.92 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, 1, 0);
+  const side = new THREE.Vector3().crossVectors(u, refUp).normalize();
+  const up = new THREE.Vector3().crossVectors(side, u).normalize();
+  const r = Math.max(0.08, Math.min(4.0, radiusPerp));
+  const a = p0.clone().addScaledVector(u, -padEnd);
+  const b = p1.clone().addScaledVector(u, padEnd);
+  return [
+    a.clone().addScaledVector(side, -r).addScaledVector(up, -r),
+    b.clone().addScaledVector(side, -r).addScaledVector(up, -r),
+    b.clone().addScaledVector(side, r).addScaledVector(up, -r),
+    a.clone().addScaledVector(side, r).addScaledVector(up, -r),
+    a.clone().addScaledVector(side, -r).addScaledVector(up, r),
+    b.clone().addScaledVector(side, -r).addScaledVector(up, r),
+    b.clone().addScaledVector(side, r).addScaledVector(up, r),
+    a.clone().addScaledVector(side, r).addScaledVector(up, r),
+  ];
 }
 function makeGrid(cellSize: number) {
   const grid = new THREE.GridHelper(cellSize * 100, 100, '#4b6571', '#253c46');
@@ -233,9 +308,19 @@ function disposeCloud(w: World, cloud: Cloud) {
 
 export const CloudView = forwardRef<ViewHandle, {
   frames: Frame[]; settings: Settings; capture: string; focusIndex: number; playbackActive?: boolean; trail?: number[][]; selectedBand?: number | null;
-  map?: MapCloud | null; mapBounds?: { minimum: number[] | null; maximum: number[] | null } | null;
+  map?: MapCloud | null; contextCloud?: MapCloud | null; mapBounds?: { minimum: number[] | null; maximum: number[] | null } | null;
   trajectory?: number[][][]; dashedPaths?: DashedPath[]; markers?: Marker[]; markerSize?: number;
   movingObjects?: MovingObjectOverlay[];
+  movingObjectOptions?: MovingObjectDisplayOptions;
+  selectedObjectId?: string | null;
+  focusObjectId?: string | null;
+  immForecasts?: ImmForecastOverlay[];
+  catenaryCurve?: [number, number, number][];
+  airborneWires?: AirborneWireOverlay[];
+  rangeRings?: number[];
+  sensorOriginMarker?: boolean;
+  avoidanceClosestPoint?: [number, number, number] | null;
+  avoidanceRayLabel?: string | null;
   ropeTrack?: { center_m: [number,number,number]; endpoints_m: [[number,number,number],[number,number,number]]; status: string } | null;
   followRope?: boolean; dimOutsideRope?: boolean; ropeBoxCorners?: [number,number,number][];
   displayPlane?: {normal: [number, number, number]; offset_m: number; min_height_m: number; max_height_m: number} | null;
@@ -243,7 +328,7 @@ export const CloudView = forwardRef<ViewHandle, {
   onMeasure?: (measurement: RangeMeasurement | null) => void;
   onStats: (count: number, fps: number, camera: { azimuth: number; polar: number }) => void;
   onChunkNeeded?: (box: { min: number[]; max: number[] }) => void;
-}>(function CloudView({ frames, settings, capture, focusIndex, playbackActive = false, trail, selectedBand, map, mapBounds, trajectory, dashedPaths, markers, markerSize = 10, movingObjects, ropeTrack, ropeBoxCorners, followRope = false, dimOutsideRope = false, displayPlane = null, activeTool = 'navigate', measurement, onMeasure, onStats, onChunkNeeded }, ref) {
+}>(function CloudView({ frames, settings, capture, focusIndex, playbackActive = false, trail, selectedBand, map, contextCloud = null, mapBounds, trajectory, dashedPaths, markers, markerSize = 10, movingObjects, movingObjectOptions, selectedObjectId = null, focusObjectId = null, immForecasts, catenaryCurve, airborneWires, rangeRings, sensorOriginMarker = false, avoidanceClosestPoint = null, avoidanceRayLabel = null, ropeTrack, ropeBoxCorners, followRope = false, dimOutsideRope = false, displayPlane = null, activeTool = 'navigate', measurement, onMeasure, onStats, onChunkNeeded }, ref) {
   const host = useRef<HTMLDivElement>(null);
   const world = useRef<World | null>(null);
   const stats = useRef(onStats); stats.current = onStats;
@@ -254,7 +339,26 @@ export const CloudView = forwardRef<ViewHandle, {
   const following = useRef(false);
   const [error, setError] = useState('');
   const [legend, setLegend] = useState([0, 0]);
-  useImperativeHandle(ref, () => ({ view(name) { if (world.current) orient(world.current, name); } }), []);
+  useImperativeHandle(ref, () => ({
+    view(name) { if (world.current) orient(world.current, name); },
+    focusPoint(center, span) {
+      const w = world.current;
+      if (!w) return;
+      const target = new THREE.Vector3(...center);
+      if (span != null && Number.isFinite(span) && span > 1) {
+        w.span = span;
+        const aspect = w.renderer.domElement.clientWidth / Math.max(1, w.renderer.domElement.clientHeight);
+        w.camera.left = -w.span * aspect / 2; w.camera.right = w.span * aspect / 2;
+        w.camera.top = w.span / 2; w.camera.bottom = -w.span / 2;
+        w.camera.zoom = 1;
+        w.camera.updateProjectionMatrix();
+      }
+      w.autoFit = false;
+      w.camera.position.add(target.clone().sub(w.controls.target));
+      w.controls.target.copy(target);
+      w.controls.update();
+    },
+  }), []);
 
   useEffect(() => {
     const el = host.current!;
@@ -292,7 +396,7 @@ export const CloudView = forwardRef<ViewHandle, {
     scene.add(grid);
     const axes = new THREE.AxesHelper(10); scene.add(axes);
     const overlay = new THREE.Group(); overlay.renderOrder = 10; scene.add(overlay);
-    const w: World = { scene, camera, controls, material, chunks: new Map(), map: null, grid, axes, overlay, renderer, center: new THREE.Vector3(), bodyCenter: new THREE.Vector3(), bodyRadius: 30, radius: 30, span: 60, autoFit: true, capture: '' };
+    const w: World = { scene, camera, controls, material, chunks: new Map(), map: null, contextMesh: null, grid, axes, overlay, renderer, center: new THREE.Vector3(), bodyCenter: new THREE.Vector3(), bodyRadius: 30, radius: 30, span: 60, autoFit: true, capture: '' };
     world.current = w;
     const resize = () => { const width = el.clientWidth, height = el.clientHeight; renderer.setSize(width, height); const a = width / Math.max(height, 1); camera.left = -w.span * a / 2; camera.right = w.span * a / 2; camera.top = w.span / 2; camera.bottom = -w.span / 2; camera.updateProjectionMatrix(); };
     const observer = new ResizeObserver(resize); observer.observe(el); resize(); orient(w, 'reset');
@@ -339,6 +443,11 @@ export const CloudView = forwardRef<ViewHandle, {
       cancelAnimationFrame(token); window.clearInterval(report); observer.disconnect(); controls.dispose();
       for (const chunk of w.chunks.values()) chunk.mesh.geometry.dispose();
       if (w.map) w.map.mesh.geometry.dispose();
+      if (w.contextMesh) {
+        w.scene.remove(w.contextMesh.mesh);
+        w.contextMesh.mesh.geometry.dispose();
+        (w.contextMesh.mesh.material as THREE.Material).dispose();
+      }
       clearOverlay(overlay);
       material.dispose(); grid.geometry.dispose(); (grid.material as THREE.Material).dispose(); axes.geometry.dispose(); (axes.material as THREE.Material).dispose();
       renderer.domElement.removeEventListener('dblclick', focus); renderer.domElement.removeEventListener('pointerdown', pointerDown); renderer.domElement.removeEventListener('pointerup', pointerUp); renderer.domElement.removeEventListener('keydown', key); renderer.domElement.removeEventListener('webglcontextlost', lost);
@@ -420,6 +529,52 @@ export const CloudView = forwardRef<ViewHandle, {
     w.scene.add(w.map.mesh);
     refit(w);
   }, [map, capture]);
+
+  // Optional low-opacity static SLAM context cloud (does not alter live color scale or framing).
+  useEffect(() => {
+    const w = world.current; if (!w) return;
+    const disposeCtx = () => {
+      if (!w.contextMesh) return;
+      w.scene.remove(w.contextMesh.mesh);
+      w.contextMesh.mesh.geometry.dispose();
+      (w.contextMesh.mesh.material as THREE.Material).dispose();
+      w.contextMesh = null;
+    };
+    if (!contextCloud || !contextCloud.positions.length) {
+      disposeCtx();
+      return;
+    }
+    const key = `${capture}:${contextCloud.key}`;
+    if (w.contextMesh?.key === key) return;
+    disposeCtx();
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(contextCloud.positions, 3));
+    const mat = new THREE.PointsMaterial({
+      color: 0x62839c,
+      size: 1.5,
+      sizeAttenuation: false,
+      transparent: true,
+      opacity: 0.28,
+      depthWrite: false,
+    });
+    const mesh = new THREE.Points(geo, mat);
+    mesh.frustumCulled = false;
+    mesh.renderOrder = 1;
+    w.scene.add(mesh);
+    w.contextMesh = { key, mesh };
+  }, [contextCloud, capture]);
+
+  // Smoothly track a locked moving object when requested.
+  useEffect(() => {
+    const w = world.current; if (!w || !focusObjectId || !movingObjects?.length) return;
+    const targetObj = movingObjects.find(o => o.object_id === focusObjectId);
+    if (!targetObj) return;
+    const target = new THREE.Vector3(...targetObj.center_m);
+    w.autoFit = false;
+    w.camera.position.add(target.clone().sub(w.controls.target));
+    w.controls.target.copy(target);
+    w.controls.update();
+  }, [focusObjectId, movingObjects]);
 
   // Translate camera with the candidate while preserving user-controlled orbit/zoom.
   // A missing or held track never moves the camera to an invented measurement.
@@ -506,21 +661,243 @@ export const CloudView = forwardRef<ViewHandle, {
   useEffect(() => {
     const w = world.current; if (!w) return;
     clearOverlay(w.overlay);
+    const boxEdgeIdx = [0,1,1,2,2,3,3,0,4,5,5,6,6,7,7,4,0,4,1,5,2,6,3,7];
+    const boxFaceIdx = [
+      0,1,2, 0,2,3,  4,6,5, 4,7,6,
+      0,4,5, 0,5,1,  1,5,6, 1,6,2,
+      2,6,7, 2,7,3,  3,7,4, 3,4,0,
+    ];
+
+    if (sensorOriginMarker) {
+      const beaconGeo = new THREE.OctahedronGeometry(0.65, 0);
+      const beaconMat = new THREE.MeshBasicMaterial({ color: 0x2dd4bf, wireframe: true, depthTest: false });
+      const beacon = new THREE.Mesh(beaconGeo, beaconMat);
+      beacon.renderOrder = 16;
+      w.overlay.add(beacon);
+      const fovMax = rangeRings && rangeRings.length ? Math.max(...rangeRings) : 90;
+      const fovRad = (55 * Math.PI) / 180;
+      const fovPts = [
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(fovMax * Math.cos(fovRad), fovMax * Math.sin(fovRad), 0),
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(fovMax * Math.cos(-fovRad), fovMax * Math.sin(-fovRad), 0),
+      ];
+      const fovLines = new THREE.LineSegments(
+        new THREE.BufferGeometry().setFromPoints(fovPts),
+        new THREE.LineDashedMaterial({ color: 0x3b6778, dashSize: 2.0, gapSize: 1.5, transparent: true, opacity: 0.45, depthTest: false }),
+      );
+      fovLines.computeLineDistances();
+      fovLines.renderOrder = 11;
+      w.overlay.add(fovLines);
+    }
+
+    if (rangeRings && rangeRings.length) {
+      const zRing = 0;
+      const ringSegments = 64;
+      const startAng = (-65 * Math.PI) / 180;
+      const endAng = (65 * Math.PI) / 180;
+      for (const rad of rangeRings) {
+        if (!Number.isFinite(rad) || rad <= 0) continue;
+        const pts: THREE.Vector3[] = [];
+        for (let k = 0; k <= ringSegments; k++) {
+          const ang = startAng + (endAng - startAng) * (k / ringSegments);
+          pts.push(new THREE.Vector3(rad * Math.cos(ang), rad * Math.sin(ang), zRing));
+        }
+        const is200 = Math.abs(rad - 200) < 1;
+        const ringLine = new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints(pts),
+          new THREE.LineBasicMaterial({
+            color: is200 ? 0xf59e0b : 0x38586b,
+            transparent: true,
+            opacity: is200 ? 0.65 : 0.36,
+            depthTest: false,
+          }),
+        );
+        ringLine.renderOrder = 11;
+        w.overlay.add(ringLine);
+        const tag = makeRangeTagSprite(`${rad}m`, is200 ? '#fbbf24' : '#7ba4b8');
+        if (tag) {
+          tag.position.set(rad * Math.cos(startAng * 0.85), rad * Math.sin(startAng * 0.85), zRing + 0.6);
+          w.overlay.add(tag);
+        }
+      }
+    }
+
     if (ropeTrack) {
       const endpoints = ropeTrack.endpoints_m.map(p => new THREE.Vector3(...p));
       const stale = ropeTrack.status === 'HELD_STALE_NO_CURRENT_SUPPORT';
-      const material = stale ? new THREE.LineDashedMaterial({color:0xe6b56b, dashSize:.5, gapSize:.3, depthTest:false}) : new THREE.LineBasicMaterial({color:0xff956f, depthTest:false});
+      const material = stale ? new THREE.LineDashedMaterial({color:0xe6b56b, dashSize:.5, gapSize:.3, depthTest:false}) : new THREE.LineBasicMaterial({color:0xff7b54, depthTest:false});
       const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(endpoints), material);
       if (stale) line.computeLineDistances();
       line.renderOrder = 15; w.overlay.add(line);
       const min = endpoints[0].clone().min(endpoints[1]).addScalar(-.25);
       const max = endpoints[0].clone().max(endpoints[1]).addScalar(.25);
       const corners = ropeBoxCorners?.map(p => new THREE.Vector3(...p)) ?? [new THREE.Vector3(min.x,min.y,min.z),new THREE.Vector3(max.x,min.y,min.z),new THREE.Vector3(max.x,max.y,min.z),new THREE.Vector3(min.x,max.y,min.z),new THREE.Vector3(min.x,min.y,max.z),new THREE.Vector3(max.x,min.y,max.z),new THREE.Vector3(max.x,max.y,max.z),new THREE.Vector3(min.x,max.y,max.z)];
-      const indices = [0,1,1,2,2,3,3,0,4,5,5,6,6,7,7,4,0,4,1,5,2,6,3,7];
-      const edges = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(indices.map(i => corners[i])), material.clone());
+      const edges = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(boxEdgeIdx.map(i => corners[i])), material.clone());
       if (stale) edges.computeLineDistances();
       edges.renderOrder=15; w.overlay.add(edges);
     }
+
+    if (catenaryCurve && catenaryCurve.length >= 2) {
+      const curvePts = catenaryCurve.map(p => new THREE.Vector3(p[0], p[1], p[2]));
+      const curveLine = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(curvePts),
+        new THREE.LineBasicMaterial({ color: 0x22d3ee, depthTest: false }),
+      );
+      curveLine.renderOrder = 17;
+      w.overlay.add(curveLine);
+    }
+
+    if (airborneWires && airborneWires.length) {
+      const wirePalette = [0x22d3ee, 0xe879f9, 0xfacc15, 0x38bdf8, 0xfb923c];
+      const immColors = [0x34d399, 0x4ade80, 0xa3e635, 0xfbbf24];
+      airborneWires.forEach((wire, wi) => {
+        const colorHex = wire.is_tentative
+          ? 0xf59e0b
+          : wire.is_primary_hazard
+            ? 0x22d3ee
+            : wirePalette[wi % wirePalette.length];
+        if (wire.curve_points_m && wire.curve_points_m.length >= 2) {
+          const pts = wire.curve_points_m.map(p => new THREE.Vector3(p[0], p[1], p[2]));
+          const mat = wire.is_tentative
+            ? new THREE.LineDashedMaterial({ color: colorHex, dashSize: 1.8, gapSize: 0.9, depthTest: false })
+            : new THREE.LineBasicMaterial({ color: colorHex, depthTest: false });
+          const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), mat);
+          if (wire.is_tentative) line.computeLineDistances();
+          line.renderOrder = wire.is_primary_hazard ? 18 : 17;
+          w.overlay.add(line);
+        }
+        if (wire.closest_point_sensor_m) {
+          const cp = new THREE.Vector3(...wire.closest_point_sensor_m);
+          const dot = new THREE.Mesh(
+            new THREE.SphereGeometry(wire.is_primary_hazard ? 1.05 : 0.65, 12, 12),
+            new THREE.MeshBasicMaterial({ color: wire.is_primary_hazard ? 0xef4444 : colorHex, depthTest: false }),
+          );
+          dot.position.copy(cp);
+          dot.renderOrder = 19;
+          w.overlay.add(dot);
+          const tagTxt = wire.conservative_clearance_m != null
+            ? `${wire.track_id} CLR=${wire.conservative_clearance_m.toFixed(0)}m`
+            : wire.track_id;
+          const spr = makeLabelSprite(tagTxt, wire.is_primary_hazard ? '#ef4444' : '#38bdf8', !!wire.is_primary_hazard);
+          if (spr) {
+            spr.scale.set(16, 2.5, 1);
+            spr.position.set(cp.x, cp.y, cp.z + 3.2);
+            w.overlay.add(spr);
+          }
+        }
+        if (wire.forecast_multistep && wire.forecast_multistep.length) {
+          wire.forecast_multistep.forEach((fc, fi) => {
+            if (!fc?.endpoints_m || fc.endpoints_m.length !== 2) return;
+            const p0 = new THREE.Vector3(...fc.endpoints_m[0]);
+            const p1 = new THREE.Vector3(...fc.endpoints_m[1]);
+            const col = immColors[fi % immColors.length];
+            const seg = new THREE.Line(
+              new THREE.BufferGeometry().setFromPoints([p0, p1]),
+              new THREE.LineDashedMaterial({ color: col, dashSize: 1.6, gapSize: 0.8, transparent: true, opacity: 0.78, depthTest: false }),
+            );
+            seg.computeLineDistances();
+            seg.renderOrder = 15;
+            w.overlay.add(seg);
+            const rPerp = Number(fc.conf95_perp_m ?? 0);
+            if (Number.isFinite(rPerp) && rPerp > 0.05) {
+              const padEnd = Math.max(0, Number(fc.conf95_endpoint_m ?? 0) - rPerp) * 0.5;
+              const envCorners = segmentEnvelopeCorners(p0, p1, Math.min(6.0, rPerp), Math.min(4.0, padEnd));
+              const envEdges = new THREE.LineSegments(
+                new THREE.BufferGeometry().setFromPoints(boxEdgeIdx.map(i => envCorners[i])),
+                new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.28, depthTest: false }),
+              );
+              envEdges.renderOrder = 13;
+              w.overlay.add(envEdges);
+              const envFill = new THREE.Mesh(
+                new THREE.BufferGeometry().setFromPoints(boxFaceIdx.map(i => envCorners[i])),
+                new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.06, depthWrite: false, side: THREE.DoubleSide }),
+              );
+              envFill.renderOrder = 12;
+              w.overlay.add(envFill);
+            }
+          });
+        }
+      });
+    }
+
+    if (immForecasts && immForecasts.length) {
+      const horizonColors = [0x34d399, 0x4ade80, 0xa3e635, 0xfbbf24];
+      const ribbonA: THREE.Vector3[] = ropeTrack ? [new THREE.Vector3(...ropeTrack.endpoints_m[0])] : [];
+      const ribbonB: THREE.Vector3[] = ropeTrack ? [new THREE.Vector3(...ropeTrack.endpoints_m[1])] : [];
+      immForecasts.forEach((fc, idx) => {
+        if (!fc?.endpoints_m || fc.endpoints_m.length !== 2) return;
+        const p0 = new THREE.Vector3(...fc.endpoints_m[0]);
+        const p1 = new THREE.Vector3(...fc.endpoints_m[1]);
+        const col = horizonColors[idx % horizonColors.length];
+        ribbonA.push(p0);
+        ribbonB.push(p1);
+        const segLine = new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints([p0, p1]),
+          new THREE.LineDashedMaterial({ color: col, dashSize: 0.45, gapSize: 0.22, depthTest: false }),
+        );
+        segLine.computeLineDistances();
+        segLine.renderOrder = 15;
+        w.overlay.add(segLine);
+
+        // 95% IMM confidence envelope around forecast segment
+        const rPerp = Number(fc.conf95_perp_m ?? 0);
+        if (Number.isFinite(rPerp) && rPerp > 0.04) {
+          const padEnd = Math.max(0, Number(fc.conf95_endpoint_m ?? 0) - rPerp) * 0.5;
+          const envCorners = segmentEnvelopeCorners(p0, p1, rPerp, Math.min(2.0, padEnd));
+          const envEdges = new THREE.LineSegments(
+            new THREE.BufferGeometry().setFromPoints(boxEdgeIdx.map(i => envCorners[i])),
+            new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.34, depthTest: false }),
+          );
+          envEdges.renderOrder = 13;
+          w.overlay.add(envEdges);
+          const envFill = new THREE.Mesh(
+            new THREE.BufferGeometry().setFromPoints(boxFaceIdx.map(i => envCorners[i])),
+            new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.07, depthWrite: false, side: THREE.DoubleSide }),
+          );
+          envFill.renderOrder = 12;
+          w.overlay.add(envFill);
+        }
+      });
+      for (const rib of [ribbonA, ribbonB]) {
+        if (rib.length >= 2) {
+          const rLine = new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints(rib),
+            new THREE.LineBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.5, depthTest: false }),
+          );
+          rLine.renderOrder = 13;
+          w.overlay.add(rLine);
+        }
+      }
+    }
+
+    if (avoidanceClosestPoint) {
+      const cp = new THREE.Vector3(...avoidanceClosestPoint);
+      const rayLine = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), cp]),
+        new THREE.LineDashedMaterial({ color: 0xf87171, dashSize: 2.5, gapSize: 1.2, depthTest: false }),
+      );
+      rayLine.computeLineDistances();
+      rayLine.renderOrder = 18;
+      w.overlay.add(rayLine);
+      const sphere = new THREE.Mesh(
+        new THREE.SphereGeometry(Math.max(0.45, Math.min(2.2, cp.length() * 0.008)), 14, 14),
+        new THREE.MeshBasicMaterial({ color: 0xef4444, depthTest: false }),
+      );
+      sphere.position.copy(cp);
+      sphere.renderOrder = 19;
+      w.overlay.add(sphere);
+      if (avoidanceRayLabel) {
+        const raySpr = makeLabelSprite(avoidanceRayLabel, '#ef4444', true);
+        if (raySpr) {
+          const mid = cp.clone().multiplyScalar(0.5);
+          raySpr.scale.set(22, 3.4, 1);
+          raySpr.position.set(mid.x, mid.y, mid.z + 3.5);
+          w.overlay.add(raySpr);
+        }
+      }
+    }
+
     // Trajectory: one polyline per segment. Segments are never joined, because
     // two segments have no measured relative constraint.
     const palette = [0x51d1e0, 0xf0b34c, 0xa78bfa, 0xff7ab6, 0x7bd88f, 0xe0e0e0];
@@ -549,44 +926,56 @@ export const CloudView = forwardRef<ViewHandle, {
       points.renderOrder = 14; w.overlay.add(points);
     }
     if (movingObjects && movingObjects.length) {
-      const boxEdgeIdx = [0,1,1,2,2,3,3,0,4,5,5,6,6,7,7,4,0,4,1,5,2,6,3,7];
-      const boxFaceIdx = [
-        0,1,2, 0,2,3,  4,6,5, 4,7,6,
-        0,4,5, 0,5,1,  1,5,6, 1,6,2,
-        2,6,7, 2,7,3,  3,7,4, 3,4,0,
-      ];
+      const showBoxes = movingObjectOptions?.showBoxes ?? true;
+      const showArrows = movingObjectOptions?.showArrows ?? true;
+      const showTrails = movingObjectOptions?.showTrails ?? true;
+      const showLabels = movingObjectOptions?.showLabels ?? true;
       for (const obj of movingObjects) {
-        const { hex, css } = movingObjectColor(obj);
+        const isSelected = selectedObjectId != null && obj.object_id === selectedObjectId;
+        const baseColor = movingObjectColor(obj);
+        const hex = isSelected ? 0x67e8f9 : baseColor.hex;
+        const css = isSelected ? '#67e8f9' : baseColor.css;
         const corners = obj.corners_3d && obj.corners_3d.length === 8
           ? obj.corners_3d.map(c => new THREE.Vector3(c[0], c[1], c[2]))
           : null;
-        if (corners) {
+        if (showBoxes && corners) {
           const isCoast = obj.track_state === 'COASTING';
-          const edgeMat = isCoast
+          const edgeMat = isCoast && !isSelected
             ? new THREE.LineDashedMaterial({ color: hex, dashSize: 0.28, gapSize: 0.16, depthTest: false })
             : new THREE.LineBasicMaterial({ color: hex, depthTest: false });
           const edges = new THREE.LineSegments(
             new THREE.BufferGeometry().setFromPoints(boxEdgeIdx.map(i => corners[i])),
             edgeMat,
           );
-          if (isCoast) edges.computeLineDistances();
-          edges.renderOrder = 16;
+          if (isCoast && !isSelected) edges.computeLineDistances();
+          edges.renderOrder = isSelected ? 20 : 16;
           w.overlay.add(edges);
 
           const fillGeo = new THREE.BufferGeometry().setFromPoints(boxFaceIdx.map(i => corners[i]));
           const fillMat = new THREE.MeshBasicMaterial({
-            color: hex,
+            color: baseColor.hex,
             transparent: true,
-            opacity: isCoast ? 0.08 : 0.14,
+            opacity: isSelected ? 0.28 : (isCoast ? 0.08 : 0.14),
             depthWrite: false,
             side: THREE.DoubleSide,
           });
           const fillMesh = new THREE.Mesh(fillGeo, fillMat);
-          fillMesh.renderOrder = 15;
+          fillMesh.renderOrder = isSelected ? 19 : 15;
           w.overlay.add(fillMesh);
+
+          if (isSelected) {
+            const cVec = new THREE.Vector3(...obj.center_m);
+            const zTop = Math.max(...corners.map(c => c.z));
+            const pin = new THREE.Line(
+              new THREE.BufferGeometry().setFromPoints([cVec, new THREE.Vector3(cVec.x, cVec.y, zTop + 1.2)]),
+              new THREE.LineBasicMaterial({ color: 0x67e8f9, depthTest: false }),
+            );
+            pin.renderOrder = 20;
+            w.overlay.add(pin);
+          }
         }
         const spd = obj.speed_mps ?? 0;
-        if (obj.velocity_mps && spd >= 0.35) {
+        if (showArrows && obj.velocity_mps && spd >= 0.35) {
           const dir = new THREE.Vector3(...obj.velocity_mps);
           if (dir.lengthSq() > 1e-6) {
             dir.normalize();
@@ -606,28 +995,30 @@ export const CloudView = forwardRef<ViewHandle, {
             w.overlay.add(arrow);
           }
         }
-        if (obj.history_centers_m && obj.history_centers_m.length >= 2) {
+        if (showTrails && obj.history_centers_m && obj.history_centers_m.length >= 2) {
           const trailGeo = new THREE.BufferGeometry().setFromPoints(
             obj.history_centers_m.map(p => new THREE.Vector3(p[0], p[1], p[2])),
           );
           const trailLine = new THREE.Line(
             trailGeo,
-            new THREE.LineBasicMaterial({ color: hex, transparent: true, opacity: 0.78, depthTest: false }),
+            new THREE.LineBasicMaterial({ color: hex, transparent: true, opacity: isSelected ? 0.98 : 0.78, depthTest: false }),
           );
-          trailLine.renderOrder = 14;
+          trailLine.renderOrder = isSelected ? 18 : 14;
           w.overlay.add(trailLine);
         }
-        const shortTag = obj.semantic_label === 'wire_holder'
-          ? 'HLD'
-          : obj.semantic_label === 'pedestrian_runner'
-            ? (obj.motion_state === 'STOPPED_HUMAN' ? 'STOP_H' : 'RUN')
-            : `UNK[${obj.size_tier ?? '?'}]`;
-        const hStr = obj.body_height_robust_m != null ? ` H=${obj.body_height_robust_m.toFixed(1)}m` : '';
-        const sprite = makeLabelSprite(`${obj.object_id} ${shortTag} ${spd.toFixed(1)}m/s${hStr}`, css);
-        if (sprite) {
-          const zTop = corners ? Math.max(...corners.map(c => c.z)) : obj.center_m[2] + 0.9;
-          sprite.position.set(obj.center_m[0], obj.center_m[1], zTop + 0.55);
-          w.overlay.add(sprite);
+        if (showLabels || isSelected) {
+          const shortTag = obj.semantic_label === 'wire_holder'
+            ? 'HLD'
+            : obj.semantic_label === 'pedestrian_runner'
+              ? (obj.motion_state === 'STOPPED_HUMAN' ? 'STOP_H' : 'RUN')
+              : `UNK[${obj.size_tier ?? '?'}]`;
+          const hStr = obj.body_height_robust_m != null ? ` H=${obj.body_height_robust_m.toFixed(1)}m` : '';
+          const sprite = makeLabelSprite(`${obj.object_id} ${shortTag} ${spd.toFixed(1)}m/s${hStr}`, css, isSelected);
+          if (sprite) {
+            const zTop = corners ? Math.max(...corners.map(c => c.z)) : obj.center_m[2] + 0.9;
+            sprite.position.set(obj.center_m[0], obj.center_m[1], zTop + (isSelected ? 0.95 : 0.55));
+            w.overlay.add(sprite);
+          }
         }
       }
     }
@@ -670,7 +1061,7 @@ export const CloudView = forwardRef<ViewHandle, {
       const line = new THREE.Line(geometry, new THREE.LineBasicMaterial({ color: 0xffd23d, transparent: true, opacity: .9 }));
       (line.material as THREE.LineBasicMaterial).depthTest = false; line.renderOrder = 13; w.overlay.add(line);
     }
-  }, [frames, focusIndex, settings.showMotion, selectedBand, trail, trajectory, dashedPaths, markers, markerSize, movingObjects, measurement, ropeTrack, ropeBoxCorners]);
+  }, [frames, focusIndex, settings.showMotion, selectedBand, trail, trajectory, dashedPaths, markers, markerSize, movingObjects, movingObjectOptions, selectedObjectId, immForecasts, catenaryCurve, airborneWires, rangeRings, sensorOriginMarker, avoidanceClosestPoint, avoidanceRayLabel, measurement, ropeTrack, ropeBoxCorners]);
 
   // Framing: union of every resident cloud, with the 5%-95% body range driving
   // the default view. Distant returns are kept, never filtered.

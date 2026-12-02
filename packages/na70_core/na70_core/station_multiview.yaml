@@ -43,6 +43,9 @@
     "max_step_deg": 2.0,
     "convergence_rad": 1e-5,
     "vertical_weight_cap": 4.0,
+    "canopy_sphericity_downweight_enabled": true,
+    "canopy_sphericity_sigma": 0.25,
+    "canopy_sphericity_min_weight": 0.10,
     "overlap_eval_max_m": 2.0,
     "schedule": [
       {"voxel_m": 1.0, "correspondence_m": 3.0, "huber_m": 0.80},
@@ -52,6 +55,11 @@
     "se3_ablation": {
       "translation_sigma_m": 0.03,
       "translation_bound_m": 0.10
+    },
+    "gimbal_lever_arm": {
+      "enabled": false,
+      "prior_sigma_m": 0.03,
+      "max_radius_m": 0.12
     },
     "graph": {
       "max_hop": 2,

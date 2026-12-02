@@ -1,0 +1,22 @@
+{
+  "all_modules_under_1200_lines": true,
+  "line_counts": {
+    "pipeline.py": 1107,
+    "pipeline_window.py": 309,
+    "candidate_refinement.py": 1157,
+    "pipeline_discovery.py": 1153,
+    "pipeline_semantics.py": 732,
+    "tracking.py": 1088,
+    "multi_target.py": 530,
+    "length_lock.py": 459,
+    "track_measurement.py": 600,
+    "track_serialization.py": 204
+  },
+  "sil_scenarios_checked": 12,
+  "sil_zero_drift_exact_match": true,
+  "sil_diffs": {},
+  "real_pcap_checked": "radar_capture_data\\1125\\20261125-165238-426300往远处走\\raw\\lidar.pcap",
+  "real_pcap_rows_checked": 12,
+  "real_pcap_zero_drift_exact_match": true,
+  "real_pcap_diffs": []
+}

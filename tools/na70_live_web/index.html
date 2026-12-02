@@ -15,6 +15,13 @@
     canvas{display:block;width:100%;height:100%}
     .panel{position:absolute;top:16px;left:16px;background:#101d2be8;border:1px solid #304457;border-radius:10px;padding:14px 16px;line-height:1.75;width:330px;max-height:calc(100vh - 100px);overflow-y:auto}
     .good{color:#58dfac}.warn{color:#f6c453}.bad{color:#ff967c}
+    .ab-bar{display:none;margin:8px 0;padding:8px 10px;border-radius:7px;border:1px solid #304457;background:#0e1b2a;font-size:12px;line-height:1.6}
+    .ab-bar.show{display:block}
+    .ab-lvl-CLEAR{border-color:#16a34a;background:#102a22;color:#86efac}
+    .ab-lvl-ADVISORY{border-color:#0284c7;background:#0f2940;color:#7dd3fc}
+    .ab-lvl-CAUTION{border-color:#d97706;background:#3b280c;color:#fde68a}
+    .ab-lvl-WARNING{border-color:#ef4444;background:#451212;color:#fecaca}
+    .ab-lvl-UNOBSERVABLE{border-color:#a855f7;background:#2e1445;color:#e9d5ff}
     button{background:#213a50;color:#fff;border:1px solid #42637a;border-radius:6px;padding:6px 11px;cursor:pointer;font-size:12px}
     button:hover{background:#2b4c68}
     .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
@@ -33,8 +40,11 @@
       <small>传感器坐标系 · 统一 na70_core/wire 因果核心 · 仅绑定 127.0.0.1</small>
     </div>
     <div class="btn-row">
-      <button id="resetBg">开场学习背景 / 重置背景</button>
+      <button id="viewTop">俯视 BEV</button>
+      <button id="viewFront">正视</button>
+      <button id="viewSide">侧视</button>
       <button id="reset">重置视角</button>
+      <button id="resetBg">开场学习背景 / 重置背景</button>
     </div>
   </header>
   <main id="view">
@@ -51,9 +61,15 @@
           <option value="30">30 帧</option>
         </select>
         <label><input type="checkbox" id="showOverlay" checked> 细线追踪</label>
+        <label><input type="checkbox" id="showImm" checked> IMM 预测带</label>
         <label><input type="checkbox" id="showHumans" checked> 3D 人体/移动目标</label>
       </div>
       <hr>
+      <div id="airbornePanel" class="ab-bar">
+        <strong id="airborneAlert">机载 200m+ 避障：CLEAR</strong>
+        <div id="airborneStats" style="white-space:pre-line;font-variant-numeric:tabular-nums"></div>
+        <small style="opacity:0.85">PERCEPTION_ADVISORY_ONLY_NOT_FLIGHT_CERTIFIED</small>
+      </div>
       <strong id="trackHeader">追踪状态：初始化</strong>
       <div id="trackStats">等待首帧…</div>
       <hr>
@@ -88,10 +104,56 @@
     controls.enableDamping = true;
     controls.target.set(35, -10, 10);
 
-    const grid = new THREE.GridHelper(120, 24, 0x426275, 0x243949);
+    let airborneSceneMode = false;
+    let grid = new THREE.GridHelper(120, 24, 0x426275, 0x243949);
     grid.rotation.x = Math.PI / 2;
     scene.add(grid);
     scene.add(new THREE.AxesHelper(8));
+    const airborneRings = new THREE.Group();
+    scene.add(airborneRings);
+
+    function applyAirborneScenePreset() {
+      if (airborneSceneMode) return;
+      airborneSceneMode = true;
+      scene.remove(grid);
+      grid.geometry.dispose();
+      grid.material.dispose();
+      grid = new THREE.GridHelper(600, 24, 0x426275, 0x1c2f3f);
+      grid.rotation.x = Math.PI / 2;
+      grid.position.set(140, 0, -10);
+      scene.add(grid);
+      material.size = 0.42;
+      camera.far = 2500;
+      camera.position.set(-40, -170, 95);
+      controls.target.set(150, 0, 10);
+      camera.updateProjectionMatrix();
+      controls.update();
+      for (const rad of [50, 100, 150, 200, 250, 300]) {
+        const rPts = [];
+        for (let k = 0; k <= 48; k++) {
+          const ang = (-60 + 120 * (k / 48)) * Math.PI / 180;
+          rPts.push(new THREE.Vector3(rad * Math.cos(ang), rad * Math.sin(ang), 0));
+        }
+        const rLine = new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints(rPts),
+          new THREE.LineBasicMaterial({ color: rad === 200 ? 0xf59e0b : 0x355366, transparent: true, opacity: rad === 200 ? 0.72 : 0.4 }),
+        );
+        airborneRings.add(rLine);
+      }
+    }
+
+    function addPolyline(ptsArr, color, dashed = false) {
+      if (!Array.isArray(ptsArr) || ptsArr.length < 2) return;
+      const pts = ptsArr.map(p => new THREE.Vector3(p[0], p[1], p[2]));
+      const geo = new THREE.BufferGeometry().setFromPoints(pts);
+      const mat = dashed
+        ? new THREE.LineDashedMaterial({ color, dashSize: 2.0, gapSize: 1.0, depthTest: false })
+        : new THREE.LineBasicMaterial({ color, depthTest: false });
+      const line = new THREE.Line(geo, mat);
+      if (dashed) line.computeLineDistances();
+      line.renderOrder = 17;
+      overlay.add(line);
+    }
 
     const geometry = new THREE.BufferGeometry();
     const material = new THREE.PointsMaterial({ size: 0.16, vertexColors: true, sizeAttenuation: true });
@@ -233,11 +295,13 @@
     function renderTrackerOverlay(snap) {
       clearOverlay();
       const showWire = document.querySelector('#showOverlay').checked;
+      const showImm = document.querySelector('#showImm').checked;
       const showHumans = document.querySelector('#showHumans').checked;
       const latest = snap?.latest;
       if (!latest) return;
       if (showWire) {
         const allTracks = Array.isArray(latest.tracks) && latest.tracks.length > 0 ? latest.tracks : [latest];
+        const immPalette = [0x34d399, 0x4ade80, 0xa3e635, 0xfbbf24];
         for (let ti = 0; ti < allTracks.length; ti++) {
           const trk = allTracks[ti];
           const isPrimary = ti === 0;
@@ -246,7 +310,13 @@
           if (trk.status === 'MEASURED_CURRENT' && trk.measured_segment_m) {
             addLine(trk.measured_segment_m[0], trk.measured_segment_m[1], lineColor, false);
             addBox(trk.box_corners, boxColor, false);
-            if (trk.forecast_endpoints_m) {
+            if (showImm && Array.isArray(trk.forecast_multistep) && trk.forecast_multistep.length > 0) {
+              trk.forecast_multistep.forEach((fc, fi) => {
+                if (fc && Array.isArray(fc.endpoints_m) && fc.endpoints_m.length === 2) {
+                  addLine(fc.endpoints_m[0], fc.endpoints_m[1], immPalette[fi % immPalette.length], true);
+                }
+              });
+            } else if (showImm && trk.forecast_endpoints_m) {
               addLine(trk.forecast_endpoints_m[0], trk.forecast_endpoints_m[1], 0x4ade80, true);
             }
             for (const h of trk.holder_candidates || []) {
@@ -263,6 +333,26 @@
           addMovingObject3D(obj, snap.ground_level_rotation || null);
         }
       }
+      const adv = snap?.avoidance_advisory || latest?.avoidance_advisory;
+      if (showWire && adv && Array.isArray(adv.wires)) {
+        const wPal = [0x22d3ee, 0xe879f9, 0xfacc15, 0x38bdf8];
+        adv.wires.forEach((w, wi) => {
+          if (Array.isArray(w.curve_points_m) && w.curve_points_m.length >= 2) {
+            addPolyline(w.curve_points_m, w.is_tentative ? 0xf59e0b : wPal[wi % wPal.length], !!w.is_tentative);
+          }
+        });
+        const haz = adv.primary_hazard;
+        if (haz && Array.isArray(haz.closest_point_sensor_m) && haz.closest_point_sensor_m.length === 3) {
+          addPolyline([[0, 0, 0], haz.closest_point_sensor_m], 0xef4444, true);
+          const sp = new THREE.Mesh(
+            new THREE.SphereGeometry(1.1, 12, 12),
+            new THREE.MeshBasicMaterial({ color: 0xef4444, depthTest: false }),
+          );
+          sp.position.set(...haz.closest_point_sensor_m);
+          sp.renderOrder = 19;
+          overlay.add(sp);
+        }
+      }
     }
 
     function resize() {
@@ -275,8 +365,43 @@
     resize();
 
     document.querySelector('#reset').onclick = () => {
-      camera.position.set(35, -45, 35);
-      controls.target.set(35, -10, 10);
+      if (airborneSceneMode) {
+        camera.position.set(-40, -170, 95);
+        controls.target.set(150, 0, 10);
+      } else {
+        camera.position.set(35, -45, 35);
+        controls.target.set(35, -10, 10);
+      }
+      controls.update();
+    };
+    document.querySelector('#viewTop').onclick = () => {
+      if (airborneSceneMode) {
+        camera.position.set(150, -5, 320);
+        controls.target.set(150, 0, 10);
+      } else {
+        camera.position.set(42, -5, 95);
+        controls.target.set(42, 0, 2);
+      }
+      controls.update();
+    };
+    document.querySelector('#viewFront').onclick = () => {
+      if (airborneSceneMode) {
+        camera.position.set(-25, 0, 15);
+        controls.target.set(200, 0, 15);
+      } else {
+        camera.position.set(40, -68, 8);
+        controls.target.set(40, 0, 4);
+      }
+      controls.update();
+    };
+    document.querySelector('#viewSide').onclick = () => {
+      if (airborneSceneMode) {
+        camera.position.set(140, -240, 20);
+        controls.target.set(140, 0, 15);
+      } else {
+        camera.position.set(-15, 0, 10);
+        controls.target.set(45, 0, 4);
+      }
       controls.update();
     };
     document.querySelector('#resetBg').onclick = async () => {
@@ -338,6 +463,22 @@
         header.textContent = `追踪状态：${t.status}${t.transition ? ' · ' + t.transition : ''}`;
         header.className = t.status === 'MEASURED_CURRENT' ? 'good' : t.status === 'PREDICTED_RECENT' ? 'warn' : 'bad';
         const l = t.latest || {};
+        if (t.mode === 'airborne') {
+          applyAirborneScenePreset();
+          const abEl = document.querySelector('#airbornePanel');
+          const adv = t.avoidance_advisory || l.avoidance_advisory || null;
+          const hlth = t.system_health || l.system_health || null;
+          const lvl = (adv && adv.alert_level) || (hlth && hlth.health_state === 'UNOBSERVABLE' ? 'UNOBSERVABLE' : 'CLEAR');
+          abEl.className = `ab-bar show ab-lvl-${lvl}`;
+          document.querySelector('#airborneAlert').textContent = `机载 200m+ 避障：${lvl} · BIT ${hlth ? hlth.health_state : 'HEALTHY'}`;
+          const haz = adv && adv.primary_hazard;
+          const faults = (hlth && hlth.fault_codes && hlth.fault_codes.length) ? hlth.fault_codes.join(', ') : '无故障';
+          document.querySelector('#airborneStats').textContent = haz
+            ? `最近距 ${haz.closest_range_m.toFixed(1)}m · 保守净距 ${haz.conservative_clearance_m.toFixed(1)}m · 垂度 ${haz.catenary_sag_m.toFixed(2)}m\n` +
+              `逼近速度 ${haz.closing_speed_mps != null ? haz.closing_speed_mps.toFixed(1) + ' m/s' : '—'} · 保守 TTC ${haz.conservative_ttc_s != null ? haz.conservative_ttc_s.toFixed(2) + ' s' : '—'} · 导线数 ${adv.wire_count}\n` +
+              `故障码：${faults}`
+            : `导线数 ${adv ? adv.wire_count : 0} · 故障码：${faults}`;
+        }
         const lat = t.latency_ms || {};
         const DIAG_CN = {
           CONSISTENT: '长度一致',
@@ -353,11 +494,15 @@
         const tConfStr = l.track_confidence != null ? (l.track_confidence * 100).toFixed(0) + '%' : '—';
         const lConfStr = l.length_confidence != null ? (l.length_confidence * 100).toFixed(0) + '%' : '—';
         const diagStr = l.length_change_diagnosis ? (DIAG_CN[l.length_change_diagnosis] || l.length_change_diagnosis) : '—';
+        const immStr = Array.isArray(l.imm_mode_probs) && l.imm_mode_probs.length === 3
+          ? `Static ${(l.imm_mode_probs[0] * 100).toFixed(0)}% / CV ${(l.imm_mode_probs[1] * 100).toFixed(0)}% / CA ${(l.imm_mode_probs[2] * 100).toFixed(0)}%`
+          : '—';
         document.querySelector('#trackStats').textContent =
           `背景：${t.background_ready ? '已就绪' : `学习中 ${t.bootstrap_frames_observed}/${t.bootstrap_frames_target}`} · 地面 ${t.ground_status}\n` +
           `中心距 / 最近距：${l.center_range_m != null ? l.center_range_m.toFixed(2) + ' m' : '—'} / ${l.nearest_distance_m != null ? l.nearest_distance_m.toFixed(2) + ' m' : '—'}\n` +
           `锁定绳长 / 当窗实测：${l.span_m != null ? l.span_m.toFixed(2) + ' m' : '—'} / ${l.raw_observed_span_m != null ? l.raw_observed_span_m.toFixed(2) + ' m' : '—'} · 垂度 ${l.sag_amplitude_m != null ? l.sag_amplitude_m.toFixed(3) + ' m' : '—'}\n` +
           `锁定置信度 / 绳长置信度：${tConfStr} / ${lConfStr} · ${diagStr}\n` +
+          `IMM 模型权重：${immStr}\n` +
           `活跃目标：${t.active_track_count ?? (l.active_track_count ?? 0)} 条 · 持线人 ${l.holder_candidates ? l.holder_candidates.length : 0} · 自运动 ${l.ego_motion_status || t.ego_motion_status || 'FIXED_RADAR_ASSUMED'}\n` +
           `动态窗长：${l.window_frames_actual ?? t.window_frames_actual ?? '—'}/${l.window_frames_requested ?? t.window_frames_requested ?? '—'} 帧${(l.window_policy_reason || t.window_policy_reason) ? ' · ' + (l.window_policy_reason || t.window_policy_reason) : ''}\n` +
           `去畸变：${l.deskew_applied ? `已激活 (${l.deskew_window_frames ?? l.window_frames_actual ?? '—'} 帧${l.deskew_velocity_refined ? '·4D精修' : ''})` : '未激活'} · v⊥ ${l.deskew_speed_perp_mps != null ? l.deskew_speed_perp_mps.toFixed(2) + ' m/s' : '—'}${!l.deskew_applied && l.deskew_fallback_reason ? ' (' + l.deskew_fallback_reason + ')' : ''}\n` +

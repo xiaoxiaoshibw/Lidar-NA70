@@ -1,19 +1,31 @@
 na70_wire_tracker:
   ros__parameters:
+    # Runtime mode: "playground" (default v9 ground baseline) or "airborne" (200 m+ open-air avoidance).
+    mode: "playground"
     # Input mode: "custom_msg" (double_wedge_driver/msg/CustomMsg on /livox_data)
     # or "pointcloud2" (sensor_msgs/msg/PointCloud2).
     input_mode: "custom_msg"
     input_topic: "/livox_data"
     frame_id: "lidar_frame"
     status_topic: "/na70_wire/status_json"
+    moving_objects_topic: "/na70_wire/moving_objects_json"
+    avoidance_topic: "/na70_wire/avoidance_advisory_json"
+    health_topic: "/na70_wire/health_json"
     marker_topic: "/na70_wire/markers"
-    # Optional path to custom wire_playground.yaml (empty = package default v5).
+    # Optional path to custom YAML (empty = package default for selected mode).
     config_path: ""
-    # Override knobs (-1 / 0 keeps wire_playground.yaml defaults).
+    # Override knobs (-1 / 0 keeps YAML defaults).
     bootstrap_frames: 0
     update_step_frames: 0
     fixed_window_frames: 0
     deskew_enabled: true
-    # Optional offline empty-field PCAP to pre-seed background before subscribing.
+    # Optional offline empty-field PCAP to pre-seed background before subscribing (playground mode).
     seed_bg_pcap: ""
     seed_bg_frames: 300
+    # Optional airborne INS/odometry topic (honest fail-safe defaults: Grade C & uncalibrated until verified).
+    ego_pose_topic: ""
+    ego_pose_msg_type: "odometry"
+    ego_pose_time_grade: "C"
+    ego_pose_extrinsic_calibrated: false
+    ego_pose_sync_error_s: 0.0
+    ego_pose_rms_m: 0.0

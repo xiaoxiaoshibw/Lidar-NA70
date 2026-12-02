@@ -103,21 +103,23 @@ def _unwrap_angle(meas_angle: float, ref_angle: float) -> float:
 
 
 def _dir_to_theta_phi(direction: np.ndarray) -> tuple[float, float]:
-    d = np.asarray(direction, dtype=np.float64)
-    n = float(np.linalg.norm(d))
-    if n < 1e-12 or not np.isfinite(n):
+    dx = float(direction[0])
+    dy = float(direction[1])
+    dz = float(direction[2])
+    n = math.sqrt(dx * dx + dy * dy + dz * dz)
+    if n < 1e-12 or not math.isfinite(n):
         return 0.0, 0.0
-    u = d / n
-    phi = float(math.asin(float(np.clip(u[2], -0.9999, 0.9999))))
-    theta = float(math.atan2(u[1], u[0]))
-    return theta, phi
+    uz = dz / n
+    if uz > 0.9999:
+        uz = 0.9999
+    elif uz < -0.9999:
+        uz = -0.9999
+    return math.atan2(dy, dx), math.asin(uz)
 
 
 def _theta_phi_to_dir(theta: float, phi: float) -> np.ndarray:
     cp = math.cos(phi)
-    u = np.array([cp * math.cos(theta), cp * math.sin(theta), math.sin(phi)], dtype=np.float64)
-    n = float(np.linalg.norm(u))
-    return u / n if n > 1e-12 else np.array([1.0, 0.0, 0.0], dtype=np.float64)
+    return np.array([cp * math.cos(theta), cp * math.sin(theta), math.sin(phi)], dtype=np.float64)
 
 
 def _singer_block_3x3(dt: float, alpha: float, sigma_a: float) -> tuple[np.ndarray, np.ndarray]:
@@ -236,6 +238,57 @@ def _static_block_3x3(dt: float, vel_damp: float, q_a: float) -> tuple[np.ndarra
 
 
 _FQ_CACHE: dict[tuple, tuple[np.ndarray, np.ndarray]] = {}
+_FQ_TRIPLE_CACHE: dict[tuple, tuple[tuple[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray]]] = {}
+_FQ_FORECAST_SCALARS_CACHE: dict[tuple, tuple[tuple[float, float, float, float, float, np.ndarray, float], ...]] = {}
+
+
+def _assemble_11d_fq_triple(
+    dt: float,
+    cfg: IMMConfig,
+) -> tuple[tuple[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray]]:
+    dt_c = max(0.0, float(dt))
+    dt_key = 0.0 if dt_c <= 1e-9 else (round(dt_c, 4) if dt_c >= 5e-4 else round(dt_c, 7))
+    tkey = (dt_key, id(cfg))
+    hit = _FQ_TRIPLE_CACHE.get(tkey)
+    if hit is not None:
+        return hit
+    res = (
+        _assemble_11d_fq(0, dt_c, cfg),
+        _assemble_11d_fq(1, dt_c, cfg),
+        _assemble_11d_fq(2, dt_c, cfg),
+    )
+    if len(_FQ_TRIPLE_CACHE) > 2048:
+        _FQ_TRIPLE_CACHE.clear()
+        _FQ_FORECAST_SCALARS_CACHE.clear()
+    _FQ_TRIPLE_CACHE[tkey] = res
+    return res
+
+
+def _get_forecast_scalars_triple(
+    dt: float,
+    cfg: IMMConfig,
+) -> tuple[tuple[float, float, float, float, float, np.ndarray, float], ...]:
+    dt_c = max(0.0, float(dt))
+    dt_key = 0.0 if dt_c <= 1e-9 else (round(dt_c, 4) if dt_c >= 5e-4 else round(dt_c, 7))
+    tkey = (dt_key, id(cfg))
+    hit = _FQ_FORECAST_SCALARS_CACHE.get(tkey)
+    if hit is not None:
+        return hit
+    triple = _assemble_11d_fq_triple(dt_c, cfg)
+    out = tuple(
+        (
+            float(F[0, 0]),
+            float(F[0, 3]),
+            float(F[0, 6]),
+            float(F[_THETA, _OMEGA]),
+            float(F[_OMEGA, _OMEGA]),
+            Q[0:3, 0:3].copy(),
+            float(Q[_THETA, _THETA]),
+        )
+        for F, Q in triple
+    )
+    _FQ_FORECAST_SCALARS_CACHE[tkey] = out
+    return out
 
 
 def _assemble_11d_fq(
@@ -434,6 +487,9 @@ class RigidWireIMMPredictor:
         self.last_mahalanobis_sq: float = 0.0
         self.update_count: int = 0
         self._tpm = self._build_tpm()
+        self._pred_cache: dict[float, tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
+        self._mean_cache: dict[float, tuple[np.ndarray, np.ndarray]] = {}
+        self._fc_cache: dict[float, tuple[np.ndarray, np.ndarray, np.ndarray, float, float, float, np.ndarray]] = {}
 
     def _build_tpm(self) -> np.ndarray:
         p00 = float(np.clip(self.cfg.tpm_stay_static, 0.5, 0.98))
@@ -461,6 +517,9 @@ class RigidWireIMMPredictor:
         dup.last_mahalanobis_sq = float(self.last_mahalanobis_sq)
         dup.update_count = int(self.update_count)
         dup._tpm = self._tpm.copy()
+        dup._pred_cache = {}
+        dup._mean_cache = {}
+        dup._fc_cache = {}
         return dup
 
     @property
@@ -492,35 +551,51 @@ class RigidWireIMMPredictor:
         return (float(self.mu[0]), float(self.mu[1]), float(self.mu[2]))
 
     def _clamp_state_inplace(self, x: np.ndarray, up_vector: np.ndarray | None = None) -> None:
-        v = x[3:6]
-        vn = float(np.linalg.norm(v))
+        vx, vy, vz = float(x[3]), float(x[4]), float(x[5])
+        vn = math.sqrt(vx * vx + vy * vy + vz * vz)
         if not math.isfinite(vn):
             x[3:6] = 0.0
         elif vn > self.cfg.max_speed_mps:
-            x[3:6] = v * (self.cfg.max_speed_mps / vn)
+            sc = self.cfg.max_speed_mps / vn
+            x[3] = vx * sc
+            x[4] = vy * sc
+            x[5] = vz * sc
 
         if up_vector is not None and self.cfg.max_vertical_speed_mps > 0.0:
-            up = np.asarray(up_vector, dtype=np.float64)
-            un = float(np.linalg.norm(up))
+            ux, uy, uz = float(up_vector[0]), float(up_vector[1]), float(up_vector[2])
+            un = math.sqrt(ux * ux + uy * uy + uz * uz)
             if un > 1e-9:
-                up_u = up / un
-                vu = float(x[3:6] @ up_u)
-                if abs(vu) > self.cfg.max_vertical_speed_mps:
-                    x[3:6] = x[3:6] + (
-                        float(np.clip(vu, -self.cfg.max_vertical_speed_mps, self.cfg.max_vertical_speed_mps)) - vu
-                    ) * up_u
+                inv_u = 1.0 / un
+                ux *= inv_u
+                uy *= inv_u
+                uz *= inv_u
+                vu = float(x[3]) * ux + float(x[4]) * uy + float(x[5]) * uz
+                mv = self.cfg.max_vertical_speed_mps
+                if abs(vu) > mv:
+                    dv = (mv if vu > mv else -mv) - vu
+                    x[3] += dv * ux
+                    x[4] += dv * uy
+                    x[5] += dv * uz
 
-        a = x[6:9]
-        an = float(np.linalg.norm(a))
+        ax, ay, az = float(x[6]), float(x[7]), float(x[8])
+        an = math.sqrt(ax * ax + ay * ay + az * az)
         if not math.isfinite(an):
             x[6:9] = 0.0
         elif an > self.cfg.max_accel_mps2:
-            x[6:9] = a * (self.cfg.max_accel_mps2 / an)
+            sa = self.cfg.max_accel_mps2 / an
+            x[6] = ax * sa
+            x[7] = ay * sa
+            x[8] = az * sa
 
-        if not math.isfinite(float(x[_OMEGA])):
+        om = float(x[_OMEGA])
+        if not math.isfinite(om):
             x[_OMEGA] = 0.0
         else:
-            x[_OMEGA] = float(np.clip(x[_OMEGA], -self.cfg.max_omega_radps, self.cfg.max_omega_radps))
+            mo = self.cfg.max_omega_radps
+            if om > mo:
+                x[_OMEGA] = mo
+            elif om < -mo:
+                x[_OMEGA] = -mo
 
     def _combine(self) -> None:
         """Gaussian mixture moment-matching combination across all 3 models."""
@@ -539,6 +614,9 @@ class RigidWireIMMPredictor:
         P_mix = 0.5 * (P_mix + P_mix.T)
         self.x = x_mix
         self.P = P_mix
+        self._pred_cache.clear()
+        self._mean_cache.clear()
+        self._fc_cache.clear()
 
     def _imm_mix(self) -> tuple[list[np.ndarray], list[np.ndarray], np.ndarray]:
         """Standard IMM interaction/mixing step."""
@@ -564,20 +642,24 @@ class RigidWireIMMPredictor:
             P_mix_list.append(P0j)
         return x_mix_list, P_mix_list, c_bar
 
-    def predict_state(self, dt: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-        """Pure non-mutating mixture prediction by `dt` seconds.
-
-        Returns ``(x_pred, P_pred, dir_pred)``. Supports negative small `dt`
-        via linear rollback if a measurement time slightly lags state time.
-        """
+    def _predict_state_readonly(self, dt: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """Internal read-only mixture prediction returning cached arrays directly."""
         dt_f = float(dt)
         if abs(dt_f) <= 1e-9:
-            return self.x.copy(), self.P.copy(), self.direction
+            return self.x, self.P, self.direction
+        dt_key = round(dt_f, 4) if abs(dt_f) >= 5e-4 else round(dt_f, 7)
+        cached = self._pred_cache.get(dt_key)
+        if cached is not None:
+            return cached
         if dt_f < 0.0:
             x_b = self.x.copy()
             x_b[0:3] = x_b[0:3] + x_b[3:6] * dt_f
             x_b[_THETA] = x_b[_THETA] + x_b[_OMEGA] * dt_f
-            return x_b, self.P.copy(), _theta_phi_to_dir(float(x_b[_THETA]), self.phi)
+            d_b = _theta_phi_to_dir(float(x_b[_THETA]), self.phi)
+            res = (x_b, self.P, d_b)
+            if len(self._pred_cache) < 24:
+                self._pred_cache[dt_key] = res
+            return res
 
         # Advance each model analytically from current mixed state
         preds_x: list[np.ndarray] = []
@@ -591,18 +673,72 @@ class RigidWireIMMPredictor:
             preds_x.append(xj)
             preds_P.append(Pj)
 
-        ref_th = float(preds_x[int(np.argmax(self.mu))][_THETA])
-        x_mix = np.zeros(_DIM, dtype=np.float64)
+        mu = self.mu
+        best_j = 0 if (mu[0] >= mu[1] and mu[0] >= mu[2]) else (1 if mu[1] >= mu[2] else 2)
+        ref_th = float(preds_x[best_j][_THETA])
         for j in range(3):
             preds_x[j][_THETA] = _unwrap_angle(float(preds_x[j][_THETA]), ref_th)
-            x_mix += self.mu[j] * preds_x[j]
+        x_mix = mu[0] * preds_x[0] + mu[1] * preds_x[1] + mu[2] * preds_x[2]
         P_mix = np.zeros((_DIM, _DIM), dtype=np.float64)
         for j in range(3):
             dx = preds_x[j] - x_mix
             dx[_THETA] = _wrap_pi(float(dx[_THETA]))
-            P_mix += self.mu[j] * (preds_P[j] + np.outer(dx, dx))
+            P_mix += mu[j] * (preds_P[j] + dx[:, None] * dx[None, :])
         P_mix = 0.5 * (P_mix + P_mix.T)
-        return x_mix, P_mix, _theta_phi_to_dir(float(x_mix[_THETA]), self.phi)
+        d_mix = _theta_phi_to_dir(float(x_mix[_THETA]), self.phi)
+        res = (x_mix, P_mix, d_mix)
+        if len(self._pred_cache) < 24:
+            self._pred_cache[dt_key] = res
+        return res
+
+    def _predict_mean_readonly(self, dt: float) -> tuple[np.ndarray, np.ndarray]:
+        """Fast mean-only mixture prediction (avoids 11x11 covariance multiplies when only center/direction is needed)."""
+        dt_f = float(dt)
+        if abs(dt_f) <= 1e-9:
+            return self.x, self.direction
+        dt_key = round(dt_f, 4) if abs(dt_f) >= 5e-4 else round(dt_f, 7)
+        cached_full = self._pred_cache.get(dt_key)
+        if cached_full is not None:
+            return cached_full[0], cached_full[2]
+        cached_m = self._mean_cache.get(dt_key)
+        if cached_m is not None:
+            return cached_m
+        if dt_f < 0.0:
+            x_b = self.x.copy()
+            x_b[0:3] = x_b[0:3] + x_b[3:6] * dt_f
+            x_b[_THETA] = x_b[_THETA] + x_b[_OMEGA] * dt_f
+            d_b = _theta_phi_to_dir(float(x_b[_THETA]), self.phi)
+            res_m = (x_b, d_b)
+            if len(self._mean_cache) < 24:
+                self._mean_cache[dt_key] = res_m
+            return res_m
+        fq_triple = _assemble_11d_fq_triple(dt_f, self.cfg)
+        preds_x: list[np.ndarray] = []
+        for j in range(3):
+            F, _ = fq_triple[j]
+            xj = F @ self.xs[j]
+            self._clamp_state_inplace(xj)
+            preds_x.append(xj)
+        mu = self.mu
+        best_j = 0 if (mu[0] >= mu[1] and mu[0] >= mu[2]) else (1 if mu[1] >= mu[2] else 2)
+        ref_th = float(preds_x[best_j][_THETA])
+        for j in range(3):
+            preds_x[j][_THETA] = _unwrap_angle(float(preds_x[j][_THETA]), ref_th)
+        x_mix = mu[0] * preds_x[0] + mu[1] * preds_x[1] + mu[2] * preds_x[2]
+        d_mix = _theta_phi_to_dir(float(x_mix[_THETA]), self.phi)
+        res_m = (x_mix, d_mix)
+        if len(self._mean_cache) < 24:
+            self._mean_cache[dt_key] = res_m
+        return res_m
+
+    def predict_state(self, dt: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """Pure non-mutating mixture prediction by `dt` seconds.
+
+        Returns ``(x_pred, P_pred, dir_pred)``. Supports negative small `dt`
+        via linear rollback if a measurement time slightly lags state time.
+        """
+        x_m, P_m, d_m = self._predict_state_readonly(dt)
+        return x_m.copy(), P_m.copy(), d_m.copy()
 
     def predict_in_place(self, dt: float, *, up_vector: np.ndarray | None = None) -> None:
         """Advance internal IMM state during coasting (no measurement)."""
@@ -631,21 +767,26 @@ class RigidWireIMMPredictor:
         sigma_theta_rad: float = 0.12,
     ) -> float:
         """Compute covariance-scaled Mahalanobis distance for association gating."""
-        x_p, P_p, d_p = self.predict_state(dt)
+        c_p, P_pos, P_pt, th_p, _, v_th, d_p = self._predict_forecast_stats_readonly(dt)
         c_m = np.asarray(meas_center_m, dtype=np.float64).reshape(3)
         d_m = np.asarray(meas_direction, dtype=np.float64).reshape(3)
         if float(d_m @ d_p) < 0.0:
             d_m = -d_m
         th_m, _ = _dir_to_theta_phi(d_m)
-        y = np.zeros(4, dtype=np.float64)
-        y[0:3] = c_m - x_p[0:3]
-        y[3] = _wrap_pi(th_m - float(x_p[_THETA]))
-        R_pos = (sigma_perp_m ** 2) * (np.eye(3) - np.outer(d_p, d_p)) + (sigma_axial_m ** 2) * np.outer(d_p, d_p)
-        R = np.zeros((4, 4), dtype=np.float64)
-        R[0:3, 0:3] = R_pos
-        R[3, 3] = sigma_theta_rad ** 2
-        idx = [0, 1, 2, _THETA]
-        S = P_p[np.ix_(idx, idx)] + R
+        y = np.empty(4, dtype=np.float64)
+        y[0:3] = c_m - c_p
+        y[3] = _wrap_pi(th_m - th_p)
+        sp2 = sigma_perp_m * sigma_perp_m
+        sa2 = sigma_axial_m * sigma_axial_m
+        dd = d_p[:, None] * d_p[None, :]
+        S = np.empty((4, 4), dtype=np.float64)
+        S[0:3, 0:3] = P_pos + (sa2 - sp2) * dd
+        S[0, 0] += sp2
+        S[1, 1] += sp2
+        S[2, 2] += sp2
+        S[0:3, 3] = P_pt
+        S[3, 0:3] = P_pt
+        S[3, 3] = v_th + sigma_theta_rad * sigma_theta_rad
         S = 0.5 * (S + S.T)
         try:
             d2 = float(y @ np.linalg.solve(S, y))
@@ -858,6 +999,129 @@ class RigidWireIMMPredictor:
         # Step 4: Gaussian Mixture Combination
         self._combine()
 
+    def _predict_forecast_stats_readonly(
+        self,
+        dt: float,
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray, float, float, float, np.ndarray]:
+        """Exact fast projection returning ``(c_p, P_pos_3x3, P_pos_th_3, theta, omega, var_theta, d_p)``.
+
+        Exploits the exact block-diagonal structure of the 11D F/Q matrices so
+        ``forecast_horizon`` and ``mahalanobis_distance`` avoid three full 11x11
+        matrix triple products per call while matching ``_predict_state_readonly``
+        to machine precision (< 1e-14).
+        """
+        dt_f = float(dt)
+        if abs(dt_f) <= 1e-9:
+            return (
+                self.x[0:3],
+                self.P[0:3, 0:3],
+                self.P[0:3, _THETA],
+                float(self.x[_THETA]),
+                float(self.x[_OMEGA]),
+                float(self.P[_THETA, _THETA]),
+                self.direction,
+            )
+        dt_key = round(dt_f, 4) if abs(dt_f) >= 5e-4 else round(dt_f, 7)
+        cached_fc = self._fc_cache.get(dt_key)
+        if cached_fc is not None:
+            return cached_fc
+        cached_full = self._pred_cache.get(dt_key)
+        if cached_full is not None:
+            x_c, P_c, d_c = cached_full
+            res_fc = (
+                x_c[0:3], P_c[0:3, 0:3], P_c[0:3, _THETA],
+                float(x_c[_THETA]), float(x_c[_OMEGA]), float(P_c[_THETA, _THETA]), d_c,
+            )
+            if len(self._fc_cache) < 24:
+                self._fc_cache[dt_key] = res_fc
+            return res_fc
+        if dt_f < 0.0:
+            c_b = self.x[0:3] + self.x[3:6] * dt_f
+            th_b = float(self.x[_THETA]) + float(self.x[_OMEGA]) * dt_f
+            d_b = _theta_phi_to_dir(th_b, self.phi)
+            res_b = (
+                c_b, self.P[0:3, 0:3], self.P[0:3, _THETA],
+                th_b, float(self.x[_OMEGA]), float(self.P[_THETA, _THETA]), d_b,
+            )
+            if len(self._fc_cache) < 24:
+                self._fc_cache[dt_key] = res_b
+            return res_b
+
+        mu = self.mu
+        mo = self.cfg.max_omega_radps
+        sc_triple = _get_forecast_scalars_triple(dt_f, self.cfg)
+        pos_list: list[np.ndarray] = []
+        ppos_list: list[np.ndarray] = []
+        ppt_list: list[np.ndarray] = []
+        th_list = [0.0, 0.0, 0.0]
+        om_list = [0.0, 0.0, 0.0]
+        vth_list = [0.0, 0.0, 0.0]
+        for j in range(3):
+            f00, f01, f02, ftw, ew, Q_pos, q_th = sc_triple[j]
+            xj = self.xs[j]
+            Pj = self.Ps[j]
+            pj = f00 * xj[0:3] + f01 * xj[3:6] + f02 * xj[6:9]
+            th_j = float(xj[_THETA]) + ftw * float(xj[_OMEGA])
+            om_j = ew * float(xj[_OMEGA])
+            if not math.isfinite(om_j):
+                om_j = 0.0
+            elif om_j > mo:
+                om_j = mo
+            elif om_j < -mo:
+                om_j = -mo
+            P_pos_j = (f00 * f00) * Pj[0:3, 0:3] + Q_pos
+            ppt_th = f00 * Pj[0:3, _THETA]
+            ppt_om = f00 * Pj[0:3, _OMEGA]
+            if f01 != 0.0:
+                P01 = Pj[0:3, 3:6]
+                P_pos_j = P_pos_j + (f00 * f01) * (P01 + P01.T) + (f01 * f01) * Pj[3:6, 3:6]
+                ppt_th = ppt_th + f01 * Pj[3:6, _THETA]
+                ppt_om = ppt_om + f01 * Pj[3:6, _OMEGA]
+            if f02 != 0.0:
+                P02 = Pj[0:3, 6:9]
+                P_pos_j = P_pos_j + (f00 * f02) * (P02 + P02.T) + (f02 * f02) * Pj[6:9, 6:9]
+                ppt_th = ppt_th + f02 * Pj[6:9, _THETA]
+                ppt_om = ppt_om + f02 * Pj[6:9, _OMEGA]
+                if f01 != 0.0:
+                    P12 = Pj[3:6, 6:9]
+                    P_pos_j = P_pos_j + (f01 * f02) * (P12 + P12.T)
+            P_pt_j = ppt_th + ftw * ppt_om
+            vth_j = (
+                float(Pj[_THETA, _THETA])
+                + 2.0 * ftw * float(Pj[_THETA, _OMEGA])
+                + ftw * ftw * float(Pj[_OMEGA, _OMEGA])
+                + q_th
+            )
+            pos_list.append(pj)
+            ppos_list.append(P_pos_j)
+            ppt_list.append(P_pt_j)
+            th_list[j] = th_j
+            om_list[j] = om_j
+            vth_list[j] = vth_j
+
+        best_j = 0 if (mu[0] >= mu[1] and mu[0] >= mu[2]) else (1 if mu[1] >= mu[2] else 2)
+        ref_th = th_list[best_j]
+        for j in range(3):
+            th_list[j] = _unwrap_angle(th_list[j], ref_th)
+        c_mix = mu[0] * pos_list[0] + mu[1] * pos_list[1] + mu[2] * pos_list[2]
+        th_mix = float(mu[0] * th_list[0] + mu[1] * th_list[1] + mu[2] * th_list[2])
+        om_mix = float(mu[0] * om_list[0] + mu[1] * om_list[1] + mu[2] * om_list[2])
+        P_pos_mix = np.zeros((3, 3), dtype=np.float64)
+        P_pt_mix = np.zeros(3, dtype=np.float64)
+        var_th_mix = 0.0
+        for j in range(3):
+            dp = pos_list[j] - c_mix
+            dth = _wrap_pi(th_list[j] - th_mix)
+            P_pos_mix += mu[j] * (ppos_list[j] + dp[:, None] * dp[None, :])
+            P_pt_mix += mu[j] * (ppt_list[j] + dp * dth)
+            var_th_mix += float(mu[j]) * (vth_list[j] + dth * dth)
+        P_pos_mix = 0.5 * (P_pos_mix + P_pos_mix.T)
+        d_mix = _theta_phi_to_dir(th_mix, self.phi)
+        res_out = (c_mix, P_pos_mix, P_pt_mix, th_mix, om_mix, var_th_mix, d_mix)
+        if len(self._fc_cache) < 24:
+            self._fc_cache[dt_key] = res_out
+        return res_out
+
     def forecast_horizon(
         self,
         horizon_s: float,
@@ -867,20 +1131,37 @@ class RigidWireIMMPredictor:
     ) -> dict:
         """Analytically forecast rigid constant-length endpoints + 95% confidence tube."""
         dt_total = max(0.0, float(horizon_s) + max(0.0, float(base_lag_s)))
-        x_p, P_p, d_p = self.predict_state(dt_total)
+        c_p, P_pos, _, th_p, om_p, v_th, d_p = self._predict_forecast_stats_readonly(dt_total)
         L = max(0.2, float(length_m))
-        c_p = x_p[0:3]
-        p0 = c_p - 0.5 * L * d_p
-        p1 = c_p + 0.5 * L * d_p
+        half_L = 0.5 * L
+        p0 = c_p - half_L * d_p
+        p1 = c_p + half_L * d_p
 
-        # Project 3x3 position covariance onto wire axis & orthogonal plane
-        P_pos = P_p[0:3, 0:3]
-        var_axial = max(1e-6, float(d_p @ P_pos @ d_p))
-        proj_perp = np.eye(3, dtype=np.float64) - np.outer(d_p, d_p)
-        P_perp = proj_perp @ P_pos @ proj_perp
-        evals_perp = np.linalg.eigvalsh(0.5 * (P_perp + P_perp.T))
-        var_perp_max = max(1e-6, float(evals_perp[-1]))
-        var_theta = max(1e-8, float(P_p[_THETA, _THETA]))
+        # Project 3x3 position covariance onto wire axis & orthogonal 2D plane
+        # using exact closed-form 2x2 symmetric eigenvalue formula (bit-exact to 3x3 eigvalsh).
+        Pd = P_pos @ d_p
+        var_axial = max(1e-6, float(d_p @ Pd))
+        dx0, dy0, dz0 = float(d_p[0]), float(d_p[1]), float(d_p[2])
+        if abs(dz0) < 0.9:
+            # e1 = normalize(d x z_hat) = (dy, -dx, 0) / hypot(dx, dy)
+            h_xy = math.hypot(dx0, dy0)
+            e1 = np.array([dy0 / h_xy, -dx0 / h_xy, 0.0], dtype=np.float64)
+        else:
+            # e1 = normalize(d x x_hat) = (0, dz, -dy) / hypot(dy, dz)
+            h_yz = math.hypot(dy0, dz0)
+            e1 = np.array([0.0, dz0 / h_yz, -dy0 / h_yz], dtype=np.float64)
+        e2 = np.array([
+            dy0 * float(e1[2]) - dz0 * float(e1[1]),
+            dz0 * float(e1[0]) - dx0 * float(e1[2]),
+            dx0 * float(e1[1]) - dy0 * float(e1[0]),
+        ], dtype=np.float64)
+        Pe1 = P_pos @ e1
+        Pe2 = P_pos @ e2
+        m_a = float(e1 @ Pe1)
+        m_b = float(e1 @ Pe2)
+        m_c = float(e2 @ Pe2)
+        var_perp_max = max(1e-6, 0.5 * ((m_a + m_c) + math.hypot(m_a - m_c, 2.0 * m_b)))
+        var_theta = max(1e-8, float(v_th))
 
         conf95_perp = _CHI2_2D_95_R * math.sqrt(var_perp_max)
         conf95_axial = _Z_1D_95 * math.sqrt(var_axial)
@@ -894,8 +1175,8 @@ class RigidWireIMMPredictor:
             "direction": [float(v) for v in d_p],
             "endpoints_m": [[float(v) for v in p0], [float(v) for v in p1]],
             "length_m": round(float(L), 4),
-            "theta_rad": round(float(x_p[_THETA]), 5),
-            "omega_radps": round(float(x_p[_OMEGA]), 5),
+            "theta_rad": round(float(th_p), 5),
+            "omega_radps": round(float(om_p), 5),
             "conf95_perp_m": round(float(conf95_perp), 4),
             "conf95_axial_m": round(float(conf95_axial), 4),
             "conf95_endpoint_m": round(float(conf95_endpoint), 4),

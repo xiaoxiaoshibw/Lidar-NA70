@@ -232,57 +232,112 @@ def _voxel_skin_mesh(points: np.ndarray, voxel_m: float, min_count: int = 1) -> 
     """Convert occupied 3D voxels into an exposed-face surface-skin mesh (no interior faces)."""
     if len(points) == 0:
         return np.zeros((0, 3), dtype=np.float32), np.zeros((0, 3), dtype=np.uint32)
-    grid = np.floor(points / voxel_m).astype(np.int64)
+    inv_v = 1.0 / float(voxel_m)
+    grid = np.floor(points * inv_v).astype(np.int64)
     lo = grid.min(axis=0)
     rel = grid - lo
     span = rel.max(axis=0) + 3  # +1 pad on both sides
-    rel_p = rel + 1
-    flat = (rel_p[:, 0] * span[1] + rel_p[:, 1]) * span[2] + rel_p[:, 2]
-    uniq, counts = np.unique(flat, return_counts=True)
-    kept = uniq[counts >= min_count]
+    sx, sy, sz = int(span[0]), int(span[1]), int(span[2])
+    syz = sy * sz
+    flat = ((rel[:, 0] + 1) * sy + (rel[:, 1] + 1)) * sz + (rel[:, 2] + 1)
+
+    total_cells = sx * sy * sz
+    occ_grid: np.ndarray | None = None
+    if 0 < total_cells <= 8_000_000:
+        if min_count <= 1:
+            occ_grid = np.zeros(total_cells, dtype=bool)
+            occ_grid[flat] = True
+        else:
+            occ_grid = np.bincount(flat, minlength=total_cells) >= min_count
+        kept = np.flatnonzero(occ_grid)
+    else:
+        uniq, counts = np.unique(flat, return_counts=True)
+        kept = uniq[counts >= min_count]
     if len(kept) == 0:
         return np.zeros((0, 3), dtype=np.float32), np.zeros((0, 3), dtype=np.uint32)
 
-    occ_set = set(kept.tolist())
-    ix = kept // (span[1] * span[2])
-    rem = kept % (span[1] * span[2])
-    iy = rem // span[2]
-    iz = rem % span[2]
-    coords = np.column_stack([ix - 1 + lo[0], iy - 1 + lo[1], iz - 1 + lo[2]])
-
     # Six face directions: (neighbor delta, 4 corner offsets in outward CCW order)
-    faces_spec = [
-        ((1, 0, 0),  [(1, 0, 0), (1, 1, 0), (1, 1, 1), (1, 0, 1)]),
-        ((-1, 0, 0), [(0, 1, 0), (0, 0, 0), (0, 0, 1), (0, 1, 1)]),
-        ((0, 1, 0),  [(1, 1, 0), (0, 1, 0), (0, 1, 1), (1, 1, 1)]),
-        ((0, -1, 0), [(0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1)]),
-        ((0, 0, 1),  [(0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1)]),
-        ((0, 0, -1), [(0, 1, 0), (1, 1, 0), (1, 0, 0), (0, 0, 0)]),
-    ]
-    sy, sz = int(span[1]), int(span[2])
+    faces_spec = (
+        ((1, 0, 0),  ((1, 0, 0), (1, 1, 0), (1, 1, 1), (1, 0, 1))),
+        ((-1, 0, 0), ((0, 1, 0), (0, 0, 0), (0, 0, 1), (0, 1, 1))),
+        ((0, 1, 0),  ((1, 1, 0), (0, 1, 0), (0, 1, 1), (1, 1, 1))),
+        ((0, -1, 0), ((0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1))),
+        ((0, 0, 1),  ((0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1))),
+        ((0, 0, -1), ((0, 1, 0), (1, 1, 0), (1, 0, 0), (0, 0, 0))),
+    )
+
+    # Fast O(N) direct flat corner-key path when bounding volume <= 8M cells:
+    # avoids decoding (ix, iy, iz) on interior voxels and avoids (Q, 4, 3) 3D corner allocations.
+    if occ_grid is not None:
+        # Corner grid has exact shape (sx, sy, sz) in padded voxel coords [1..sx-1, 1..sy-1, 1..sz-1]
+        # Note: a voxel at padded (ix, iy, iz) with ix in [1, sx-2] has corners in [1, sx-1] < sx!
+        # So flat corner index in (sx, sy, sz) NEVER overflows and shares the exact stride (syz, sz, 1)!
+        quad_keys: list[np.ndarray] = []
+        for (dx, dy, dz), offsets in faces_spec:
+            delta = (dx * sy + dy) * sz + dz
+            exposed = ~occ_grid[kept + delta]
+            if not np.any(exposed):
+                continue
+            exp_k = kept[exposed]
+            c_deltas = np.array([(ox * sy + oy) * sz + oz for ox, oy, oz in offsets], dtype=np.int64)
+            quad_keys.append(exp_k[:, None] + c_deltas[None, :])
+        if not quad_keys:
+            return np.zeros((0, 3), dtype=np.float32), np.zeros((0, 3), dtype=np.uint32)
+        all_qk = np.concatenate(quad_keys, axis=0)  # (Q, 4) flat corner indices
+        used_c = np.zeros(total_cells, dtype=bool)
+        used_c[all_qk.ravel()] = True
+        u_keys = np.flatnonzero(used_c)
+        vid = np.empty(total_cells, dtype=np.uint32)
+        vid[u_keys] = np.arange(len(u_keys), dtype=np.uint32)
+        q_idx = vid[all_qk]
+        ux = (u_keys // syz) - 1 + lo[0]
+        urem = u_keys % syz
+        uy = (urem // sz) - 1 + lo[1]
+        uz = (urem % sz) - 1 + lo[2]
+        verts = (np.column_stack([ux, uy, uz]).astype(np.float64) * float(voxel_m)).astype(np.float32)
+        tris = np.empty((len(q_idx) * 2, 3), dtype=np.uint32)
+        tris[: len(q_idx), 0] = q_idx[:, 0]
+        tris[: len(q_idx), 1] = q_idx[:, 1]
+        tris[: len(q_idx), 2] = q_idx[:, 2]
+        tris[len(q_idx) :, 0] = q_idx[:, 0]
+        tris[len(q_idx) :, 1] = q_idx[:, 2]
+        tris[len(q_idx) :, 2] = q_idx[:, 3]
+        return verts, tris
+
+    # Sparse unbounded-span fallback: vectorized np.searchsorted on sorted `kept` (zero Python loops).
+    n_kept = len(kept)
+    ix = kept // syz
+    rem = kept % syz
+    iy = rem // sz
+    iz = rem % sz
+    coords = np.column_stack([ix - 1 + lo[0], iy - 1 + lo[1], iz - 1 + lo[2]])
     quad_corners = []
     for (dx, dy, dz), offsets in faces_spec:
         delta = (dx * sy + dy) * sz + dz
         neigh = kept + delta
-        exposed = np.fromiter((int(k) not in occ_set for k in neigh), dtype=bool, count=len(kept))
-        if not exposed.any():
+        pos = np.searchsorted(kept, neigh)
+        in_bounds = pos < n_kept
+        found = np.zeros(n_kept, dtype=bool)
+        if np.any(in_bounds):
+            found[in_bounds] = kept[pos[in_bounds]] == neigh[in_bounds]
+        exposed = ~found
+        if not np.any(exposed):
             continue
         base = coords[exposed]
-        off = np.asarray(offsets, dtype=np.int64)  # (4, 3)
+        off = np.asarray(offsets, dtype=np.int64)
         quad_corners.append(base[:, None, :] + off[None, :, :])
 
     if not quad_corners:
         return np.zeros((0, 3), dtype=np.float32), np.zeros((0, 3), dtype=np.uint32)
 
-    all_quads = np.concatenate(quad_corners, axis=0)  # (Q, 4, 3) int grid corners
+    all_quads = np.concatenate(quad_corners, axis=0)
     flat_c = all_quads.reshape(-1, 3)
-    # Pack integer corners to unique vertex indices
     clo = flat_c.min(axis=0)
     cr = flat_c - clo
     cspan = cr.max(axis=0) + 1
     ckey = (cr[:, 0] * cspan[1] + cr[:, 1]) * cspan[2] + cr[:, 2]
     _, first_idx, inv = np.unique(ckey, return_index=True, return_inverse=True)
-    verts = (flat_c[first_idx].astype(np.float64) * voxel_m).astype(np.float32)
+    verts = (flat_c[first_idx].astype(np.float64) * float(voxel_m)).astype(np.float32)
     q_idx = inv.reshape(-1, 4).astype(np.uint32)
     tris = np.vstack([q_idx[:, [0, 1, 2]], q_idx[:, [0, 2, 3]]])
     return verts, tris
@@ -1090,37 +1145,56 @@ def build_perimeter_fence_meshes(
     has_meas = np.zeros(n_bins, dtype=bool)
     bin_u = np.zeros(n_bins, dtype=np.float64)
     bin_v = np.zeros(n_bins, dtype=np.float64)
+    bin_r = np.zeros(n_bins, dtype=np.float64)
     bin_h = np.full(n_bins, float(fcfg["default_completion_height_m"]), dtype=np.float64)
     min_pts = int(fcfg["min_points_per_bin"])
+    inner_pct = float(fcfg.get("inner_face_percentile", 35.0))
+    inner_band = float(fcfg.get("inner_face_band_m", 1.00))
+    max_jump_r = float(fcfg.get("max_neighbor_radial_jump_m", 3.5))
+    h_quant = float(fcfg.get("thin_slab_height_quantile", 90.0))
 
-    for b in range(n_bins):
-        m = bidx == b
-        if int(m.sum()) < min_pts:
-            continue
-        # Reject diffuse tree foliage by taking radial 35th percentile (innermost solid fence face)
-        r_bin = rc[fmask][m]
-        r_med = float(np.percentile(r_bin, 35))
-        near_face = m & (np.abs(rc[fmask] - r_med) <= 1.2)
-        if int(near_face.sum()) < max(4, min_pts // 2):
-            continue
-        med_u = float(np.median(fu[near_face]))
-        med_v = float(np.median(fv[near_face]))
-        # Exclude deep west-grandstand interior walls far behind the west track edge
-        if med_u < -(r_out + 3.0) and abs(med_v) <= hL + 6.0:
-            continue
-        has_meas[b] = True
-        bin_u[b] = med_u
-        bin_v[b] = med_v
-        bin_h[b] = float(np.clip(np.percentile(fz[near_face], 90), 1.0, 2.3))
+    # S1.2: Single-pass sorted bin grouping + thin-slab innermost guardrail face extraction
+    rc_f = rc[fmask]
+    if len(bidx) > 0:
+        b_ord = np.argsort(bidx, kind="mergesort")
+        sb = bidx[b_ord]
+        cuts = np.flatnonzero(np.concatenate(([True], sb[1:] != sb[:-1], [True])))
+        for ci_b in range(len(cuts) - 1):
+            st_b, en_b = int(cuts[ci_b]), int(cuts[ci_b + 1])
+            if (en_b - st_b) < min_pts:
+                continue
+            b = int(sb[st_b])
+            idx_b = b_ord[st_b:en_b]
+            r_bin = rc_f[idx_b]
+            r_med = float(np.percentile(r_bin, inner_pct))
+            near_loc = np.abs(r_bin - r_med) <= inner_band
+            if int(np.count_nonzero(near_loc)) < max(4, min_pts // 2):
+                continue
+            near_idx = idx_b[near_loc]
+            med_u = float(np.median(fu[near_idx]))
+            med_v = float(np.median(fv[near_idx]))
+            # Exclude deep west-grandstand interior walls far behind the west track edge
+            if med_u < -(r_out + 3.0) and abs(med_v) <= hL + 6.0:
+                continue
+            has_meas[b] = True
+            bin_u[b] = med_u
+            bin_v[b] = med_v
+            bin_r[b] = float(np.median(r_bin[near_loc]))
+            bin_h[b] = float(np.clip(np.percentile(fz[near_idx], h_quant), 1.0, 2.3))
 
-    # Reject isolated single-bin fence spikes that jump > 4.0 m radially from neighbors
+    # Reject isolated single-bin spikes & foliage outliers jumping > max_neighbor_radial_jump_m
+    orig_meas = has_meas.copy()
     for b in range(n_bins):
-        if not has_meas[b]:
+        if not orig_meas[b]:
             continue
         bp = (b - 1) % n_bins
         bn = (b + 1) % n_bins
-        if not has_meas[bp] and not has_meas[bn]:
+        if not orig_meas[bp] and not orig_meas[bn]:
             has_meas[b] = False
+        elif orig_meas[bp] and orig_meas[bn]:
+            r_ref = 0.5 * (bin_r[bp] + bin_r[bn])
+            if abs(bin_r[b] - r_ref) > max_jump_r:
+                has_meas[b] = False
 
     # For unobserved bins, compute ideal stadium perimeter point at that angle phi
     phi_mid = np.radians((np.arange(n_bins) + 0.5) * bin_deg)
@@ -1330,16 +1404,23 @@ def _ransac_vertical_plane(
     offsets = np.einsum("ij,ij->i", normals2, xy[i0])  # (K,)
 
     best_cnt = -1
-    best_mask = None
-    # Chunked evaluation for bounded memory
-    for k in range(len(normals2)):
-        dist = np.abs(xy @ normals2[k] - offsets[k])
-        m = dist <= threshold_m
-        cnt = int(m.sum())
-        if cnt > best_cnt:
-            best_cnt = cnt
-            best_mask = m
-    if best_mask is None or best_cnt < 20:
+    best_k = -1
+    # Vectorized chunked float32 scoring for vertical-plane RANSAC
+    xy32 = xy.astype(np.float32, copy=False)
+    n32 = normals2.astype(np.float32, copy=False)
+    off32 = offsets.astype(np.float32, copy=False)
+    thr32 = np.float32(threshold_m)
+    for st in range(0, len(n32), 64):
+        en = min(len(n32), st + 64)
+        dist_blk = np.abs(n32[st:en] @ xy32.T - off32[st:en, None])
+        cnts = np.count_nonzero(dist_blk <= thr32, axis=1)
+        loc_i = int(np.argmax(cnts))
+        loc_c = int(cnts[loc_i])
+        if loc_c > best_cnt:
+            best_cnt = loc_c
+            best_k = st + loc_i
+    best_mask = (np.abs(xy @ normals2[best_k] - offsets[best_k]) <= threshold_m) if best_k >= 0 else None
+    if best_mask is None or int(best_mask.sum()) < 20:
         return None
 
     # SVD refine inlier XY line
