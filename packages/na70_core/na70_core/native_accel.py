@@ -244,11 +244,12 @@ def try_voxel_bg_filter_native(
         return None
     pts_c = np.ascontiguousarray(pts_xyz[:, :3], dtype=np.float64)
     keys_c = np.ascontiguousarray(sorted_bg_keys, dtype=np.int64).reshape(-1)
-    active_c = (
-        np.ascontiguousarray(bg_active_mask, dtype=np.uint8).reshape(-1)
-        if (bg_active_mask is not None and len(keys_c) > 0)
-        else None
-    )
+    active_c = None
+    if bg_active_mask is not None and len(keys_c) > 0:
+        if bg_active_mask.dtype == np.bool_ and bg_active_mask.flags["C_CONTIGUOUS"]:
+            active_c = bg_active_mask.view(np.uint8).reshape(-1)
+        else:
+            active_c = np.ascontiguousarray(bg_active_mask, dtype=np.uint8).reshape(-1)
     out_u8 = np.empty(len(pts_c), dtype=np.uint8)
     rc = int(lib.na70_voxel_bg_filter_f64(
         pts_c.ctypes.data_as(_C_DOUBLE_P),
@@ -263,7 +264,7 @@ def try_voxel_bg_filter_native(
     ))
     if rc != 0:
         return None
-    return out_u8.astype(bool, copy=False)
+    return out_u8.view(np.bool_)
 
 
 def try_line_ransac_native(

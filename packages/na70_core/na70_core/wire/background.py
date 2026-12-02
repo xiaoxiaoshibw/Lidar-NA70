@@ -1530,14 +1530,19 @@ class OnlineVoxelBackground:
             and getattr(self.cfg, "far_angular_bg_enabled", False)
         )
         fg_native = None
-        if not need_carve and not need_far_ang:
+        if not need_carve and not need_far_ang and len(xyz) >= 4096:
+            act_mask = (
+                None
+                if self._dilated_active_count == self._dilated_keys.size
+                else self._dilated_active_mask
+            )
             fg_native = try_voxel_bg_filter_native(
                 xyz,
                 self.cfg.voxel_size_m,
                 self.cfg.min_range_m,
                 self.cfg.max_range_m,
                 self._dilated_keys,
-                self._dilated_active_mask,
+                act_mask,
             )
         if fg_native is not None:
             after_bg_idx = np.flatnonzero(fg_native)
