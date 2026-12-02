@@ -108,12 +108,34 @@ def extract_points_from_pointcloud2(
     max_intra_frame_span_s: float = 0.20,
     return_intensity: bool = False,
 ) -> tuple[np.ndarray, np.ndarray, float] | tuple[np.ndarray, np.ndarray | None, np.ndarray, float]:
-    """Fast vectorized extraction from ``sensor_msgs/msg/PointCloud2``."""
+    """Fast vectorized extraction from ``sensor_msgs/msg/PointCloud2``.
+
+    Supports ``FLOAT32`` (datatype 7) and ``FLOAT64`` (datatype 8) XYZ layouts as well
+    as organized clouds with non-trivial ``row_step`` padding, and explicitly rejects
+    unsupported XYZ datatypes or invalid ``row_step`` layouts.
+    """
     base_t = header_stamp_to_seconds(getattr(msg, "header", None))
-    n = int(getattr(msg, "width", 0)) * int(getattr(msg, "height", 0))
+    width = int(getattr(msg, "width", 0))
+    height = int(getattr(msg, "height", 0))
+    n = width * height
     data = bytes(getattr(msg, "data", b""))
     point_step = int(getattr(msg, "point_step", 0))
-    if n <= 0 or point_step < 12 or len(data) < n * point_step:
+    row_step_raw = int(getattr(msg, "row_step", 0))
+    if width <= 0 or height <= 0 or point_step < 12:
+        empty_xyz = np.empty((0, 3), dtype=np.float64)
+        empty_off = np.empty((0,), dtype=np.float64)
+        if return_intensity:
+            return empty_xyz, None, empty_off, base_t
+        return empty_xyz, empty_off, base_t
+
+    min_row_step = width * point_step
+    row_step = min_row_step if row_step_raw == 0 else row_step_raw
+    if row_step < min_row_step:
+        raise ValueError(
+            f"Invalid PointCloud2 row_step={row_step} < width*point_step={min_row_step}"
+        )
+    min_bytes = (height - 1) * row_step + min_row_step
+    if len(data) < min_bytes:
         empty_xyz = np.empty((0, 3), dtype=np.float64)
         empty_off = np.empty((0,), dtype=np.float64)
         if return_intensity:
@@ -129,44 +151,70 @@ def extract_points_from_pointcloud2(
         return empty_xyz, empty_off, base_t
 
     endian = ">" if getattr(msg, "is_bigendian", False) else "<"
+    xyz_dt_map = {7: (f"{endian}f4", 4), 8: (f"{endian}f8", 8)}
     names = ["x", "y", "z"]
-    formats = [f"{endian}f4", f"{endian}f4", f"{endian}f4"]
-    offsets = [int(fields["x"].offset), int(fields["y"].offset), int(fields["z"].offset)]
+    formats: list[str] = []
+    offsets: list[int] = []
+    for axis in ("x", "y", "z"):
+        f_ax = fields[axis]
+        dt_code = int(getattr(f_ax, "datatype", -1))
+        off_ax = int(getattr(f_ax, "offset", -1))
+        if dt_code not in xyz_dt_map:
+            raise ValueError(
+                f"Unsupported PointCloud2 XYZ field {axis!r} datatype={dt_code}; expected FLOAT32 (7) or FLOAT64 (8)"
+            )
+        fmt_ax, sz_ax = xyz_dt_map[dt_code]
+        if off_ax < 0 or off_ax + sz_ax > point_step:
+            raise ValueError(
+                f"PointCloud2 XYZ field {axis!r} offset={off_ax} size={sz_ax} exceeds point_step={point_step}"
+            )
+        formats.append(fmt_ax)
+        offsets.append(off_ax)
     time_field = None
     for cand in ("offset_time", "t", "time"):
         if cand in fields:
             f_t = fields[cand]
             # PointField datatype: 6=UINT32, 7=FLOAT32, 8=FLOAT64
             if f_t.datatype in (6, 7, 8):
-                dt_map = {6: f"{endian}u4", 7: f"{endian}f4", 8: f"{endian}f8"}
-                names.append(cand)
-                formats.append(dt_map[f_t.datatype])
-                offsets.append(int(f_t.offset))
-                time_field = (cand, f_t.datatype)
-                break
+                dt_map = {6: (f"{endian}u4", 4), 7: (f"{endian}f4", 4), 8: (f"{endian}f8", 8)}
+                fmt_t, sz_t = dt_map[f_t.datatype]
+                off_t = int(f_t.offset)
+                if 0 <= off_t and off_t + sz_t <= point_step:
+                    names.append(cand)
+                    formats.append(fmt_t)
+                    offsets.append(off_t)
+                    time_field = (cand, f_t.datatype)
+                    break
 
     intensity_field = None
     if return_intensity:
         # PointField datatype: 2=UINT8, 4=UINT16, 6=UINT32, 7=FLOAT32, 8=FLOAT64
         i_dt_map = {
-            2: "u1",
-            4: f"{endian}u2",
-            6: f"{endian}u4",
-            7: f"{endian}f4",
-            8: f"{endian}f8",
+            2: ("u1", 1),
+            4: (f"{endian}u2", 2),
+            6: (f"{endian}u4", 4),
+            7: (f"{endian}f4", 4),
+            8: (f"{endian}f8", 8),
         }
         for cand in ("intensity", "reflectivity"):
             if cand in fields and cand not in names:
                 f_i = fields[cand]
                 if f_i.datatype in i_dt_map:
-                    names.append(cand)
-                    formats.append(i_dt_map[f_i.datatype])
-                    offsets.append(int(f_i.offset))
-                    intensity_field = cand
-                    break
+                    fmt_i, sz_i = i_dt_map[f_i.datatype]
+                    off_i = int(f_i.offset)
+                    if 0 <= off_i and off_i + sz_i <= point_step:
+                        names.append(cand)
+                        formats.append(fmt_i)
+                        offsets.append(off_i)
+                        intensity_field = cand
+                        break
 
     dtype = np.dtype({"names": names, "formats": formats, "offsets": offsets, "itemsize": point_step})
-    arr = np.frombuffer(data, dtype=dtype, count=n)
+    if height == 1 or row_step == min_row_step:
+        arr = np.frombuffer(data, dtype=dtype, count=n)
+    else:
+        arr_2d = np.ndarray(shape=(height, width), dtype=dtype, buffer=data, strides=(row_step, point_step))
+        arr = arr_2d.reshape(-1)
     xyz = np.column_stack((arr["x"], arr["y"], arr["z"])).astype(np.float64, copy=False)
 
     max_span = max(0.0, float(max_intra_frame_span_s))

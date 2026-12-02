@@ -515,6 +515,194 @@ class TestWireTrackerBridge(unittest.TestCase):
         self.assertLess(t_pc2_ms, t_custom_ms * 0.40)
         self.assertLess(t_bundle_ms, t_custom_ms * 0.60)
 
+    def test_pointcloud2_float64_row_padded_and_invalid_layout_rejection(self):
+        """P1.5: support FLOAT64 XYZ and organized row_step padding; reject unsupported layouts."""
+        # 1. FLOAT64 XYZ layout
+        rows_f64 = [
+            (120.123456789, -15.987654321, 8.25, 95.0, -0.05),
+            (121.5, -14.25, 8.75, 110.0, 0.0),
+        ]
+        buf_f64 = b"".join(struct.pack("<dddff", *r) for r in rows_f64)
+        pc2_f64 = _PC2(
+            header=_Header(_Stamp(30, 0)),
+            height=1,
+            width=2,
+            fields=[
+                _Field("x", 0, 8), _Field("y", 8, 8), _Field("z", 16, 8),
+                _Field("intensity", 24, 7), _Field("offset_time", 28, 7),
+            ],
+            is_bigendian=False,
+            point_step=32,
+            row_step=64,
+            data=buf_f64,
+        )
+        xyz64, int64, off64, te64 = extract_points_from_pointcloud2(pc2_f64, return_intensity=True)
+        self.assertEqual(xyz64.shape, (2, 3))
+        self.assertAlmostEqual(float(xyz64[0, 0]), 120.123456789, places=9)
+        self.assertAlmostEqual(float(xyz64[0, 1]), -15.987654321, places=9)
+        np.testing.assert_allclose(int64, [95.0, 110.0])
+        np.testing.assert_allclose(off64, [-0.05, 0.0], atol=1e-6)
+        self.assertAlmostEqual(te64, 30.0, places=6)
+
+        # 2. Organized PointCloud2 (height=3, width=4) with 16-byte row padding garbage per row
+        height, width, pstep, pad = 3, 4, 20, 16
+        rstep = width * pstep + pad
+        expected_xyz = []
+        expected_i = []
+        chunks = []
+        for r in range(height):
+            for c in range(width):
+                px = 20.0 + r * 10.0 + c
+                py = -5.0 + c * 1.5
+                pz = 2.0 + r * 0.5
+                pi = 30.0 + r * 10.0 + c
+                pt_ns = (r * width + c) * 1_000_000
+                expected_xyz.append([px, py, pz])
+                expected_i.append(pi)
+                chunks.append(struct.pack("<ffffI", px, py, pz, pi, pt_ns))
+            chunks.append(b"\xde\xad\xbe\xef" * 4)  # 16 bytes row-end padding
+        pc2_org = _PC2(
+            header=_Header(_Stamp(40, 0)),
+            height=height,
+            width=width,
+            fields=[
+                _Field("x", 0, 7), _Field("y", 4, 7), _Field("z", 8, 7),
+                _Field("intensity", 12, 7), _Field("offset_time", 16, 6),
+            ],
+            is_bigendian=False,
+            point_step=pstep,
+            row_step=rstep,
+            data=b"".join(chunks),
+        )
+        xyz_o, int_o, off_o, te_o = extract_points_from_pointcloud2(pc2_org, return_intensity=True)
+        np.testing.assert_allclose(xyz_o, expected_xyz, atol=1e-5)
+        np.testing.assert_allclose(int_o, expected_i, atol=1e-5)
+        self.assertAlmostEqual(te_o, 40.011, places=6)
+        self.assertTrue(np.all(off_o <= 0.0))
+
+        # 3. Explicit rejection on unsupported XYZ datatype (UINT16 = 4) and invalid row_step
+        pc2_bad_dt = _PC2(
+            header=_Header(_Stamp(40, 0)),
+            height=1,
+            width=2,
+            fields=[_Field("x", 0, 4), _Field("y", 4, 7), _Field("z", 8, 7)],
+            is_bigendian=False,
+            point_step=12,
+            row_step=24,
+            data=b"\x00" * 24,
+        )
+        with self.assertRaises(ValueError):
+            extract_points_from_pointcloud2(pc2_bad_dt)
+
+        pc2_bad_rs = _PC2(
+            header=_Header(_Stamp(40, 0)),
+            height=2,
+            width=4,
+            fields=[_Field("x", 0, 7), _Field("y", 4, 7), _Field("z", 8, 7)],
+            is_bigendian=False,
+            point_step=12,
+            row_step=36,  # < 4 * 12 = 48
+            data=b"\x00" * 96,
+        )
+        with self.assertRaises(ValueError):
+            extract_points_from_pointcloud2(pc2_bad_rs)
+
+    def test_same_source_channels_se3_deskew_parity(self):
+        """P1.5: CustomMsg, PointCloud2, and LidarScanBundle produce identical SE(3) deskewed points."""
+        from na70_core.wire import EgoPoseBuffer, EgoPoseSample, undistort_frame_points_se3
+
+        @dataclass
+        class _Bundle:
+            header: _Header
+            clouds: list[_PC2]
+
+        n_pkts, pts_per_pkt = 20, 50
+        n_total = n_pkts * pts_per_pkt
+        rng = np.random.default_rng(1202)
+        xs = rng.uniform(50.0, 210.0, size=n_total).astype(np.float32)
+        ys = rng.uniform(-30.0, 30.0, size=n_total).astype(np.float32)
+        zs = rng.uniform(-2.0, 12.0, size=n_total).astype(np.float32)
+        refl = rng.integers(20, 200, size=n_total, dtype=np.uint8)
+        off_ns = np.repeat(np.arange(n_pkts, dtype=np.uint32), pts_per_pkt) * 5_000_000  # 0..95 ms
+
+        # Build Grade-A 200 Hz EgoPoseBuffer with 30 m/s forward motion + 10 deg/s yaw
+        buf = EgoPoseBuffer(max_samples=200, max_interp_gap_s=0.025)
+        for k in range(40):
+            t = 50.0 + k * 0.005
+            yaw = np.radians(10.0) * (t - 50.0)
+            c, s = float(np.cos(yaw)), float(np.sin(yaw))
+            R = np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]], dtype=np.float64)
+            buf.push(
+                t,
+                EgoPoseSample.from_matrix(
+                    R,
+                    np.array([30.0 * (t - 50.0), 0.0, 40.0]),
+                    time_grade="A",
+                    extrinsic_calibrated=True,
+                    sync_error_bound_s=0.0005,
+                    pose_rms_m=0.01,
+                    timestamp_s=t,
+                ),
+            )
+
+        pc2_dtype = np.dtype([("x", "<f4"), ("y", "<f4"), ("z", "<f4"), ("intensity", "<f4"), ("offset_time", "<u4")])
+        pc2_arr = np.empty(n_total, dtype=pc2_dtype)
+        pc2_arr["x"], pc2_arr["y"], pc2_arr["z"] = xs, ys, zs
+        pc2_arr["intensity"] = refl.astype(np.float32)
+        pc2_arr["offset_time"] = off_ns
+        pc2_msg = _PC2(
+            header=_Header(_Stamp(50, 50_000_000)),
+            height=1,
+            width=n_total,
+            fields=[
+                _Field("x", 0, 7), _Field("y", 4, 7), _Field("z", 8, 7),
+                _Field("intensity", 12, 7), _Field("offset_time", 16, 6),
+            ],
+            is_bigendian=False,
+            point_step=20,
+            row_step=n_total * 20,
+            data=pc2_arr.tobytes(),
+        )
+        pkt_dtype = np.dtype([("x", "<f4"), ("y", "<f4"), ("z", "<f4"), ("intensity", "<f4")])
+        pkt_clouds = []
+        for pk in range(n_pkts):
+            sl = slice(pk * pts_per_pkt, (pk + 1) * pts_per_pkt)
+            pa = np.empty(pts_per_pkt, dtype=pkt_dtype)
+            pa["x"], pa["y"], pa["z"] = xs[sl], ys[sl], zs[sl]
+            pa["intensity"] = refl[sl].astype(np.float32)
+            pkt_clouds.append(_PC2(
+                header=_Header(_Stamp(50, 50_000_000 + pk * 5_000_000)),
+                height=1,
+                width=pts_per_pkt,
+                fields=[_Field("x", 0, 7), _Field("y", 4, 7), _Field("z", 8, 7), _Field("intensity", 12, 7)],
+                is_bigendian=False,
+                point_step=16,
+                row_step=pts_per_pkt * 16,
+                data=pa.tobytes(),
+            ))
+        bundle_msg = _Bundle(header=_Header(_Stamp(50, 50_000_000)), clouds=pkt_clouds)
+        custom_msg = _CustomMsg(
+            header=_Header(_Stamp(50, 50_000_000)),
+            timebase=50_050_000_000,
+            points=[_CustomPt(int(off_ns[i]), float(xs[i]), float(ys[i]), float(zs[i]), int(refl[i])) for i in range(n_total)],
+        )
+
+        xyz_c, int_c, off_c, te_c = extract_points_from_custom_msg(custom_msg, return_intensity=True)
+        xyz_p, int_p, off_p, te_p = extract_points_from_pointcloud2(pc2_msg, return_intensity=True)
+        xyz_b, int_b, off_b, te_b = extract_points_from_scan_bundle(bundle_msg, return_intensity=True)
+
+        d_c, app_c, st_c, _ = undistort_frame_points_se3(xyz_c, off_c, te_c, buf)
+        d_p, app_p, st_p, _ = undistort_frame_points_se3(xyz_p, off_p, te_p, buf)
+        d_b, app_b, st_b, _ = undistort_frame_points_se3(xyz_b, off_b, te_b, buf)
+        self.assertTrue(app_c and app_p and app_b)
+        self.assertEqual(st_c, "APPLIED_PACKET_SE3")
+        self.assertEqual(st_p, "APPLIED_PACKET_SE3")
+        self.assertEqual(st_b, "APPLIED_PACKET_SE3")
+        np.testing.assert_allclose(d_p, d_c, atol=1e-4)
+        np.testing.assert_allclose(d_b, d_c, atol=1e-4)
+        np.testing.assert_allclose(int_p, int_c, atol=1e-5)
+        np.testing.assert_allclose(int_b, int_c, atol=1e-5)
+
 
 if __name__ == "__main__":
     unittest.main()

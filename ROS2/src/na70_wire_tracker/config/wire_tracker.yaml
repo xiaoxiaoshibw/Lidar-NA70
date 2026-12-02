@@ -2,8 +2,9 @@ na70_wire_tracker:
   ros__parameters:
     # Runtime mode: "playground" (default v9 ground baseline) or "airborne" (200 m+ open-air avoidance).
     mode: "playground"
-    # Input mode: "custom_msg" (double_wedge_driver/msg/CustomMsg on /livox_data)
-    # or "pointcloud2" (sensor_msgs/msg/PointCloud2).
+    # Input mode: "custom_msg" (double_wedge_driver/msg/CustomMsg on /livox_data),
+    # "pointcloud2" (sensor_msgs/msg/PointCloud2 on /na70_lidar/points, ~9x faster unpack),
+    # or "scan_bundle" (double_wedge_driver/msg/LidarScanBundle on /lidar_data).
     input_mode: "custom_msg"
     input_topic: "/livox_data"
     frame_id: "lidar_frame"
