@@ -284,6 +284,68 @@ def _assemble_11d_fq_triple(
     return res
 
 
+def _compute_forecast_scalars_closed_form(
+    dt_c: float,
+    cfg: IMMConfig,
+) -> tuple[tuple[float, float, float, float, float, float, float, float], ...]:
+    """Exact closed-form forecast scalars ``(f00, f01, f02, ftw, ew, q_xy, q_z, q_th)`` per model.
+
+    Mathematically bit-equivalent to extracting slices from ``_assemble_11d_fq``
+    while avoiding six 11x11 matrix allocations on every continuous-dt forecast query.
+    """
+    if dt_c <= 1e-9:
+        return (
+            (1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0),
+            (1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0),
+            (1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0),
+        )
+    dt2 = dt_c * dt_c
+    dt4 = dt2 * dt2
+
+    # Model 0: Quasi-Static
+    g_w0 = max(1.0, float(cfg.static_omega_damp_rate))
+    ew0 = math.exp(-g_w0 * dt_c)
+    qv0 = float(cfg.static_q_accel_mps2) ** 2
+    q0_xy = 0.0045 * dt_c + 0.25 * dt4 * qv0
+    q0_th = 0.0004 * dt_c
+
+    # Model 1: CV-CT
+    g_w1 = float(cfg.cv_omega_damp_rate)
+    ew1 = math.exp(-max(0.0, g_w1) * dt_c)
+    ftw1 = dt_c if g_w1 <= 1e-4 else (1.0 - ew1) / g_w1
+    qv1 = float(cfg.cv_q_accel_mps2) ** 2
+    q1_xy = 0.25 * dt4 * qv1
+    qw1 = float(cfg.cv_q_omega_radps2) ** 2
+    q1_th = 0.25 * dt4 * qw1 + 1e-5 * dt_c
+
+    # Model 2: Singer CA
+    a = max(float(cfg.singer_alpha_inv_s), 1e-3)
+    at = a * dt_c
+    e = math.exp(-at)
+    e2 = e * e
+    a2 = a * a
+    f02_2 = (at - 1.0 + e) / a2
+    ew2 = math.exp(-0.25 * dt_c)
+    s2 = 2.0 * a * (float(cfg.singer_sigma_a_mps2) ** 2)
+    if at < 0.05:
+        q11 = s2 * (dt4 * dt_c / 20.0)
+    else:
+        a5 = a2 * a2 * a
+        at2 = at * at
+        q11 = (s2 / (2.0 * a5)) * (
+            1.0 - e2 + 2.0 * at + (2.0 / 3.0) * (at2 * at) - 2.0 * at2 - 4.0 * at * e
+        )
+    q2_xy = q11 if q11 > 1e-9 else 1e-9
+    qw2 = float(cfg.singer_q_omega_radps2) ** 2
+    q2_th = 0.25 * dt4 * qw2 + 1e-5 * dt_c
+
+    return (
+        (1.0, 0.0, 0.0, 0.0, ew0, q0_xy, 0.35 * q0_xy, q0_th),
+        (1.0, dt_c, 0.0, ftw1, ew1, q1_xy, 0.35 * q1_xy, q1_th),
+        (1.0, dt_c, f02_2, dt_c, ew2, q2_xy, 0.35 * q2_xy, q2_th),
+    )
+
+
 def _get_forecast_scalars_triple(
     dt: float,
     cfg: IMMConfig,
@@ -297,18 +359,18 @@ def _get_forecast_scalars_triple(
     hit = _FQ_FORECAST_SCALARS_CACHE.get(tkey)
     if hit is not None:
         return hit
-    triple = _assemble_11d_fq_triple(dt_c, cfg, cfg_key=ck)
+    cf = _compute_forecast_scalars_closed_form(dt_key, cfg)
     out = tuple(
         (
-            float(F[0, 0]),
-            float(F[0, 3]),
-            float(F[0, 6]),
-            float(F[_THETA, _OMEGA]),
-            float(F[_OMEGA, _OMEGA]),
-            Q[0:3, 0:3].copy(),
-            float(Q[_THETA, _THETA]),
+            f00,
+            f01,
+            f02,
+            ftw,
+            ew,
+            np.array([[q_xy, 0.0, 0.0], [0.0, q_xy, 0.0], [0.0, 0.0, q_z]], dtype=np.float64),
+            q_th,
         )
-        for F, Q in triple
+        for f00, f01, f02, ftw, ew, q_xy, q_z, q_th in cf
     )
     if len(_FQ_FORECAST_SCALARS_CACHE) > 2048:
         _FQ_FORECAST_SCALARS_CACHE.clear()
@@ -1075,74 +1137,149 @@ class RigidWireIMMPredictor:
             return res_b
 
         mu = self.mu
+        m0, m1, m2 = float(mu[0]), float(mu[1]), float(mu[2])
         mo = self.cfg.max_omega_radps
-        sc_triple = _get_forecast_scalars_triple(dt_f, self.cfg, cfg_key=self._fq_cfg_key)
-        pos_list: list[np.ndarray] = []
-        ppos_list: list[np.ndarray] = []
-        ppt_list: list[np.ndarray] = []
-        th_list = [0.0, 0.0, 0.0]
-        om_list = [0.0, 0.0, 0.0]
-        vth_list = [0.0, 0.0, 0.0]
-        for j in range(3):
-            f00, f01, f02, ftw, ew, Q_pos, q_th = sc_triple[j]
-            xj = self.xs[j]
-            Pj = self.Ps[j]
-            pj = f00 * xj[0:3] + f01 * xj[3:6] + f02 * xj[6:9]
-            th_j = float(xj[_THETA]) + ftw * float(xj[_OMEGA])
-            om_j = ew * float(xj[_OMEGA])
-            if not math.isfinite(om_j):
-                om_j = 0.0
-            elif om_j > mo:
-                om_j = mo
-            elif om_j < -mo:
-                om_j = -mo
-            P_pos_j = (f00 * f00) * Pj[0:3, 0:3] + Q_pos
-            ppt_th = f00 * Pj[0:3, _THETA]
-            ppt_om = f00 * Pj[0:3, _OMEGA]
-            if f01 != 0.0:
-                P01 = Pj[0:3, 3:6]
-                P_pos_j = P_pos_j + (f00 * f01) * (P01 + P01.T) + (f01 * f01) * Pj[3:6, 3:6]
-                ppt_th = ppt_th + f01 * Pj[3:6, _THETA]
-                ppt_om = ppt_om + f01 * Pj[3:6, _OMEGA]
-            if f02 != 0.0:
-                P02 = Pj[0:3, 6:9]
-                P_pos_j = P_pos_j + (f00 * f02) * (P02 + P02.T) + (f02 * f02) * Pj[6:9, 6:9]
-                ppt_th = ppt_th + f02 * Pj[6:9, _THETA]
-                ppt_om = ppt_om + f02 * Pj[6:9, _OMEGA]
-                if f01 != 0.0:
-                    P12 = Pj[3:6, 6:9]
-                    P_pos_j = P_pos_j + (f01 * f02) * (P12 + P12.T)
-            P_pt_j = ppt_th + ftw * ppt_om
-            vth_j = (
-                float(Pj[_THETA, _THETA])
-                + 2.0 * ftw * float(Pj[_THETA, _OMEGA])
-                + ftw * ftw * float(Pj[_OMEGA, _OMEGA])
-                + q_th
-            )
-            pos_list.append(pj)
-            ppos_list.append(P_pos_j)
-            ppt_list.append(P_pt_j)
-            th_list[j] = th_j
-            om_list[j] = om_j
-            vth_list[j] = vth_j
+        cf = _compute_forecast_scalars_closed_form(dt_key, self.cfg)
 
-        best_j = 0 if (mu[0] >= mu[1] and mu[0] >= mu[2]) else (1 if mu[1] >= mu[2] else 2)
-        ref_th = th_list[best_j]
-        for j in range(3):
-            th_list[j] = _unwrap_angle(th_list[j], ref_th)
-        c_mix = mu[0] * pos_list[0] + mu[1] * pos_list[1] + mu[2] * pos_list[2]
-        th_mix = float(mu[0] * th_list[0] + mu[1] * th_list[1] + mu[2] * th_list[2])
-        om_mix = float(mu[0] * om_list[0] + mu[1] * om_list[1] + mu[2] * om_list[2])
-        P_pos_mix = np.zeros((3, 3), dtype=np.float64)
-        P_pt_mix = np.zeros(3, dtype=np.float64)
-        var_th_mix = 0.0
-        for j in range(3):
-            dp = pos_list[j] - c_mix
-            dth = _wrap_pi(th_list[j] - th_mix)
-            P_pos_mix += mu[j] * (ppos_list[j] + dp[:, None] * dp[None, :])
-            P_pt_mix += mu[j] * (ppt_list[j] + dp * dth)
-            var_th_mix += float(mu[j]) * (vth_list[j] + dth * dth)
-        P_pos_mix = 0.5 * (P_pos_mix + P_pos_mix.T)
+        # Model 0 (f00=1, f01=0, f02=0, ftw=0), Model 1 (f00=1, f02=0), Model 2 (f00=1)
+        xs = self.xs
+        Ps = self.Ps
+        x0, x1, x2 = xs[0], xs[1], xs[2]
+        P0, P1, P2 = Ps[0], Ps[1], Ps[2]
+
+        _, _, _, _, ew0, q0_xy, q0_z, q0_th = cf[0]
+        _, f01_1, _, ftw1, ew1, q1_xy, q1_z, q1_th = cf[1]
+        _, f01_2, f02_2, ftw2, ew2, q2_xy, q2_z, q2_th = cf[2]
+
+        p0x, p0y, p0z = float(x0[0]), float(x0[1]), float(x0[2])
+        p1x = float(x1[0]) + f01_1 * float(x1[3])
+        p1y = float(x1[1]) + f01_1 * float(x1[4])
+        p1z = float(x1[2]) + f01_1 * float(x1[5])
+        p2x = float(x2[0]) + f01_2 * float(x2[3]) + f02_2 * float(x2[6])
+        p2y = float(x2[1]) + f01_2 * float(x2[4]) + f02_2 * float(x2[7])
+        p2z = float(x2[2]) + f01_2 * float(x2[5]) + f02_2 * float(x2[8])
+
+        th0 = float(x0[_THETA])
+        th1 = float(x1[_THETA]) + ftw1 * float(x1[_OMEGA])
+        th2 = float(x2[_THETA]) + ftw2 * float(x2[_OMEGA])
+
+        def _clamp_om(val: float) -> float:
+            if not math.isfinite(val):
+                return 0.0
+            if val > mo:
+                return mo
+            if val < -mo:
+                return -mo
+            return val
+
+        om0 = _clamp_om(ew0 * float(x0[_OMEGA]))
+        om1 = _clamp_om(ew1 * float(x1[_OMEGA]))
+        om2 = _clamp_om(ew2 * float(x2[_OMEGA]))
+
+        ref_th = th0 if (m0 >= m1 and m0 >= m2) else (th1 if m1 >= m2 else th2)
+        th0 = _unwrap_angle(th0, ref_th)
+        th1 = _unwrap_angle(th1, ref_th)
+        th2 = _unwrap_angle(th2, ref_th)
+
+        cmx = m0 * p0x + m1 * p1x + m2 * p2x
+        cmy = m0 * p0y + m1 * p1y + m2 * p2y
+        cmz = m0 * p0z + m1 * p1z + m2 * p2z
+        c_mix = np.array([cmx, cmy, cmz], dtype=np.float64)
+        th_mix = m0 * th0 + m1 * th1 + m2 * th2
+        om_mix = m0 * om0 + m1 * om1 + m2 * om2
+
+        # Exact 3x3 position covariance mix in scalar float64 (zero intermediate 3x3 allocations)
+        dp0x, dp0y, dp0z = p0x - cmx, p0y - cmy, p0z - cmz
+        dp1x, dp1y, dp1z = p1x - cmx, p1y - cmy, p1z - cmz
+        dp2x, dp2y, dp2z = p2x - cmx, p2y - cmy, p2z - cmz
+        dth0 = _wrap_pi(th0 - th_mix)
+        dth1 = _wrap_pi(th1 - th_mix)
+        dth2 = _wrap_pi(th2 - th_mix)
+
+        # Accumulate symmetric 3x3 position covariance: sum_j mu_j * (P_pos_j + dp_j dp_j^T)
+        f1_sq = f01_1 * f01_1
+        f2_1sq = f01_2 * f01_2
+        f2_2sq = f02_2 * f02_2
+        f2_12 = f01_2 * f02_2
+
+        # Use .tolist() on the 9x11 covariance rows only via direct scalar indexing (very fast in CPython)
+        P_pos_mix = np.empty((3, 3), dtype=np.float64)
+        for r in range(3):
+            r3 = r + 3
+            r6 = r + 6
+            for c in range(r, 3):
+                c3 = c + 3
+                c6 = c + 6
+                v0 = float(P0[r, c])
+                v1 = (
+                    float(P1[r, c])
+                    + f01_1 * (float(P1[r, c3]) + float(P1[c, r3]))
+                    + f1_sq * float(P1[r3, c3])
+                )
+                v2 = (
+                    float(P2[r, c])
+                    + f01_2 * (float(P2[r, c3]) + float(P2[c, r3]))
+                    + f02_2 * (float(P2[r, c6]) + float(P2[c, r6]))
+                    + f2_1sq * float(P2[r3, c3])
+                    + f2_2sq * float(P2[r6, c6])
+                    + f2_12 * (float(P2[r3, c6]) + float(P2[c3, r6]))
+                )
+                if r == c:
+                    if r < 2:
+                        v0 += q0_xy
+                        v1 += q1_xy
+                        v2 += q2_xy
+                    else:
+                        v0 += q0_z
+                        v1 += q1_z
+                        v2 += q2_z
+                dpr0 = dp0x if r == 0 else (dp0y if r == 1 else dp0z)
+                dpc0 = dp0x if c == 0 else (dp0y if c == 1 else dp0z)
+                dpr1 = dp1x if r == 0 else (dp1y if r == 1 else dp1z)
+                dpc1 = dp1x if c == 0 else (dp1y if c == 1 else dp1z)
+                dpr2 = dp2x if r == 0 else (dp2y if r == 1 else dp2z)
+                dpc2 = dp2x if c == 0 else (dp2y if c == 1 else dp2z)
+                val = (
+                    m0 * (v0 + dpr0 * dpc0)
+                    + m1 * (v1 + dpr1 * dpc1)
+                    + m2 * (v2 + dpr2 * dpc2)
+                )
+                P_pos_mix[r, c] = val
+                if r != c:
+                    P_pos_mix[c, r] = val
+
+        P_pt_mix = np.empty(3, dtype=np.float64)
+        for r in range(3):
+            r3 = r + 3
+            r6 = r + 6
+            pt0 = float(P0[r, _THETA])
+            pt1 = (float(P1[r, _THETA]) + f01_1 * float(P1[r3, _THETA])) + ftw1 * (
+                float(P1[r, _OMEGA]) + f01_1 * float(P1[r3, _OMEGA])
+            )
+            pt2 = (
+                float(P2[r, _THETA]) + f01_2 * float(P2[r3, _THETA]) + f02_2 * float(P2[r6, _THETA])
+            ) + ftw2 * (
+                float(P2[r, _OMEGA]) + f01_2 * float(P2[r3, _OMEGA]) + f02_2 * float(P2[r6, _OMEGA])
+            )
+            dpr0 = dp0x if r == 0 else (dp0y if r == 1 else dp0z)
+            dpr1 = dp1x if r == 0 else (dp1y if r == 1 else dp1z)
+            dpr2 = dp2x if r == 0 else (dp2y if r == 1 else dp2z)
+            P_pt_mix[r] = m0 * (pt0 + dpr0 * dth0) + m1 * (pt1 + dpr1 * dth1) + m2 * (pt2 + dpr2 * dth2)
+
+        vth0 = float(P0[_THETA, _THETA]) + q0_th
+        vth1 = (
+            float(P1[_THETA, _THETA])
+            + 2.0 * ftw1 * float(P1[_THETA, _OMEGA])
+            + ftw1 * ftw1 * float(P1[_OMEGA, _OMEGA])
+            + q1_th
+        )
+        vth2 = (
+            float(P2[_THETA, _THETA])
+            + 2.0 * ftw2 * float(P2[_THETA, _OMEGA])
+            + ftw2 * ftw2 * float(P2[_OMEGA, _OMEGA])
+            + q2_th
+        )
+        var_th_mix = m0 * (vth0 + dth0 * dth0) + m1 * (vth1 + dth1 * dth1) + m2 * (vth2 + dth2 * dth2)
         d_mix = _theta_phi_to_dir(th_mix, self.phi)
         res_out = (c_mix, P_pos_mix, P_pt_mix, th_mix, om_mix, var_th_mix, d_mix)
         if len(self._fc_cache) < 24:
