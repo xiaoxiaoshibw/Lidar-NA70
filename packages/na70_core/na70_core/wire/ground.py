@@ -558,10 +558,16 @@ def fit_concentric_zone_ground(
     if pts.ndim != 2 or pts.shape[1] < 3 or n_pts < max(int(cfg.czm_min_zone_points), 24):
         return _ret_unk("EMPTY_INPUT")
     xyz = pts[:, :3]
-    finite = np.isfinite(xyz).all(axis=1)
-    if not np.any(finite):
-        return _ret_unk("EMPTY_INPUT")
-    xyz_f = xyz[finite]
+    all_finite = bool(np.isfinite(xyz).all())
+    if all_finite:
+        xyz_f = xyz
+        fin_idx_all = None
+    else:
+        finite = np.isfinite(xyz).all(axis=1)
+        if not np.any(finite):
+            return _ret_unk("EMPTY_INPUT")
+        fin_idx_all = np.flatnonzero(finite)
+        xyz_f = xyz[fin_idx_all]
     min_horiz = float(cfg.czm_min_horizontal_extent_m)
     xyz_lvl = xyz_f @ R_lvl.T
 
@@ -570,33 +576,50 @@ def fit_concentric_zone_ground(
     sec_deg = float(cfg.czm_sector_deg)
     half_fov = float(cfg.czm_az_half_fov_deg)
     n_sectors = max(1, int(np.ceil((2.0 * half_fov) / sec_deg)))
+    min_pts = int(cfg.czm_min_zone_points)
 
-    r_xy = np.hypot(xyz_lvl[:, 0], xyz_lvl[:, 1])
-    az_deg = np.degrees(np.arctan2(xyz_lvl[:, 1], np.maximum(xyz_lvl[:, 0], 1e-6)))
+    # Filter strictly forward points before trig/binning (exact equivalent of xyz_lvl[:, 0] > 0.0)
+    fwd_mask = xyz_lvl[:, 0] > 0.0
+    if int(np.count_nonzero(fwd_mask)) < min_pts:
+        return _ret_unk("NO_POINTS_IN_CZM_FOV")
+    fwd_pos = np.flatnonzero(fwd_mask)
+    f_pts = xyz_lvl[fwd_pos]
+
+    r_xy = np.hypot(f_pts[:, 0], f_pts[:, 1])
+    # Exact mathematical necessary condition in gravity-leveled frame:
+    # every zone requires (z_r.max() - z_r.min()) >= min_horiz; if global leveled r_xy span < min_horiz,
+    # no zone can possibly qualify (100% attitude-invariant because evaluated AFTER R_lvl leveling).
+    if float(r_xy.max() - r_xy.min()) < min_horiz:
+        return _ret_unk("NO_VALID_TERRAIN_ZONES")
+
     ring_id = np.searchsorted(edges, r_xy, side="right") - 1
+    az_deg = np.degrees(np.arctan2(f_pts[:, 1], np.maximum(f_pts[:, 0], 1e-6)))
     sec_id = np.floor((az_deg + half_fov) / sec_deg).astype(np.int64)
     in_grid = (
-        (xyz_lvl[:, 0] > 0.0)
-        & (ring_id >= 0)
+        (ring_id >= 0)
         & (ring_id < n_rings)
         & (sec_id >= 0)
         & (sec_id < n_sectors)
     )
-    if not np.any(in_grid):
+    if int(np.count_nonzero(in_grid)) < min_pts:
         return _ret_unk("NO_POINTS_IN_CZM_FOV")
 
-    g_pts = xyz_lvl[in_grid]
-    g_ring = ring_id[in_grid]
-    g_sec = sec_id[in_grid]
-    g_r = r_xy[in_grid]
-    g_az = az_deg[in_grid]
+    ig_pos = np.flatnonzero(in_grid)
+    g_pts = f_pts[ig_pos]
+    g_ring = ring_id[ig_pos]
+    g_sec = sec_id[ig_pos]
+    g_r = r_xy[ig_pos]
+    g_az = az_deg[ig_pos]
+    if float(g_r.max() - g_r.min()) < min_horiz:
+        return _ret_unk("NO_VALID_TERRAIN_ZONES")
+
     zone_key = g_ring * n_sectors + g_sec
+    n_zones = n_rings * n_sectors
+    z_counts = np.bincount(zone_key, minlength=n_zones)
+    active_zones = np.flatnonzero(z_counts >= min_pts)
+    if active_zones.size == 0:
+        return _ret_unk("NO_VALID_TERRAIN_ZONES")
 
-    order = np.argsort(zone_key, kind="mergesort")
-    sk = zone_key[order]
-    cuts = np.flatnonzero(np.concatenate(([True], sk[1:] != sk[:-1], [True])))
-
-    min_pts = int(cfg.czm_min_zone_points)
     seed_q = float(cfg.czm_seed_quantile)
     inlier_thr = float(cfg.czm_inlier_thresh_m)
     min_nz = float(cfg.czm_min_normal_z)
@@ -604,20 +627,20 @@ def fit_concentric_zone_ground(
 
     patches: list[ConcentricZonePatch] = []
     keep_mask = np.ones(n_pts, dtype=bool) if return_keep_mask else None
-    fin_grid_idx = np.flatnonzero(finite)[np.flatnonzero(in_grid)] if return_keep_mask else None
+    if return_keep_mask:
+        base_idx = fwd_pos[ig_pos]
+        fin_grid_idx = base_idx if fin_idx_all is None else fin_idx_all[base_idx]
+    else:
+        fin_grid_idx = None
     clr_m = float(cfg.czm_terrain_clearance_m)
     evaluated_zones = 0
 
-    for ci in range(len(cuts) - 1):
-        st, en = int(cuts[ci]), int(cuts[ci + 1])
-        cnt = en - st
-        if cnt < min_pts:
-            continue
+    for zk in active_zones.tolist():
         evaluated_zones += 1
-        idx_z = order[st:en]
+        idx_z = np.flatnonzero(zone_key == zk)
+        cnt = int(idx_z.size)
         z_pts = g_pts[idx_z]
-        ri = int(g_ring[idx_z[0]])
-        si = int(g_sec[idx_z[0]])
+        ri, si = divmod(int(zk), n_sectors)
         r_lo, r_hi = float(edges[ri]), float(edges[ri + 1])
         az_lo = -half_fov + si * sec_deg
         az_hi = min(half_fov, az_lo + sec_deg)
@@ -637,30 +660,28 @@ def fit_concentric_zone_ground(
         if tot_xy < 1e-4 or float(ev1_xy / tot_xy) > 0.94:
             continue
 
-        # Vectorized sub-cell lowest-elevation seeding across 3 radial x 2 azimuth sub-strips
-        # so sloped hillsides retain seeds across the full ring while ignoring overhead wires.
+        # O(cnt) sub-cell lowest-elevation seeding across 3 radial x 2 azimuth sub-strips via np.partition
+        # (bit-identical selection set to lexsort while avoiding O(N log N) 2-key sorting).
         z_az = g_az[idx_z]
         sub_r = np.clip(((z_r - r_lo) * (3.0 / max(r_hi - r_lo, 1e-3))).astype(np.int64), 0, 2)
         sub_a = np.clip(((z_az - az_lo) * (2.0 / max(az_hi - az_lo, 1e-3))).astype(np.int64), 0, 1)
         sub_id = sub_r * 2 + sub_a
         z_col = z_pts[:, 2]
         seed_mask = np.zeros(cnt, dtype=bool)
-        sub_ord = np.lexsort((z_col, sub_id))
-        sub_counts = np.bincount(sub_id[sub_ord], minlength=6)
-        sub_starts = np.cumsum(np.concatenate(([0], sub_counts[:-1])))
+        sub_counts = np.bincount(sub_id, minlength=6)
         eff_q = max(seed_q, 0.30)
         for sid_v in range(6):
             sc = int(sub_counts[sid_v])
             if sc == 0:
                 continue
-            ss = int(sub_starts[sid_v])
             k_keep = max(2, int(math.ceil(sc * eff_q)))
+            sm = sub_id == sid_v
             if sc <= k_keep:
-                seed_mask[sub_ord[ss : ss + sc]] = True
+                seed_mask[sm] = True
             else:
-                z_cut = float(z_col[sub_ord[ss + k_keep - 1]])
-                sub_slice = sub_ord[ss : ss + sc]
-                seed_mask[sub_slice[z_col[sub_slice] <= z_cut + 1e-6]] = True
+                z_sub = z_col[sm]
+                z_cut = float(np.partition(z_sub, k_keep - 1)[k_keep - 1])
+                seed_mask[sm] = z_sub <= z_cut + 1e-6
         if int(np.count_nonzero(seed_mask)) < 6:
             k_all = max(6, int(math.ceil(cnt * seed_q)))
             z_cut = float(np.partition(z_col, min(cnt - 1, k_all - 1))[min(cnt - 1, k_all - 1)])
