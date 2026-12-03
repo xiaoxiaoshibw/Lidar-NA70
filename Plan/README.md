@@ -29,6 +29,20 @@
 
 ## 重要步骤文字记录（按时间倒序）
 
+### 2026-12-02 · P0/P1 定向安全与实采收口优化闭环（Codex CLI 决策落地，发布级 7/7 门禁全过）
+
+- **P0 避障安全边界与发布级门禁升级（`5271ca2`、`e5faf06`、`9668348`）**：
+  - 冻结 S0–S5 基线并完成独立干净 worktree 复验；
+  - `wire/avoidance.py` 补齐 CPA 告警降级几何分类与运动假设守门：强制 `OVERHEAD_FLYOVER` 满足 `flyover_min_vertical_clearance_m`，严禁对下穿（`UNDERPASS`）、未建模非偏航俯仰/滚转角速率、转弯圆弧截断、超可信前瞻时域（`> 8.0 s`）或缺失/不可信速度执行安全降级，引入随时间增长的 IMM 包络 $R_{\text{eff}}(\tau)$ 并对齐单/多线 API；
+  - 修复 `wire/ground.py` CZM `< 250` 点在 `R_lvl` 旋平前误用未旋平 X 跨度早退缺陷，以及 `wire/imm_predictor.py` `id(cfg)` 全局缓存键复用隐患；
+  - `tools/run_full_software_gate.py` 拆分为 `--profile release`（锁定 3 段实采 PCAP 220 帧稳态 + 逐帧黄金指纹 `real_pcap_220f_baseline.json` + 4 桶耗时统计）与 `--profile smoke`（35 帧），修正缺失数据/库时 `SKIPPED` 严禁计入 `PASS` 且在 `release` 模式下阻断发布通过（新增 `test_software_gate_contract.py` 2/2）。
+- **P1 启动尖峰消除、稳态热点提速、1125 实采 A/B 与 ROS2 契约（`454f39c`、`4c6f4ff`、`924450a`、`d77db27`、`1aae51d`、`cc6ceed`）**：
+  - **启动尖峰消除**：预热期分块摊平 3×3×3 背景膨胀、移除冗余邻接构建、向量化 `finalize_bootstrap` 与地面去重，并在 `na70_kernels.cpp` 新增 C++17 线性排序膨胀/归并核；实采 1125 S2 连续 5 次运行第 50 帧 `f49_finalize` 由 `172–211 ms` 降至 **`cpp` `61.9–65.5 ms`（中位 `63.59 ms`）/ `numpy` `94.9–96.3 ms`（中位 `95.05 ms`）**，5/5 全部 `< 100 ms` 且 220 帧实采 3/3 黄金指纹 100% 比特一致；
+  - **稳态热点与原生后端**：消除原生体素背景过滤每帧 50.3 MB/170f 拷贝并增加 `< 4096` 点 NumPy 回退；IMM 只读预测标量闭式化 + 零临时分配 3×3 协方差混合（`s2+s4+s12` 累计耗时 `-62.7%`）；CZM 旋平后严格径向早退 + `bincount`/`np.partition` 替代全局排序；12 场景机载 200 m+ SIL（`SYNTHETIC`）19/19 全过，单线程总体 P95 由 `18.532 ms` 降至 **`7.330 ms`**（最慢 `s4` **`9.124 ms`**，因果 `0/282`）；
+  - **1125 真实 A/B（`RELATIVE_CONSISTENCY_ONLY_NO_SURVEYED_GT`）**：7 方向固定站 PCAP 下 S1.1 树冠球度降权开启使 3-cycle 闭环最大误差降至 **`0.0256°`**（`-61.0%`），稳定非树冠刚体重叠前 5 对均值保持 `0.1376 m` 零回退（`S5-S6 最右` 仍为 `DEGRADED`）；4.84M 操场点云下 S1.2 `_voxel_skin_mesh` 实采全云提速 `1.24×` 且拓扑 100% 比特一致，护栏细化使外圈点云-网格一致性 **`p50 0.4139 → 0.3761 m`、`p95 1.0973 → 0.8794 m`（`-19.9%`）、`within_0.40m 47.17% → 55.86%`**；
+  - **ROS2 契约**：`na70_wire_tracker/bridge.py` 补齐 `FLOAT32`/`FLOAT64` 与 `row_step` 填充支持及非法布局拒收，`wire_tracker.launch.py` 暴露 `input_mode`/`input_topic`，同源三通道 SE(3) 去畸变等价验证通过（Windows **10/10** + WSL2 Humble **10/10**，`WSL2_HUMBLE_X86_64`）。
+- **发布级全量门禁与纯软件止损**：`tools/run_full_software_gate.py --profile release --with-wsl2` 达成 **`PASS=7 / FAIL=0 / SKIP=0`**（`256.386 s`：`pytest` **816 passed**、`wire_playground.yaml` SHA-256 `8e6e246b121d...` 精确一致）。详见 [Plan/evidence/software-opt-20261202/REPORT.md](evidence/software-opt-20261202/REPORT.md)。纯软件优化至此止损，后续转入真实 200 m+ 外场采集与 RK3588 / Jetson Orin Nano 真机测试（仍严格 `NOT_EVALUATED`）。
+
 ### 2026-11-30 · NA70 软件全栈深度优化完整闭环（Stage S0 → S5，全栈 7/7 守门通过）
 
 - **S0 机载 200 m+ 算法深水区（`SYNTHETIC` / `PERCEPTION_ADVISORY_ONLY_NOT_FLIGHT_CERTIFIED`）**：
